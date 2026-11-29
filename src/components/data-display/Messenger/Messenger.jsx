@@ -256,7 +256,7 @@ const MessageBubble = ({
   const listingCard = message.listing ? (
     <ChatListingCard
       listing={message.listing}
-      href={getListingHref?.(message.listing.id)}
+      href={getListingHref?.(message.listing.id, message.listing)}
       tone={isMe ? "me" : "them"}
       className={text ? "mb-1" : ""}
     />

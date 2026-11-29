@@ -72,7 +72,7 @@ export async function getRecipients(params = {}) {
   return listOf(response);
 }
 
-/** `{ participantId, message, listingId? }` */
+/** `{ participantId, message, listingId?, surplusListingId? }` */
 export async function startDirect(payload) {
   return unwrapApiData(await crudService.post(E.DIRECT, dropEmpty(payload)));
 }
@@ -83,12 +83,12 @@ export async function createGroup(payload) {
 
 export async function sendMessage(
   conversationId,
-  { body = "", attachments = [], listingId },
+  { body = "", attachments = [], listingId, surplusListingId },
 ) {
   return unwrapApiData(
     await crudService.post(
       E.SEND(conversationId),
-      dropEmpty({ body, attachments, listingId }),
+      dropEmpty({ body, attachments, listingId, surplusListingId }),
     ),
   );
 }

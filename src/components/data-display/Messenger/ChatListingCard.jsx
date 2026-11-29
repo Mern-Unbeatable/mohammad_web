@@ -39,7 +39,7 @@ const ChatListingCard = ({ listing, href, tone = 'them', onRemove, className = '
       <Thumbnail image={listing.image} title={listing.title} />
       <span className="min-w-0 flex-1">
         <span className="block text-[11px] font-semibold uppercase tracking-wide text-[#98A2B3]">
-          Marketplace
+          {listing.source === 'surplus' ? 'Surplus' : 'Marketplace'}
         </span>
         <span className="mt-0.5 line-clamp-2 block text-[13px] font-semibold leading-snug text-deep-blue">
           {listing.title}

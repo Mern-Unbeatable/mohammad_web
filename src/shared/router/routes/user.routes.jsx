@@ -14,6 +14,10 @@ const SavedListingsView = lazyPage(() => import('@/modules/dash/user/marketplace
 const MyListingsView = lazyPage(() => import('@/modules/dash/user/marketplace/pages/MyListingsView'));
 const CreateListingView = lazyPage(() => import('@/modules/dash/user/marketplace/pages/CreateListingView'));
 const ListingDetailView = lazyPage(() => import('@/modules/dash/user/marketplace/pages/ListingDetailView'));
+const SurplusView = lazyPage(() => import('@/modules/dash/user/surplus/pages/SurplusView'));
+const MySurplusView = lazyPage(() => import('@/modules/dash/user/surplus/pages/MySurplusView'));
+const CreateSurplusView = lazyPage(() => import('@/modules/dash/user/surplus/pages/CreateSurplusView'));
+const SurplusDetailView = lazyPage(() => import('@/modules/dash/user/surplus/pages/SurplusDetailView'));
 const RecruitmentView = lazyPage(() => import('@/modules/dash/user/recruitment/pages/RecruitmentView'));
 const MyJobsView = lazyPage(() => import('@/modules/dash/user/recruitment/pages/MyJobsView'));
 const PostJobView = lazyPage(() => import('@/modules/dash/user/recruitment/pages/PostJobView'));
@@ -70,6 +74,27 @@ export const userRoutes = {
           path: '/marketplace/:listingId',
           element: <ListingDetailView />,
           handle: { title: 'Listing' },
+        },
+        { path: '/surplus', element: <SurplusView />, handle: { title: 'Surplus' } },
+        {
+          path: '/surplus/my-listings',
+          element: <MySurplusView />,
+          handle: { title: 'My surplus' },
+        },
+        {
+          path: '/surplus/create',
+          element: <CreateSurplusView />,
+          handle: { title: 'Post surplus' },
+        },
+        {
+          path: '/surplus/:listingId/edit',
+          element: <CreateSurplusView />,
+          handle: { title: 'Edit surplus' },
+        },
+        {
+          path: '/surplus/:listingId',
+          element: <SurplusDetailView />,
+          handle: { title: 'Surplus listing' },
         },
         { path: '/recruitment', element: <RecruitmentView />, handle: { title: 'Recruitment' } },
         {

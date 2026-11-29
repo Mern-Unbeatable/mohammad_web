@@ -22,6 +22,8 @@ const AdminGeneralPostDetailView = lazyPage(
 );
 const AdminMarketplaceView = lazyPage(() => import('@/modules/dash/admin/marketplace/pages/AdminMarketplaceView'));
 const AdminListingDetailView = lazyPage(() => import('@/modules/dash/admin/marketplace/pages/AdminListingDetailView'));
+const AdminSurplusView = lazyPage(() => import('@/modules/dash/admin/surplus/pages/AdminSurplusView'));
+const AdminSurplusDetailView = lazyPage(() => import('@/modules/dash/admin/surplus/pages/AdminSurplusDetailView'));
 const AdminReportsView = lazyPage(() => import('@/modules/dash/admin/reports/pages/AdminReportsView'));
 const AdminReportDetailView = lazyPage(() => import('@/modules/dash/admin/reports/pages/AdminReportDetailView'));
 const AdminAdvertisementView = lazyPage(() => import('@/modules/dash/admin/ads/pages/AdminAdvertisementView'));
@@ -80,6 +82,12 @@ export const adminRoutes = {
           path: 'marketplace/:listingId',
           element: <AdminListingDetailView />,
           handle: { title: 'Listing detail' },
+        },
+        { path: 'surplus', element: <AdminSurplusView />, handle: { title: 'Surplus' } },
+        {
+          path: 'surplus/:listingId',
+          element: <AdminSurplusDetailView />,
+          handle: { title: 'Surplus detail' },
         },
         { path: 'reports', element: <AdminReportsView />, handle: { title: 'Reports' } },
         {

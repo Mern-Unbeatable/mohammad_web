@@ -107,16 +107,29 @@ const priceFormatter = new Intl.NumberFormat("en-BE", {
  */
 export function toChatListingModel(listing) {
   if (!listing?.id) return null;
-  const price = Number(listing.price);
+  const isSurplus =
+    listing.source === "surplus" ||
+    Boolean(listing.kind) ||
+    Boolean(listing.pricingType);
   const status = listing.status || "ACTIVE";
+  const priceNum = Number(listing.price);
+  const price =
+    listing.pricingType === "FREE" || listing.price == null || listing.price === ""
+      ? isSurplus
+        ? "Free"
+        : ""
+      : Number.isFinite(priceNum)
+        ? priceFormatter.format(priceNum)
+        : "";
   return {
     id: listing.id,
-    title: listing.title || "Marketplace listing",
-    price: Number.isFinite(price) ? priceFormatter.format(price) : "",
-    image: listing.image || listing.images?.[0] || null,
+    title: listing.title || (isSurplus ? "Surplus listing" : "Marketplace listing"),
+    price,
+    image: listing.image || listing.imageUrl || listing.images?.[0] || null,
     status,
     available: status === "ACTIVE",
     statusLabel: LISTING_STATUS_LABEL[status] || null,
+    source: isSurplus ? "surplus" : "marketplace",
   };
 }
 
@@ -256,7 +269,7 @@ export function toMessageModel(message, currentUserId) {
     call,
     eventTime: isSystem || isCall ? formatEventTime(message.time) : "",
     attachments: Array.isArray(message.attachments) ? message.attachments : [],
-    listing: toChatListingModel(message.listing),
+    listing: toChatListingModel(message.surplusListing || message.listing),
     from: isSystem || isCall ? "system" : isMine ? "me" : "them",
     senderId: message.senderId || null,
     sender: typeof message.sender === "string" ? message.sender : null,

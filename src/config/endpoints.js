@@ -131,6 +131,12 @@ export const API_ENDPOINTS = {
       DELETE: (listingId) => `/marketplace/${listingId}`,
     },
 
+    SURPLUS: {
+      LIST: "/surplus",
+      DETAILS: (listingId) => `/surplus/${listingId}`,
+      DELETE: (listingId) => `/surplus/${listingId}`,
+    },
+
     RECRUITMENT: {
       LIST: "/recruitment",
       DETAILS: (jobId) => `/recruitment/${jobId}`,
@@ -287,6 +293,16 @@ export const API_ENDPOINTS = {
       DELETE: (listingId) => `/marketplace/${listingId}`,
       SAVE: (listingId) => `/marketplace/${listingId}/save`,
       ENQUIRE: (listingId) => `/marketplace/${listingId}/enquire`,
+    },
+
+    SURPLUS: {
+      LIST: "/surplus",
+      CREATE: "/surplus",
+      DETAILS: (listingId) => `/surplus/${listingId}`,
+      UPDATE: (listingId) => `/surplus/${listingId}`,
+      DELETE: (listingId) => `/surplus/${listingId}`,
+      SAVE: (listingId) => `/surplus/${listingId}/save`,
+      ENQUIRE: (listingId) => `/surplus/${listingId}/enquire`,
     },
 
     RECRUITMENT: {

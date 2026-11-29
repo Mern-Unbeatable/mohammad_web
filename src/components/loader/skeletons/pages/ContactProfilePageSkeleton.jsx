@@ -12,7 +12,7 @@ const ContactProfilePageSkeleton = () => (
     <ProfileHeroSkeleton />
     <div className="flex flex-col gap-4 lg:grid lg:grid-cols-[minmax(0,340px)_minmax(0,1fr)] lg:items-start">
       <div className="order-2 min-w-0 lg:order-none">
-        <ContactInfoCardSkeleton />
+        <ContactInfoCardSkeleton narrow />
       </div>
       <div className="contents lg:flex lg:min-w-0 lg:flex-col lg:gap-4">
         <div className="order-1 lg:order-none">

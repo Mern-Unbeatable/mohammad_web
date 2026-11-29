@@ -15,11 +15,12 @@ import { CHAT_SECTIONS, chatPath, chatTargetFor } from '@/features/messages/chat
 export function useStartConversation(basePath) {
   const navigate = useNavigate();
   return useCallback(
-    async ({ recipientId, message, listingId }) => {
+    async ({ recipientId, message, listingId, surplusListingId }) => {
       const conversation = await messagesApi.startDirect({
         participantId: recipientId,
         message,
         listingId,
+        surplusListingId,
       });
       const target = chatTargetFor(conversation) || {
         section: CHAT_SECTIONS.DIRECT,

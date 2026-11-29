@@ -1,0 +1,119 @@
+import BackLink from '@/components/layout/BackLink';
+import DashboardPage from '@/components/layout/DashboardPage';
+import { ListingDetailSkeleton } from '@/components/loader';
+import Card from '@/components/ui/Card';
+import NotFound from '@/modules/error/NotFound';
+import { StartConversationModal } from '@/modules/messages';
+import { JobPosterCard } from '@/modules/dash/user/recruitment';
+import SurplusExpiryBadge from '../components/SurplusExpiryBadge';
+import SurplusKindBadge from '../components/SurplusKindBadge';
+import { useSurplusDetail } from '../hooks/useSurplusDetail';
+import { SURPLUS_PATH } from '../constant/constants';
+
+const SurplusDetailView = () => {
+  const detail = useSurplusDetail();
+  const { listing, viewer } = detail;
+
+  if (detail.loading) {
+    return (
+      <DashboardPage>
+        <ListingDetailSkeleton />
+      </DashboardPage>
+    );
+  }
+
+  if (!listing) return <NotFound />;
+
+  const image = detail.images[0] || listing.image;
+
+  return (
+    <DashboardPage>
+      <BackLink to={SURPLUS_PATH} className="mb-5">
+        Back to surplus
+      </BackLink>
+
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_300px] xl:grid-cols-[minmax(0,1fr)_340px] xl:gap-8">
+        <div className="min-w-0 space-y-5">
+          <Card className="overflow-hidden">
+            <div className="relative aspect-[4/3] overflow-hidden bg-[#F9FAFB]">
+              {image ? (
+                <img src={image} alt={listing.title} className="h-full w-full object-cover" />
+              ) : (
+                <div className="flex h-full items-center justify-center text-[13px] text-[#98A2B3]">
+                  No photo
+                </div>
+              )}
+              <SurplusKindBadge kind={listing.kind} />
+            </div>
+            <div className="space-y-3 p-5">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="rounded-full bg-[#F2F4F7] px-2.5 py-0.5 text-[11px] font-semibold text-[#64748B]">
+                  {listing.statusLabel}
+                </span>
+                <SurplusExpiryBadge
+                  expiryLabel={listing.expiryLabel}
+                  isExpiringSoon={listing.isExpiringSoon}
+                  daysUntilExpiry={listing.daysUntilExpiry}
+                  className="w-auto"
+                />
+              </div>
+              <h1 className="text-[22px] font-bold text-deep-blue">{listing.title}</h1>
+              <p className="text-[14px] text-[#64748B]">
+                Quantity: <span className="font-semibold text-deep-blue">{listing.quantity}</span>
+              </p>
+              {listing.description ? (
+                <p className="whitespace-pre-wrap text-[14px] leading-relaxed text-[#475467]">
+                  {listing.description}
+                </p>
+              ) : null}
+            </div>
+          </Card>
+        </div>
+
+        <aside className="space-y-5 lg:sticky lg:top-[78px] lg:self-start">
+          <JobPosterCard
+            title="Laboratory"
+            owner={{ ...listing.raw?.owner, id: listing.owner.id, name: listing.owner.name }}
+            isSelf={viewer?.isOwnListing}
+            profileHref={viewer?.profileHref}
+          />
+          <Card className="space-y-3 p-5">
+            <p className="text-[22px] font-bold text-green-primary">{listing.priceLabel}</p>
+            <p className="text-[12px] text-[#98A2B3]">{listing.pricingType}</p>
+            {viewer?.canContact ? (
+              <button
+                type="button"
+                onClick={detail.openContact}
+                className="w-full rounded-md bg-primary px-4 py-2.5 text-[14px] font-semibold text-white hover:bg-[#066BB0]"
+              >
+                Contact laboratory
+              </button>
+            ) : null}
+            {!viewer?.isOwnListing ? (
+              <button
+                type="button"
+                onClick={detail.toggleSave}
+                className="w-full rounded-md border border-[#E4E7EC] px-4 py-2.5 text-[14px] font-semibold text-deep-blue hover:bg-[#F9FAFB]"
+              >
+                {detail.saved ? 'Saved' : 'Save listing'}
+              </button>
+            ) : null}
+          </Card>
+        </aside>
+      </div>
+
+      <StartConversationModal
+        open={detail.contactOpen}
+        title="Contact laboratory"
+        description={`Ask ${listing.owner.name} about this surplus listing.`}
+        placeholder="Hi, is this still available?"
+        recipient={listing.owner}
+        listing={listing.raw}
+        onClose={detail.closeContact}
+        onSend={detail.sendMessage}
+      />
+    </DashboardPage>
+  );
+};
+
+export default SurplusDetailView;

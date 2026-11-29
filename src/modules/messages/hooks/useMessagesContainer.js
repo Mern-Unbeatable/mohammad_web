@@ -25,7 +25,10 @@ import {
   updateGroup,
 } from '@/features/messages';
 import { CHAT_SECTIONS, chatPath, chatTargetFor } from '@/features/messages/chatPaths';
-import { marketplaceListingPath } from '@/modules/messages/constant/marketplacePaths';
+import {
+  marketplaceListingPath,
+  surplusListingPath,
+} from '@/modules/messages/constant/marketplacePaths';
 import { memberProfilePath } from '@/modules/messages/constant/memberProfilePaths';
 import { CHAT_TAB } from '../constant/constants';
 import { sectionForTab, tabForSection, typeForTab } from '../utils/chatTabs';
@@ -101,7 +104,10 @@ export function useMessagesContainer({ variant, basePath, section, targetId }) {
   });
 
   const getListingHref = useCallback(
-    (listingId) => marketplaceListingPath(currentRole, listingId),
+    (listingId, listing) =>
+      listing?.source === 'surplus'
+        ? surplusListingPath(currentRole, listingId)
+        : marketplaceListingPath(currentRole, listingId),
     [currentRole],
   );
 
@@ -178,14 +184,20 @@ export function useMessagesContainer({ variant, basePath, section, targetId }) {
     goTo({ section: sectionForTab(nextTab) });
   };
 
-  const handleSend = async ({ body, attachments, listingId }) => {
+  const handleSend = async ({ body, attachments, listingId, surplusListingId }) => {
     if (!activeConversationId) return false;
     typingEmitter.stop();
     const result = await dispatch(
-      sendMessage({ conversationId: activeConversationId, body, attachments, listingId }),
+      sendMessage({
+        conversationId: activeConversationId,
+        body,
+        attachments,
+        listingId,
+        surplusListingId,
+      }),
     );
     const ok = sendMessage.fulfilled.match(result);
-    if (ok && listingId) dropListingParam();
+    if (ok && (listingId || surplusListingId)) dropListingParam();
     return ok;
   };
 
@@ -214,9 +226,9 @@ export function useMessagesContainer({ variant, basePath, section, targetId }) {
     clearMissingDirect();
   };
 
-  const handleStartDirect = async ({ recipientId, message, listingId }) => {
+  const handleStartDirect = async ({ recipientId, message, listingId, surplusListingId }) => {
     const result = await dispatch(
-      startDirect({ participantId: recipientId, message, listingId }),
+      startDirect({ participantId: recipientId, message, listingId, surplusListingId }),
     );
     if (!startDirect.fulfilled.match(result)) return false;
     startedDirectRef.current = true;

@@ -86,11 +86,12 @@ export const sendMessage = createAsyncThunk(
   "messages/sendMessage",
   withError(
     "Failed to send message",
-    async ({ conversationId, body, attachments, listingId }) => {
+    async ({ conversationId, body, attachments, listingId, surplusListingId }) => {
       const message = await messagesApi.sendMessage(conversationId, {
         body,
         attachments,
         listingId,
+        surplusListingId,
       });
       return { conversationId, message };
     },

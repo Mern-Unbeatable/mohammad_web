@@ -22,8 +22,26 @@ export const PREMIUM_PATH_PREFIXES = Object.freeze([
   '/messages',
 ]);
 
+/**
+ * Surplus browse/detail stay open without a plan; write surfaces require one.
+ * (Do not add `/surplus` as a prefix — that would lock the public browse page.)
+ */
+const SURPLUS_PREMIUM_EXACT = Object.freeze([
+  '/surplus/create',
+  '/surplus/my-listings',
+]);
+
+const SURPLUS_EDIT_PATH = /^\/surplus\/[^/]+\/edit\/?$/;
+
 /** True when `pathname` belongs to a subscription-gated feature. */
-export const isPremiumPath = (pathname = '') =>
-  PREMIUM_PATH_PREFIXES.some(
-    (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`),
-  );
+export const isPremiumPath = (pathname = '') => {
+  if (
+    PREMIUM_PATH_PREFIXES.some(
+      (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`),
+    )
+  ) {
+    return true;
+  }
+  if (SURPLUS_PREMIUM_EXACT.includes(pathname)) return true;
+  return SURPLUS_EDIT_PATH.test(pathname);
+};
