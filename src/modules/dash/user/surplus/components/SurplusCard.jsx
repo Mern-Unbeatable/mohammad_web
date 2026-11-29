@@ -1,5 +1,5 @@
 import { Link } from 'react-router';
-import { Heart } from 'lucide-react';
+import { CheckCircle2, Heart, Pencil, Trash2 } from 'lucide-react';
 import Avatar from '@/components/ui/Avatar';
 import Card from '@/components/ui/Card';
 import SurplusExpiryBadge from './SurplusExpiryBadge';
@@ -99,15 +99,17 @@ const SurplusCard = ({
                 <button
                   type="button"
                   onClick={() => onEdit?.(listing.id)}
-                  className="rounded-md border border-primary/30 px-2.5 py-1 text-[11px] font-semibold text-primary hover:bg-secondary"
+                  className="inline-flex items-center gap-1 rounded-md border border-primary/30 px-2.5 py-1 text-[11px] font-semibold text-primary hover:bg-secondary"
                 >
+                  <Pencil className="h-3 w-3" aria-hidden />
                   Edit
                 </button>
                 <button
                   type="button"
                   onClick={() => onFulfill?.(listing.id)}
-                  className="rounded-md border border-green-primary/30 px-2.5 py-1 text-[11px] font-semibold text-green-primary hover:bg-green-secondary"
+                  className="inline-flex items-center gap-1 rounded-md border border-green-primary/30 px-2.5 py-1 text-[11px] font-semibold text-green-primary hover:bg-green-secondary"
                 >
+                  <CheckCircle2 className="h-3 w-3" aria-hidden />
                   Mark fulfilled
                 </button>
               </>
@@ -116,8 +118,9 @@ const SurplusCard = ({
               <button
                 type="button"
                 onClick={() => onDelete?.(listing.id)}
-                className="rounded-md border border-red-200 px-2.5 py-1 text-[11px] font-semibold text-red-600 hover:bg-red-50"
+                className="inline-flex items-center gap-1 rounded-md border border-red-200 px-2.5 py-1 text-[11px] font-semibold text-red-600 hover:bg-red-50"
               >
+                <Trash2 className="h-3 w-3" aria-hidden />
                 Remove
               </button>
             ) : null}
