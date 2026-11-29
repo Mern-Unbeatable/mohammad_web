@@ -25,11 +25,19 @@ export function chatPath(basePath, { section = CHAT_SECTIONS.DIRECT, id } = {}) 
 
 /** Query param that attaches a marketplace listing to the direct-chat composer. */
 export const CHAT_LISTING_PARAM = 'listing';
+/** Query param that attaches a surplus listing to the direct-chat composer. */
+export const CHAT_SURPLUS_LISTING_PARAM = 'surplus';
 
 /** Direct chat with a listing's seller, with the listing preloaded in the composer. */
 export function listingChatPath(basePath, sellerId, listingId) {
   const path = chatPath(basePath, { section: CHAT_SECTIONS.DIRECT, id: sellerId });
   return `${path}?${CHAT_LISTING_PARAM}=${encodeURIComponent(listingId)}`;
+}
+
+/** Direct chat with a surplus owner, with the surplus listing preloaded. */
+export function surplusListingChatPath(basePath, ownerId, surplusListingId) {
+  const path = chatPath(basePath, { section: CHAT_SECTIONS.DIRECT, id: ownerId });
+  return `${path}?${CHAT_SURPLUS_LISTING_PARAM}=${encodeURIComponent(surplusListingId)}`;
 }
 
 /** Route target for an API conversation; null when a direct chat has no other member left. */

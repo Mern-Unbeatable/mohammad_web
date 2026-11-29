@@ -2,6 +2,7 @@ import {
   Bell,
   BookOpen,
   Briefcase,
+  FlaskConical,
   Home,
   LayoutGrid,
   MessageSquare,
@@ -23,6 +24,7 @@ export const LOGIN_PATH = '/login';
 export const NAV_ITEMS = [
   { id: 'home', label: 'Home', icon: Home, to: FEED_PATH },
   { id: 'marketplace', label: 'Marketplace', icon: Store, to: '/marketplace' },
+  { id: 'surplus', label: 'Surplus', icon: FlaskConical, to: '/surplus' },
   { id: 'recruitment', label: 'Recruitment', icon: Briefcase, to: '/recruitment' },
   { id: 'general', label: 'General', icon: LayoutGrid, to: '/general' },
   { id: 'blogs', label: 'Blogs', icon: BookOpen, to: '/blogs' },
@@ -35,6 +37,7 @@ export const NAV_ITEMS = [
 export const NAV_ACTIVE_PREFIX = {
   contacts: '/contacts',
   marketplace: '/marketplace',
+  surplus: '/surplus',
   recruitment: '/recruitment',
   general: '/general',
   messages: CHAT_BASE_PATHS.USER,
@@ -58,6 +61,7 @@ export const BOTTOM_NAV_ACTIVE_PREFIX = {
 
 export const QUICK_LINKS = [
   { id: 'sell', label: 'Sell equipment', icon: Package, to: '/marketplace/create' },
+  { id: 'surplus', label: 'Post surplus', icon: FlaskConical, to: '/surplus/create' },
   { id: 'job', label: 'Post a job', icon: Briefcase, to: '/recruitment/create' },
   { id: 'network', label: 'Grow your network', icon: Users, to: '/contacts' },
 ];

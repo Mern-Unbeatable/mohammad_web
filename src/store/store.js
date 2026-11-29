@@ -6,6 +6,7 @@ import { adminUsersReducer } from "../features/dash/admin/users";
 import { adminRecruitmentReducer } from "../features/dash/admin/recruitment";
 import { adminGeneralReducer } from "../features/dash/admin/general";
 import { adminMarketplaceReducer } from "../features/dash/admin/marketplace";
+import { adminSurplusReducer } from "../features/dash/admin/surplus";
 import { adminReportsReducer } from "../features/dash/admin/reports";
 import { adminAdsReducer } from "../features/dash/admin/advertisements";
 import { adminBlogsReducer } from "../features/dash/admin/blogs";
@@ -24,6 +25,7 @@ import { supplierProfileReducer } from "../features/dash/supplier/profile";
 import { userProfileReducer } from "../features/dash/user/profile";
 import { userContactsReducer } from "../features/dash/user/contacts";
 import { userMarketplaceReducer } from "../features/dash/user/marketplace";
+import { userSurplusReducer } from "../features/dash/user/surplus";
 import { userRecruitmentReducer } from "../features/dash/user/recruitment";
 import { userReportsReducer } from "../features/dash/user/reports";
 import { userSearchReducer } from "../features/dash/user/search";
@@ -44,6 +46,7 @@ export const store = configureStore({
     adminRecruitment: adminRecruitmentReducer,
     adminGeneral: adminGeneralReducer,
     adminMarketplace: adminMarketplaceReducer,
+    adminSurplus: adminSurplusReducer,
     adminReports: adminReportsReducer,
     adminAds: adminAdsReducer,
     adminBlogs: adminBlogsReducer,
@@ -62,6 +65,7 @@ export const store = configureStore({
     userProfile: userProfileReducer,
     userContacts: userContactsReducer,
     userMarketplace: userMarketplaceReducer,
+    userSurplus: userSurplusReducer,
     userRecruitment: userRecruitmentReducer,
     userReports: userReportsReducer,
     userSearch: userSearchReducer,

@@ -3,6 +3,7 @@ import {
   Bell,
   Briefcase,
   FileText,
+  FlaskConical,
   LayoutDashboard,
   Megaphone,
   MessageSquare,
@@ -50,6 +51,7 @@ export const adminNavItems = [
   // Content
   { to: '/admin/general', label: 'General Post', icon: Newspaper, section: 'Content' },
   { to: '/admin/marketplace', label: 'Marketplace', icon: ShoppingBag, section: 'Content' },
+  { to: '/admin/surplus', label: 'Surplus', icon: FlaskConical, section: 'Content' },
   { to: '/admin/recruitment', label: 'Recruitment', icon: Briefcase, section: 'Content' },
   { to: '/admin/advertisement', label: 'Advertisement', icon: Megaphone, section: 'Content' },
   { to: '/admin/blogs', label: 'Blogs', icon: FileText, section: 'Content' },

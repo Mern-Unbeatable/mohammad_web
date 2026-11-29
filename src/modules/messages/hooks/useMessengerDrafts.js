@@ -58,10 +58,14 @@ export function useMessengerDrafts({
     const key = chatKey;
     const ready = readyAttachments(attachments);
     const body = draft.trim();
-    const listingId = pendingListing && !pendingListing.loading ? pendingListing.id : undefined;
-    if (!body && ready.length === 0 && !listingId) return;
+    const listingReady = pendingListing && !pendingListing.loading ? pendingListing : null;
+    const listingId =
+      listingReady && listingReady.source !== 'surplus' ? listingReady.id : undefined;
+    const surplusListingId =
+      listingReady && listingReady.source === 'surplus' ? listingReady.id : undefined;
+    if (!body && ready.length === 0 && !listingId && !surplusListingId) return;
 
-    const ok = await onSend?.({ body, attachments: ready, listingId });
+    const ok = await onSend?.({ body, attachments: ready, listingId, surplusListingId });
     if (ok) {
       setDrafts((prev) => ({ ...prev, [key]: '' }));
       setPending((prev) => ({ ...prev, [key]: [] }));

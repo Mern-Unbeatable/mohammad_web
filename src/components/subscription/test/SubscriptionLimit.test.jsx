@@ -65,15 +65,26 @@ describe('SubscriptionLimitCard', () => {
 });
 
 describe('isPremiumPath', () => {
-  it.each(['/feed', '/marketplace', '/marketplace/create', '/recruitment/5', '/chat/messages/1'])(
-    'treats %s as premium',
-    (path) => expect(isPremiumPath(path)).toBe(true),
-  );
+  it.each([
+    '/feed',
+    '/marketplace',
+    '/marketplace/create',
+    '/recruitment/5',
+    '/chat/messages/1',
+    '/surplus/create',
+    '/surplus/my-listings',
+    '/surplus/abc-123/edit',
+  ])('treats %s as premium', (path) => expect(isPremiumPath(path)).toBe(true));
 
-  it.each(['/subscription', '/profile', '/blogs', '/notifications', '/dashboard'])(
-    'treats %s as non-premium',
-    (path) => expect(isPremiumPath(path)).toBe(false),
-  );
+  it.each([
+    '/subscription',
+    '/profile',
+    '/blogs',
+    '/notifications',
+    '/dashboard',
+    '/surplus',
+    '/surplus/abc-123',
+  ])('treats %s as non-premium', (path) => expect(isPremiumPath(path)).toBe(false));
 });
 
 describe('SubscriptionGate', () => {

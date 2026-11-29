@@ -38,6 +38,7 @@ const TARGET_LABEL = {
   POST: "Post",
   COMMENT: "Comment",
   LISTING: "Listing",
+  SURPLUS_LISTING: "Surplus listing",
   JOB: "Job",
   GENERAL_POST: "General post",
   USER: "User",
