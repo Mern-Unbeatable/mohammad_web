@@ -127,11 +127,9 @@ const SurplusListingsTable = ({
                   >
                     {listing.title}
                   </Link>
-                  {listing.description ? (
-                    <p className="mt-0.5 line-clamp-1 text-[11px] text-[#98A2B3]">
-                      {listing.description}
-                    </p>
-                  ) : null}
+                  <p className="mt-0.5 truncate text-[11px] text-[#98A2B3]">
+                    {listing.description || '—'}
+                  </p>
                 </td>
                 <td className={tdClass}>
                   <span

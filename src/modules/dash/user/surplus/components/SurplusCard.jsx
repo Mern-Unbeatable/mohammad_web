@@ -45,11 +45,9 @@ const SurplusCard = ({
           {listing.title}
         </Link>
 
-        {listing.description ? (
-          <p className="mt-1.5 line-clamp-2 text-[12px] text-[#64748B]">
-            {listing.description}
-          </p>
-        ) : null}
+        <p className="mt-1.5 truncate text-[12px] leading-4 text-[#64748B]">
+          {listing.description || '—'}
+        </p>
 
         <p className="mt-2 text-[12px] text-[#64748B]">
           Qty{' '}
