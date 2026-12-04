@@ -40,12 +40,8 @@ const CreateSurplusView = () => {
           onSubmit={form.submit}
           busy={form.busy}
           saving={form.saving}
-          uploading={form.uploading}
           isEdit={isEdit}
           owner={form.owner}
-          photos={form.photos}
-          onPickPhotos={form.pickPhotos}
-          onRemovePhoto={form.removePhoto}
         />
       </Card>
     </DashboardPage>

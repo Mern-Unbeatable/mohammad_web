@@ -303,6 +303,8 @@ export const API_ENDPOINTS = {
       DELETE: (listingId) => `/surplus/${listingId}`,
       SAVE: (listingId) => `/surplus/${listingId}/save`,
       ENQUIRE: (listingId) => `/surplus/${listingId}/enquire`,
+      IMPORT: "/surplus/import",
+      IMPORT_TEMPLATE: "/surplus/import/template",
     },
 
     RECRUITMENT: {

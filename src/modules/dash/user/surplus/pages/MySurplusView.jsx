@@ -1,46 +1,148 @@
+import { useRef, useState } from 'react';
+import { Download, Upload } from 'lucide-react';
+import { toast } from 'react-hot-toast';
 import { SearchInput, Select } from '@/components/form-controls';
 import DashboardPage from '@/components/layout/DashboardPage';
-import SurplusCard from '../components/SurplusCard';
+import { surplusApi } from '@/features/dash/user/surplus';
+import SurplusListingsTable from '../components/SurplusListingsTable';
 import SurplusToolbar from '../components/SurplusToolbar';
 import ListingsSection from '../components/listings/ListingsSection';
 import { useMySurplus } from '../hooks/useMySurplus';
-import { SURPLUS_STATUS_OPTIONS, SURPLUS_VIEW } from '../constant/constants';
+import {
+  SURPLUS_STATUS_OPTIONS,
+  SURPLUS_VIEW,
+  SUBSCRIPTION_PATH,
+  SUBSCRIPTION_REQUIRED_CODE,
+} from '../constant/constants';
+import { useNavigate } from 'react-router';
 
 const MySurplusView = () => {
   const mine = useMySurplus();
+  const navigate = useNavigate();
+  const fileRef = useRef(null);
+  const [importing, setImporting] = useState(false);
+  const [importReport, setImportReport] = useState(null);
+
+  const downloadTemplate = async () => {
+    try {
+      await surplusApi.downloadImportTemplate();
+    } catch (err) {
+      toast.error(surplusApi.getApiErrorMessage(err, 'Failed to download template'));
+    }
+  };
+
+  const onPickFile = () => fileRef.current?.click();
+
+  const onFileChange = async (e) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file || importing) return;
+
+    setImporting(true);
+    setImportReport(null);
+    try {
+      const report = await surplusApi.importListings(file);
+      setImportReport(report);
+      const created = report?.created ?? 0;
+      const dups = report?.skippedDuplicates ?? 0;
+      const invalid = report?.invalid ?? 0;
+      toast.success(
+        `Import finished: ${created} created, ${dups} duplicates skipped, ${invalid} invalid`,
+      );
+      mine.retry?.();
+    } catch (err) {
+      if (err?.code === SUBSCRIPTION_REQUIRED_CODE || err?.status === 403) {
+        toast.error('An active subscription is required to import surplus listings.');
+        navigate(SUBSCRIPTION_PATH);
+        return;
+      }
+      toast.error(surplusApi.getApiErrorMessage(err, 'Import failed'));
+    } finally {
+      setImporting(false);
+    }
+  };
 
   return (
     <DashboardPage>
       <SurplusToolbar activeView={SURPLUS_VIEW.MINE} showFilters={false} />
 
-      <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-[1fr_180px]">
-        <SearchInput
-          value={mine.query}
-          onChange={(e) => mine.setQuery(e.target.value)}
-          placeholder="Search your listings…"
-        />
-        <Select
-          value={mine.status}
-          onChange={(e) => mine.setStatus(e.target.value)}
-          aria-label="Filter by status"
-        >
-          {SURPLUS_STATUS_OPTIONS.map((option) => (
-            <option key={option.value || 'all'} value={option.value}>
-              {option.label}
-            </option>
-          ))}
-        </Select>
+      <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="grid flex-1 grid-cols-1 gap-3 sm:grid-cols-[1fr_180px]">
+          <SearchInput
+            value={mine.query}
+            onChange={(e) => mine.setQuery(e.target.value)}
+            placeholder="Search your listings…"
+          />
+          <Select
+            value={mine.status}
+            onChange={(e) => mine.setStatus(e.target.value)}
+            aria-label="Filter by status"
+          >
+            {SURPLUS_STATUS_OPTIONS.map((option) => (
+              <option key={option.value || 'all'} value={option.value}>
+                {option.label}
+              </option>
+            ))}
+          </Select>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <button
+            type="button"
+            onClick={downloadTemplate}
+            className="inline-flex items-center gap-1.5 rounded-md border border-[#E4E7EC] px-3 py-2 text-[12px] font-semibold text-deep-blue hover:bg-[#F9FAFB]"
+          >
+            <Download className="h-3.5 w-3.5" aria-hidden />
+            Template
+          </button>
+          <button
+            type="button"
+            onClick={onPickFile}
+            disabled={importing}
+            className="inline-flex items-center gap-1.5 rounded-md border border-primary/30 bg-secondary px-3 py-2 text-[12px] font-semibold text-primary hover:bg-secondary/80 disabled:opacity-60"
+          >
+            <Upload className="h-3.5 w-3.5" aria-hidden />
+            {importing ? 'Importing…' : 'Import Excel/CSV'}
+          </button>
+          <input
+            ref={fileRef}
+            type="file"
+            accept=".csv,.xlsx,.xls,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel"
+            className="hidden"
+            onChange={onFileChange}
+          />
+        </div>
       </div>
+
+      {importReport ? (
+        <div className="mt-4 rounded-lg border border-[#E4E7EC] bg-[#F9FAFB] px-4 py-3 text-[13px] text-[#475467]">
+          <p className="font-semibold text-deep-blue">Last import</p>
+          <p className="mt-1">
+            Created {importReport.created ?? 0} · Duplicates skipped{' '}
+            {importReport.skippedDuplicates ?? 0} · Invalid{' '}
+            {importReport.invalid ?? 0}
+          </p>
+          {Array.isArray(importReport.errors) && importReport.errors.length > 0 ? (
+            <ul className="mt-2 max-h-32 list-disc space-y-0.5 overflow-y-auto pl-5 text-[12px]">
+              {importReport.errors.slice(0, 20).map((err, i) => (
+                <li key={`${err.row}-${err.code}-${i}`}>
+                  Row {err.row}: {err.message}
+                  {err.reference ? ` (${err.reference})` : ''}
+                </li>
+              ))}
+            </ul>
+          ) : null}
+        </div>
+      ) : null}
 
       <ListingsSection
         title="My surplus listings"
         loading={mine.loading}
         error={null}
-        cards={mine.cards}
-        renderCard={(listing) => (
-          <SurplusCard
-            key={listing.id}
-            listing={listing}
+        items={mine.cards}
+        renderTable={({ loading, items }) => (
+          <SurplusListingsTable
+            listings={items}
+            loading={loading}
             variant="mine"
             onEdit={mine.editListing}
             onDelete={mine.requestDelete}
@@ -48,7 +150,7 @@ const MySurplusView = () => {
           />
         )}
         emptyTitle="No listings yet"
-        emptyText="Post surplus products your laboratory can share."
+        emptyText="Post surplus products or import from Excel/CSV."
       />
 
       {mine.pendingDelete ? (

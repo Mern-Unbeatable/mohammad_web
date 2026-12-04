@@ -91,6 +91,19 @@ export const useMySurplus = () => {
     toast.error(message);
   };
 
+  const retry = () => {
+    dispatch(
+      fetchListings(
+        buildMineQuery({
+          query: debouncedQuery,
+          kind,
+          pricingType,
+          status: status || undefined,
+        }),
+      ),
+    );
+  };
+
   return {
     ...filters,
     cards,
@@ -103,5 +116,6 @@ export const useMySurplus = () => {
     requestDelete,
     cancelDelete,
     confirmDelete,
+    retry,
   };
 };

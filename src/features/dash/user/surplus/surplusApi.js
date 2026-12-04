@@ -1,4 +1,5 @@
 import {
+  axiosInstance,
   crudService,
   API_ENDPOINTS,
   unwrapApiData,
@@ -137,6 +138,34 @@ export async function enquireListing(listingId, message) {
     { message },
   );
   return unwrapApiData(response) || response;
+}
+
+export async function importListings(file) {
+  const formData = new FormData();
+  formData.append("file", file);
+  const response = await crudService.upload(
+    API_ENDPOINTS.USER.SURPLUS.IMPORT,
+    formData,
+    null,
+    { timeout: 120000 },
+  );
+  return unwrapApiData(response) || response;
+}
+
+export async function downloadImportTemplate() {
+  const response = await axiosInstance.get(
+    API_ENDPOINTS.USER.SURPLUS.IMPORT_TEMPLATE,
+    { responseType: "blob" },
+  );
+  const blob = response instanceof Blob ? response : response?.data;
+  const url = URL.createObjectURL(blob);
+  const anchor = document.createElement("a");
+  anchor.href = url;
+  anchor.download = "surplus-import-template.csv";
+  document.body.appendChild(anchor);
+  anchor.click();
+  anchor.remove();
+  URL.revokeObjectURL(url);
 }
 
 export { getApiErrorMessage };

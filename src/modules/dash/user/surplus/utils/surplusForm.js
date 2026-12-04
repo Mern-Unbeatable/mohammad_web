@@ -11,7 +11,10 @@ import {
   TITLE_MAX_LENGTH,
 } from '../constant/constants';
 
+const REFERENCE_MAX_LENGTH = 100;
+
 export const emptySurplusForm = () => ({
+  supplierReference: '',
   kind: 'Offering',
   title: '',
   description: '',
@@ -31,6 +34,7 @@ export const toDateInputValue = (value) => {
 
 /** Form values for editing an API surplus listing. */
 export const surplusToForm = (listing) => ({
+  supplierReference: listing.supplierReference || '',
   kind: kindFromApi(listing.kind),
   title: listing.title || '',
   description: listing.description || '',
@@ -39,9 +43,6 @@ export const surplusToForm = (listing) => ({
   pricingType: pricingFromApi(listing.pricingType),
   price: listing.price != null && listing.price !== '' ? String(listing.price) : '',
 });
-
-export const surplusImageUrl = (listing) =>
-  listing?.imageUrl || listing?.image || null;
 
 /** Owner line shown on the form, from the profile or auth user with demo fallbacks. */
 export const surplusOwner = (sourceUser) => {
@@ -59,9 +60,10 @@ export const surplusOwner = (sourceUser) => {
 
 /**
  * Validates the form and maps it to API fields.
- * Returns `{ error }` with the first problem, or `{ values }` without imageUrl.
+ * Returns `{ error }` with the first problem, or `{ values }`.
  */
 export const validateSurplusForm = (form) => {
+  const supplierReference = String(form.supplierReference || '').trim();
   const title = form.title.trim();
   const description = form.description.trim();
   const kind = kindToApi(form.kind);
@@ -69,6 +71,12 @@ export const validateSurplusForm = (form) => {
   const quantity = Number(form.quantity);
   const price = form.price === '' || form.price == null ? null : Number(form.price);
 
+  if (!supplierReference) return { error: 'Supplier reference is required' };
+  if (supplierReference.length > REFERENCE_MAX_LENGTH) {
+    return {
+      error: `Supplier reference must be ${REFERENCE_MAX_LENGTH} characters or less`,
+    };
+  }
   if (!kind) return { error: 'Please select Offering or Looking For' };
   if (!title) return { error: 'Product name is required' };
   if (title.length > TITLE_MAX_LENGTH) {
@@ -105,6 +113,7 @@ export const validateSurplusForm = (form) => {
   }
 
   const values = {
+    supplierReference,
     kind,
     title,
     description: description || undefined,
@@ -127,8 +136,7 @@ export const validateSurplusForm = (form) => {
   return { values };
 };
 
-export const surplusSubmitLabel = ({ uploading, saving, isEdit }) => {
-  if (uploading) return 'Uploading photo…';
+export const surplusSubmitLabel = ({ saving, isEdit }) => {
   if (saving) return isEdit ? 'Saving…' : 'Publishing…';
   return isEdit ? 'Save changes' : 'Publish listing';
 };

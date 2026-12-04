@@ -1,6 +1,3 @@
-import { CardSkeleton } from '@/components/loader';
-import { LISTINGS_GRID_CLASS, LISTINGS_PAGE_SIZE } from '../../constant/constants';
-
 const ListingsMessage = ({ title, children }) => (
   <div className="rounded-xl border border-[#E4E7EC] bg-white px-6 py-10 text-center">
     <p className="text-[15px] font-semibold text-deep-blue">{title}</p>
@@ -13,8 +10,8 @@ const ListingsSection = ({
   loading,
   error,
   onRetry,
-  cards,
-  renderCard,
+  items = [],
+  renderTable,
   emptyTitle,
   emptyText,
   children,
@@ -23,7 +20,7 @@ const ListingsSection = ({
     <h2 className="mb-4 text-[16px] font-bold text-deep-blue">{title}</h2>
 
     {loading ? (
-      <CardSkeleton variant="listing" count={LISTINGS_PAGE_SIZE} className={LISTINGS_GRID_CLASS} />
+      renderTable({ loading: true, items: [] })
     ) : error ? (
       <ListingsMessage title="Couldn't load listings">
         <button
@@ -34,8 +31,8 @@ const ListingsSection = ({
           Try again
         </button>
       </ListingsMessage>
-    ) : cards.length > 0 ? (
-      <div className={LISTINGS_GRID_CLASS}>{cards.map(renderCard)}</div>
+    ) : items.length > 0 ? (
+      renderTable({ loading: false, items })
     ) : (
       <ListingsMessage title={emptyTitle}>
         <p className="mt-2 text-[14px] text-[#64748B]">{emptyText}</p>
