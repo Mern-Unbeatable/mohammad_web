@@ -19,7 +19,7 @@ const SurplusExpiryBadge = ({
 
   return (
     <span
-      className={`inline-flex w-full items-center justify-center rounded-lg px-2.5 py-1.5 text-[11px] font-semibold ${tone} ${className}`}
+      className={`inline-flex max-w-full items-center justify-center rounded-lg px-2.5 py-1.5 text-[11px] font-semibold ${tone} ${className}`}
     >
       {expiryLabel}
     </span>

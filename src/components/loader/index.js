@@ -49,6 +49,7 @@ export { default as GeneralPostDetailSkeleton } from './skeletons/pages/GeneralP
 export { default as JobDetailPageSkeleton } from './skeletons/pages/JobDetailPageSkeleton';
 export { default as JobDetailSkeleton } from './skeletons/pages/JobDetailSkeleton';
 export { default as ListingDetailSkeleton } from './skeletons/pages/ListingDetailSkeleton';
+export { default as SurplusDetailSkeleton } from './skeletons/pages/SurplusDetailSkeleton';
 export { default as MessengerSkeleton } from './skeletons/pages/MessengerSkeleton';
 export { default as ProfilePageSkeleton } from './skeletons/pages/ProfilePageSkeleton';
 export { default as ProfileSetupFormSkeleton } from './skeletons/pages/ProfileSetupFormSkeleton';

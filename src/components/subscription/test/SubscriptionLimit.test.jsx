@@ -83,6 +83,7 @@ describe('isPremiumPath', () => {
     '/notifications',
     '/dashboard',
     '/surplus',
+    '/surplus/public-listings',
     '/surplus/abc-123',
   ])('treats %s as non-premium', (path) => expect(isPremiumPath(path)).toBe(false));
 });

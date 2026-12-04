@@ -1,11 +1,12 @@
 import Pagination from '@/components/common/Pagination/Pagination';
 import DashboardPage from '@/components/layout/DashboardPage';
 import SurplusCard from '../components/SurplusCard';
+import SurplusCardSkeleton from '../components/SurplusCardSkeleton';
 import SurplusToolbar from '../components/SurplusToolbar';
 import ListingsSection from '../components/listings/ListingsSection';
 import { useSurplusListings } from '../hooks/useSurplusListings';
 import { useToggleSaveListing } from '../hooks/useToggleSaveListing';
-import { SURPLUS_VIEW } from '../constant/constants';
+import { LISTINGS_GRID_CLASS, SURPLUS_VIEW } from '../constant/constants';
 
 const SurplusView = () => {
   const browse = useSurplusListings();
@@ -30,15 +31,23 @@ const SurplusView = () => {
         loading={browse.loading}
         error={browse.error}
         onRetry={browse.retry}
-        cards={browse.cards}
-        renderCard={(listing) => (
-          <SurplusCard
-            key={listing.id}
-            listing={listing}
-            saved={listing.isSaved}
-            onToggleSave={toggleSave}
-          />
-        )}
+        items={browse.cards}
+        renderList={({ loading, items }) =>
+          loading ? (
+            <SurplusCardSkeleton />
+          ) : (
+            <div className={LISTINGS_GRID_CLASS}>
+              {items.map((listing) => (
+                <SurplusCard
+                  key={listing.id}
+                  listing={listing}
+                  saved={listing.isSaved}
+                  onToggleSave={toggleSave}
+                />
+              ))}
+            </div>
+          )
+        }
         emptyTitle="No surplus listings found"
         emptyText="Try a different search or filter."
       >

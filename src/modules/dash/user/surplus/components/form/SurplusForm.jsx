@@ -4,7 +4,6 @@ import {
   TITLE_MAX_LENGTH,
 } from '../../constant/constants';
 import { surplusSubmitLabel } from '../../utils/surplusForm';
-import PhotoPicker from './PhotoPicker';
 
 const KIND_OPTIONS = ['Offering', 'Looking For'];
 const PRICING_OPTIONS = ['Free', 'Paid'];
@@ -18,12 +17,8 @@ const SurplusForm = ({
   onSubmit,
   busy,
   saving,
-  uploading,
   isEdit,
   owner,
-  photos,
-  onPickPhotos,
-  onRemovePhoto,
 }) => {
   const isOffering = form.kind === 'Offering';
   const isPaid = form.pricingType === 'Paid';
@@ -50,6 +45,20 @@ const SurplusForm = ({
             </button>
           ))}
         </div>
+      </div>
+
+      <div>
+        <FormLabel htmlFor="supplierReference">Supplier reference</FormLabel>
+        <Input
+          id="supplierReference"
+          type="text"
+          value={form.supplierReference}
+          onChange={update('supplierReference')}
+          placeholder="e.g. LAB-ACN-001"
+          maxLength={100}
+          required
+          disabled={busy}
+        />
       </div>
 
       <div>
@@ -167,13 +176,6 @@ const SurplusForm = ({
         />
       </div>
 
-      <PhotoPicker
-        photos={photos}
-        onPick={onPickPhotos}
-        onRemove={onRemovePhoto}
-        disabled={busy}
-      />
-
       {owner?.name ? (
         <p className="text-[12px] text-[#98A2B3]">
           Posting as {owner.name}
@@ -186,7 +188,7 @@ const SurplusForm = ({
         disabled={busy}
         className="w-full rounded-md bg-primary px-4 py-2.5 text-[14px] font-semibold text-white hover:bg-[#066BB0] disabled:opacity-60"
       >
-        {surplusSubmitLabel({ uploading, saving, isEdit })}
+        {surplusSubmitLabel({ saving, isEdit })}
       </button>
     </form>
   );

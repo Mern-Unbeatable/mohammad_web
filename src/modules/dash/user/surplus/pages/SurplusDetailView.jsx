@@ -1,14 +1,21 @@
 import BackLink from '@/components/layout/BackLink';
 import DashboardPage from '@/components/layout/DashboardPage';
-import { ListingDetailSkeleton } from '@/components/loader';
+import { SurplusDetailSkeleton } from '@/components/loader';
 import Card from '@/components/ui/Card';
 import NotFound from '@/modules/error/NotFound';
 import { StartConversationModal } from '@/modules/messages';
 import { JobPosterCard } from '@/modules/dash/user/recruitment';
 import SurplusExpiryBadge from '../components/SurplusExpiryBadge';
-import SurplusKindBadge from '../components/SurplusKindBadge';
 import { useSurplusDetail } from '../hooks/useSurplusDetail';
 import { SURPLUS_PATH } from '../constant/constants';
+
+const kindChipClass = (kind) => {
+  const key = String(kind || '').toUpperCase().replace(/\s+/g, '_');
+  if (key === 'LOOKING_FOR' || kind === 'Looking For') {
+    return 'bg-secondary text-primary';
+  }
+  return 'bg-[#FEF3C7] text-[#B45309]';
+};
 
 const SurplusDetailView = () => {
   const detail = useSurplusDetail();
@@ -17,14 +24,12 @@ const SurplusDetailView = () => {
   if (detail.loading) {
     return (
       <DashboardPage>
-        <ListingDetailSkeleton />
+        <SurplusDetailSkeleton />
       </DashboardPage>
     );
   }
 
   if (!listing) return <NotFound />;
-
-  const image = detail.images[0] || listing.image;
 
   return (
     <DashboardPage>
@@ -35,18 +40,13 @@ const SurplusDetailView = () => {
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_300px] xl:grid-cols-[minmax(0,1fr)_340px] xl:gap-8">
         <div className="min-w-0 space-y-5">
           <Card className="overflow-hidden">
-            <div className="relative aspect-[4/3] overflow-hidden bg-[#F9FAFB]">
-              {image ? (
-                <img src={image} alt={listing.title} className="h-full w-full object-cover" />
-              ) : (
-                <div className="flex h-full items-center justify-center text-[13px] text-[#98A2B3]">
-                  No photo
-                </div>
-              )}
-              <SurplusKindBadge kind={listing.kind} />
-            </div>
             <div className="space-y-3 p-5">
               <div className="flex flex-wrap items-center gap-2">
+                <span
+                  className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${kindChipClass(listing.kind)}`}
+                >
+                  {listing.kind}
+                </span>
                 <span className="rounded-full bg-[#F2F4F7] px-2.5 py-0.5 text-[11px] font-semibold text-[#64748B]">
                   {listing.statusLabel}
                 </span>
@@ -57,9 +57,15 @@ const SurplusDetailView = () => {
                   className="w-auto"
                 />
               </div>
+              {listing.supplierReference ? (
+                <p className="font-mono text-[12px] text-[#64748B]">
+                  Ref: {listing.supplierReference}
+                </p>
+              ) : null}
               <h1 className="text-[22px] font-bold text-deep-blue">{listing.title}</h1>
               <p className="text-[14px] text-[#64748B]">
-                Quantity: <span className="font-semibold text-deep-blue">{listing.quantity}</span>
+                Quantity:{' '}
+                <span className="font-semibold text-deep-blue">{listing.quantity}</span>
               </p>
               {listing.description ? (
                 <p className="whitespace-pre-wrap text-[14px] leading-relaxed text-[#475467]">

@@ -75,7 +75,15 @@ export const userRoutes = {
           element: <ListingDetailView />,
           handle: { title: 'Listing' },
         },
-        { path: '/surplus', element: <SurplusView />, handle: { title: 'Surplus' } },
+        {
+          path: '/surplus',
+          element: <Navigate to="/surplus/public-listings" replace />,
+        },
+        {
+          path: '/surplus/public-listings',
+          element: <SurplusView />,
+          handle: { title: 'Surplus' },
+        },
         {
           path: '/surplus/my-listings',
           element: <MySurplusView />,

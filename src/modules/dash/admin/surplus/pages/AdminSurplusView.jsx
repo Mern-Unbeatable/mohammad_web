@@ -1,5 +1,5 @@
 import { Link } from "react-router";
-import { Eye, Package, Trash2 } from "lucide-react";
+import { Eye, Trash2 } from "lucide-react";
 import Pagination from "@/components/common/Pagination/Pagination";
 import PanelPage from "@/components/layout/PanelPage";
 import PanelPageHeader from "@/components/layout/PanelPageHeader";
@@ -26,6 +26,7 @@ const SurplusTableSkeleton = () => (
     <table className="min-w-full text-left text-[13px]">
       <thead className="bg-[#F9FAFB] text-[11px] uppercase tracking-wide text-[#98A2B3]">
         <tr>
+          <th className="px-4 py-3 font-semibold">Ref</th>
           <th className="px-4 py-3 font-semibold">Product</th>
           <th className="px-4 py-3 font-semibold">Kind</th>
           <th className="px-4 py-3 font-semibold">Price</th>
@@ -37,13 +38,10 @@ const SurplusTableSkeleton = () => (
         {Array.from({ length: TABLE_SKELETON_ROWS }, (_, i) => (
           <tr key={i} className="border-t border-[#EEF2F6]">
             <td className="px-4 py-3">
-              <div className="flex items-center gap-3">
-                <Skeleton className="h-12 w-12 shrink-0" rounded="lg" />
-                <div className="min-w-0 flex-1 space-y-2">
-                  <Skeleton className="h-3.5 w-40 max-w-full" />
-                  <Skeleton className="h-3 w-24" />
-                </div>
-              </div>
+              <Skeleton className="h-3.5 w-16" />
+            </td>
+            <td className="px-4 py-3">
+              <Skeleton className="h-3.5 w-40 max-w-full" />
             </td>
             <td className="px-4 py-3">
               <Skeleton className="h-3.5 w-16" />
@@ -110,10 +108,11 @@ const AdminSurplusView = () => {
       ) : market.items.length === 0 ? (
         <p className="text-[14px] text-[#64748B]">No surplus listings found.</p>
       ) : (
-        <div className="overflow-hidden rounded-xl border border-[#E4E7EC] bg-white">
+        <div className="overflow-x-auto overflow-hidden rounded-xl border border-[#E4E7EC] bg-white">
           <table className="min-w-full text-left text-[13px]">
             <thead className="bg-[#F9FAFB] text-[11px] uppercase tracking-wide text-[#98A2B3]">
               <tr>
+                <th className="px-4 py-3 font-semibold">Ref</th>
                 <th className="px-4 py-3 font-semibold">Product</th>
                 <th className="px-4 py-3 font-semibold">Kind</th>
                 <th className="px-4 py-3 font-semibold">Price</th>
@@ -124,33 +123,19 @@ const AdminSurplusView = () => {
             <tbody>
               {market.items.map((item) => (
                 <tr key={item.id} className="border-t border-[#EEF2F6]">
+                  <td className="px-4 py-3 font-mono text-[12px] text-[#475467]">
+                    {item.supplierReference || "—"}
+                  </td>
                   <td className="px-4 py-3">
-                    <div className="flex items-center gap-3">
-                      <div className="h-12 w-12 shrink-0 overflow-hidden rounded-lg border border-[#E4E7EC] bg-[#F9FAFB]">
-                        {item.image ? (
-                          <img
-                            src={item.image}
-                            alt=""
-                            className="h-full w-full object-cover"
-                          />
-                        ) : (
-                          <div className="flex h-full w-full items-center justify-center text-[#98A2B3]">
-                            <Package className="h-5 w-5" aria-hidden="true" />
-                          </div>
-                        )}
-                      </div>
-                      <div className="min-w-0">
-                        <Link
-                          to={`/admin/surplus/${item.id}`}
-                          className="line-clamp-1 font-semibold text-deep-blue hover:text-primary"
-                        >
-                          {item.title}
-                        </Link>
-                        <p className="truncate text-[11px] text-[#98A2B3]">
-                          {item.owner?.name}
-                        </p>
-                      </div>
-                    </div>
+                    <Link
+                      to={`/admin/surplus/${item.id}`}
+                      className="line-clamp-1 font-semibold text-deep-blue hover:text-primary"
+                    >
+                      {item.title}
+                    </Link>
+                    <p className="truncate text-[11px] text-[#98A2B3]">
+                      {item.owner?.name}
+                    </p>
                   </td>
                   <td className="px-4 py-3 text-[#475467]">{item.kind}</td>
                   <td className="px-4 py-3 text-[#475467]">{item.priceLabel}</td>

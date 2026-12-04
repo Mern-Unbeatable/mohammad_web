@@ -1,16 +1,16 @@
 import { GRID_PAGE_SIZE } from '@/shared/hooks/usePaginatedList';
 
-export const SURPLUS_PATH = '/surplus';
-export const MY_SURPLUS_PATH = `${SURPLUS_PATH}/my-listings`;
-export const CREATE_SURPLUS_PATH = `${SURPLUS_PATH}/create`;
-export const surplusDetailPath = (id) => `${SURPLUS_PATH}/${id}`;
-export const editSurplusPath = (id) => `${SURPLUS_PATH}/${id}/edit`;
+export const SURPLUS_BASE_PATH = '/surplus';
+/** Public browse (card grid). */
+export const SURPLUS_PATH = `${SURPLUS_BASE_PATH}/public-listings`;
+export const MY_SURPLUS_PATH = `${SURPLUS_BASE_PATH}/my-listings`;
+export const CREATE_SURPLUS_PATH = `${SURPLUS_BASE_PATH}/create`;
+export const surplusDetailPath = (id) => `${SURPLUS_BASE_PATH}/${id}`;
+export const editSurplusPath = (id) => `${SURPLUS_BASE_PATH}/${id}/edit`;
 
 export const SURPLUS_VIEW = { BROWSE: 'browse', MINE: 'mine' };
 
 export const LISTINGS_PAGE_SIZE = GRID_PAGE_SIZE;
-/** My listings load a single, larger page with no pagination. */
-export const PERSONAL_LISTINGS_PAGE_SIZE = GRID_PAGE_SIZE * 3;
 export const LISTINGS_GRID_CLASS =
   'grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4';
 
@@ -26,12 +26,12 @@ export const MAX_PHOTOS = 1;
 export const MAX_FILE_MB = 10;
 export const MAX_FILE_BYTES = MAX_FILE_MB * 1024 * 1024;
 
+/** Main my-listings filter — soft-deleted rows live in Trash, not here. */
 export const SURPLUS_STATUS_OPTIONS = [
   { label: 'All', value: '' },
   { label: 'Active', value: 'ACTIVE' },
   { label: 'Expired', value: 'EXPIRED' },
   { label: 'Fulfilled', value: 'FULFILLED' },
-  { label: 'Removed', value: 'REMOVED' },
 ];
 
 export const SUBSCRIPTION_REQUIRED_CODE = 'SUBSCRIPTION_REQUIRED';

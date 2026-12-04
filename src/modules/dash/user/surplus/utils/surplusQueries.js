@@ -1,5 +1,5 @@
 import { kindToApi, pricingToApi } from '@/features/dash/user/surplus';
-import { LISTINGS_PAGE_SIZE, PERSONAL_LISTINGS_PAGE_SIZE } from '../constant/constants';
+import { LISTINGS_PAGE_SIZE } from '../constant/constants';
 
 const withFilters = (params, { query, kind, pricingType, expiringSoon, status }) => {
   const q = query?.trim();
@@ -19,8 +19,8 @@ export const buildListingsQuery = ({ page, query, kind, pricingType, expiringSoo
     { query, kind, pricingType, expiringSoon },
   );
 
-export const buildMineQuery = ({ query, kind, pricingType, status }) =>
+export const buildMineQuery = ({ page = 1, query, kind, pricingType, status }) =>
   withFilters(
-    { page: 1, pageSize: PERSONAL_LISTINGS_PAGE_SIZE, mine: true },
+    { page, pageSize: LISTINGS_PAGE_SIZE, mine: true },
     { query, kind, pricingType, status },
   );

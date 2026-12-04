@@ -38,10 +38,9 @@ export function toSurplusCardModel(listing) {
       .join("") ||
     "L";
 
-  const image = listing.image || listing.imageUrl || "";
-
   return {
     ...listing,
+    supplierReference: listing.supplierReference || "",
     kind: kindFromApi(listing.kind),
     kindApi: listing.kind,
     pricingType: pricingFromApi(listing.pricingType),
@@ -54,8 +53,6 @@ export function toSurplusCardModel(listing) {
     expiryLabel: listing.expiryLabel || null,
     isExpiringSoon: Boolean(listing.isExpiringSoon),
     statusLabel: statusFromApi(listing.status),
-    image,
-    imageUrl: listing.imageUrl || image || null,
     listedAt: formatListedAt(listing.listedAt || listing.createdAt),
     owner: {
       id: owner.id,

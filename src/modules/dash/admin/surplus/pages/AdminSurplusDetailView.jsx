@@ -5,7 +5,7 @@ import { toast } from "react-hot-toast";
 import { Building2, Mail, MapPin, Phone } from "lucide-react";
 import PanelBackButton from "@/components/layout/PanelBackButton";
 import PanelPage from "@/components/layout/PanelPage";
-import { ListingDetailSkeleton } from "@/components/loader";
+import { SurplusDetailSkeleton } from "@/components/loader";
 import Avatar from "@/components/ui/Avatar";
 import Card from "@/components/ui/Card";
 import {
@@ -39,7 +39,7 @@ const AdminSurplusDetailView = () => {
   if (selectedListingLoading && !listing) {
     return (
       <PanelPage>
-        <ListingDetailSkeleton />
+        <SurplusDetailSkeleton />
       </PanelPage>
     );
   }
@@ -68,16 +68,12 @@ const AdminSurplusDetailView = () => {
       <PanelBackButton to="/admin/surplus" />
       <div className="mt-4 grid grid-cols-1 gap-6 lg:grid-cols-[1fr_320px] xl:grid-cols-[1fr_340px]">
         <Card className="overflow-hidden">
-          <div className="aspect-[4/3] bg-[#F9FAFB]">
-            {listing.image ? (
-              <img src={listing.image} alt={listing.title} className="h-full w-full object-cover" />
-            ) : (
-              <div className="flex h-full items-center justify-center text-[13px] text-[#98A2B3]">
-                No photo
-              </div>
-            )}
-          </div>
           <div className="space-y-2 p-5">
+            {listing.supplierReference ? (
+              <p className="font-mono text-[12px] text-[#64748B]">
+                Ref: {listing.supplierReference}
+              </p>
+            ) : null}
             <h1 className="text-[22px] font-bold text-deep-blue">{listing.title}</h1>
             <p className="text-[13px] text-[#64748B]">
               {listing.kind} · Qty {listing.quantity} · {listing.statusLabel}

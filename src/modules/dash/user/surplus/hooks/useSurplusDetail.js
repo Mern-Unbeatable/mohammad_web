@@ -11,7 +11,7 @@ import {
 import { useAuth } from '@/modules/auth';
 import { CHAT_BASE_PATHS } from '@/features/messages/chatPaths';
 import { useStartConversation } from '@/modules/messages';
-import { surplusGalleryImages, surplusViewerState } from '../utils/surplusDetail';
+import { surplusViewerState } from '../utils/surplusDetail';
 import { useToggleSaveListing } from './useToggleSaveListing';
 
 export const useSurplusDetail = () => {
@@ -22,14 +22,6 @@ export const useSurplusDetail = () => {
   const { user } = useAuth();
   const { selectedListing, selectedListingLoading, error } = useSelector(
     (state) => state.userSurplus,
-  );
-
-  const imageKey = `${listingId}:${selectedListing?.id}`;
-  const [gallery, setGallery] = useState({ key: imageKey, index: 0 });
-  const activeImage = gallery.key === imageKey ? gallery.index : 0;
-  const setActiveImage = useCallback(
-    (index) => setGallery({ key: imageKey, index }),
-    [imageKey],
   );
 
   const [contactListingId, setContactListingId] = useState(null);
@@ -55,11 +47,8 @@ export const useSurplusDetail = () => {
     loading: selectedListingLoading && !selectedListing,
     listing,
     viewer,
-    images: listing ? surplusGalleryImages(listing) : [],
     saved: Boolean(listing?.isSaved),
     toggleSave: () => toggleSave(listing.id),
-    activeImage,
-    setActiveImage,
     contactOpen: Boolean(listing) && contactListingId === listing.id && viewer.canContact,
     openContact: () => setContactListingId(listing.id),
     closeContact,
