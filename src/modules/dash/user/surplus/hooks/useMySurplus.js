@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useDispatch } from 'react-redux';
 import { useNavigate } from 'react-router';
 import { toast } from 'react-hot-toast';
@@ -8,6 +8,7 @@ import {
   updateListing,
   clearSurplusError,
 } from '@/features/dash/user/surplus';
+import { usePageParam } from '@/shared/hooks/usePageParam';
 import { buildMineQuery } from '../utils/surplusQueries';
 import { editSurplusPath } from '../constant/constants';
 import { useListingsState } from './useListingsState';
@@ -18,15 +19,26 @@ export const useMySurplus = () => {
   const dispatch = useDispatch();
   const filters = useLocalSurplusFilters();
   const { debouncedQuery, kind, pricingType, status } = filters;
-  const { cards, listingsLoading, deleting } = useListingsState();
+  const { cards, listingsMeta, listingsLoading, deleting } = useListingsState();
+  const [page, setPage] = usePageParam();
   const [pendingDelete, setPendingDelete] = useState(null);
   const [updatingId, setUpdatingId] = useState(null);
 
+  const filterKey = `${debouncedQuery}|${kind}|${pricingType}|${status}`;
+  const prevFilterKey = useRef(filterKey);
+
   useEffect(() => {
+    if (prevFilterKey.current === filterKey) return;
+    prevFilterKey.current = filterKey;
+    if (page !== 1) setPage(1, { replace: true });
+  }, [filterKey, page, setPage]);
+
+  const loadListings = useCallback(() => {
     dispatch(clearSurplusError());
     dispatch(
       fetchListings(
         buildMineQuery({
+          page,
           query: debouncedQuery,
           kind,
           pricingType,
@@ -34,7 +46,21 @@ export const useMySurplus = () => {
         }),
       ),
     );
-  }, [dispatch, debouncedQuery, kind, pricingType, status]);
+  }, [dispatch, page, debouncedQuery, kind, pricingType, status]);
+
+  useEffect(() => {
+    loadListings();
+  }, [loadListings]);
+
+  const totalPages = Math.max(1, listingsMeta?.totalPages || 1);
+  const pageOutOfRange =
+    !listingsLoading &&
+    Number(listingsMeta?.page) === page &&
+    page > totalPages;
+
+  useEffect(() => {
+    if (pageOutOfRange) setPage(totalPages, { replace: true });
+  }, [pageOutOfRange, totalPages, setPage]);
 
   const editListing = (id) => {
     if (!id) return;
@@ -58,8 +84,9 @@ export const useMySurplus = () => {
 
     const result = await dispatch(removeListing(pendingDelete.id));
     if (removeListing.fulfilled.match(result)) {
-      toast.success('Listing removed');
+      toast.success('Moved to trash');
       setPendingDelete(null);
+      loadListings();
       return;
     }
     toast.error(result.payload || 'Failed to remove listing');
@@ -68,20 +95,13 @@ export const useMySurplus = () => {
   const markFulfilled = async (id) => {
     if (!id || updatingId || deleting) return;
     setUpdatingId(id);
-    const result = await dispatch(updateListing({ listingId: id, payload: { status: 'FULFILLED' } }));
+    const result = await dispatch(
+      updateListing({ listingId: id, payload: { status: 'FULFILLED' } }),
+    );
     setUpdatingId(null);
     if (updateListing.fulfilled.match(result)) {
       toast.success('Marked as fulfilled');
-      dispatch(
-        fetchListings(
-          buildMineQuery({
-            query: debouncedQuery,
-            kind,
-            pricingType,
-            status: status || undefined,
-          }),
-        ),
-      );
+      loadListings();
       return;
     }
     const message =
@@ -91,31 +111,28 @@ export const useMySurplus = () => {
     toast.error(message);
   };
 
-  const retry = () => {
-    dispatch(
-      fetchListings(
-        buildMineQuery({
-          query: debouncedQuery,
-          kind,
-          pricingType,
-          status: status || undefined,
-        }),
-      ),
-    );
+  const changePage = (next) => {
+    if (next === page) return;
+    setPage(next);
   };
 
   return {
     ...filters,
     cards,
-    loading: listingsLoading,
+    // Skeleton only on first load; keep table rows visible while refetching.
+    loading: (listingsLoading && cards.length === 0) || pageOutOfRange,
+    refreshing: listingsLoading && cards.length > 0,
     deleting,
     updatingId,
+    page,
+    totalPages,
+    changePage,
     editListing,
     markFulfilled,
     pendingDelete,
     requestDelete,
     cancelDelete,
     confirmDelete,
-    retry,
+    retry: loadListings,
   };
 };

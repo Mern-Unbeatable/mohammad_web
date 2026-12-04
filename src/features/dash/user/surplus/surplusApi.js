@@ -120,6 +120,14 @@ export async function deleteListing(listingId) {
   return { listingId, data: unwrapApiData(response) ?? response };
 }
 
+/** Hard-delete a soft-deleted (REMOVED) listing. */
+export async function purgeListing(listingId) {
+  const response = await crudService.del(
+    API_ENDPOINTS.USER.SURPLUS.PURGE(listingId),
+  );
+  return { listingId, data: unwrapApiData(response) ?? response };
+}
+
 export async function toggleSaveListing(listingId) {
   const response = await crudService.post(
     API_ENDPOINTS.USER.SURPLUS.SAVE(listingId),

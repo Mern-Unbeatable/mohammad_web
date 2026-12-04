@@ -23,8 +23,8 @@ export const PREMIUM_PATH_PREFIXES = Object.freeze([
 ]);
 
 /**
- * Surplus browse/detail stay open without a plan; write surfaces require one.
- * (Do not add `/surplus` as a prefix — that would lock the public browse page.)
+ * Surplus public listings + detail stay open without a plan; write surfaces require one.
+ * (Do not add `/surplus` as a prefix — that would lock browse/detail.)
  */
 const SURPLUS_PREMIUM_EXACT = Object.freeze([
   '/surplus/create',

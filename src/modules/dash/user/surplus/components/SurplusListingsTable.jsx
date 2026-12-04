@@ -4,38 +4,51 @@ import Skeleton from '@/components/loader/common/Skeleton';
 import SurplusExpiryBadge from './SurplusExpiryBadge';
 import { surplusDetailPath } from '../constant/constants';
 
+const thClass = 'px-3 py-3 text-left font-semibold align-middle';
+const tdClass = 'px-3 py-3 align-middle';
+
 const SurplusTableSkeleton = ({ rows = 6, mine = false }) => (
   <div
     className="overflow-hidden rounded-xl border border-[#E4E7EC] bg-white"
     aria-busy="true"
     aria-label="Loading surplus listings"
   >
-    <table className="min-w-full text-left text-[13px]">
+    <table className="w-full table-fixed text-left text-[13px]">
+      <colgroup>
+        <col className="w-[7.5rem]" />
+        <col />
+        <col className="w-[7.5rem]" />
+        <col className="w-[3.5rem]" />
+        <col className="w-[4.5rem]" />
+        <col className="w-[9.5rem]" />
+        <col className="w-[5.5rem]" />
+        <col className="w-[7rem]" />
+      </colgroup>
       <thead className="bg-[#F9FAFB] text-[11px] uppercase tracking-wide text-[#98A2B3]">
         <tr>
-          <th className="px-4 py-3 font-semibold">Ref</th>
-          <th className="px-4 py-3 font-semibold">Product</th>
-          <th className="px-4 py-3 font-semibold">Kind</th>
-          <th className="px-4 py-3 font-semibold">Qty</th>
-          <th className="px-4 py-3 font-semibold">Price</th>
-          <th className="px-4 py-3 font-semibold">Expiry</th>
-          {mine ? <th className="px-4 py-3 font-semibold">Status</th> : (
-            <th className="px-4 py-3 font-semibold">Laboratory</th>
+          <th className={thClass}>Ref</th>
+          <th className={thClass}>Product</th>
+          <th className={thClass}>Kind</th>
+          <th className={`${thClass} text-right`}>Qty</th>
+          <th className={`${thClass} text-right`}>Price</th>
+          <th className={thClass}>Expiry</th>
+          {mine ? <th className={thClass}>Status</th> : (
+            <th className={thClass}>Laboratory</th>
           )}
-          <th className="px-4 py-3 text-right font-semibold">Actions</th>
+          <th className={`${thClass} text-right`}>Actions</th>
         </tr>
       </thead>
       <tbody>
         {Array.from({ length: rows }, (_, i) => (
           <tr key={i} className="border-t border-[#EEF2F6]">
-            <td className="px-4 py-3"><Skeleton className="h-3.5 w-16" /></td>
-            <td className="px-4 py-3"><Skeleton className="h-3.5 w-40 max-w-full" /></td>
-            <td className="px-4 py-3"><Skeleton className="h-3.5 w-16" /></td>
-            <td className="px-4 py-3"><Skeleton className="h-3.5 w-8" /></td>
-            <td className="px-4 py-3"><Skeleton className="h-3.5 w-14" /></td>
-            <td className="px-4 py-3"><Skeleton className="h-6 w-24" rounded="lg" /></td>
-            <td className="px-4 py-3"><Skeleton className="h-3.5 w-20" /></td>
-            <td className="px-4 py-3"><Skeleton className="ml-auto h-8 w-16" rounded="md" /></td>
+            <td className={tdClass}><Skeleton className="h-3.5 w-16" /></td>
+            <td className={tdClass}><Skeleton className="h-3.5 w-40 max-w-full" /></td>
+            <td className={tdClass}><Skeleton className="h-5 w-16" rounded="full" /></td>
+            <td className={`${tdClass} text-right`}><Skeleton className="ml-auto h-3.5 w-6" /></td>
+            <td className={`${tdClass} text-right`}><Skeleton className="ml-auto h-3.5 w-10" /></td>
+            <td className={tdClass}><Skeleton className="h-6 w-24" rounded="lg" /></td>
+            <td className={tdClass}><Skeleton className="h-3.5 w-14" /></td>
+            <td className={tdClass}><Skeleton className="ml-auto h-8 w-16" rounded="md" /></td>
           </tr>
         ))}
       </tbody>
@@ -71,21 +84,31 @@ const SurplusListingsTable = ({
 
   return (
     <div className="overflow-x-auto overflow-hidden rounded-xl border border-[#E4E7EC] bg-white">
-      <table className="min-w-full text-left text-[13px]">
+      <table className="w-full min-w-[52rem] table-fixed text-left text-[13px]">
+        <colgroup>
+          <col className="w-[7.5rem]" />
+          <col />
+          <col className="w-[7.5rem]" />
+          <col className="w-[3.5rem]" />
+          <col className="w-[4.5rem]" />
+          <col className="w-[9.5rem]" />
+          <col className="w-[5.5rem]" />
+          <col className="w-[7rem]" />
+        </colgroup>
         <thead className="bg-[#F9FAFB] text-[11px] uppercase tracking-wide text-[#98A2B3]">
           <tr>
-            <th className="px-4 py-3 font-semibold">Ref</th>
-            <th className="px-4 py-3 font-semibold">Product</th>
-            <th className="px-4 py-3 font-semibold">Kind</th>
-            <th className="px-4 py-3 font-semibold">Qty</th>
-            <th className="px-4 py-3 font-semibold">Price</th>
-            <th className="px-4 py-3 font-semibold">Expiry</th>
+            <th className={thClass}>Ref</th>
+            <th className={thClass}>Product</th>
+            <th className={thClass}>Kind</th>
+            <th className={`${thClass} text-right`}>Qty</th>
+            <th className={`${thClass} text-right`}>Price</th>
+            <th className={thClass}>Expiry</th>
             {mine ? (
-              <th className="px-4 py-3 font-semibold">Status</th>
+              <th className={thClass}>Status</th>
             ) : (
-              <th className="px-4 py-3 font-semibold">Laboratory</th>
+              <th className={thClass}>Laboratory</th>
             )}
-            <th className="px-4 py-3 text-right font-semibold">Actions</th>
+            <th className={`${thClass} text-right`}>Actions</th>
           </tr>
         </thead>
         <tbody>
@@ -94,10 +117,10 @@ const SurplusListingsTable = ({
             const owner = listing.owner || {};
             return (
               <tr key={listing.id} className="border-t border-[#EEF2F6] hover:bg-[#F9FAFB]/">
-                <td className="px-4 py-3 font-mono text-[12px] text-[#475467]">
+                <td className={`${tdClass} truncate font-mono text-[12px] text-[#475467]`}>
                   {listing.supplierReference || '—'}
                 </td>
-                <td className="px-4 py-3">
+                <td className={tdClass}>
                   <Link
                     to={href}
                     className="line-clamp-2 font-semibold text-deep-blue hover:text-primary"
@@ -110,41 +133,45 @@ const SurplusListingsTable = ({
                     </p>
                   ) : null}
                 </td>
-                <td className="px-4 py-3">
+                <td className={tdClass}>
                   <span
-                    className={`inline-flex rounded-full px-2 py-0.5 text-[10px] font-semibold ${kindChipClass(listing.kind)}`}
+                    className={`inline-flex whitespace-nowrap rounded-full px-2 py-0.5 text-[10px] font-semibold ${kindChipClass(listing.kind)}`}
                   >
                     {listing.kind}
                   </span>
                 </td>
-                <td className="px-4 py-3 text-[#475467]">{listing.quantity}</td>
-                <td className="px-4 py-3 font-semibold text-green-primary">
+                <td className={`${tdClass} text-right tabular-nums text-[#475467]`}>
+                  {listing.quantity}
+                </td>
+                <td className={`${tdClass} text-right whitespace-nowrap font-semibold text-green-primary`}>
                   {listing.priceLabel}
                 </td>
-                <td className="px-4 py-3">
+                <td className={tdClass}>
                   {listing.expiryLabel ? (
                     <SurplusExpiryBadge
                       expiryLabel={listing.expiryLabel}
                       isExpiringSoon={listing.isExpiringSoon}
                       daysUntilExpiry={listing.daysUntilExpiry}
-                      className="w-auto whitespace-nowrap"
+                      className="whitespace-nowrap"
                     />
                   ) : (
                     <span className="text-[#98A2B3]">—</span>
                   )}
                 </td>
                 {mine ? (
-                  <td className="px-4 py-3 text-[#475467]">{listing.statusLabel}</td>
+                  <td className={`${tdClass} whitespace-nowrap text-[#475467]`}>
+                    {listing.statusLabel}
+                  </td>
                 ) : (
-                  <td className="px-4 py-3">
+                  <td className={tdClass}>
                     <p className="truncate font-medium text-deep-blue">{owner.name}</p>
                     {owner.company ? (
                       <p className="truncate text-[11px] text-[#98A2B3]">{owner.company}</p>
                     ) : null}
                   </td>
                 )}
-                <td className="px-4 py-3">
-                  <div className="flex items-center justify-end gap-1">
+                <td className={tdClass}>
+                  <div className="flex items-center justify-end gap-0.5">
                     {mine ? (
                       <>
                         {listing.status === 'ACTIVE' ? (

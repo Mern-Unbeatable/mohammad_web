@@ -5,42 +5,51 @@ const ListingsMessage = ({ title, children }) => (
   </div>
 );
 
+/**
+ * Shared surplus list section. Pass `renderList` for table or card layouts.
+ * `renderTable` kept as alias for older call sites.
+ */
 const ListingsSection = ({
   title,
   loading,
   error,
   onRetry,
   items = [],
+  renderList,
   renderTable,
   emptyTitle,
   emptyText,
   children,
-}) => (
-  <section className="mt-6">
-    <h2 className="mb-4 text-[16px] font-bold text-deep-blue">{title}</h2>
+}) => {
+  const render = renderList || renderTable;
 
-    {loading ? (
-      renderTable({ loading: true, items: [] })
-    ) : error ? (
-      <ListingsMessage title="Couldn't load listings">
-        <button
-          type="button"
-          onClick={onRetry}
-          className="mt-2 text-[14px] font-semibold text-primary hover:underline"
-        >
-          Try again
-        </button>
-      </ListingsMessage>
-    ) : items.length > 0 ? (
-      renderTable({ loading: false, items })
-    ) : (
-      <ListingsMessage title={emptyTitle}>
-        <p className="mt-2 text-[14px] text-[#64748B]">{emptyText}</p>
-      </ListingsMessage>
-    )}
+  return (
+    <section className="mt-6">
+      <h2 className="mb-4 text-[16px] font-bold text-deep-blue">{title}</h2>
 
-    {children}
-  </section>
-);
+      {loading ? (
+        render({ loading: true, items: [] })
+      ) : error ? (
+        <ListingsMessage title="Couldn't load listings">
+          <button
+            type="button"
+            onClick={onRetry}
+            className="mt-2 text-[14px] font-semibold text-primary hover:underline"
+          >
+            Try again
+          </button>
+        </ListingsMessage>
+      ) : items.length > 0 ? (
+        render({ loading: false, items })
+      ) : (
+        <ListingsMessage title={emptyTitle}>
+          <p className="mt-2 text-[14px] text-[#64748B]">{emptyText}</p>
+        </ListingsMessage>
+      )}
+
+      {children}
+    </section>
+  );
+};
 
 export default ListingsSection;

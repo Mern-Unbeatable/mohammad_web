@@ -9,9 +9,16 @@ import {
   enquireListing,
 } from "./surplusThunks";
 
+const emptyMeta = { page: 1, pageSize: 8, total: 0, totalPages: 1 };
+
+const listScopeFromParams = (params = {}) =>
+  params?.mine ? "mine" : "browse";
+
 const initialState = {
   listings: [],
-  listingsMeta: { page: 1, pageSize: 8, total: 0, totalPages: 1 },
+  listingsMeta: { ...emptyMeta },
+  /** `browse` | `mine` — used so soft-refresh keeps rows only within the same page. */
+  listingsScope: null,
   selectedListing: null,
   listingsLoading: false,
   listingsRequestId: null,
@@ -48,20 +55,22 @@ const surplusSlice = createSlice({
   extraReducers: (builder) => {
     builder
       .addCase(fetchListings.pending, (state, action) => {
+        const nextScope = listScopeFromParams(action.meta.arg);
         state.listingsLoading = true;
         state.listingsRequestId = action.meta.requestId;
         state.error = null;
         state.listingsError = null;
-        state.listings = [];
-        state.listingsMeta = {
-          ...state.listingsMeta,
-          total: 0,
-          totalPages: 1,
-        };
+        // Soft-refresh within the same scope; clear when switching browse ↔ mine.
+        if (state.listingsScope !== nextScope) {
+          state.listings = [];
+          state.listingsMeta = { ...emptyMeta };
+          state.listingsScope = nextScope;
+        }
       })
       .addCase(fetchListings.fulfilled, (state, action) => {
         if (action.meta.requestId !== state.listingsRequestId) return;
         state.listingsLoading = false;
+        state.listingsScope = listScopeFromParams(action.meta.arg);
         state.listings = action.payload.data;
         state.listingsMeta = action.payload.meta;
       })

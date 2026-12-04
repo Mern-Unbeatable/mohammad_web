@@ -67,7 +67,7 @@ const SurplusToolbar = ({
             }`}
           >
             <Globe className="h-3.5 w-3.5" />
-            Browse
+            Public listings
           </Link>
           <Link
             to={MY_SURPLUS_PATH}

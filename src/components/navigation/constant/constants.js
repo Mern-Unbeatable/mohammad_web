@@ -24,7 +24,7 @@ export const LOGIN_PATH = '/login';
 export const NAV_ITEMS = [
   { id: 'home', label: 'Home', icon: Home, to: FEED_PATH },
   { id: 'marketplace', label: 'Marketplace', icon: Store, to: '/marketplace' },
-  { id: 'surplus', label: 'Surplus', icon: FlaskConical, to: '/surplus' },
+  { id: 'surplus', label: 'Surplus', icon: FlaskConical, to: '/surplus/public-listings' },
   { id: 'recruitment', label: 'Recruitment', icon: Briefcase, to: '/recruitment' },
   { id: 'general', label: 'General', icon: LayoutGrid, to: '/general' },
   { id: 'blogs', label: 'Blogs', icon: BookOpen, to: '/blogs' },

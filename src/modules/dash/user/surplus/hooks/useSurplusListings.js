@@ -118,7 +118,8 @@ export const useSurplusListings = () => {
     totalPages,
     changePage,
     cards,
-    loading: listingsLoading || pageOutOfRange,
+    // Skeleton only on first load; keep cards visible while refetching.
+    loading: (listingsLoading && cards.length === 0) || pageOutOfRange,
     error: listingsError,
     retry: loadListings,
   };

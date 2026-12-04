@@ -19,6 +19,8 @@ describe('navActive', () => {
     expect(isNavItemActive(navItem('home'), '/feed')).toBe(true);
     expect(isNavItemActive(navItem('home'), '/feed/1')).toBe(false);
     expect(isNavItemActive(navItem('marketplace'), '/marketplace/abc')).toBe(true);
+    expect(isNavItemActive(navItem('surplus'), '/surplus/my-listings')).toBe(true);
+    expect(isNavItemActive(navItem('surplus'), '/surplus/public-listings')).toBe(true);
     expect(isNavItemActive(navItem('messages'), '/chat/groups/1')).toBe(true);
     expect(isNavItemActive(navItem('blogs'), '/general')).toBe(false);
   });
