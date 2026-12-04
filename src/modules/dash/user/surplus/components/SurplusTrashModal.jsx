@@ -1,10 +1,14 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { RotateCcw, Trash2, X } from 'lucide-react';
 import { toast } from 'react-hot-toast';
+import { useDispatch, useSelector } from 'react-redux';
 import Skeleton from '@/components/loader/common/Skeleton';
-import { surplusApi, toSurplusCardModel, updateListing } from '@/features/dash/user/surplus';
-import { useDispatch } from 'react-redux';
-import { LISTINGS_PAGE_SIZE } from '../constant/constants';
+import {
+  fetchTrashListingsCache,
+  purgeListings,
+  toSurplusCardModel,
+  updateListing,
+} from '@/features/dash/user/surplus';
 
 const TrashTableSkeleton = () => (
   <div className="space-y-2" aria-busy="true">
@@ -20,59 +24,33 @@ const TrashTableSkeleton = () => (
 );
 
 /**
- * Soft-deleted surplus listings (status REMOVED). Uses direct API calls so
- * Redux "my listings" state is not overwritten.
- * Gmail-style multi-select with one bulk permanent delete.
+ * Soft-deleted surplus listings. Trash rows live in Redux — first open loads
+ * once; restore / permanent delete update the cache locally.
  */
-const SurplusTrashModal = ({ open, onClose, onRestored }) => {
+const SurplusTrashModal = ({ open, onClose }) => {
   const dispatch = useDispatch();
-  const [loading, setLoading] = useState(false);
-  const [items, setItems] = useState([]);
+  const { trashListings, trashLoading, trashLoaded, purging } = useSelector(
+    (state) => state.userSurplus,
+  );
+  const items = useMemo(
+    () => (trashListings || []).map(toSurplusCardModel).filter(Boolean),
+    [trashListings],
+  );
+
   const [selectedIds, setSelectedIds] = useState(() => new Set());
   const [restoringIds, setRestoringIds] = useState(() => new Set());
-  const [purging, setPurging] = useState(false);
   const [confirmPurgeOpen, setConfirmPurgeOpen] = useState(false);
 
   const confirmPurgeOpenRef = useRef(false);
-  const itemsRef = useRef(items);
   const onCloseRef = useRef(onClose);
-  const onRestoredRef = useRef(onRestored);
-  const needsParentRefreshRef = useRef(false);
+  const trashLoadedRef = useRef(trashLoaded);
   const selectAllRef = useRef(null);
 
   confirmPurgeOpenRef.current = confirmPurgeOpen;
-  itemsRef.current = items;
   onCloseRef.current = onClose;
-  onRestoredRef.current = onRestored;
-
-  const loadTrash = useCallback(async () => {
-    const keepTable = itemsRef.current.length > 0;
-    if (!keepTable) setLoading(true);
-    try {
-      const { data } = await surplusApi.getListingsList({
-        page: 1,
-        pageSize: LISTINGS_PAGE_SIZE * 3,
-        mine: true,
-        status: 'REMOVED',
-      });
-      setItems((data || []).map(toSurplusCardModel).filter(Boolean));
-      setSelectedIds(new Set());
-    } catch (err) {
-      toast.error(surplusApi.getApiErrorMessage(err, 'Failed to load trash'));
-      if (!keepTable) {
-        setItems([]);
-        setSelectedIds(new Set());
-      }
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+  trashLoadedRef.current = trashLoaded;
 
   const handleClose = useCallback(() => {
-    if (needsParentRefreshRef.current) {
-      needsParentRefreshRef.current = false;
-      onRestoredRef.current?.();
-    }
     onCloseRef.current?.();
   }, []);
 
@@ -80,7 +58,9 @@ const SurplusTrashModal = ({ open, onClose, onRestored }) => {
     if (!open) return undefined;
     setConfirmPurgeOpen(false);
     setSelectedIds(new Set());
-    loadTrash();
+    if (!trashLoadedRef.current) {
+      dispatch(fetchTrashListingsCache());
+    }
 
     const onKey = (e) => {
       if (e.key !== 'Escape') return;
@@ -92,7 +72,7 @@ const SurplusTrashModal = ({ open, onClose, onRestored }) => {
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [open, loadTrash, handleClose]);
+  }, [open, dispatch, handleClose]);
 
   const allSelected = items.length > 0 && selectedIds.size === items.length;
   const someSelected = selectedIds.size > 0 && selectedIds.size < items.length;
@@ -105,9 +85,11 @@ const SurplusTrashModal = ({ open, onClose, onRestored }) => {
   useEffect(() => {
     if (!selectAllRef.current) return;
     selectAllRef.current.indeterminate = someSelected;
-  }, [someSelected, items.length, loading]);
+  }, [someSelected, items.length, trashLoading]);
 
   if (!open) return null;
+
+  const loading = trashLoading && !trashLoaded;
 
   const toggleOne = (id) => {
     setSelectedIds((prev) => {
@@ -139,13 +121,11 @@ const SurplusTrashModal = ({ open, onClose, onRestored }) => {
     });
     if (updateListing.fulfilled.match(result)) {
       toast.success('Listing restored');
-      setItems((prev) => prev.filter((row) => row.id !== listing.id));
       setSelectedIds((prev) => {
         const next = new Set(prev);
         next.delete(listing.id);
         return next;
       });
-      needsParentRefreshRef.current = true;
       return;
     }
     const message =
@@ -158,33 +138,33 @@ const SurplusTrashModal = ({ open, onClose, onRestored }) => {
   const confirmBulkPurge = async () => {
     if (!selectedCount || purging) return;
     const ids = [...selectedIds];
-    setPurging(true);
-    const results = await Promise.allSettled(ids.map((id) => surplusApi.purgeListing(id)));
-    const succeeded = [];
-    let failCount = 0;
-    results.forEach((result, index) => {
-      if (result.status === 'fulfilled') succeeded.push(ids[index]);
-      else failCount += 1;
-    });
-    if (succeeded.length) {
-      const removed = new Set(succeeded);
-      setItems((prev) => prev.filter((row) => !removed.has(row.id)));
+    const result = await dispatch(purgeListings(ids));
+    if (purgeListings.fulfilled.match(result)) {
+      const succeeded = result.payload?.succeeded?.length || 0;
+      const failed = result.payload?.failed?.length || 0;
       setSelectedIds(new Set());
-      needsParentRefreshRef.current = true;
-      toast.success(
-        succeeded.length === 1
-          ? 'Listing permanently deleted'
-          : `${succeeded.length} listings permanently deleted`,
-      );
+      if (succeeded) {
+        toast.success(
+          succeeded === 1
+            ? 'Listing permanently deleted'
+            : `${succeeded} listings permanently deleted`,
+        );
+      }
+      if (failed) {
+        toast.error(
+          failed === 1
+            ? 'Failed to delete 1 listing'
+            : `Failed to delete ${failed} listings`,
+        );
+      }
+      setConfirmPurgeOpen(false);
+      return;
     }
-    if (failCount) {
-      toast.error(
-        failCount === 1
-          ? 'Failed to delete 1 listing'
-          : `Failed to delete ${failCount} listings`,
-      );
-    }
-    setPurging(false);
+    toast.error(
+      typeof result.payload === 'string'
+        ? result.payload
+        : 'Failed to delete permanently',
+    );
     setConfirmPurgeOpen(false);
   };
 

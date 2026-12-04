@@ -12,10 +12,13 @@ export {
   clearSurplusError,
   clearSelectedListing,
   invalidateMineListings,
+  invalidateTrashListings,
 } from "./surplusSlice";
 export {
   fetchListings,
   fetchMineListingsCache,
+  fetchTrashListingsCache,
+  purgeListings,
   fetchListingDetails,
   createListing,
   updateListing,

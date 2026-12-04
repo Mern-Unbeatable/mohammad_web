@@ -2,6 +2,8 @@ import { createSlice } from "@reduxjs/toolkit";
 import {
   fetchListings,
   fetchMineListingsCache,
+  fetchTrashListingsCache,
+  purgeListings,
   fetchListingDetails,
   createListing,
   updateListing,
@@ -27,6 +29,14 @@ const initialState = {
   mineLoaded: false,
   mineRequestId: null,
   mineError: null,
+
+  /** Trash (REMOVED) — loaded once on first modal open. */
+  trashListings: [],
+  trashLoading: false,
+  trashLoaded: false,
+  trashRequestId: null,
+  trashError: null,
+  purging: false,
 
   selectedListing: null,
   selectedListingLoading: false,
@@ -85,6 +95,11 @@ const surplusSlice = createSlice({
       state.mineMeta = { ...emptyMeta };
       state.mineError = null;
     },
+    invalidateTrashListings: (state) => {
+      state.trashLoaded = false;
+      state.trashListings = [];
+      state.trashError = null;
+    },
   },
   extraReducers: (builder) => {
     builder
@@ -142,6 +157,39 @@ const surplusSlice = createSlice({
         state.error = action.payload;
       })
 
+      .addCase(fetchTrashListingsCache.pending, (state, action) => {
+        state.trashLoading = true;
+        state.trashRequestId = action.meta.requestId;
+        state.trashError = null;
+      })
+      .addCase(fetchTrashListingsCache.fulfilled, (state, action) => {
+        if (action.meta.requestId !== state.trashRequestId) return;
+        state.trashLoading = false;
+        state.trashLoaded = true;
+        state.trashListings = action.payload.data || [];
+      })
+      .addCase(fetchTrashListingsCache.rejected, (state, action) => {
+        if (action.meta.requestId !== state.trashRequestId) return;
+        state.trashLoading = false;
+        state.trashError = action.payload || "Failed to load trash";
+        state.error = action.payload;
+      })
+
+      .addCase(purgeListings.pending, (state) => {
+        state.purging = true;
+      })
+      .addCase(purgeListings.fulfilled, (state, action) => {
+        state.purging = false;
+        const removed = new Set(action.payload?.succeeded || []);
+        state.trashListings = state.trashListings.filter(
+          (row) => !removed.has(row.id),
+        );
+      })
+      .addCase(purgeListings.rejected, (state, action) => {
+        state.purging = false;
+        state.error = action.payload;
+      })
+
       .addCase(fetchListingDetails.pending, (state) => {
         state.selectedListingLoading = true;
         state.error = null;
@@ -195,7 +243,10 @@ const surplusSlice = createSlice({
         if (listing.status === "REMOVED") {
           state.mineListings = removeFrom(state.mineListings, listing.id);
           state.browseListings = removeFrom(state.browseListings, listing.id);
+          state.trashListings = upsertIn(state.trashListings, listing);
+          if (state.trashListings.length) state.trashLoaded = true;
         } else {
+          state.trashListings = removeFrom(state.trashListings, listing.id);
           state.mineListings = upsertIn(state.mineListings, listing);
           state.browseListings = upsertIn(state.browseListings, listing);
           if (state.mineListings.some((row) => row.id === listing.id)) {
@@ -226,8 +277,16 @@ const surplusSlice = createSlice({
       .addCase(removeListing.fulfilled, (state, action) => {
         state.deleting = false;
         const { listingId } = action.payload;
+        const fromMine = state.mineListings.find((row) => row.id === listingId);
         state.mineListings = removeFrom(state.mineListings, listingId);
         state.browseListings = removeFrom(state.browseListings, listingId);
+        if (fromMine) {
+          state.trashListings = upsertIn(state.trashListings, {
+            ...fromMine,
+            status: "REMOVED",
+          });
+          state.trashLoaded = true;
+        }
         state.mineMeta = {
           ...state.mineMeta,
           total: state.mineListings.length,
@@ -285,5 +344,6 @@ export const {
   clearSurplusError,
   clearSelectedListing,
   invalidateMineListings,
+  invalidateTrashListings,
 } = surplusSlice.actions;
 export default surplusSlice.reducer;
