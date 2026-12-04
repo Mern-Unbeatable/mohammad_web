@@ -1,11 +1,12 @@
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 import { useNavigate } from 'react-router';
-import { Download, Trash2, Upload } from 'lucide-react';
+import { Trash2, Upload } from 'lucide-react';
 import { toast } from 'react-hot-toast';
 import Pagination from '@/components/common/Pagination/Pagination';
 import { SearchInput, Select } from '@/components/form-controls';
 import DashboardPage from '@/components/layout/DashboardPage';
 import { surplusApi } from '@/features/dash/user/surplus';
+import SurplusImportModal from '../components/SurplusImportModal';
 import SurplusImportReport from '../components/SurplusImportReport';
 import SurplusListingsTable from '../components/SurplusListingsTable';
 import SurplusTrashModal from '../components/SurplusTrashModal';
@@ -22,24 +23,12 @@ import {
 const MySurplusView = () => {
   const mine = useMySurplus();
   const navigate = useNavigate();
-  const fileRef = useRef(null);
+  const [importOpen, setImportOpen] = useState(false);
   const [importing, setImporting] = useState(false);
   const [importReport, setImportReport] = useState(null);
   const [trashOpen, setTrashOpen] = useState(false);
 
-  const downloadTemplate = async () => {
-    try {
-      await surplusApi.downloadImportTemplate();
-    } catch (err) {
-      toast.error(surplusApi.getApiErrorMessage(err, 'Failed to download template'));
-    }
-  };
-
-  const onPickFile = () => fileRef.current?.click();
-
-  const onFileChange = async (e) => {
-    const file = e.target.files?.[0];
-    e.target.value = '';
+  const onImportFile = async (file) => {
     if (!file || importing) return;
 
     setImporting(true);
@@ -61,11 +50,12 @@ const MySurplusView = () => {
       } else {
         toast.error('No listings imported — see the report below');
       }
-      // Import creates many rows outside createListing — refresh the mine cache once.
       mine.retry?.();
+      setImportOpen(false);
     } catch (err) {
       if (err?.code === SUBSCRIPTION_REQUIRED_CODE || err?.status === 403) {
         toast.error('An active subscription is required to import surplus listings.');
+        setImportOpen(false);
         navigate(SUBSCRIPTION_PATH);
         return;
       }
@@ -109,28 +99,12 @@ const MySurplusView = () => {
           </button>
           <button
             type="button"
-            onClick={downloadTemplate}
-            className="inline-flex items-center gap-1.5 rounded-md border border-[#E4E7EC] px-3 py-2 text-[12px] font-semibold text-deep-blue hover:bg-[#F9FAFB]"
-          >
-            <Download className="h-3.5 w-3.5" aria-hidden />
-            Template
-          </button>
-          <button
-            type="button"
-            onClick={onPickFile}
-            disabled={importing}
-            className="inline-flex items-center gap-1.5 rounded-md border border-primary/30 bg-secondary px-3 py-2 text-[12px] font-semibold text-primary hover:bg-secondary/80 disabled:opacity-60"
+            onClick={() => setImportOpen(true)}
+            className="inline-flex items-center gap-1.5 rounded-md border border-primary/30 bg-secondary px-3 py-2 text-[12px] font-semibold text-primary hover:bg-secondary/80"
           >
             <Upload className="h-3.5 w-3.5" aria-hidden />
-            {importing ? 'Importing…' : 'Import Excel/CSV'}
+            Import Excel/CSV
           </button>
-          <input
-            ref={fileRef}
-            type="file"
-            accept=".csv,.xlsx,.xls,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel"
-            className="hidden"
-            onChange={onFileChange}
-          />
         </div>
       </div>
 
@@ -194,6 +168,15 @@ const MySurplusView = () => {
           </div>
         </div>
       ) : null}
+
+      <SurplusImportModal
+        open={importOpen}
+        onClose={() => {
+          if (!importing) setImportOpen(false);
+        }}
+        importing={importing}
+        onImportFile={onImportFile}
+      />
 
       <SurplusTrashModal
         open={trashOpen}
