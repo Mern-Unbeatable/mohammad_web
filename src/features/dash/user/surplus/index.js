@@ -11,9 +11,11 @@ export { default as userSurplusReducer } from "./surplusSlice";
 export {
   clearSurplusError,
   clearSelectedListing,
+  invalidateMineListings,
 } from "./surplusSlice";
 export {
   fetchListings,
+  fetchMineListingsCache,
   fetchListingDetails,
   createListing,
   updateListing,

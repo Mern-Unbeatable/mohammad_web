@@ -61,6 +61,7 @@ const MySurplusView = () => {
       } else {
         toast.error('No listings imported — see the report below');
       }
+      // Import creates many rows outside createListing — refresh the mine cache once.
       mine.retry?.();
     } catch (err) {
       if (err?.code === SUBSCRIPTION_REQUIRED_CODE || err?.status === 403) {
@@ -197,7 +198,6 @@ const MySurplusView = () => {
       <SurplusTrashModal
         open={trashOpen}
         onClose={() => setTrashOpen(false)}
-        onRestored={mine.retry}
       />
     </DashboardPage>
   );

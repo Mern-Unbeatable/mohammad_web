@@ -17,7 +17,8 @@ import { useListingsState } from './useListingsState';
 /** Browse page: kind, pricing, expiringSoon, search and page live in the URL. */
 export const useSurplusListings = () => {
   const dispatch = useDispatch();
-  const { cards, listingsMeta, listingsLoading, listingsError } = useListingsState();
+  const { cards, listingsMeta, listingsLoading, listingsError } =
+    useListingsState('browse');
 
   const [searchParams, setSearchParams] = useSearchParams();
   const {
@@ -118,8 +119,7 @@ export const useSurplusListings = () => {
     totalPages,
     changePage,
     cards,
-    // Skeleton only on first load; keep cards visible while refetching.
-    loading: (listingsLoading && cards.length === 0) || pageOutOfRange,
+    loading: listingsLoading || pageOutOfRange,
     error: listingsError,
     retry: loadListings,
   };

@@ -1,16 +1,17 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useDispatch } from 'react-redux';
 import { useNavigate } from 'react-router';
 import { toast } from 'react-hot-toast';
 import {
-  fetchListings,
+  fetchMineListingsCache,
   removeListing,
   updateListing,
   clearSurplusError,
+  invalidateMineListings,
 } from '@/features/dash/user/surplus';
 import { usePageParam } from '@/shared/hooks/usePageParam';
-import { buildMineQuery } from '../utils/surplusQueries';
-import { editSurplusPath } from '../constant/constants';
+import { editSurplusPath, LISTINGS_PAGE_SIZE } from '../constant/constants';
+import { filterMineListings } from '../utils/filterMineListings';
 import { useListingsState } from './useListingsState';
 import { useLocalSurplusFilters } from './useLocalSurplusFilters';
 
@@ -19,7 +20,7 @@ export const useMySurplus = () => {
   const dispatch = useDispatch();
   const filters = useLocalSurplusFilters();
   const { debouncedQuery, kind, pricingType, status } = filters;
-  const { cards, listingsMeta, listingsLoading, deleting } = useListingsState();
+  const { cards, listingsLoading, deleting, mineLoaded } = useListingsState('mine');
   const [page, setPage] = usePageParam();
   const [pendingDelete, setPendingDelete] = useState(null);
   const [updatingId, setUpdatingId] = useState(null);
@@ -33,34 +34,44 @@ export const useMySurplus = () => {
     if (page !== 1) setPage(1, { replace: true });
   }, [filterKey, page, setPage]);
 
-  const loadListings = useCallback(() => {
-    dispatch(clearSurplusError());
-    dispatch(
-      fetchListings(
-        buildMineQuery({
-          page,
-          query: debouncedQuery,
-          kind,
-          pricingType,
-          status: status || undefined,
-        }),
-      ),
-    );
-  }, [dispatch, page, debouncedQuery, kind, pricingType, status]);
+  const loadListings = useCallback(
+    ({ force = false } = {}) => {
+      if (!force && mineLoaded) return;
+      dispatch(clearSurplusError());
+      if (force) dispatch(invalidateMineListings());
+      dispatch(fetchMineListingsCache());
+    },
+    [dispatch, mineLoaded],
+  );
 
   useEffect(() => {
     loadListings();
   }, [loadListings]);
 
-  const totalPages = Math.max(1, listingsMeta?.totalPages || 1);
-  const pageOutOfRange =
-    !listingsLoading &&
-    Number(listingsMeta?.page) === page &&
-    page > totalPages;
+  const filteredCards = useMemo(
+    () =>
+      filterMineListings(cards, {
+        query: debouncedQuery,
+        kind,
+        pricingType,
+        status,
+      }),
+    [cards, debouncedQuery, kind, pricingType, status],
+  );
+
+  const totalPages = Math.max(
+    1,
+    Math.ceil(filteredCards.length / LISTINGS_PAGE_SIZE),
+  );
+  const safePage = Math.min(Math.max(page, 1), totalPages);
+  const pageCards = useMemo(() => {
+    const start = (safePage - 1) * LISTINGS_PAGE_SIZE;
+    return filteredCards.slice(start, start + LISTINGS_PAGE_SIZE);
+  }, [filteredCards, safePage]);
 
   useEffect(() => {
-    if (pageOutOfRange) setPage(totalPages, { replace: true });
-  }, [pageOutOfRange, totalPages, setPage]);
+    if (page !== safePage) setPage(safePage, { replace: true });
+  }, [page, safePage, setPage]);
 
   const editListing = (id) => {
     if (!id) return;
@@ -86,7 +97,6 @@ export const useMySurplus = () => {
     if (removeListing.fulfilled.match(result)) {
       toast.success('Moved to trash');
       setPendingDelete(null);
-      loadListings();
       return;
     }
     toast.error(result.payload || 'Failed to remove listing');
@@ -101,7 +111,6 @@ export const useMySurplus = () => {
     setUpdatingId(null);
     if (updateListing.fulfilled.match(result)) {
       toast.success('Marked as fulfilled');
-      loadListings();
       return;
     }
     const message =
@@ -116,15 +125,17 @@ export const useMySurplus = () => {
     setPage(next);
   };
 
+  const refreshMine = useCallback(() => {
+    loadListings({ force: true });
+  }, [loadListings]);
+
   return {
     ...filters,
-    cards,
-    // Skeleton only on first load; keep table rows visible while refetching.
-    loading: (listingsLoading && cards.length === 0) || pageOutOfRange,
-    refreshing: listingsLoading && cards.length > 0,
+    cards: pageCards,
+    loading: listingsLoading && !mineLoaded,
     deleting,
     updatingId,
-    page,
+    page: safePage,
     totalPages,
     changePage,
     editListing,
@@ -133,6 +144,7 @@ export const useMySurplus = () => {
     requestDelete,
     cancelDelete,
     confirmDelete,
-    retry: loadListings,
+    /** Soft reopen — cache already updated by remove/update/create. */
+    retry: refreshMine,
   };
 };

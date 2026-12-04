@@ -18,6 +18,44 @@ export const fetchListings = createAsyncThunk(
   },
 );
 
+const MINE_CACHE_PAGE_SIZE = 100;
+
+/** Load all owned listings into the Redux mine cache (paginated until complete). */
+export const fetchMineListingsCache = createAsyncThunk(
+  "userSurplus/fetchMineListingsCache",
+  async (_, { rejectWithValue }) => {
+    try {
+      let page = 1;
+      let data = [];
+      for (;;) {
+        const result = await surplusApi.getListingsList({
+          mine: true,
+          page,
+          pageSize: MINE_CACHE_PAGE_SIZE,
+        });
+        data = data.concat(result.data || []);
+        const totalPages = Math.max(1, result.meta?.totalPages || 1);
+        if (page >= totalPages) break;
+        page += 1;
+        if (page > 50) break;
+      }
+      return {
+        data,
+        meta: {
+          page: 1,
+          pageSize: MINE_CACHE_PAGE_SIZE,
+          total: data.length,
+          totalPages: 1,
+        },
+      };
+    } catch (err) {
+      return rejectWithValue(
+        surplusApi.getApiErrorMessage(err, "Failed to load surplus listings"),
+      );
+    }
+  },
+);
+
 export const fetchListingDetails = createAsyncThunk(
   "userSurplus/fetchListingDetails",
   async (listingId, { rejectWithValue }) => {

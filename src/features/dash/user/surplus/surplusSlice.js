@@ -1,6 +1,7 @@
 import { createSlice } from "@reduxjs/toolkit";
 import {
   fetchListings,
+  fetchMineListingsCache,
   fetchListingDetails,
   createListing,
   updateListing,
@@ -11,34 +12,58 @@ import {
 
 const emptyMeta = { page: 1, pageSize: 8, total: 0, totalPages: 1 };
 
-const listScopeFromParams = (params = {}) =>
-  params?.mine ? "mine" : "browse";
-
 const initialState = {
-  listings: [],
-  listingsMeta: { ...emptyMeta },
-  /** `browse` | `mine` — used so soft-refresh keeps rows only within the same page. */
-  listingsScope: null,
+  /** Public browse — always refetched; not shared with My listings. */
+  browseListings: [],
+  browseMeta: { ...emptyMeta },
+  browseLoading: false,
+  browseRequestId: null,
+  browseError: null,
+
+  /** My listings — loaded once, kept in Redux until add/delete/import refresh. */
+  mineListings: [],
+  mineMeta: { ...emptyMeta },
+  mineLoading: false,
+  mineLoaded: false,
+  mineRequestId: null,
+  mineError: null,
+
   selectedListing: null,
-  listingsLoading: false,
-  listingsRequestId: null,
-  listingsError: null,
   selectedListingLoading: false,
   saving: false,
   deleting: false,
   savingId: null,
   enquiring: false,
   error: null,
+
+  /** @deprecated alias kept for any leftover selectors during transition */
+  listings: [],
+  listingsMeta: { ...emptyMeta },
+  listingsLoading: false,
+  listingsError: null,
 };
 
-const upsertListing = (state, listing) => {
-  if (!listing?.id) return;
-  const index = state.listings.findIndex((row) => row.id === listing.id);
-  if (index >= 0) state.listings[index] = listing;
-  else state.listings = [listing, ...state.listings];
-  if (state.selectedListing?.id === listing.id) {
-    state.selectedListing = listing;
+const upsertIn = (list, listing) => {
+  if (!listing?.id) return list || [];
+  const rows = list || [];
+  const index = rows.findIndex((row) => row.id === listing.id);
+  if (index >= 0) {
+    const next = rows.slice();
+    next[index] = listing;
+    return next;
   }
+  return [listing, ...rows];
+};
+
+const removeFrom = (list, listingId) =>
+  (list || []).filter((item) => item.id !== listingId);
+
+const syncLegacyAliases = (state) => {
+  // Keep legacy fields pointing at browse so old selectors don't crash.
+  state.listings = state.browseListings;
+  state.listingsMeta = state.browseMeta;
+  state.listingsLoading = state.browseLoading;
+  state.listingsError = state.browseError;
 };
 
 const surplusSlice = createSlice({
@@ -47,39 +72,76 @@ const surplusSlice = createSlice({
   reducers: {
     clearSurplusError: (state) => {
       state.error = null;
+      state.browseError = null;
+      state.mineError = null;
     },
     clearSelectedListing: (state) => {
       state.selectedListing = null;
+    },
+    /** Force My listings to reload from the API (import, manual retry). */
+    invalidateMineListings: (state) => {
+      state.mineLoaded = false;
+      state.mineListings = [];
+      state.mineMeta = { ...emptyMeta };
+      state.mineError = null;
     },
   },
   extraReducers: (builder) => {
     builder
       .addCase(fetchListings.pending, (state, action) => {
-        const nextScope = listScopeFromParams(action.meta.arg);
-        state.listingsLoading = true;
-        state.listingsRequestId = action.meta.requestId;
+        // Browse only — never touch the mine cache.
+        if (action.meta.arg?.mine) return;
+        state.browseLoading = true;
+        state.browseRequestId = action.meta.requestId;
+        state.browseError = null;
         state.error = null;
-        state.listingsError = null;
-        // Soft-refresh within the same scope; clear when switching browse ↔ mine.
-        if (state.listingsScope !== nextScope) {
-          state.listings = [];
-          state.listingsMeta = { ...emptyMeta };
-          state.listingsScope = nextScope;
-        }
+        state.browseListings = [];
+        state.browseMeta = { ...emptyMeta };
+        syncLegacyAliases(state);
       })
       .addCase(fetchListings.fulfilled, (state, action) => {
-        if (action.meta.requestId !== state.listingsRequestId) return;
-        state.listingsLoading = false;
-        state.listingsScope = listScopeFromParams(action.meta.arg);
-        state.listings = action.payload.data;
-        state.listingsMeta = action.payload.meta;
+        if (action.meta.arg?.mine) return;
+        if (action.meta.requestId !== state.browseRequestId) return;
+        state.browseLoading = false;
+        state.browseListings = action.payload.data || [];
+        state.browseMeta = action.payload.meta || { ...emptyMeta };
+        syncLegacyAliases(state);
       })
       .addCase(fetchListings.rejected, (state, action) => {
-        if (action.meta.requestId !== state.listingsRequestId) return;
-        state.listingsLoading = false;
+        if (action.meta.arg?.mine) return;
+        if (action.meta.requestId !== state.browseRequestId) return;
+        state.browseLoading = false;
+        state.browseError =
+          action.payload || "Failed to load surplus listings";
         state.error = action.payload;
-        state.listingsError = action.payload || "Failed to load surplus listings";
+        syncLegacyAliases(state);
       })
+
+      .addCase(fetchMineListingsCache.pending, (state, action) => {
+        state.mineLoading = true;
+        state.mineRequestId = action.meta.requestId;
+        state.mineError = null;
+        state.error = null;
+      })
+      .addCase(fetchMineListingsCache.fulfilled, (state, action) => {
+        if (action.meta.requestId !== state.mineRequestId) return;
+        state.mineLoading = false;
+        state.mineLoaded = true;
+        state.mineListings = action.payload.data || [];
+        state.mineMeta = {
+          ...emptyMeta,
+          total: state.mineListings.length,
+          totalPages: 1,
+        };
+      })
+      .addCase(fetchMineListingsCache.rejected, (state, action) => {
+        if (action.meta.requestId !== state.mineRequestId) return;
+        state.mineLoading = false;
+        state.mineError =
+          action.payload || "Failed to load surplus listings";
+        state.error = action.payload;
+      })
+
       .addCase(fetchListingDetails.pending, (state) => {
         state.selectedListingLoading = true;
         state.error = null;
@@ -92,18 +154,25 @@ const surplusSlice = createSlice({
         state.selectedListingLoading = false;
         state.error = action.payload;
       })
+
       .addCase(createListing.pending, (state) => {
         state.saving = true;
         state.error = null;
       })
       .addCase(createListing.fulfilled, (state, action) => {
         state.saving = false;
-        upsertListing(state, action.payload);
-        if (action.payload?.id) {
-          state.listingsMeta = {
-            ...state.listingsMeta,
-            total: (state.listingsMeta.total || 0) + 1,
+        const listing = action.payload;
+        if (!listing?.id) return;
+        if (state.mineLoaded || state.mineListings.length > 0) {
+          state.mineListings = upsertIn(state.mineListings, listing);
+          state.mineLoaded = true;
+          state.mineMeta = {
+            ...state.mineMeta,
+            total: state.mineListings.length,
           };
+        }
+        if (state.selectedListing?.id === listing.id) {
+          state.selectedListing = listing;
         }
       })
       .addCase(createListing.rejected, (state, action) => {
@@ -113,13 +182,34 @@ const surplusSlice = createSlice({
             ? action.payload
             : action.payload?.message || null;
       })
+
       .addCase(updateListing.pending, (state) => {
         state.saving = true;
         state.error = null;
       })
       .addCase(updateListing.fulfilled, (state, action) => {
         state.saving = false;
-        upsertListing(state, action.payload);
+        const listing = action.payload;
+        if (!listing?.id) return;
+
+        if (listing.status === "REMOVED") {
+          state.mineListings = removeFrom(state.mineListings, listing.id);
+          state.browseListings = removeFrom(state.browseListings, listing.id);
+        } else {
+          state.mineListings = upsertIn(state.mineListings, listing);
+          state.browseListings = upsertIn(state.browseListings, listing);
+          if (state.mineListings.some((row) => row.id === listing.id)) {
+            state.mineLoaded = true;
+          }
+        }
+        state.mineMeta = {
+          ...state.mineMeta,
+          total: state.mineListings.length,
+        };
+        if (state.selectedListing?.id === listing.id) {
+          state.selectedListing = listing;
+        }
+        syncLegacyAliases(state);
       })
       .addCase(updateListing.rejected, (state, action) => {
         state.saving = false;
@@ -128,6 +218,7 @@ const surplusSlice = createSlice({
             ? action.payload
             : action.payload?.message || null;
       })
+
       .addCase(removeListing.pending, (state) => {
         state.deleting = true;
         state.error = null;
@@ -135,15 +226,22 @@ const surplusSlice = createSlice({
       .addCase(removeListing.fulfilled, (state, action) => {
         state.deleting = false;
         const { listingId } = action.payload;
-        state.listings = state.listings.filter((item) => item.id !== listingId);
+        state.mineListings = removeFrom(state.mineListings, listingId);
+        state.browseListings = removeFrom(state.browseListings, listingId);
+        state.mineMeta = {
+          ...state.mineMeta,
+          total: state.mineListings.length,
+        };
         if (state.selectedListing?.id === listingId) {
           state.selectedListing = null;
         }
+        syncLegacyAliases(state);
       })
       .addCase(removeListing.rejected, (state, action) => {
         state.deleting = false;
         state.error = action.payload;
       })
+
       .addCase(toggleSaveListing.pending, (state, action) => {
         state.savingId = action.meta.arg;
         state.error = null;
@@ -151,9 +249,10 @@ const surplusSlice = createSlice({
       .addCase(toggleSaveListing.fulfilled, (state, action) => {
         state.savingId = null;
         const { listingId, isSaved } = action.payload;
-        state.listings = state.listings.map((item) =>
-          item.id === listingId ? { ...item, isSaved, saved: isSaved } : item,
-        );
+        const patch = (item) =>
+          item.id === listingId ? { ...item, isSaved, saved: isSaved } : item;
+        state.browseListings = state.browseListings.map(patch);
+        state.mineListings = state.mineListings.map(patch);
         if (state.selectedListing?.id === listingId) {
           state.selectedListing = {
             ...state.selectedListing,
@@ -161,11 +260,13 @@ const surplusSlice = createSlice({
             saved: isSaved,
           };
         }
+        syncLegacyAliases(state);
       })
       .addCase(toggleSaveListing.rejected, (state, action) => {
         state.savingId = null;
         state.error = action.payload;
       })
+
       .addCase(enquireListing.pending, (state) => {
         state.enquiring = true;
         state.error = null;
@@ -180,5 +281,9 @@ const surplusSlice = createSlice({
   },
 });
 
-export const { clearSurplusError, clearSelectedListing } = surplusSlice.actions;
+export const {
+  clearSurplusError,
+  clearSelectedListing,
+  invalidateMineListings,
+} = surplusSlice.actions;
 export default surplusSlice.reducer;
