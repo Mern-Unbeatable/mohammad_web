@@ -21,6 +21,7 @@ export { default as DeleteJobModal } from './recruitment/DeleteJobModal';
 export { default as WithdrawApplicationModal } from './recruitment/WithdrawApplicationModal';
 
 // subscription
+export { default as BillingHistoryModal } from './subscription/BillingHistoryModal';
 export { default as CancelSubscriptionModal } from './subscription/CancelSubscriptionModal';
 
 // messages

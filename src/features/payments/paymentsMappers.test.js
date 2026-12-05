@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { INVOICE_LINK, formatMoney, pickInvoiceUrl, toPaymentModel } from './paymentsMappers';
+import {
+  INVOICE_LINK,
+  formatMoney,
+  friendlyPaymentTitle,
+  pickInvoiceUrl,
+  toPaymentModel,
+} from './paymentsMappers';
 
 describe('formatMoney', () => {
   it('formats euros, including €0 coupon payments', () => {
@@ -38,7 +44,7 @@ describe('toPaymentModel', () => {
   it('builds the row for a paid membership invoice', () => {
     const model = toPaymentModel(base);
     expect(model).toMatchObject({
-      title: '1 × Membership (at €9.99 / month)',
+      title: 'Membership',
       kindLabel: 'Membership',
       statusLabel: 'Paid',
       statusTone: 'success',
@@ -49,13 +55,21 @@ describe('toPaymentModel', () => {
     expect(model.period).toContain('Dec 1, 2026');
   });
 
+  it('strips quantity and price from Stripe line descriptions', () => {
+    expect(friendlyPaymentTitle('1 × Lab Unity Membership (at $19.99 / month)')).toBe(
+      'Lab Unity Membership',
+    );
+    expect(friendlyPaymentTitle('1 × Membership (at €9.99 / month)')).toBe('Membership');
+  });
+
   it('names the advertisement for ad fees', () => {
     const model = toPaymentModel({
       ...base,
       kind: 'ADVERTISEMENT',
       advertisement: { id: 'ad1', title: 'Summer promo' },
     });
-    expect(model.title).toBe('Advertisement: Summer promo');
+    expect(model.title).toBe('Summer promo');
+    expect(model.kindLabel).toBe('Advertisement');
     expect(model.advertisementId).toBe('ad1');
   });
 

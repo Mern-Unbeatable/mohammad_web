@@ -13,4 +13,5 @@ export {
   formatMoney,
   pickInvoiceUrl,
   toPaymentModel,
+  friendlyPaymentTitle,
 } from "./paymentsMappers";

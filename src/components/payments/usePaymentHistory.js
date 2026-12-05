@@ -45,7 +45,16 @@ export function usePaymentHistory({
     };
   }, [fetcher, paramsKey, page, pageSize, requestKey]);
 
-  const items = useMemo(() => result.items.map(toPaymentModel), [result.items]);
+  const items = useMemo(() => {
+    const seen = new Set();
+    return result.items
+      .map(toPaymentModel)
+      .filter((payment) => {
+        if (!payment?.id || seen.has(payment.id)) return false;
+        seen.add(payment.id);
+        return true;
+      });
+  }, [result.items]);
 
   return {
     items,
