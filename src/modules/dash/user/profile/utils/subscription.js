@@ -22,19 +22,48 @@ export const canCancelSubscription = (details) => {
 export const subscriptionStatusClass = (statusKey) =>
   SUBSCRIPTION_STATUS_CLASS[statusKey] || SUBSCRIPTION_STATUS_FALLBACK_CLASS;
 
-/** `[label, value, isStatus]` rows for the details list. */
-export const subscriptionRows = (details) => [
-  ["Plan Name", details.planName],
-  ["Status", details.status, true],
-  ["Start Date", details.startDate],
-  [
-    details.cancelAtPeriodEnd ? "Access Until" : "Renewal Date",
-    details.cancelAtPeriodEnd
-      ? details.accessEndsAt || details.renewalDate
-      : details.renewalDate,
-  ],
-  ["Amount", details.amount],
-  ["Billing Cycle", details.billingCycle],
-  ["Next Payment", details.cancelAtPeriodEnd ? "—" : details.nextPayment],
-  ["Payment Method", details.paymentMethod],
-];
+const row = (icon, label, value, isStatus = false) => ({
+  icon,
+  label,
+  value,
+  isStatus,
+});
+
+/** Detail rows for the subscription card (`icon` key → Lucide in the card). */
+export const subscriptionRows = (details) => {
+  const key = subscriptionStatusKey(details);
+  const isTrial = key === "TRIAL";
+  const cancelling = Boolean(details.cancelAtPeriodEnd);
+
+  // Trial / FREE has no Stripe billing yet — renewal, cycle, next charge, and
+  // payment method stay empty in the API. Show trial end + clear placeholders.
+  if (isTrial) {
+    return [
+      row("plan", "Plan Name", details.planName),
+      row("status", "Status", details.status, true),
+      row("start", "Start Date", details.startDate),
+      row("trial", "Trial Ends", details.accessEndsAt || details.renewalDate || "—"),
+      row("amount", "Amount", details.amount),
+      row("cycle", "Billing Cycle", details.billingCycle || "Not billed yet"),
+      row("next", "Next Payment", "After you subscribe"),
+      row("method", "Payment Method", details.paymentMethod || "None (trial)"),
+    ];
+  }
+
+  return [
+    row("plan", "Plan Name", details.planName),
+    row("status", "Status", details.status, true),
+    row("start", "Start Date", details.startDate),
+    row(
+      cancelling ? "access" : "renewal",
+      cancelling ? "Access Until" : "Renewal Date",
+      cancelling
+        ? details.accessEndsAt || details.renewalDate
+        : details.renewalDate,
+    ),
+    row("amount", "Amount", details.amount),
+    row("cycle", "Billing Cycle", details.billingCycle),
+    row("next", "Next Payment", cancelling ? "—" : details.nextPayment),
+    row("method", "Payment Method", details.paymentMethod),
+  ];
+};

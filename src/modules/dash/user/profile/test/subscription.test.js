@@ -7,6 +7,8 @@ import {
   withSubscriptionDefaults,
 } from "../utils/subscription";
 
+const rowByLabel = (rows, label) => rows.find((row) => row.label === label);
+
 describe("subscription helpers", () => {
   it("fills missing fields with a dash", () => {
     const details = withSubscriptionDefaults({ planName: "Pro" });
@@ -35,12 +37,42 @@ describe("subscription helpers", () => {
   it("shows access end and no next payment once cancellation is scheduled", () => {
     const rows = subscriptionRows(
       withSubscriptionDefaults({
+        statusKey: "ACTIVE",
         cancelAtPeriodEnd: true,
         accessEndsAt: "1 Dec 2026",
         nextPayment: "1 Dec 2026",
       }),
     );
-    expect(rows).toContainEqual(["Access Until", "1 Dec 2026"]);
-    expect(rows).toContainEqual(["Next Payment", "—"]);
+    expect(rowByLabel(rows, "Access Until")).toMatchObject({
+      icon: "access",
+      value: "1 Dec 2026",
+    });
+    expect(rowByLabel(rows, "Next Payment")).toMatchObject({ value: "—" });
+  });
+
+  it("explains empty billing fields during a free trial", () => {
+    const rows = subscriptionRows(
+      withSubscriptionDefaults({
+        statusKey: "TRIAL",
+        planName: "FREE",
+        status: "Trial",
+        startDate: "30 September 2026",
+        accessEndsAt: "29 December 2026",
+        amount: "€0.00",
+      }),
+    );
+    expect(rowByLabel(rows, "Trial Ends")).toMatchObject({
+      icon: "trial",
+      value: "29 December 2026",
+    });
+    expect(rowByLabel(rows, "Billing Cycle")).toMatchObject({
+      value: "Not billed yet",
+    });
+    expect(rowByLabel(rows, "Next Payment")).toMatchObject({
+      value: "After you subscribe",
+    });
+    expect(rowByLabel(rows, "Payment Method")).toMatchObject({
+      value: "None (trial)",
+    });
   });
 });
