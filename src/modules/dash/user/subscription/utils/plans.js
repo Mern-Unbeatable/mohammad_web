@@ -191,6 +191,74 @@ export const toComparisonRows = (comparison, tiers) => {
   return [...features, ...limits];
 };
 
+/** How the plan panel presents one feature or allowance. */
+export const PANEL_STATE = {
+  INCLUDED: 'included',
+  LIMITED: 'limited',
+  UNLIMITED: 'unlimited',
+  UNAVAILABLE: 'unavailable',
+  UNDEFINED: 'undefined',
+};
+
+/** Feature areas, in display order; a feature joins the area of its key prefix (`feed.read` → feed). */
+const FEATURE_AREAS = [
+  { id: 'feed', label: 'Feed', prefixes: ['feed'] },
+  { id: 'marketplace', label: 'Marketplace', prefixes: ['marketplace'] },
+  { id: 'recruitment', label: 'Recruitment', prefixes: ['recruitment'] },
+  { id: 'surplus', label: 'Surplus', prefixes: ['surplus'] },
+  { id: 'general', label: 'General', prefixes: ['general'] },
+  { id: 'tools', label: 'Network & tools', prefixes: ['search', 'messaging', 'contacts'] },
+];
+
+const limitItem = (row, tier) => {
+  const value = row.cells[tier];
+  if (value === false) return { key: row.key, label: row.label, state: PANEL_STATE.UNAVAILABLE, detail: 'Not included' };
+  if (value === null) return { key: row.key, label: row.label, state: PANEL_STATE.UNLIMITED, detail: 'Unlimited' };
+  return { key: row.key, label: row.label, state: PANEL_STATE.LIMITED, detail: `Up to ${value} / month` };
+};
+
+/**
+ * What the selected tier includes, from the backend's feature matrix and
+ * monthly limits (the same data as the pricing comparison); null when the
+ * backend publishes no matrix. Depends on the tier only, so switching
+ * monthly/yearly never changes it.
+ * - Features are included or unavailable by the feature's minimum tier.
+ * - Monthly allowances appear only while an admin enforces limits, as a number,
+ *   unlimited (no cap for that tier) or unavailable. Otherwise they are
+ *   reported as not defined yet; nothing is guessed.
+ * - `offers` lists real offers for the plan; none are published today.
+ */
+export const toTierPanel = (comparison, tier) => {
+  if (!tier || !comparison?.featureMatrix?.length) return null;
+  const rows = toComparisonRows(comparison, [tier]);
+  const features = rows
+    .filter((row) => row.kind === 'feature')
+    .map((row) => ({
+      key: row.key,
+      label: row.label,
+      state: row.cells[tier] ? PANEL_STATE.INCLUDED : PANEL_STATE.UNAVAILABLE,
+    }));
+  const areaOf = (item) => item.key.split('.')[0];
+  const known = FEATURE_AREAS.flatMap((area) => area.prefixes);
+  const areas = [...FEATURE_AREAS, { id: 'other', label: 'Other', prefixes: [] }]
+    .map((area) => ({
+      id: area.id,
+      label: area.label,
+      items: features.filter((item) =>
+        area.id === 'other' ? !known.includes(areaOf(item)) : area.prefixes.includes(areaOf(item)),
+      ),
+    }))
+    .filter((area) => area.items.length);
+
+  const limits = rows.filter((row) => row.kind === 'limit').map((row) => limitItem(row, tier));
+  return {
+    tier,
+    areas,
+    allowances: { defined: limits.length > 0, items: limits },
+    offers: [],
+  };
+};
+
 /** Shared feature list, falling back to the selected plan's own list. */
 export const planFeatures = (plans, plan) =>
   (Array.isArray(plans?.features) && plans.features) || plan?.features || [];

@@ -56,7 +56,8 @@ const SubscriptionView = () => {
           ) : null}
 
           <Card className="mt-6 overflow-hidden">
-            <div className="grid grid-cols-1 lg:grid-cols-2">
+            <div className="grid grid-cols-1 md:grid-cols-2">
+              {/* Left: price and action. Right: the selected tier's features, allowances and offers. */}
               <PlanPricePanel
                 plan={page.plan}
                 saving={page.saving}
@@ -71,7 +72,12 @@ const SubscriptionView = () => {
                 billingOpening={page.billingOpening}
                 onManageBilling={page.manageBilling}
               />
-              <PlanFeaturesPanel features={page.features} membershipEnded={page.membershipEnded} />
+              <PlanFeaturesPanel
+                features={page.features}
+                details={page.planPanel}
+                tierLabel={page.plan.tierLabel}
+                membershipEnded={page.membershipEnded}
+              />
             </div>
           </Card>
         </>

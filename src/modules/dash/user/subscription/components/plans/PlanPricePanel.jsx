@@ -16,7 +16,7 @@ const PlanPricePanel = ({
   billingOpening = false,
   onManageBilling,
 }) => (
-  <div className="border-b border-[#E4E7EC] p-6 sm:p-8 lg:border-b-0 lg:border-r">
+  <div className="min-w-0 border-b border-[#E4E7EC] p-6 sm:p-8 md:border-b-0 md:border-r">
     <span className="inline-flex rounded-md bg-[#E67E22] px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-white">
       {plan.tierLabel ? `Lab Unity ${plan.tierLabel}` : 'Lab Unity Membership'}
     </span>

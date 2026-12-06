@@ -56,7 +56,7 @@ const PricingView = () => {
             />
 
             <Card className="mt-6 overflow-hidden">
-              <div className="grid grid-cols-1 lg:grid-cols-2">
+              <div className="grid grid-cols-1 md:grid-cols-2">
                 <PlanPricePanel
                   plan={pricing.plan}
                   subscribeLabel={pricing.actionLabel}

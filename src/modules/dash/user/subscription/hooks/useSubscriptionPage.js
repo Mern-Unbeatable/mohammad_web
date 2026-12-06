@@ -23,6 +23,7 @@ import {
   tierLimitLines,
   toMemberPlanOptions,
   toSubscribeSelection,
+  toTierPanel,
   toTierTabs,
   vatNote,
   withPlanParams,
@@ -134,6 +135,9 @@ export const useSubscriptionPage = () => {
   useCheckoutReturn();
 
   const plan = planOptions?.[cycle];
+  const comparison = useMemo(() => toPlanComparison(plans), [plans]);
+  const planTier = plan?.tier || null;
+  const planPanel = useMemo(() => toTierPanel(comparison, planTier), [comparison, planTier]);
   const currentPlanOption = Object.values(planOptions || {}).find(
     (option) => option.code && option.code === currentSub?.planCode,
   );
@@ -267,8 +271,10 @@ export const useSubscriptionPage = () => {
     currentTier,
     selectTier,
     plan,
-    planVatNote: vatNote(catalogueEntryFor(plans, plan?.code), toPlanComparison(plans)),
-    features: [...planFeatures(plans, plan), ...tierLimitLines(toPlanComparison(plans), plan?.tier)],
+    planVatNote: vatNote(catalogueEntryFor(plans, plan?.code), comparison),
+    features: [...planFeatures(plans, plan), ...tierLimitLines(comparison, plan?.tier)],
+    // Right-hand plan details: depends on the tier only, so the Monthly/Yearly toggle never changes it.
+    planPanel,
     cycle,
     setCycle,
     saving: busy,
