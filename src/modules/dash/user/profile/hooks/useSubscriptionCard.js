@@ -1,12 +1,16 @@
 import { useState } from "react";
+import { useBillingPortal } from "@/modules/dash/user/subscription";
 import {
   canCancelSubscription,
+  canManageBillingSubscription,
+  canResumeSubscription,
   renewActionLabel,
   subscriptionRows,
   subscriptionStatusKey,
   withSubscriptionDefaults,
 } from "../utils/subscription";
 import { useCancelSubscription } from "./useCancelSubscription";
+import { useResumeSubscription } from "./useResumeSubscription";
 
 /** View model for `SubscriptionDetailsCard`: detail rows, cancel flow and billing modal. */
 export function useSubscriptionCard(subscription) {
@@ -15,9 +19,14 @@ export function useSubscriptionCard(subscription) {
   const isTrial = statusKey === "TRIAL";
   const canCancel = canCancelSubscription(details);
   const cancel = useCancelSubscription({ canCancel });
+  const canResume = canResumeSubscription(details);
+  const resume = useResumeSubscription({ canResume });
   const [billingOpen, setBillingOpen] = useState(false);
+  const portal = useBillingPortal({ toastRefusals: true });
 
   return {
+    canManageBilling: canManageBillingSubscription(details),
+    portal,
     rows: subscriptionRows(details),
     statusKey,
     isTrial,
@@ -26,6 +35,10 @@ export function useSubscriptionCard(subscription) {
     cancelScheduled: Boolean(details.cancelAtPeriodEnd),
     accessUntil: details.accessEndsAt && details.accessEndsAt !== "—" ? details.accessEndsAt : null,
     cancel,
+    canResume,
+    resume,
+    planName: details.planName !== "—" ? details.planName : null,
+    amount: details.amount && details.amount !== "—" ? details.amount : null,
     billing: {
       open: billingOpen,
       show: () => setBillingOpen(true),

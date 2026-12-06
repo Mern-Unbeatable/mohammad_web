@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
   canCancelSubscription,
+  canManageBillingSubscription,
+  canResumeSubscription,
   renewActionLabel,
   showsSubscriptionCard,
   subscriptionRows,
@@ -144,5 +146,34 @@ describe("subscription helpers", () => {
     expect(rowByLabel(rows, "Payment Method")).toMatchObject({
       value: "None (trial)",
     });
+  });
+});
+
+describe("canResumeSubscription", () => {
+  const scheduled = { status: "CANCELLED", isActive: true, plan: "MONTHLY", planCode: "MEMBER_MONTHLY", paymentMethod: "Stripe", cancelAtPeriodEnd: true };
+
+  it("allows a scheduled cancellation on a Stripe-billed paid plan", () => {
+    expect(canResumeSubscription(scheduled)).toBe(true);
+  });
+
+  it("rejects past-due, expired, unscheduled and unbilled subscriptions", () => {
+    expect(canResumeSubscription({ ...scheduled, status: "PAST_DUE", isActive: false })).toBe(false);
+    expect(canResumeSubscription({ ...scheduled, status: "EXPIRED", isActive: false })).toBe(false);
+    expect(canResumeSubscription({ ...scheduled, cancelAtPeriodEnd: false })).toBe(false);
+    expect(canResumeSubscription({ ...scheduled, paymentMethod: null })).toBe(false);
+  });
+});
+
+describe("canManageBillingSubscription", () => {
+  it("needs a Stripe billing account, whatever the status", () => {
+    for (const status of ["ACTIVE", "CANCELLED", "PAST_DUE", "EXPIRED"]) {
+      expect(canManageBillingSubscription({ status, paymentMethod: "Stripe" })).toBe(true);
+    }
+  });
+
+  it("is false for trials, manual plans and the empty default", () => {
+    expect(canManageBillingSubscription({ status: "TRIAL", paymentMethod: null })).toBe(false);
+    expect(canManageBillingSubscription({ status: "ACTIVE", paymentMethod: "Manual" })).toBe(false);
+    expect(canManageBillingSubscription({ status: "ACTIVE", paymentMethod: "—" })).toBe(false);
   });
 });

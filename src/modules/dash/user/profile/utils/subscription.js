@@ -1,3 +1,4 @@
+import { canManageBilling, canResume } from "@/modules/dash/user/subscription/utils/subscriptionStatus";
 import {
   EMPTY_SUBSCRIPTION,
   EMPTY_VALUE,
@@ -24,6 +25,21 @@ export const canCancelSubscription = (details) => {
   const key = subscriptionStatusKey(details);
   return (key === "ACTIVE" || key === "TRIAL") && !details.cancelAtPeriodEnd;
 };
+
+/** A scheduled cancellation the member can undo (same rule as the subscription page). */
+export const canResumeSubscription = (details) =>
+  canResume({
+    status: subscriptionStatusKey(details),
+    cancelAtPeriodEnd: details.cancelAtPeriodEnd,
+    isActive: details.isActive,
+    plan: details.plan,
+    planCode: details.planCode,
+    paymentMethod: details.paymentMethod,
+  });
+
+/** A Stripe billing account exists to manage (same rule as the subscription page). */
+export const canManageBillingSubscription = (details) =>
+  canManageBilling({ paymentMethod: details.paymentMethod });
 
 /** Expired, or cancelled with access already over. */
 export const hasSubscriptionEnded = (details) => {

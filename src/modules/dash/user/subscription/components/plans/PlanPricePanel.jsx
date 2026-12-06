@@ -11,6 +11,9 @@ const PlanPricePanel = ({
   notice,
   showCancel,
   onCancel,
+  showBilling = false,
+  billingOpening = false,
+  onManageBilling,
 }) => (
   <div className="border-b border-[#E4E7EC] p-6 sm:p-8 lg:border-b-0 lg:border-r">
     <span className="inline-flex rounded-md bg-[#E67E22] px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-white">
@@ -39,10 +42,10 @@ const PlanPricePanel = ({
       type="button"
       onClick={onSubscribe}
       disabled={saving || disabled}
-      aria-busy={saving || undefined}
+      aria-busy={(saving && !billingOpening) || undefined}
       className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-lg bg-primary px-4 py-3 text-[14px] font-semibold text-white transition-colors hover:bg-[#066BB0] disabled:opacity-60"
     >
-      {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
+      {saving && !billingOpening ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
       {subscribeLabel}
     </button>
 
@@ -75,6 +78,19 @@ const PlanPricePanel = ({
         className="mt-3 w-full rounded-lg border border-[#E4E7EC] px-4 py-2.5 text-[13px] font-semibold text-[#475467] transition-colors hover:bg-[#F9FAFB] disabled:opacity-60"
       >
         Cancel subscription
+      </button>
+    ) : null}
+
+    {showBilling ? (
+      <button
+        type="button"
+        onClick={onManageBilling}
+        disabled={saving}
+        aria-busy={billingOpening || undefined}
+        className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-lg border border-[#E4E7EC] px-4 py-2.5 text-[13px] font-semibold text-[#475467] transition-colors hover:bg-[#F9FAFB] disabled:opacity-60"
+      >
+        {billingOpening ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
+        {billingOpening ? 'Opening billing portal…' : 'Manage billing'}
       </button>
     ) : null}
 

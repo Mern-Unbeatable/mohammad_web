@@ -11,7 +11,7 @@ const LEGACY_PAID_PLANS = new Set(['MONTHLY', 'YEARLY']);
 /** What the plan card's main button does for the selected plan. */
 export const PLAN_ACTION = {
   CURRENT: 'current',
-  /** Same plan while a cancellation is scheduled — the backend resumes it. */
+  /** Same plan while a resumable cancellation is scheduled — undone with `POST /subscriptions/resume`. */
   KEEP: 'keep',
   CHANGE: 'change',
   CHECKOUT: 'checkout',
@@ -31,10 +31,42 @@ const isSamePlan = (sub, cycle, plan) =>
     ? sub.planCode === plan.code
     : String(sub?.plan || '').toUpperCase() === toApiPlan(cycle);
 
+/** The backend marks Stripe-billed subscriptions with this payment method (it never exposes the Stripe id). */
+const STRIPE_PAYMENT_METHOD = 'stripe';
+
+/**
+ * Whether the member can undo a scheduled cancellation: the backend reports a
+ * cancellation scheduled on a paid subscription that still has access, billed
+ * through Stripe (the only kind `POST /subscriptions/resume` accepts). Past due,
+ * expired and unbilled subscriptions never qualify. The backend still has the
+ * last word (`NOTHING_TO_RESUME`).
+ */
+export const canResume = (sub) =>
+  sub?.status === CANCELLED &&
+  Boolean(sub.cancelAtPeriodEnd) &&
+  sub.isActive !== false &&
+  hasPaidPlan(sub) &&
+  isStripeBilled(sub);
+
+/** `paymentMethod` as the backend reports it, lower-cased; Stripe-billed subscriptions only. */
+export const isStripeBilled = (sub) =>
+  String(sub?.paymentMethod || '').toLowerCase() === STRIPE_PAYMENT_METHOD;
+
+/**
+ * Whether the member has a Stripe billing account to manage. The backend
+ * (`POST /subscriptions/billing-portal`) only needs the account's Stripe
+ * customer, whatever the subscription status, and never exposes the customer
+ * id; a Stripe sync (which creates it) is what sets `paymentMethod: "Stripe"`.
+ * So active, scheduled-cancellation, past-due and expired Stripe members
+ * qualify, while trials and manually activated plans do not. The backend still
+ * has the last word (`NO_BILLING_ACCOUNT`).
+ */
+export const canManageBilling = (sub) => Boolean(sub) && isStripeBilled(sub);
+
 export const planActionFor = (sub, cycle, plan) => {
   if (!hasLivePaidPlan(sub)) return PLAN_ACTION.CHECKOUT;
   if (isSamePlan(sub, cycle, plan)) {
-    return sub.cancelAtPeriodEnd ? PLAN_ACTION.KEEP : PLAN_ACTION.CURRENT;
+    return canResume(sub) ? PLAN_ACTION.KEEP : PLAN_ACTION.CURRENT;
   }
   return PLAN_ACTION.CHANGE;
 };
@@ -62,7 +94,7 @@ export const subscribeLabel = ({ sub, cycle, plan }) => {
     case PLAN_ACTION.CURRENT:
       return 'Current plan';
     case PLAN_ACTION.KEEP:
-      return `Keep ${plan?.label || 'current'} plan`;
+      return 'Resume subscription';
     case PLAN_ACTION.CHANGE:
       return `Switch to ${plan?.label || 'plan'}`;
     default:

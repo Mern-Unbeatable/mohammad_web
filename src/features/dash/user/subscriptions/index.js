@@ -15,6 +15,7 @@ export {
   clearSubscriptionsError,
   clearPlanChange,
   clearCancellation,
+  clearResumption,
   invalidateEntitlements,
   entitlementDenied,
 } from "./subscriptionsSlice";
@@ -26,6 +27,8 @@ export {
   changePlan,
   confirmCheckout,
   cancelSubscription,
+  resumeSubscription,
+  openBillingPortal,
 } from "./subscriptionsThunks";
 export {
   toPlanModel,

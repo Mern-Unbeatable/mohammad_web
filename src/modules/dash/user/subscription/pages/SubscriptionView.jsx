@@ -8,6 +8,7 @@ import PlanPricePanel from '../components/plans/PlanPricePanel';
 import PlanFeaturesPanel from '../components/plans/PlanFeaturesPanel';
 import ChangePlanModal from '../components/plans/ChangePlanModal';
 import CancelSubscriptionModal from '@/components/modals/subscription/CancelSubscriptionModal';
+import ResumeSubscriptionModal from '@/components/modals/subscription/ResumeSubscriptionModal';
 import { PaymentHistoryCard } from '@/components/payments';
 import { useSubscriptionPage } from '../hooks/useSubscriptionPage';
 
@@ -47,6 +48,9 @@ const SubscriptionView = () => {
                 notice={page.checkoutNotice}
                 showCancel={page.showCancel}
                 onCancel={page.openCancel}
+                showBilling={page.showBilling}
+                billingOpening={page.billingOpening}
+                onManageBilling={page.manageBilling}
               />
               <PlanFeaturesPanel features={page.features} membershipEnded={page.membershipEnded} />
             </div>
@@ -69,6 +73,16 @@ const SubscriptionView = () => {
         changing={page.saving}
         onClose={page.closeChange}
         onConfirm={page.confirmChange}
+      />
+
+      <ResumeSubscriptionModal
+        open={page.confirmResumeOpen}
+        planLabel={page.resumePlanLabel}
+        price={page.resumePrice}
+        accessUntil={page.resumeAccessUntil}
+        saving={page.saving}
+        onClose={page.closeResume}
+        onConfirm={page.confirmResume}
       />
 
       <CancelSubscriptionModal

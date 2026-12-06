@@ -13,9 +13,6 @@ const PLAN_CHANGE_GUIDANCE = {
     refreshSubscription("You don't have an active paid subscription to change. Start a subscription instead."),
   [CODES.SUBSCRIPTION_NOT_ACTIVE]: () =>
     refreshSubscription('Your subscription is no longer active. Start a new subscription to continue.'),
-  [CODES.NOTHING_TO_RESUME]: () => refreshSubscription("There's no scheduled cancellation to undo."),
-  [CODES.SUBSCRIPTION_ENDED]: () =>
-    refreshSubscription('This subscription has already ended. Start a new subscription instead.'),
 };
 
 /**

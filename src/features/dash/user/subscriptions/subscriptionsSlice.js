@@ -8,6 +8,8 @@ import {
   changePlan,
   confirmCheckout,
   cancelSubscription,
+  resumeSubscription,
+  openBillingPortal,
 } from "./subscriptionsThunks";
 import { PLAN_CHANGE_STATUS } from "./subscriptionsMappers";
 
@@ -28,6 +30,14 @@ const initialState = {
   cancelError: null,
   /** Backend-confirmed state after the last cancellation: `{ status, isActive, cancelAtPeriodEnd, accessEndsAt, planCode }`. */
   cancellation: null,
+  /** `{ message, code, status }` from the last refused resume. */
+  resumeError: null,
+  /** Backend-confirmed state after the last resume: `{ status, isActive, cancelAtPeriodEnd, accessEndsAt, planCode }`. */
+  resumption: null,
+  /** True while a billing-portal session is being created (also sets `saving`). The session URL is never stored. */
+  portalLoading: false,
+  /** `{ message, code, status }` from the last refused billing-portal request. */
+  portalError: null,
   /** Backend access decisions (`toEntitlementsModel`), or null until loaded. */
   entitlements: null,
   entitlementsLoading: false,
@@ -65,12 +75,17 @@ const subscriptionsSlice = createSlice({
       state.checkoutError = null;
       state.planChangeError = null;
       state.cancelError = null;
+      state.resumeError = null;
+      state.portalError = null;
     },
     clearPlanChange: (state) => {
       state.planChange = null;
     },
     clearCancellation: (state) => {
       state.cancellation = null;
+    },
+    clearResumption: (state) => {
+      state.resumption = null;
     },
     /** Force the next entitlements read to hit the backend. */
     invalidateEntitlements: (state) => {
@@ -145,6 +160,7 @@ const subscriptionsSlice = createSlice({
         state.saving = true;
         state.error = null;
         state.checkoutError = null;
+        state.portalError = null;
       })
       // The returned subscription is still the pre-payment one (checkout
       // pending); entitlements are untouched until payment is confirmed.
@@ -164,6 +180,7 @@ const subscriptionsSlice = createSlice({
       .addCase(changePlan.pending, (state) => {
         state.saving = true;
         state.planChangeError = null;
+        state.portalError = null;
         state.planChange = null;
       })
       // A payment-pending change leaves the current plan (and access) as it is;
@@ -201,7 +218,9 @@ const subscriptionsSlice = createSlice({
       .addCase(cancelSubscription.pending, (state) => {
         state.saving = true;
         state.cancelError = null;
+        state.portalError = null;
         state.cancellation = null;
+        state.resumption = null;
       })
       // Access is not revoked here: the confirmed subscription is stored and the
       // entitlements are reloaded from the backend.
@@ -228,6 +247,58 @@ const subscriptionsSlice = createSlice({
           status: null,
         };
       })
+      .addCase(resumeSubscription.pending, (state) => {
+        state.saving = true;
+        state.resumeError = null;
+        state.portalError = null;
+        state.resumption = null;
+        state.cancellation = null;
+      })
+      // Only the backend-confirmed subscription is stored; access is decided by
+      // the entitlements reload that follows.
+      .addCase(resumeSubscription.fulfilled, (state, action) => {
+        const confirmed = action.payload || null;
+        state.saving = false;
+        state.subscription = confirmed || state.subscription;
+        state.resumption = confirmed
+          ? {
+              status: String(confirmed.status || "").toUpperCase(),
+              isActive: Boolean(confirmed.isActive),
+              cancelAtPeriodEnd: Boolean(confirmed.cancelAtPeriodEnd),
+              accessEndsAt: confirmed.accessEndsAt || null,
+              planCode: confirmed.planCode || null,
+            }
+          : null;
+        state.entitlementsStale = true;
+      })
+      .addCase(resumeSubscription.rejected, (state, action) => {
+        state.saving = false;
+        state.resumeError = action.payload || {
+          message: "Your subscription could not be resumed. Please try again.",
+          code: null,
+          status: null,
+        };
+      })
+      // Opening the portal changes nothing about the subscription or access, and
+      // the session URL is handed to the caller only (never stored).
+      .addCase(openBillingPortal.pending, (state) => {
+        state.saving = true;
+        state.portalLoading = true;
+        state.portalError = null;
+      })
+      .addCase(openBillingPortal.fulfilled, (state) => {
+        state.saving = false;
+        state.portalLoading = false;
+      })
+      .addCase(openBillingPortal.rejected, (state, action) => {
+        state.saving = false;
+        state.portalLoading = false;
+        state.portalError = action.payload || {
+          message: "The billing portal could not be opened. Please try again.",
+          code: null,
+          status: null,
+        };
+      })
       // Never carry one account's plan or access into another session.
       .addCase(logoutUser.fulfilled, () => initialState)
       .addCase(logoutUser.rejected, () => initialState)
@@ -240,6 +311,7 @@ export const {
   clearSubscriptionsError,
   clearPlanChange,
   clearCancellation,
+  clearResumption,
   invalidateEntitlements,
   entitlementDenied,
 } = subscriptionsSlice.actions;

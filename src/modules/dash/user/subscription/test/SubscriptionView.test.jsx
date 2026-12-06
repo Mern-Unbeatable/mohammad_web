@@ -137,14 +137,135 @@ describe('SubscriptionView', () => {
       expect(subscribeButton(html)).toContain('disabled=""');
     });
 
-    it('offers to keep the plan while a cancellation is scheduled', () => {
+    it('offers to resume while a cancellation is scheduled', () => {
       const html = render({
         plans: CODED,
         plansLoading: false,
-        subscription: { ...PAID_MONTHLY, status: 'CANCELLED', cancelAtPeriodEnd: true },
+        subscription: { ...PAID_MONTHLY, status: 'CANCELLED', cancelAtPeriodEnd: true, paymentMethod: 'Stripe' },
       });
-      expect(html).toContain('Keep Monthly plan');
+      expect(html).toContain('Resume subscription');
       expect(subscribeButton(html)).not.toContain('disabled=""');
+    });
+
+    describe('billing portal', () => {
+      const STRIPE = { ...PAID_MONTHLY, paymentMethod: 'Stripe', accessEndsAt: '2027-01-15T00:00:00Z' };
+      const shows = (subscription, extra = {}) =>
+        render({ plans: CODED, plansLoading: false, loading: true, subscription, ...extra });
+      const manageButton = (html) => html.match(/<button type="button"[^>]*>(?:(?!<\/button>).)*(?:Manage billing|Opening billing portal)[^<]*<\/button>/)?.[0];
+
+      it.each([
+        ['an active paid subscription', STRIPE],
+        ['a scheduled cancellation', { ...STRIPE, status: 'CANCELLED', cancelAtPeriodEnd: true }],
+        ['a past-due subscription', { ...STRIPE, status: 'PAST_DUE', isActive: false }],
+        ['an expired subscription', { ...STRIPE, status: 'EXPIRED', isActive: false }],
+      ])('offers Manage billing for %s', (_label, subscription) => {
+        const html = shows(subscription);
+        expect(html).toContain('Manage billing');
+        expect(manageButton(html)).not.toContain('disabled=""');
+      });
+
+      it.each([
+        ['a trial without a Stripe customer', { status: 'TRIAL', isActive: true, plan: 'FREE', paymentMethod: null }],
+        ['a manually activated subscription', { ...PAID_MONTHLY, paymentMethod: null }],
+        ['no subscription', null],
+      ])('does not offer Manage billing for %s', (_label, subscription) => {
+        expect(shows(subscription)).not.toContain('Manage billing');
+      });
+
+      it('shows progress and disables every action while the portal opens', () => {
+        const html = shows(STRIPE, { saving: true, portalLoading: true });
+        expect(html).toContain('Opening billing portal…');
+        expect(manageButton(html)).toContain('aria-busy="true"');
+        expect(manageButton(html)).toContain('disabled=""');
+        expect(subscribeButton(html)).toContain('disabled=""');
+        // The plan button is not shown as the busy one.
+        expect(subscribeButton(html)).not.toContain('aria-busy');
+      });
+
+      it('disables Manage billing while another action is running', () => {
+        const html = shows(STRIPE, { saving: true });
+        expect(manageButton(html)).toContain('disabled=""');
+        expect(manageButton(html)).not.toContain('aria-busy');
+      });
+
+      it('explains a refused request as an alert', () => {
+        const html = shows(STRIPE, {
+          portalError: { status: 409, code: 'NO_BILLING_ACCOUNT', message: 'There is no billing account for this user yet' },
+        });
+        expect(html).toContain('role="alert"');
+        expect(html).toContain('You don&#x27;t have a billing account yet.');
+        expect(manageButton(html)).not.toContain('disabled=""');
+      });
+
+      it('keeps the plan button and banner as they were', () => {
+        const html = shows(STRIPE);
+        expect(html).toContain('Current plan');
+        expect(html).toContain('Active · Monthly membership');
+        expect(html).toContain('Cancel subscription');
+      });
+    });
+
+    describe('resume', () => {
+      const SCHEDULED = { ...PAID_MONTHLY, status: 'CANCELLED', cancelAtPeriodEnd: true, paymentMethod: 'Stripe', accessEndsAt: '2027-01-15T00:00:00Z' };
+      const PAID_MEMBERSHIP_AFTER_RESUME = { ...PAID_MONTHLY, paymentMethod: 'Stripe', cancelAtPeriodEnd: false };
+      const shows = (subscription, extra = {}) =>
+        render({ plans: CODED, plansLoading: false, loading: true, subscription, ...extra });
+
+      it('offers resume for a resumable scheduled cancellation, with the cancellation banner', () => {
+        const html = shows(SCHEDULED);
+        expect(html).toContain('Resume subscription');
+        expect(html).toContain('Cancels at period end · access until 15 Jan 2027');
+        expect(html).not.toContain('Cancel subscription');
+      });
+
+      it.each([
+        ['an active subscription', PAID_MONTHLY],
+        ['a past-due subscription', { ...SCHEDULED, status: 'PAST_DUE', isActive: false }],
+        ['an expired subscription', { ...PAID_MONTHLY, status: 'EXPIRED', isActive: false }],
+        ['a subscription without a linked Stripe subscription', { ...SCHEDULED, paymentMethod: null }],
+      ])('does not offer resume for %s', (_label, subscription) => {
+        expect(shows(subscription)).not.toContain('Resume subscription');
+      });
+
+      it('is busy and disabled while resuming', () => {
+        const html = shows(SCHEDULED, { saving: true });
+        expect(subscribeButton(html)).toContain('aria-busy="true"');
+        expect(subscribeButton(html)).toContain('disabled=""');
+      });
+
+      it('shows the backend-confirmed outcome once the cancellation is gone', () => {
+        const html = shows(
+          { ...PAID_MONTHLY, paymentMethod: 'Stripe', accessEndsAt: '2027-01-15T00:00:00Z' },
+          { resumption: { status: 'ACTIVE', isActive: true, cancelAtPeriodEnd: false, accessEndsAt: '2027-01-15T00:00:00Z', planCode: 'MEMBER_MONTHLY' } },
+        );
+        expect(html).toContain('Subscription resumed — the scheduled cancellation was removed. Your plan renews on 15 Jan 2027.');
+        expect(html).not.toContain('Resume subscription');
+        expect(html).toContain('Current plan');
+        expect(html).toContain('Cancel subscription');
+        expect(html).toContain('Active · Monthly membership');
+      });
+
+      it('does not claim success while the backend still shows the cancellation', () => {
+        const html = shows(SCHEDULED, {
+          resumption: { status: 'CANCELLED', isActive: true, cancelAtPeriodEnd: true, accessEndsAt: null, planCode: 'MEMBER_MONTHLY' },
+        });
+        expect(html).toContain("couldn&#x27;t confirm");
+        expect(html).not.toContain('Subscription resumed');
+      });
+
+      it('explains a refused resume as an alert', () => {
+        const html = shows(SCHEDULED, {
+          resumeError: { status: 409, code: 'NOTHING_TO_RESUME', message: 'There is no scheduled cancellation to undo' },
+        });
+        expect(html).toContain('role="alert"');
+        expect(html).toContain('There&#x27;s no scheduled cancellation to undo.');
+      });
+
+      it('keeps the cancellation state after a reload (backend subscription only)', () => {
+        // A fresh page load has no session outcome; the stored backend state decides.
+        expect(shows(SCHEDULED, { resumption: null })).toContain('Resume subscription');
+        expect(shows(PAID_MEMBERSHIP_AFTER_RESUME, { resumption: null })).not.toContain('Resume subscription');
+      });
     });
 
     it('is busy and disabled while a change is processing', () => {

@@ -15,6 +15,9 @@ export const refreshSubscription = (message) => ({ message, refresh: BILLING_REF
 const SHARED = {
   [CODES.PAYMENT_METHOD_UPDATE_REQUIRED]: () =>
     refreshSubscription("Your last payment didn't go through. Update your payment method to restore access."),
+  [CODES.NOTHING_TO_RESUME]: () => refreshSubscription("There's no scheduled cancellation to undo."),
+  [CODES.SUBSCRIPTION_ENDED]: () =>
+    refreshSubscription('This subscription has already ended. Start a new subscription instead.'),
   [CODES.PLAN_UNAVAILABLE]: () => ({
     message: "This plan isn't available right now. Please choose another plan.",
     refresh: BILLING_REFRESH.PLANS,

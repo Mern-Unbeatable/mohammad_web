@@ -31,7 +31,7 @@ subscription/
 │   │   ├── ChangePlanModal.jsx      Confirms switching the live subscription (ConfirmModal, primary tone)
 │   │   └── PlanFeaturesPanel.jsx    Included features, "membership ended" note, profile link
 │   │
-│   └── (CancelSubscriptionModal lives in @/components/modals/subscription; also used by the profile page)
+│   └── (CancelSubscriptionModal and ResumeSubscriptionModal live in @/components/modals/subscription; also used by the profile page)
 │
 ├── hooks/
 │   ├── useSubscriptionPage.js  Fetch plans / subscription / profile, derived state, checkout, cancel
@@ -39,7 +39,10 @@ subscription/
 │   ├── useCheckoutReturn.js    One-time Stripe return handling and refresh
 │   ├── runCheckout.js          Subscribe → validate Checkout URL → redirect; refresh state after a refusal
 │   ├── runPlanChange.js        Change plan → refresh subscription (+ entitlements when applied/resumed)
-│   └── runCancellation.js      Cancel → classify the confirmed outcome → refresh subscription, entitlements, profile
+│   ├── runCancellation.js      Cancel → classify the confirmed outcome → refresh subscription, entitlements, profile
+│   ├── runResume.js            Resume → confirm the cancellation was removed → refresh subscription, entitlements, profile
+│   ├── runBillingPortal.js     Create a Stripe portal session → validate the HTTPS URL → redirect (no state changes)
+│   └── useBillingPortal.js     Page/profile hook: opening/busy state, redirect, toasts, Back-button restore
 │
 ├── utils/
 │   ├── plans.js                toPlanOptions (offered plans only), planFeatures, toApiPlan,
@@ -48,14 +51,18 @@ subscription/
 │   ├── checkout.js             resolveCheckoutError, isSafeCheckoutUrl
 │   ├── planChange.js           resolvePlanChangeError, planChangeSuccessMessage, pendingPaymentNotice
 │   ├── cancellation.js         cancellationOutcome (scheduled / ended / past due), resolveCancelError,
-│   │                           formatAccessDate
-│   └── subscriptionStatus.js   PLAN_ACTION, planActionFor, hasLivePaidPlan, isAlreadyOnPlan, canCancel,
+│   │   │                           formatAccessDate
+│   ├── resume.js               resumeOutcome (resumed / unconfirmed), resolveResumeError
+│   ├── billingPortal.js        resolveBillingPortalError, isSafePortalUrl (same HTTPS rule as Checkout)
+│   └── subscriptionStatus.js   PLAN_ACTION, planActionFor, canResume, canManageBilling, hasLivePaidPlan, isAlreadyOnPlan, canCancel,
 │                               showCancelButton, hasMembershipEnded, subscribeLabel, statusBanner
 │
 ├── test/
 │   ├── SubscriptionView.test.jsx
 │   ├── ChangePlanModal.test.jsx
 │   ├── cancellation.test.js
+│   ├── resume.test.js
+│   ├── billingPortal.test.js
 │   ├── checkout.test.js
 │   ├── planChange.test.js
 │   ├── plans.test.js
@@ -87,8 +94,8 @@ subscription/
   stored in `checkoutError` and shown under the button.
 - The main plan button follows `planActionFor`: no live paid plan → checkout;
   another plan → confirm, then `POST /subscriptions/change-plan` with the plan's
-  code; the same plan while a cancellation is scheduled → change-plan (the
-  backend resumes it); the current plan → disabled. A payment-pending change
+  code; the same plan while a resumable cancellation is scheduled (`canResume`)
+  → confirm, then `POST /subscriptions/resume`; the current plan → disabled. A payment-pending change
   keeps the current plan and shows the invoice link (`planChange`).
 - Cancel confirms in `CancelSubscriptionModal`, then `POST /subscriptions/cancel`
   (no body). The outcome shown (access until a date, ended, or past due) comes
@@ -96,6 +103,21 @@ subscription/
   The thunk skips repeat requests and an already-scheduled cancellation, and
   access is only updated by refetching entitlements afterwards. The profile
   card uses the same `runCancellation`.
+- Resume confirms in `ResumeSubscriptionModal`, then `POST /subscriptions/resume`
+  (no body). It is offered only when the backend subscription is `CANCELLED`
+  with `cancelAtPeriodEnd`, still has access, is on a paid plan and is
+  Stripe-billed (`paymentMethod`). Success (`resumption`) is shown only when the
+  response is active and no longer scheduled; refusals go to `resumeError`.
+  It shares the `saving` flag, so it can't overlap checkout, change plan or
+  cancel; access is only updated by refetching entitlements. The profile card
+  uses the same `runResume`.
+- "Manage billing" (`canManageBilling`: the backend reports a Stripe payment
+  method, whatever the status) calls `POST /subscriptions/billing-portal`
+  (no body, returns `{ url }`) via `runBillingPortal` / `useBillingPortal`.
+  The URL is followed only if it is an absolute HTTPS URL from the backend
+  (`isSafePortalUrl`); it is never stored. It shares the `saving` flag, so it
+  can't overlap checkout, change plan, cancel or resume, and it changes neither
+  the subscription nor access. Refusals go to `portalError`.
 
 ## How the page works
 
@@ -114,6 +136,8 @@ flowchart TD
 - `CancelSubscriptionModal` — used by `pages/profile/components/subscription/SubscriptionDetailsCard`.
   Props: `open`, `isTrial`, `pastDue`, `accessUntil`, `saving`, `onClose`, `onConfirm`.
 - `runCancellation` — shared cancel flow, used by the profile `useCancelSubscription` hook.
+- `ResumeSubscriptionModal`, `runResume` — shared resume dialog and flow, used by the profile `useResumeSubscription` hook.
+- `useBillingPortal`, `runBillingPortal` — shared billing-portal flow, used by the profile `useSubscriptionCard` hook.
 
 The route lazy-loads `SubscriptionView.jsx` directly.
 

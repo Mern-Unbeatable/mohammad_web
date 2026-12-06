@@ -6,6 +6,7 @@ import {
   fetchMySubscription,
   clearCancellation,
   clearPlanChange,
+  clearResumption,
   clearSubscriptionsError,
   toSubscriptionModel,
 } from '@/features/dash/user/subscriptions';
@@ -18,9 +19,12 @@ import {
   resolvePlanChangeError,
 } from '../utils/planChange';
 import { cancellationOutcome, formatAccessDate, resolveCancelError } from '../utils/cancellation';
+import { resolveResumeError, resumeOutcome } from '../utils/resume';
+import { resolveBillingPortalError } from '../utils/billingPortal';
 import {
   PLAN_ACTION,
   canCancel,
+  canManageBilling,
   hasMembershipEnded,
   planActionFor,
   showCancelButton,
@@ -32,6 +36,8 @@ import { useCheckoutReturn } from './useCheckoutReturn';
 import { runCheckout } from './runCheckout';
 import { runPlanChange } from './runPlanChange';
 import { runCancellation } from './runCancellation';
+import { runResume } from './runResume';
+import { useBillingPortal } from './useBillingPortal';
 
 const REDIRECTING_LABEL = 'Redirecting to secure checkout…';
 const CHANGING_LABEL = 'Updating your plan…';
@@ -54,6 +60,9 @@ export const useSubscriptionPage = () => {
     planChange,
     cancelError,
     cancellation,
+    resumeError,
+    resumption,
+    portalError,
   } = useSelector((state) => state.userSubscriptions);
   const { user } = useSelector((state) => state.userProfile);
   const profileUser = useMemo(() => toProfilePageUser(user), [user]);
@@ -65,6 +74,7 @@ export const useSubscriptionPage = () => {
   const [cycle, chooseCycle] = useBillingCycle({ planOptions, subscriptionPlan: currentSub?.plan });
   const [confirmCancelOpen, setConfirmCancelOpen] = useState(false);
   const [confirmChangeOpen, setConfirmChangeOpen] = useState(false);
+  const [confirmResumeOpen, setConfirmResumeOpen] = useState(false);
   const [redirecting, setRedirecting] = useState(false);
   const [changing, setChanging] = useState(false);
 
@@ -72,6 +82,7 @@ export const useSubscriptionPage = () => {
     dispatch(clearSubscriptionsError());
     dispatch(clearPlanChange());
     dispatch(clearCancellation());
+    dispatch(clearResumption());
     dispatch(fetchPlans());
     dispatch(fetchMySubscription());
     if (!user) dispatch(fetchUserProfile());
@@ -93,13 +104,17 @@ export const useSubscriptionPage = () => {
   useCheckoutReturn();
 
   const plan = planOptions?.[cycle];
+  const currentPlanOption = Object.values(planOptions || {}).find(
+    (option) => option.code && option.code === currentSub?.planCode,
+  );
   const paymentConfigured = plans?.paymentConfigured !== false;
   const planAction = planActionFor(currentSub, cycle, plan);
   const cancellable = canCancel(currentSub);
-  const busy = saving || redirecting || changing;
+  const billingPortal = useBillingPortal();
+  const busy = saving || redirecting || changing || billingPortal.redirecting;
 
   const setCycle = (next) => {
-    if (checkoutError || planChangeError || cancelError) dispatch(clearSubscriptionsError());
+    if (checkoutError || planChangeError || cancelError || resumeError || portalError) dispatch(clearSubscriptionsError());
     chooseCycle(next);
   };
 
@@ -138,7 +153,16 @@ export const useSubscriptionPage = () => {
     if (!plan || busy || !paymentConfigured) return;
     if (planAction === PLAN_ACTION.CHECKOUT) void startCheckout();
     else if (planAction === PLAN_ACTION.CHANGE) setConfirmChangeOpen(true);
-    else if (planAction === PLAN_ACTION.KEEP) void applyPlanChange();
+    else if (planAction === PLAN_ACTION.KEEP) setConfirmResumeOpen(true);
+  };
+
+  // Resume is only offered for a resumable scheduled cancellation (backend state).
+  const confirmResume = async () => {
+    if (planAction !== PLAN_ACTION.KEEP || busy) return;
+    const outcome = await runResume({ dispatch });
+    if (outcome.status === 'skipped') return;
+    setConfirmResumeOpen(false);
+    if (outcome.status === 'done' && outcome.outcome?.kind === 'resumed') toast.success(outcome.outcome.message);
   };
 
   // Backend state only: `cancelAtPeriodEnd` stays set after reloads, including for PAST_DUE.
@@ -157,7 +181,17 @@ export const useSubscriptionPage = () => {
     if (outcome.status !== 'skipped') setConfirmCancelOpen(false);
   };
 
+  // The portal changes nothing here; it only needs the plan card to be idle.
+  const manageBilling = () => {
+    if (busy) return;
+    void billingPortal.open();
+  };
+
   const notice = (() => {
+    if (portalError) return { tone: 'danger', text: resolveBillingPortalError(portalError).message };
+    if (resumeError) return { tone: 'danger', text: resolveResumeError(resumeError).message };
+    const resumed = resumeOutcome(resumption);
+    if (resumed) return { tone: resumed.tone, text: resumed.message };
     if (cancelError) return { tone: 'danger', text: resolveCancelError(cancelError).message };
     const cancelled = cancellationOutcome(cancellation);
     if (cancelled) return { tone: cancelled.tone, text: cancelled.message };
@@ -204,11 +238,22 @@ export const useSubscriptionPage = () => {
     isTrial: currentSub?.status === SUBSCRIPTION_STATUS.TRIAL,
     isPastDue: currentSub?.status === SUBSCRIPTION_STATUS.PAST_DUE,
     cancelAccessUntil: formatAccessDate(currentSub?.accessEndsAt) || null,
+    confirmResumeOpen,
+    resumePlanLabel: planLabelFor(planOptions, currentSub?.planCode) || null,
+    resumePrice: currentPlanOption?.fullPrice || null,
+    resumeAccessUntil: formatAccessDate(currentSub?.accessEndsAt) || null,
+    closeResume: () => {
+      if (!busy) setConfirmResumeOpen(false);
+    },
+    confirmResume,
     confirmCancelOpen,
     openCancel,
     closeCancel: () => {
       if (!busy) setConfirmCancelOpen(false);
     },
     confirmCancel,
+    showBilling: canManageBilling(currentSub),
+    billingOpening: billingPortal.opening,
+    manageBilling,
   };
 };

@@ -34,11 +34,16 @@ describe('plan action', () => {
     expect(planActionFor(paidMonthly, 'monthly', monthlyPlan)).toBe(PLAN_ACTION.CURRENT);
   });
 
-  it('keeps (resumes) the same plan while a cancellation is scheduled', () => {
-    const cancelling = { ...paidMonthly, status: 'CANCELLED', cancelAtPeriodEnd: true };
+  it('offers resume for the same plan while a resumable cancellation is scheduled', () => {
+    const cancelling = { ...paidMonthly, status: 'CANCELLED', cancelAtPeriodEnd: true, paymentMethod: 'Stripe' };
     expect(planActionFor(cancelling, 'monthly', monthlyPlan)).toBe(PLAN_ACTION.KEEP);
     expect(planActionFor(cancelling, 'yearly', yearlyPlan)).toBe(PLAN_ACTION.CHANGE);
-    expect(subscribeLabel({ sub: cancelling, cycle: 'monthly', plan: monthlyPlan })).toBe('Keep Monthly plan');
+    expect(subscribeLabel({ sub: cancelling, cycle: 'monthly', plan: monthlyPlan })).toBe('Resume subscription');
+  });
+
+  it('does not offer resume when the scheduled cancellation cannot be undone', () => {
+    const unbilled = { ...paidMonthly, status: 'CANCELLED', cancelAtPeriodEnd: true, paymentMethod: null };
+    expect(planActionFor(unbilled, 'monthly', monthlyPlan)).toBe(PLAN_ACTION.CURRENT);
   });
 
   it('matches the current plan by backend code before the interval', () => {

@@ -64,4 +64,25 @@ export async function cancelSubscription() {
   return unwrapApiData(response) || response;
 }
 
+/** Undo a scheduled cancellation; resolves with the backend's updated subscription. */
+export async function resumeSubscription() {
+  const response = await crudService.post(
+    API_ENDPOINTS.USER.SUBSCRIPTIONS.RESUME,
+  );
+  return unwrapApiData(response) || response;
+}
+
+/**
+ * Create a Stripe Customer Portal session. Resolves with `{ url }` only (the
+ * backend's own URL, or `null` when the response has none) — nothing else from
+ * the response is kept.
+ */
+export async function createBillingPortalSession() {
+  const response = await crudService.post(
+    API_ENDPOINTS.USER.SUBSCRIPTIONS.BILLING_PORTAL,
+  );
+  const data = unwrapApiData(response) || response;
+  return { url: typeof data?.url === "string" ? data.url : null };
+}
+
 export { getApiErrorMessage };

@@ -151,3 +151,53 @@ export const cancelSubscription = createAsyncThunk(
     },
   },
 );
+
+/**
+ * Undo a scheduled cancellation (`POST /subscriptions/resume`, no body).
+ * Resolves with the backend-confirmed subscription; nothing is changed locally
+ * until then. Skipped while another subscription change is in flight, or when
+ * the loaded subscription has no scheduled cancellation to undo.
+ */
+export const resumeSubscription = createAsyncThunk(
+  "userSubscriptions/resumeSubscription",
+  async (_, { rejectWithValue }) => {
+    try {
+      return await subscriptionsApi.resumeSubscription();
+    } catch (err) {
+      return rejectWithValue(
+        toSubscriptionError(err, "Your subscription could not be resumed. Please try again."),
+      );
+    }
+  },
+  {
+    condition: (_arg, { getState }) => {
+      const state = getState().userSubscriptions;
+      if (state?.saving) return false;
+      return !state?.subscription || Boolean(state.subscription.cancelAtPeriodEnd);
+    },
+  },
+);
+
+/**
+ * Create a Stripe Customer Portal session (`POST /subscriptions/billing-portal`,
+ * no body). Resolves with `{ url }` from the backend; the caller validates it
+ * before redirecting. Changes neither the subscription nor the entitlements,
+ * and stores nothing from the session. Skipped while any other subscription
+ * action (or another portal request) is in flight, so repeat clicks never
+ * create a second session.
+ */
+export const openBillingPortal = createAsyncThunk(
+  "userSubscriptions/openBillingPortal",
+  async (_, { rejectWithValue }) => {
+    try {
+      return await subscriptionsApi.createBillingPortalSession();
+    } catch (err) {
+      return rejectWithValue(
+        toSubscriptionError(err, "The billing portal could not be opened. Please try again."),
+      );
+    }
+  },
+  {
+    condition: (_arg, { getState }) => !getState().userSubscriptions?.saving,
+  },
+);

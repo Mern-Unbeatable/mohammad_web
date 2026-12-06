@@ -149,6 +149,8 @@ export function toProfilePageUser(user) {
     trialDaysLeft: subscription.trialDaysLeft ?? 0,
     trialDaysTotal: subscription.trialDaysTotal ?? 90,
     subscription: {
+      plan: subscription.plan || null,
+      planCode: subscription.planCode || null,
       planName: formatPlanName(subscription.plan),
       status: formatStatusLabel(subscription.status),
       statusKey: status,

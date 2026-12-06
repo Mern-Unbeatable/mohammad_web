@@ -361,6 +361,10 @@ export const API_ENDPOINTS = {
       CHANGE_PLAN: "/subscriptions/change-plan",
       CONFIRM_CHECKOUT: "/subscriptions/confirm-checkout",
       CANCEL: "/subscriptions/cancel",
+      /** Undo a scheduled cancellation (no body). */
+      RESUME: "/subscriptions/resume",
+      /** Stripe Customer Portal session for the signed-in account (no body; returns `{ url }`). */
+      BILLING_PORTAL: "/subscriptions/billing-portal",
     },
 
     UPLOADS: {

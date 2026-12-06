@@ -26,6 +26,8 @@ profile/
 │   │   ├── SubscriptionCardHeader.jsx  Title + billing-history gear button
 │   │   ├── SubscriptionDetailsList.jsx Label / value rows, row icons, status pill
 │   │   ├── CancelSubscriptionButton.jsx Red cancel action / "Cancellation scheduled"
+│   │   ├── ResumeSubscriptionButton.jsx "Resume subscription" (resumable scheduled cancellation only)
+│   │   ├── ManageBillingButton.jsx      "Manage billing" → Stripe billing portal (Stripe-billed members only)
 │   │   └── RenewMembershipLink.jsx      Ended / past-due action: link to the membership page
 │   │
 │   ├── reports/              "My reports" sidebar
@@ -41,7 +43,8 @@ profile/
 │   ├── useProfileSetup.js        Load form, field changes, validate and save
 │   ├── useProfileImageUpload.js  Avatar / cover type check, upload, toasts
 │   ├── useSubscriptionCard.js    Card view model: rows, status, cancel flow, billing modal
-│   └── useCancelSubscription.js  Confirm dialog and cancel the signed-in subscription
+│   ├── useCancelSubscription.js  Confirm dialog and cancel the signed-in subscription
+│   └── useResumeSubscription.js  Confirm dialog and resume a scheduled cancellation
 │
 ├── utils/                    Pure functions, no React
 │   ├── subscription.js       Defaults, status key / colour, can-cancel, renew action, detail rows
