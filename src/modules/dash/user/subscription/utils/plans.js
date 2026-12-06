@@ -1,5 +1,5 @@
 import { toCatalogue, toPlanModel, toPlansList } from '@/features/dash/user/subscriptions';
-import { CYCLE, DEFAULT_CYCLE, PLAN_API } from '../constant/constants';
+import { BILLING_PARAM, CYCLE, DEFAULT_CYCLE, PLAN_API, PLAN_PARAM } from '../constant/constants';
 
 export const cycleKey = (planId) => String(planId).toLowerCase();
 
@@ -236,4 +236,70 @@ export const resolveCycle = ({ chosen, subscriptionPlan, planOptions, currentKey
   const preferred = chosen ?? current ?? subscriptionCycle(subscriptionPlan) ?? DEFAULT_CYCLE;
   if (!planOptions || planOptions[preferred]) return preferred;
   return Object.keys(planOptions)[0] ?? preferred;
+};
+
+const BILLING_PERIOD = { monthly: 'month', yearly: 'year' };
+const PERIOD_BILLING = { month: 'monthly', year: 'yearly' };
+const optionTier = (option) => option.tier || TIER.BASIC;
+
+/**
+ * Plan key that `?plan=standard&billing=yearly` selects, or null when the
+ * params name nothing on sale. Without `plan` the tier of `baseKey` (the
+ * member's own plan) is kept; without `billing` the tier opens on `baseKey`
+ * when it belongs to it, else on its first plan. Unknown values are ignored.
+ */
+export const planKeyFromParams = (planOptions, { plan, billing } = {}, baseKey = null) => {
+  if (!planOptions) return null;
+  const requested = plan ? String(plan).toUpperCase() : null;
+  const tier = TIER_ORDER.includes(requested) ? requested : null;
+  const period = billing ? BILLING_PERIOD[String(billing).toLowerCase()] ?? null : null;
+  if (!tier && !period) return null;
+
+  const base = baseKey ? planOptions[baseKey] : null;
+  const targetTier = tier ?? (base ? optionTier(base) : TIER.BASIC);
+  const keys = Object.keys(planOptions).filter((key) => optionTier(planOptions[key]) === targetTier);
+  if (!keys.length) return null;
+  if (period) return keys.find((key) => planOptions[key].period === period) ?? (tier ? keys[0] : null);
+  return keys.includes(baseKey) ? baseKey : keys[0];
+};
+
+/**
+ * Plan to show on switching to `tier`: the one billed like the plan on screen
+ * when the tier sells it, else the member's own plan in that tier, else the
+ * tier's first plan.
+ */
+export const planKeyForTier = (planOptions, tier, shownPeriod = null, currentKey = null) => {
+  const keys = Object.keys(planOptions || {}).filter((key) => optionTier(planOptions[key]) === tier);
+  return (
+    keys.find((key) => planOptions[key].period === shownPeriod) ??
+    (keys.includes(currentKey) ? currentKey : keys[0]) ??
+    null
+  );
+};
+
+/** Reads the plan selection params from a `URLSearchParams`. */
+export const readPlanParams = (searchParams) => ({
+  plan: searchParams.get(PLAN_PARAM),
+  billing: searchParams.get(BILLING_PARAM),
+});
+
+/**
+ * `searchParams` with the plan selection set to `option`, other params kept.
+ * `plan` is only written when the page shows tiers.
+ */
+export const withPlanParams = (searchParams, option) => {
+  const next = new URLSearchParams(searchParams);
+  next.delete(PLAN_PARAM);
+  next.delete(BILLING_PARAM);
+  if (option?.tier) next.set(PLAN_PARAM, option.tier.toLowerCase());
+  const billing = PERIOD_BILLING[option?.period];
+  if (billing) next.set(BILLING_PARAM, billing);
+  return next;
+};
+
+/** Link to the subscription page with a tier (and optionally an interval) selected. */
+export const subscriptionPlanLink = (path, tier, period = null) => {
+  const params = withPlanParams(new URLSearchParams(), tier ? { tier, period } : { period });
+  const query = params.toString();
+  return query ? `${path}?${query}` : path;
 };

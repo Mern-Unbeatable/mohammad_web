@@ -4,8 +4,10 @@ import { useDispatch, useSelector } from 'react-redux';
 import { useAuth } from '@/modules/auth';
 import { clearSubscriptionsError, fetchPlans, toPlanComparison } from '@/features/dash/user/subscriptions';
 import { useBillingCycle } from '@/modules/dash/user/subscription/hooks/useBillingCycle';
+import { SUBSCRIPTION_PATH } from '@/modules/dash/user/subscription/constant/constants';
 import {
   planFeatures,
+  subscriptionPlanLink,
   toComparisonRows,
   toPlanOptions,
   toPricingTiers,
@@ -24,6 +26,9 @@ export const usePublicPricing = () => {
   const planOptions = useMemo(() => toPlanOptions(plans), [plans]);
   const [cycle, setCycle] = useBillingCycle({ planOptions, subscriptionPlan: null });
   const action = pricingAction(auth);
+  // Members land on their subscription page with the plan they picked here already selected.
+  const planLink = (tier, period) =>
+    action.to === SUBSCRIPTION_PATH ? subscriptionPlanLink(SUBSCRIPTION_PATH, tier, period) : action.to;
 
   const comparison = useMemo(() => toPlanComparison(plans), [plans]);
   const tiers = useMemo(() => toPricingTiers(plans, comparison), [plans, comparison]);
@@ -55,6 +60,7 @@ export const usePublicPricing = () => {
     rows,
     trialDays: Number.isInteger(plans?.trialDays) ? plans.trialDays : null,
     actionLabel: action.label,
-    onAction: () => navigate(action.to),
+    onAction: () => navigate(planLink(null, plan?.period)),
+    onChooseTier: (tier) => navigate(planLink(tier?.tier)),
   };
 };

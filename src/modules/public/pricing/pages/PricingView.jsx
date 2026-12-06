@@ -43,7 +43,7 @@ const PricingView = () => {
             <PricingTierCards
               tiers={pricing.tiers}
               actionLabel={pricing.actionLabel}
-              onAction={pricing.onAction}
+              onAction={pricing.onChooseTier}
             />
             <PlanComparisonTable tiers={pricing.tiers} rows={pricing.rows} />
           </>

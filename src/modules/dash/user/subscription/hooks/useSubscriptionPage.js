@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
+import { useSearchParams } from 'react-router';
 import { toast } from 'react-hot-toast';
 import {
   fetchPlans,
@@ -16,11 +17,15 @@ import {
   catalogueEntryFor,
   cycleKey,
   planFeatures,
+  planKeyForTier,
+  planKeyFromParams,
+  readPlanParams,
   tierLimitLines,
   toMemberPlanOptions,
   toSubscribeSelection,
   toTierTabs,
   vatNote,
+  withPlanParams,
 } from '../utils/plans';
 import { resolveCheckoutError } from '../utils/checkout';
 import {
@@ -88,11 +93,15 @@ export const useSubscriptionPage = () => {
     );
     return match ? cycleKey(match.id) : null;
   }, [planOptions, currentSub?.planCode]);
-  const [cycle, chooseCycle] = useBillingCycle({
+  const [chosenCycle, chooseCycle] = useBillingCycle({
     planOptions,
     subscriptionPlan: currentSub?.plan,
     currentKey,
   });
+  // `?plan=standard&billing=yearly` selects a tab and interval, and follows every choice made here.
+  const [searchParams, setSearchParams] = useSearchParams();
+  const linkedKey = planKeyFromParams(planOptions, readPlanParams(searchParams), currentKey);
+  const cycle = linkedKey ?? chosenCycle;
   const [confirmCancelOpen, setConfirmCancelOpen] = useState(false);
   const [confirmChangeOpen, setConfirmChangeOpen] = useState(false);
   const [confirmResumeOpen, setConfirmResumeOpen] = useState(false);
@@ -137,6 +146,7 @@ export const useSubscriptionPage = () => {
   const setCycle = (next) => {
     if (checkoutError || planChangeError || cancelError || resumeError || portalError) dispatch(clearSubscriptionsError());
     chooseCycle(next);
+    setSearchParams((prev) => withPlanParams(prev, planOptions?.[next]), { replace: true });
   };
 
   // Tier selector: only present when the backend lists more than one tier.
@@ -151,7 +161,7 @@ export const useSubscriptionPage = () => {
       : planOptions;
   const selectTier = (tab) => {
     if (busy || !tab?.available || tab.tier === selectedTier) return;
-    setCycle(currentTier === tab.tier ? currentKey : tab.defaultKey);
+    setCycle(planKeyForTier(planOptions, tab.tier, plan?.period, currentKey) ?? tab.defaultKey);
   };
 
   const startCheckout = async () => {

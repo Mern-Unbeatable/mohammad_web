@@ -25,7 +25,7 @@ const PLANS = {
   features: ['Full directory access'],
 };
 
-const render = (state = {}) => {
+const render = (state = {}, url = '/subscription') => {
   const store = configureStore({
     reducer: { userSubscriptions: userSubscriptionsReducer, userProfile: userProfileReducer },
     preloadedState: {
@@ -34,7 +34,7 @@ const render = (state = {}) => {
   });
   return renderToStaticMarkup(
     <Provider store={store}>
-      <MemoryRouter initialEntries={['/subscription']}>
+      <MemoryRouter initialEntries={[url]}>
         <SubscriptionView />
       </MemoryRouter>
     </Provider>,
@@ -83,6 +83,23 @@ describe('SubscriptionView plan tiers', () => {
     });
     expect(html).toContain('Current plan');
     expect(tab(html, 'Basic')).toContain('Current');
+  });
+
+  it('opens the tier and interval named in the URL', () => {
+    const plans = {
+      ...PLANS,
+      catalogue: [...PLANS.catalogue, entry('MEMBER_STANDARD_YEARLY', 'standard-yearly', 'STANDARD', 'Standard Yearly', 359.88, 'year')],
+    };
+    const html = render({ plans }, '/subscription?plan=standard&billing=yearly');
+    expect(tab(html, 'Standard')).toContain('aria-selected="true"');
+    expect(html).toContain('Lab Unity Standard');
+    expect(html).toContain('€359.88');
+  });
+
+  it("lets the URL override the member's own tier, and ignores a tier that is not on sale", () => {
+    const subscription = { status: 'ACTIVE', isActive: true, plan: 'MONTHLY', planCode: 'MEMBER_STANDARD_MONTHLY' };
+    expect(tab(render({ subscription }, '/subscription?plan=basic'), 'Basic')).toContain('aria-selected="true"');
+    expect(tab(render({ subscription }, '/subscription?plan=premium'), 'Standard')).toContain('aria-selected="true"');
   });
 
   it('keeps the page unchanged when only one tier is listed', () => {

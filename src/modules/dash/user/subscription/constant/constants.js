@@ -9,6 +9,10 @@ export const CHECKOUT_PARAM = 'checkout';
 export const SESSION_ID_PARAM = 'session_id';
 export const CHECKOUT_STATUS = { SUCCESS: 'success', CANCELLED: 'cancelled' };
 
+/** Plan selection in the URL: `?plan=standard&billing=yearly`. */
+export const PLAN_PARAM = 'plan';
+export const BILLING_PARAM = 'billing';
+
 export const SUBSCRIPTION_STATUS = {
   TRIAL: 'TRIAL',
   ACTIVE: 'ACTIVE',
