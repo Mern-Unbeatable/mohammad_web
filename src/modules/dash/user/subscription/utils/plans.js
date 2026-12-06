@@ -24,6 +24,7 @@ export const toPlanOptions = (plans) => {
 export const TIER = { BASIC: 'BASIC', STANDARD: 'STANDARD', PREMIUM: 'PREMIUM' };
 export const TIER_ORDER = [TIER.BASIC, TIER.STANDARD, TIER.PREMIUM];
 export const TIER_LABEL = { BASIC: 'Basic', STANDARD: 'Standard', PREMIUM: 'Premium' };
+const INTERVAL_LABEL = { month: 'Monthly', year: 'Yearly' };
 
 const formatPrice = (value) => `€${Number(value).toFixed(2)}`;
 
@@ -38,9 +39,10 @@ const listedTiers = (catalogue) =>
 /**
  * Offered plans keyed by id, including Standard and Premium when the backend
  * lists and sells them. With a single listed tier this equals `toPlanOptions`
- * and nothing about the plans changes. With several, Basic labels name their
- * tier (`Basic Monthly`) and every plan carries `tier`, `tierLabel` and
- * `intervalLabel`. Prices, codes and availability always come from the backend.
+ * and nothing about the plans changes. With several, every label names its
+ * tier and interval (`Standard Yearly`) and every plan carries `tier`,
+ * `tierLabel` and `intervalLabel`. Prices, codes and availability always come
+ * from the backend.
  */
 export const toMemberPlanOptions = (plans) => {
   const base = toPlanOptions(plans);
@@ -69,14 +71,15 @@ export const toMemberPlanOptions = (plans) => {
   const entries = Object.entries(merged).map(([key, plan]) => {
     const tier = byCode.get(plan.code)?.tier || TIER.BASIC;
     const tierLabel = TIER_LABEL[tier] || tier;
+    const intervalLabel = INTERVAL_LABEL[plan.period] || plan.label;
     return [
       key,
       {
         ...plan,
         tier,
         tierLabel,
-        intervalLabel: plan.label,
-        label: tier === TIER.BASIC ? `${tierLabel} ${plan.label}` : plan.label,
+        intervalLabel,
+        label: `${tierLabel} ${intervalLabel}`,
       },
     ];
   });
@@ -134,20 +137,24 @@ export const catalogueEntryFor = (plans, code) =>
   (code && toCatalogue(plans).find((entry) => entry.code === code)) || null;
 
 /**
- * One monthly card per member tier the backend lists, cheapest first. Yearly
- * prices are not compared: only monthly prices are approved for every tier.
+ * One card per member tier the backend lists, cheapest first, priced monthly
+ * with the tier's yearly price alongside when it is on sale.
  */
 export const toPricingTiers = (plans, comparison) => {
-  const catalogue = memberCatalogue(plans).filter((entry) => entry.period === 'month');
+  const catalogue = memberCatalogue(plans);
+  const tierEntry = (tier, period) =>
+    catalogue.find((item) => (item.tier || TIER.BASIC) === tier && item.period === period && item.price != null);
   return TIER_ORDER.flatMap((tier) => {
-    const entry = catalogue.find((item) => (item.tier || TIER.BASIC) === tier);
-    if (!entry || entry.price == null) return [];
+    const entry = tierEntry(tier, 'month');
+    if (!entry) return [];
+    const yearly = tierEntry(tier, 'year');
     return [{
       tier,
       label: TIER_LABEL[tier],
       code: entry.code,
       price: formatPrice(entry.price),
       period: entry.period,
+      yearlyPrice: yearly?.available ? formatPrice(yearly.price) : null,
       vatNote: vatNote(entry, comparison),
       available: entry.available,
     }];
@@ -187,6 +194,25 @@ export const toComparisonRows = (comparison, tiers) => {
 /** Shared feature list, falling back to the selected plan's own list. */
 export const planFeatures = (plans, plan) =>
   (Array.isArray(plans?.features) && plans.features) || plan?.features || [];
+
+/** A tier's monthly allowances as feature lines; empty while limits are switched off. */
+export const tierLimitLines = (comparison, tier) =>
+  tier
+    ? (comparison?.usageLimits || []).map((metric) => {
+        const limit = metric.limits?.[tier];
+        return `${metric.label}: ${limit == null ? 'unlimited' : `up to ${limit}`}`;
+      })
+    : [];
+
+/**
+ * Why the usage meter shows another tier's limits than the member's plan, or
+ * null. Only grandfathering does this: Basic subscribers from before limits
+ * started keep Standard limits.
+ */
+export const grandfatheredLimitsNote = (usageTier, planTier) =>
+  usageTier && planTier && usageTier !== planTier
+    ? `As a member from before monthly limits started, your ${TIER_LABEL[planTier] || planTier} plan keeps ${TIER_LABEL[usageTier] || usageTier} limits.`
+    : null;
 
 export const toApiPlan = (cycle) => PLAN_API[cycle] || String(cycle).toUpperCase();
 

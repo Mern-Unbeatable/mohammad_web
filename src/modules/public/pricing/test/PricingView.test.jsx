@@ -57,7 +57,7 @@ describe('PricingView', () => {
     expect(html).toContain('Choose your plan');
     for (const price of ['€19.99', '€29.99', '€39.99']) expect(html).toContain(price);
     expect(html).toContain('Excl. VAT · €24.19 incl. 21% VAT');
-    expect(html).not.toContain('€239.88');
+    expect(html).toContain('or €239.88 / year');
     expect(html).toContain('New members start with a 90-day free trial.');
     expect(html).toContain('Compare plans');
     expect(html).toContain('Read the professional feed');

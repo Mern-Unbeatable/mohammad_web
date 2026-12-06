@@ -1,6 +1,7 @@
 import Card from '@/components/ui/Card';
 import { useEntitlements } from '@/shared/hooks/useEntitlements';
 import { formatAccessDate } from '../../utils/cancellation';
+import { grandfatheredLimitsNote } from '../../utils/plans';
 
 const barTone = (used, limit) => {
   if (used >= limit) return 'bg-[#DC2626]';
@@ -18,10 +19,12 @@ const UsageCard = ({ className = '' }) => {
   if (!usage?.enforced || usage.metrics.length === 0) return null;
 
   const resets = formatAccessDate(usage.resetsAt);
+  const grandfathered = grandfatheredLimitsNote(usage.tier, entitlements?.subscription?.tier);
   return (
     <Card className={`p-6 ${className}`}>
       <h2 className="text-[16px] font-bold text-deep-blue">Usage this month</h2>
       {resets ? <p className="mt-1 text-[12px] text-[#64748B]">Allowances renew on {resets}.</p> : null}
+      {grandfathered ? <p className="mt-1 text-[12px] text-[#64748B]">{grandfathered}</p> : null}
       <ul className="mt-4 space-y-4">
         {usage.metrics.map((metric) => (
           <li key={metric.key}>

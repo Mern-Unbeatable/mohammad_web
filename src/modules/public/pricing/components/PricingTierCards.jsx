@@ -1,7 +1,7 @@
 import Card from '@/components/ui/Card';
 
 /**
- * One card per member tier with its monthly price and call to action. Tiers
+ * One card per member tier with its monthly (and yearly) price and call to action. Tiers
  * the backend lists but cannot sell yet stay visible and say so.
  */
 const PricingTierCards = ({ tiers, actionLabel, onAction }) => (
@@ -13,6 +13,9 @@ const PricingTierCards = ({ tiers, actionLabel, onAction }) => (
           {tier.price}
           <span className="text-[15px] font-semibold text-[#64748B]"> / {tier.period}</span>
         </p>
+        {tier.yearlyPrice ? (
+          <p className="mt-2 text-[13px] text-[#475467]">or {tier.yearlyPrice} / year</p>
+        ) : null}
         {tier.vatNote ? <p className="mt-2 text-[12px] text-[#64748B]">{tier.vatNote}</p> : null}
         <p className="mt-3 text-[13px] text-[#64748B]">No long-term commitment. Cancel anytime.</p>
         <button

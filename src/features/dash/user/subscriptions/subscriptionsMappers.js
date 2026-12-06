@@ -181,7 +181,7 @@ const countOrNull = (value) => (Number.isInteger(value) && value >= 0 ? value : 
  */
 export function toUsageModel(usage) {
   if (!usage?.enforced || !Array.isArray(usage.metrics)) {
-    return { enforced: false, resetsAt: null, metrics: [] };
+    return { enforced: false, tier: null, resetsAt: null, metrics: [] };
   }
   const metrics = usage.metrics
     .filter((metric) => metric?.key && countOrNull(metric.limit) !== null)
@@ -196,7 +196,7 @@ export function toUsageModel(usage) {
         remaining: countOrNull(metric.remaining) ?? Math.max(0, limit - used),
       };
     });
-  return { enforced: true, resetsAt: usage.resetsAt || null, metrics };
+  return { enforced: true, tier: usage.tier || null, resetsAt: usage.resetsAt || null, metrics };
 }
 
 /** Outcomes of `POST /subscriptions/change-plan` (`change.status`). */

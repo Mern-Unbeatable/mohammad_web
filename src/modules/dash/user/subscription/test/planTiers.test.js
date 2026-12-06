@@ -32,12 +32,29 @@ describe('toMemberPlanOptions', () => {
     expect(options.monthly).toMatchObject({ label: 'Basic Monthly', intervalLabel: 'Monthly', tier: 'BASIC', tierLabel: 'Basic' });
     expect(options['standard-monthly']).toMatchObject({
       code: 'MEMBER_STANDARD_MONTHLY',
-      label: 'Standard',
+      label: 'Standard Monthly',
+      intervalLabel: 'Monthly',
       tier: 'STANDARD',
       price: '€29.99',
       fullPrice: '€29.99 / month',
       subscribeLabel: 'Subscribe — €29.99 / month',
     });
+  });
+
+  it('offers each tier monthly and yearly, labelled by tier and interval', () => {
+    const payload = {
+      ...PAYLOAD,
+      catalogue: [...PAYLOAD.catalogue, entry('MEMBER_STANDARD_YEARLY', 'standard-yearly', 'STANDARD', 'Standard Yearly', 359.88, 'year')],
+    };
+    const options = toMemberPlanOptions(payload);
+    expect(Object.keys(options)).toEqual(['monthly', 'yearly', 'standard-monthly', 'standard-yearly']);
+    expect(options['standard-yearly']).toMatchObject({
+      code: 'MEMBER_STANDARD_YEARLY',
+      label: 'Standard Yearly',
+      intervalLabel: 'Yearly',
+      fullPrice: '€359.88 / year',
+    });
+    expect(toTierTabs(payload, options)[1]).toMatchObject({ tier: 'STANDARD', price: '€29.99', defaultKey: 'standard-monthly' });
   });
 
   it('never offers a plan the backend marks unavailable', () => {
