@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   canCancelSubscription,
+  showsSubscriptionCard,
   subscriptionRows,
   subscriptionStatusClass,
   subscriptionStatusKey,
@@ -8,6 +9,14 @@ import {
 } from "../utils/subscription";
 
 const rowByLabel = (rows, label) => rows.find((row) => row.label === label);
+
+describe("showsSubscriptionCard", () => {
+  it("needs both a subscription and a paid status", () => {
+    expect(showsSubscriptionCard({ subscription: {}, membershipStatus: "trial" })).toBe(true);
+    expect(showsSubscriptionCard({ membershipStatus: "premium" })).toBe(false);
+    expect(showsSubscriptionCard({ subscription: {}, isActive: true })).toBe(false);
+  });
+});
 
 describe("subscription helpers", () => {
   it("fills missing fields with a dash", () => {

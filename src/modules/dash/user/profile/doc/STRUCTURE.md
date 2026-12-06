@@ -3,69 +3,79 @@
 The signed-in user's own profile (`/profile`): hero, subscription details,
 "My Posts" activity with edit / report / delete, and submitted reports; plus the
 edit-profile form (`/profile/setup`). The subscription card is reused by the
-admin user detail page.
+admin user detail page and the form by the supplier profile page.
 
 ## Folder layout
 
 ```
 profile/
-├── pages/
-│   ├── ProfileView.jsx       /profile: wires hooks to ProfilePageContent, cards and modals
-│   └── ProfileSetupView.jsx  Edit-profile form page
-│
 ├── index.js                  Public API for code outside profile (see below)
 │
-├── constant/
-│   └── constants.js          Routes, paid membership statuses, reports query, subscription defaults / colours, image types
+├── pages/
+│   ├── ProfileView.jsx       /profile: wires hooks to ProfilePageContent, cards and modals
+│   └── ProfileSetupView.jsx  /profile/setup: wires useProfileSetup to ProfileSetupForm
 │
-├── components/
+├── components/               Rendering only — no Redux, no API calls
 │   ├── setup/
-│   │   └── ProfileSetupForm.jsx    Edit-profile form (also used by the supplier profile page)
+│   │   ├── ProfileSetupForm.jsx        Controlled form fields + submit (shared with supplier profile)
+│   │   ├── ProfileMediaHeader.jsx      Cover banner, avatar, title / subtitle
+│   │   └── ImagePickButton.jsx         Button backed by a hidden image file input
 │   │
 │   ├── subscription/
-│   │   └── SubscriptionDetailsCard.jsx  Plan details and Cancel Subscription
+│   │   ├── SubscriptionDetailsCard.jsx Composition: header, rows, cancel button, modals
+│   │   ├── SubscriptionCardHeader.jsx  Title + billing-history gear button
+│   │   ├── SubscriptionDetailsList.jsx Label / value rows, row icons, status pill
+│   │   └── CancelSubscriptionButton.jsx Red cancel action / "Cancellation scheduled"
 │   │
 │   ├── reports/              "My reports" sidebar
 │   │   ├── MyReportsCard.jsx       Loading / empty states and the list
 │   │   └── ReportRow.jsx           Reason · type, snippet, date, status
 │   │
-│   └── layout/
+│   └── membership/
 │       └── MembershipPrompt.jsx    "Want full access?" link for inactive accounts
-│                             (DeletePostModal: @/components/modals/common/DeletePostModal;
-│                              ProfileSetupLoading: @/components/loader/spinners)
 │
-├── hooks/
-│   ├── useProfilePage.js         Load profile + reports, error toasts, premium / subscription flags
+├── hooks/                    State, effects, dispatches, toasts
+│   ├── useProfilePage.js         Load profile + reports, error toasts, show-subscription flag
 │   ├── useMyPosts.js             My posts: load, load more, report target, delete flow
-│   ├── useCancelSubscription.js  Confirm dialog and cancel the signed-in subscription
-│   └── useProfileSetup.js        Load form, field changes, avatar / cover upload, validate and save
+│   ├── useProfileSetup.js        Load form, field changes, validate and save
+│   ├── useProfileImageUpload.js  Avatar / cover type check, upload, toasts
+│   ├── useSubscriptionCard.js    Card view model: rows, status, cancel flow, billing modal
+│   └── useCancelSubscription.js  Confirm dialog and cancel the signed-in subscription
 │
-├── utils/
-│   ├── membership.js         showsSubscriptionCard
-│   ├── subscription.js       Defaults, status key / colour, can-cancel, detail rows
-│   └── profileSetup.js       Country options, image type check, form validation
+├── utils/                    Pure functions, no React
+│   ├── subscription.js       Defaults, status key / colour, can-cancel, detail rows, showsSubscriptionCard
+│   └── profileSetup.js       Country options, image type check, initials, form validation
+│
+├── constant/
+│   └── constants.js          Routes, membership statuses, reports query, subscription
+│                             defaults / colours, image MIME types / accept / hints
 │
 └── test/
-    ├── membership.test.js
     ├── subscription.test.js
     └── profileSetup.test.js
 ```
 
-Post editing reuses `usePostEditor` (`@/modules/dash/user/feed/hooks/usePostEditor`) and the feed's
-`CreatePostModal` / `ReportPostModal` from `@/modules/dash/user/feed`.
+Shared pieces used from elsewhere: `DeletePostModal` (`@/components/modals/common`),
+`ProfileSetupLoading` (`@/components/loader/spinners`), `CancelSubscriptionModal` /
+`BillingHistoryModal` (`@/modules/dash/user/subscription`), post editing via
+`usePostEditor` and the feed's `CreatePostModal` / `ReportPostModal`.
 
 ## Layers and rules
 
 | Layer         | Holds                                            | May import                                                     |
 | ------------- | ------------------------------------------------ | -------------------------------------------------------------- |
-| `*View.jsx`   | Page layout; wires hooks to components           | components, hooks, feed public API                             |
-| `components/` | Rendering and local UI state only                | hooks (cancel subscription), utils, constants                  |
-| `hooks/`      | State, side effects, Redux dispatches, API calls | utils, constants, `@/features/dash/user/{profile,feed,reports,subscriptions}` |
+| `pages/`      | Page layout; wires hooks to components           | components, hooks, constants, feed public API                  |
+| `components/` | Rendering and local UI state only                | other components, utils, constants; a container may call one view-model hook |
+| `hooks/`      | State, side effects, Redux dispatches, API calls | utils, constants, other hooks, `@/features/dash/user/{profile,feed,reports,subscriptions}` |
 | `utils/`      | Pure functions, no React                         | constants                                                      |
 | `constant/`   | Static values                                    | nothing                                                        |
 
-- Components never dispatch; `SubscriptionDetailsCard` cancels through
-  `useCancelSubscription`, the views go through their page hooks.
+- Components never dispatch. `SubscriptionDetailsCard` is the one container: it
+  reads everything from `useSubscriptionCard` and passes plain props to its
+  children, so `SubscriptionCardHeader`, `SubscriptionDetailsList` and
+  `CancelSubscriptionButton` stay presentational.
+- `ProfileSetupForm` is fully controlled (`values` + `onChange(key, value)`), so the
+  user and supplier pages can each supply their own hook.
 - Errors from the profile, reports and posts slices are shown as toasts by the
   hook that loads them.
 
@@ -75,12 +85,14 @@ Post editing reuses `usePostEditor` (`@/modules/dash/user/feed/hooks/usePostEdit
 flowchart TD
   ProfileView --> useProfilePage & useMyPosts & usePostEditor
   ProfileView --> ProfilePageContent
-  ProfilePageContent --> SubscriptionDetailsCard --> useCancelSubscription
+  ProfilePageContent --> SubscriptionDetailsCard
+  SubscriptionDetailsCard --> useSubscriptionCard --> useCancelSubscription
+  SubscriptionDetailsCard --> SubscriptionCardHeader & SubscriptionDetailsList & CancelSubscriptionButton
   ProfilePageContent --> MyReportsCard --> ReportRow
   ProfileView --> MembershipPrompt
   ProfileView --> ReportPostModal & CreatePostModal & DeletePostModal
-  ProfileSetupView --> useProfileSetup
-  ProfileSetupView --> ProfileSetupForm
+  ProfileSetupView --> useProfileSetup --> useProfileImageUpload
+  ProfileSetupView --> ProfileSetupForm --> ProfileMediaHeader --> ImagePickButton
 ```
 
 ## Public API (`index.js`)
@@ -91,30 +103,33 @@ Code outside this folder must import from `@/modules/dash/user/profile` only:
   used by `AdminUserDetailView`
 - `ProfileSetupForm`, used by `SupplierProfileView`
 
-The routes
-lazy-load the `*View.jsx` files directly.
+The routes lazy-load the `pages/*View.jsx` files directly.
 
 ## Where to add things
 
 | Change                          | Put it in                                                   |
 | ------------------------------- | ----------------------------------------------------------- |
-| New subscription detail row     | `subscriptionRows` in `utils/subscription.js`               |
-| New membership rule             | `utils/membership.js` (+ status list in `constant/`)        |
-| New profile form rule           | `utils/profileSetup.js` + `useProfileSetup.js`              |
+| New subscription detail row     | `subscriptionRows` in `utils/subscription.js` (+ icon in `SubscriptionDetailsList`) |
+| New membership rule             | `utils/subscription.js` (+ status list in `constant/`)      |
+| New profile form field          | `ProfileSetupForm.jsx` (+ rule in `utils/profileSetup.js`)  |
+| New upload rule / image type    | `constant/constants.js` + `useProfileImageUpload.js`        |
 | New profile sidebar card        | `components/<area>/` + its data in `useProfilePage.js`      |
 | New limit or magic value        | `constant/constants.js`                                     |
 | Pure data helper                | `utils/` with a test in `test/`                             |
 
 ## Refactor summary
 
-| File                      | Before                         | After     |
-| ------------------------- | ------------------------------ | --------- |
-| `ProfileView.jsx`         | 212 lines                      | 95 lines  |
-| `ProfileSetupView.jsx`    | 121 lines                      | 32 lines  |
-| `ProfileSections.jsx`     | 192 lines (two cards, dispatch) | split into `SubscriptionDetailsCard` (75), `MyReportsCard` (34), `ReportRow` (22) |
+| Before                                   | After                                                         |
+| ---------------------------------------- | ------------------------------------------------------------- |
+| `ProfileSetupForm.jsx` 263 lines with 4 components inline | `ProfileSetupForm` (~110, uses shared `FormField`) + `ProfileMediaHeader` + `ImagePickButton` |
+| `SubscriptionDetailsCard.jsx` 127 lines: derivation, state, 3 UI regions | 40-line composition + `useSubscriptionCard` + 3 presentational parts |
+| Upload logic inside `useProfileSetup`    | `useProfileImageUpload`                                       |
+| `components/layout/MembershipPrompt`     | `components/membership/MembershipPrompt`                      |
+| `utils/membership.js` (one function)     | merged into `utils/subscription.js`                           |
+| `toInitials` inline in the form          | `utils/profileSetup.js` (tested)                              |
+| Accept string duplicated MIME list       | `PROFILE_IMAGE_ACCEPT` derived from `PROFILE_IMAGE_MIME_TYPES` |
 
-- `components/profile/` was merged into this folder; outside callers now use `index.js`.
-- The unused `ProfileHero` / `InfoTile` / `ContactInfoCard` / `ProfessionalInfoCard`
-  re-exports from `ProfileSections.jsx` were dropped; import them from
-  `@/components/data-display/ProfileHero/ProfileHero`.
-- Every file is under 100 lines.
+- Bug fixed on the way: during a trial, "Billing Cycle" and "Payment Method" showed
+  "—" instead of "Not billed yet" / "None (trial)", because the "—" defaults
+  defeated the `||` fallback. `orPlaceholder` in `utils/subscription.js` treats
+  `EMPTY_VALUE` as empty.

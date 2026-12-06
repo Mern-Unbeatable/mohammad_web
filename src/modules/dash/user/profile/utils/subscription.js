@@ -1,8 +1,14 @@
 import {
   EMPTY_SUBSCRIPTION,
+  EMPTY_VALUE,
+  PAID_MEMBERSHIP_STATUSES,
   SUBSCRIPTION_STATUS_CLASS,
   SUBSCRIPTION_STATUS_FALLBACK_CLASS,
 } from "../constant/constants";
+
+/** The profile page shows the card only for members with a paid / trial status. */
+export const showsSubscriptionCard = (user) =>
+  Boolean(user?.subscription) && PAID_MEMBERSHIP_STATUSES.includes(user?.membershipStatus);
 
 /** Subscription with "—" for every missing field. */
 export const withSubscriptionDefaults = (subscription) => ({
@@ -21,6 +27,10 @@ export const canCancelSubscription = (details) => {
 
 export const subscriptionStatusClass = (statusKey) =>
   SUBSCRIPTION_STATUS_CLASS[statusKey] || SUBSCRIPTION_STATUS_FALLBACK_CLASS;
+
+/** `fallback` when the field is missing or still the "—" default. */
+const orPlaceholder = (value, fallback) =>
+  !value || value === EMPTY_VALUE ? fallback : value;
 
 const row = (icon, label, value, isStatus = false) => ({
   icon,
@@ -42,11 +52,15 @@ export const subscriptionRows = (details) => {
       row("plan", "Plan Name", details.planName),
       row("status", "Status", details.status, true),
       row("start", "Start Date", details.startDate),
-      row("trial", "Trial Ends", details.accessEndsAt || details.renewalDate || "—"),
+      row(
+        "trial",
+        "Trial Ends",
+        orPlaceholder(details.accessEndsAt || details.renewalDate, EMPTY_VALUE),
+      ),
       row("amount", "Amount", details.amount),
-      row("cycle", "Billing Cycle", details.billingCycle || "Not billed yet"),
+      row("cycle", "Billing Cycle", orPlaceholder(details.billingCycle, "Not billed yet")),
       row("next", "Next Payment", "After you subscribe"),
-      row("method", "Payment Method", details.paymentMethod || "None (trial)"),
+      row("method", "Payment Method", orPlaceholder(details.paymentMethod, "None (trial)")),
     ];
   }
 

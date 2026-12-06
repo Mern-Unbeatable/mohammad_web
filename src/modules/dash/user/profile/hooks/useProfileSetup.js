@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo } from "react";
 import { useNavigate } from "react-router";
 import { useDispatch, useSelector } from "react-redux";
 import { toast } from "react-hot-toast";
@@ -8,10 +8,10 @@ import {
   updateUserProfile,
   clearProfileError,
   setProfileField,
-  profileApi,
 } from "@/features/dash/user/profile";
 import { PROFILE_PATH } from "../constant/constants";
-import { countryOptions, isProfileImage, profileFormError } from "../utils/profileSetup";
+import { countryOptions, profileFormError } from "../utils/profileSetup";
+import { useProfileImageUpload } from "./useProfileImageUpload";
 
 /** Edit-profile form: load, field changes, avatar / cover upload and save. */
 export function useProfileSetup() {
@@ -20,7 +20,6 @@ export function useProfileSetup() {
   const { form, loading, saving, error, saveError } = useSelector(
     (state) => state.userProfile,
   );
-  const [uploading, setUploading] = useState(false);
 
   useEffect(() => {
     dispatch(clearProfileError());
@@ -41,28 +40,11 @@ export function useProfileSetup() {
   );
 
   const setField = (key, value) => dispatch(setProfileField({ key, value }));
-
-  const uploadImage = async (fieldKey, file) => {
-    if (!file || uploading || saving) return;
-    if (!isProfileImage(file)) {
-      toast.error("Please upload a JPG, PNG, or WebP image");
-      return;
-    }
-    setUploading(true);
-    try {
-      const data = await profileApi.uploadFile(file);
-      setField(fieldKey, data.url);
-      toast.success(fieldKey === "avatarUrl" ? "Profile photo ready" : "Cover photo ready");
-    } catch (err) {
-      toast.error(profileApi.getApiErrorMessage(err, "Failed to upload image"));
-    } finally {
-      setUploading(false);
-    }
-  };
+  const images = useProfileImageUpload({ onUploaded: setField, disabled: saving });
 
   const submit = async (e) => {
     e.preventDefault();
-    if (saving || uploading) return;
+    if (saving || images.uploading) return;
 
     const invalid = profileFormError(form);
     if (invalid) {
@@ -83,11 +65,11 @@ export function useProfileSetup() {
     form,
     loading,
     saving,
-    uploading,
+    uploading: images.uploading,
     countries,
     setField,
-    uploadAvatar: (file) => uploadImage("avatarUrl", file),
-    uploadCover: (file) => uploadImage("coverUrl", file),
+    uploadAvatar: images.uploadAvatar,
+    uploadCover: images.uploadCover,
     submit,
   };
 }

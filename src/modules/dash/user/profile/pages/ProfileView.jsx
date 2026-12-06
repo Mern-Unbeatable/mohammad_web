@@ -5,7 +5,7 @@ import { CreatePostModal, ReportPostModal } from "@/modules/dash/user/feed";
 import { usePostEditor } from "@/modules/dash/user/feed/hooks/usePostEditor";
 import SubscriptionDetailsCard from "../components/subscription/SubscriptionDetailsCard";
 import MyReportsCard from "../components/reports/MyReportsCard";
-import MembershipPrompt from "../components/layout/MembershipPrompt";
+import MembershipPrompt from "../components/membership/MembershipPrompt";
 import DeletePostModal from "@/components/modals/common/DeletePostModal";
 import { DELETE_POST_DESCRIPTION } from "../constant/constants";
 import { useProfilePage } from "../hooks/useProfilePage";
