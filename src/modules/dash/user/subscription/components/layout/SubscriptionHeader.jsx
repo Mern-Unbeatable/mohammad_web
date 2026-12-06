@@ -1,11 +1,13 @@
 /** Page title, subtitle, and a warning when Stripe isn't configured. */
-const SubscriptionHeader = ({ paymentConfigured }) => (
+const SubscriptionHeader = ({ paymentConfigured, multiTier = false }) => (
   <>
     <h1 className="mt-5 text-[28px] font-bold leading-tight text-deep-blue sm:text-[34px]">
-      Choose your billing cycle
+      {multiTier ? 'Choose your plan' : 'Choose your billing cycle'}
     </h1>
     <p className="mt-2 text-[15px] text-[#64748B]">
-      One plan. Full access. Pick how you want to pay.
+      {multiTier
+        ? 'Pick the plan that fits you. Upgrade or downgrade at any time.'
+        : 'One plan. Full access. Pick how you want to pay.'}
     </p>
 
     {paymentConfigured ? null : (

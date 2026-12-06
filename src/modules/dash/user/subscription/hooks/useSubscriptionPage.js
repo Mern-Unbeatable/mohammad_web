@@ -8,15 +8,18 @@ import {
   clearPlanChange,
   clearResumption,
   clearSubscriptionsError,
+  toPlanComparison,
   toSubscriptionModel,
 } from '@/features/dash/user/subscriptions';
 import { fetchUserProfile, toProfilePageUser } from '@/features/dash/user/profile';
 import {
+  catalogueEntryFor,
   cycleKey,
   planFeatures,
   toMemberPlanOptions,
   toSubscribeSelection,
   toTierTabs,
+  vatNote,
 } from '../utils/plans';
 import { resolveCheckoutError } from '../utils/checkout';
 import {
@@ -253,6 +256,7 @@ export const useSubscriptionPage = () => {
     currentTier,
     selectTier,
     plan,
+    planVatNote: vatNote(catalogueEntryFor(plans, plan?.code), toPlanComparison(plans)),
     features: planFeatures(plans, plan),
     cycle,
     setCycle,

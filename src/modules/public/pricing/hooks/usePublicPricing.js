@@ -2,12 +2,20 @@ import { useCallback, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router';
 import { useDispatch, useSelector } from 'react-redux';
 import { useAuth } from '@/modules/auth';
-import { clearSubscriptionsError, fetchPlans } from '@/features/dash/user/subscriptions';
+import { clearSubscriptionsError, fetchPlans, toPlanComparison } from '@/features/dash/user/subscriptions';
 import { useBillingCycle } from '@/modules/dash/user/subscription/hooks/useBillingCycle';
-import { planFeatures, toPlanOptions } from '@/modules/dash/user/subscription/utils/plans';
+import {
+  planFeatures,
+  toComparisonRows,
+  toPlanOptions,
+  toPricingTiers,
+} from '@/modules/dash/user/subscription/utils/plans';
 import { pricingAction } from '../utils/pricingAction';
 
-/** Public plans with a billing-cycle toggle; no subscription or checkout state. */
+/**
+ * Public plans. With several member tiers: one card per tier and a feature
+ * comparison. With a single plan: the billing-cycle toggle. No checkout here.
+ */
 export const usePublicPricing = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
@@ -16,6 +24,14 @@ export const usePublicPricing = () => {
   const planOptions = useMemo(() => toPlanOptions(plans), [plans]);
   const [cycle, setCycle] = useBillingCycle({ planOptions, subscriptionPlan: null });
   const action = pricingAction(auth);
+
+  const comparison = useMemo(() => toPlanComparison(plans), [plans]);
+  const tiers = useMemo(() => toPricingTiers(plans, comparison), [plans, comparison]);
+  const multiTier = tiers.length > 1;
+  const rows = useMemo(
+    () => (multiTier ? toComparisonRows(comparison, tiers.map((tier) => tier.tier)) : []),
+    [multiTier, comparison, tiers],
+  );
 
   const load = useCallback(() => {
     dispatch(clearSubscriptionsError());
@@ -34,6 +50,10 @@ export const usePublicPricing = () => {
     features: planFeatures(plans, plan),
     cycle,
     setCycle,
+    multiTier,
+    tiers,
+    rows,
+    trialDays: Number.isInteger(plans?.trialDays) ? plans.trialDays : null,
     actionLabel: action.label,
     onAction: () => navigate(action.to),
   };

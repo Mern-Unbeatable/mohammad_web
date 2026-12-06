@@ -95,6 +95,7 @@ export const API_ENDPOINTS = {
 
     SETTINGS: "/admin/settings",
     SETTING: (key) => `/admin/settings/${key}`,
+    SUBSCRIPTION_PLANS: "/admin/subscriptions/plans",
 
     USERS: {
       LIST: "/users",

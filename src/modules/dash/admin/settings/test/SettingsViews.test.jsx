@@ -29,8 +29,10 @@ const settings = {
 describe("AdminSettingsView", () => {
   it("renders every section from the loaded settings", () => {
     const html = render({ settings, loadedRequestId: "req1" });
-    expect(html).toContain("Manage Your Subscription");
-    expect(html).toContain('value="90"');
+    expect(html).toContain("Membership plans");
+    // Membership prices are read-only: no editable price inputs and no Save for them.
+    expect(html).not.toContain('id="monthly-price"');
+    expect(html).not.toContain('value="90"');
     expect(html).toContain("Sponsored Post Pricing");
     expect(html).toContain('value="1 day"');
     expect(html).toContain("Remove Microscopy");
@@ -50,12 +52,12 @@ describe("AdminSettingsView", () => {
     const html = render({ loadedRequestId: null, loading: false, error: "Server down" });
     expect(html).toContain("Server down");
     expect(html).toContain("Retry");
-    expect(html).not.toContain("Manage Your Subscription");
+    expect(html).not.toContain("Membership plans");
   });
 
   it("keeps the header while loading", () => {
     const html = render({ loadedRequestId: null, loading: true });
     expect(html).toContain("Manage your subscription and Sponsored Price");
-    expect(html).not.toContain("Manage Your Subscription");
+    expect(html).not.toContain("Membership plans");
   });
 });

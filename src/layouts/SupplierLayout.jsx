@@ -1,6 +1,7 @@
 import { Outlet } from 'react-router';
 import PanelLayout from './panel/PanelLayout';
 import { supplierNavItems } from '@/components/navigation/navbar/nav';
+import { SubscriptionGate } from '@/components/subscription';
 import { PROFILE_PATH } from '@/modules/dash/supplier/profile';
 import {
   fetchSupplierUnreadNotificationCount,
@@ -32,7 +33,10 @@ const SupplierLayout = () => {
       badgeCounts={{ unreadNotifications, newApplications }}
       profilePath={PROFILE_PATH}
     >
-      <Outlet />
+      {/* Suppliers keep full access until an admin enforces supplier plans; the backend decides. */}
+      <SubscriptionGate pathPrefix="/supplier" memberFallback={false}>
+        <Outlet />
+      </SubscriptionGate>
     </PanelLayout>
   );
 };

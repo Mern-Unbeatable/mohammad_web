@@ -8,6 +8,7 @@ import PlanTierTabs from '../components/plans/PlanTierTabs';
 import PlanPricePanel from '../components/plans/PlanPricePanel';
 import PlanFeaturesPanel from '../components/plans/PlanFeaturesPanel';
 import ChangePlanModal from '../components/plans/ChangePlanModal';
+import UsageCard from '../components/usage/UsageCard';
 import CancelSubscriptionModal from '@/components/modals/subscription/CancelSubscriptionModal';
 import ResumeSubscriptionModal from '@/components/modals/subscription/ResumeSubscriptionModal';
 import { PaymentHistoryCard } from '@/components/payments';
@@ -24,7 +25,7 @@ const SubscriptionView = () => {
         </div>
       )}
 
-      <SubscriptionHeader paymentConfigured={page.paymentConfigured} />
+      <SubscriptionHeader paymentConfigured={page.paymentConfigured} multiTier={Boolean(page.tierTabs)} />
 
       {page.plansLoading ? (
         <div className="mt-10 flex justify-center">
@@ -62,6 +63,7 @@ const SubscriptionView = () => {
                 disabled={page.subscribeDisabled}
                 subscribeLabel={page.subscribeLabel}
                 onSubscribe={page.startCheckout}
+                vatNote={page.planVatNote}
                 notice={page.checkoutNotice}
                 showCancel={page.showCancel}
                 onCancel={page.openCancel}
@@ -74,6 +76,8 @@ const SubscriptionView = () => {
           </Card>
         </>
       )}
+
+      <UsageCard className="mt-6" />
 
       <PaymentHistoryCard
         id="billing-history"

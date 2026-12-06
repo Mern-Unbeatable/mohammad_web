@@ -8,6 +8,7 @@ const PlanPricePanel = ({
   disabled,
   subscribeLabel,
   onSubscribe,
+  vatNote = null,
   notice,
   showCancel,
   onCancel,
@@ -27,6 +28,7 @@ const PlanPricePanel = ({
         / {plan.period}
       </span>
     </p>
+    {vatNote ? <p className="mt-2 text-[12px] text-[#64748B]">{vatNote}</p> : null}
     <p className="mt-3 text-[14px] text-[#64748B]">No long-term commitment. Cancel anytime.</p>
 
     <ul className="mt-5 space-y-2.5">

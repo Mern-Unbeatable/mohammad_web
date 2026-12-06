@@ -118,6 +118,72 @@ export const toTierTabs = (plans, planOptions) => {
   });
 };
 
+/**
+ * VAT line for a catalogue entry, or null. Shown only when Stripe Tax adds VAT
+ * at checkout to a price that excludes it; otherwise the listed price is what
+ * Checkout charges and a VAT-inclusive figure would be wrong.
+ */
+export const vatNote = (entry, comparison) => {
+  if (!comparison?.taxCollected || entry?.vat !== 'EXCLUSIVE' || entry.priceInclVat == null) return null;
+  const rate = entry.vatRatePercent ?? comparison.vatRatePercent;
+  return `Excl. VAT · ${formatPrice(entry.priceInclVat)} incl. ${rate}% VAT`;
+};
+
+/** Catalogue entry for a plan option, by its backend code. */
+export const catalogueEntryFor = (plans, code) =>
+  (code && toCatalogue(plans).find((entry) => entry.code === code)) || null;
+
+/**
+ * One monthly card per member tier the backend lists, cheapest first. Yearly
+ * prices are not compared: only monthly prices are approved for every tier.
+ */
+export const toPricingTiers = (plans, comparison) => {
+  const catalogue = memberCatalogue(plans).filter((entry) => entry.period === 'month');
+  return TIER_ORDER.flatMap((tier) => {
+    const entry = catalogue.find((item) => (item.tier || TIER.BASIC) === tier);
+    if (!entry || entry.price == null) return [];
+    return [{
+      tier,
+      label: TIER_LABEL[tier],
+      code: entry.code,
+      price: formatPrice(entry.price),
+      period: entry.period,
+      vatNote: vatNote(entry, comparison),
+      available: entry.available,
+    }];
+  });
+};
+
+/**
+ * Feature comparison rows: whether each listed tier includes each gated
+ * feature (from the backend's minimum tier), plus monthly limits when an admin
+ * has switched them on. A limit cell is a number, `null` (unlimited) or
+ * `false` when the tier does not include the feature at all.
+ */
+export const toComparisonRows = (comparison, tiers) => {
+  const rank = (tier) => TIER_ORDER.indexOf(tier);
+  const matrix = comparison?.featureMatrix || [];
+  const includes = (featureKey, tier) => {
+    const row = matrix.find((item) => item.key === featureKey);
+    return !row || rank(tier) >= rank(row.minimumTier);
+  };
+  const features = matrix.map((row) => ({
+    key: row.key,
+    label: row.label,
+    kind: 'feature',
+    cells: Object.fromEntries(tiers.map((tier) => [tier, includes(row.key, tier)])),
+  }));
+  const limits = (comparison?.usageLimits || []).map((metric) => ({
+    key: metric.key,
+    label: metric.label,
+    kind: 'limit',
+    cells: Object.fromEntries(
+      tiers.map((tier) => [tier, includes(metric.feature, tier) ? metric.limits[tier] ?? null : false]),
+    ),
+  }));
+  return [...features, ...limits];
+};
+
 /** Shared feature list, falling back to the selected plan's own list. */
 export const planFeatures = (plans, plan) =>
   (Array.isArray(plans?.features) && plans.features) || plan?.features || [];

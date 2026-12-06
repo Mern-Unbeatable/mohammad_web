@@ -27,4 +27,13 @@ export async function upsertSetting(key, value) {
   return unwrapApiData(response) || { key, value };
 }
 
+// ═══════════════════════════════════════════════════════════════════════
+// Membership plan catalogue (read-only; prices come from Stripe)
+// ═══════════════════════════════════════════════════════════════════════
+export async function getMembershipPlans() {
+  const response = await crudService.get(API_ENDPOINTS.ADMIN.SUBSCRIPTION_PLANS);
+  const data = unwrapApiData(response) || response;
+  return Array.isArray(data) ? data : [];
+}
+
 export { getApiErrorMessage };

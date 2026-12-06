@@ -40,6 +40,12 @@ export const ROUTE_FEATURE_RULES = Object.freeze([
   { pattern: edit('surplus'), feature: FEATURES.SURPLUS_PUBLISH },
 ]);
 
+/** `pathname` relative to a panel prefix (`/supplier/chat` → `/chat`); unchanged when it does not match. */
+export const stripPathPrefix = (pathname = '', prefix = '') => {
+  if (!prefix || !(pathname === prefix || pathname.startsWith(`${prefix}/`))) return pathname;
+  return pathname.slice(prefix.length) || '/';
+};
+
 /** Feature key the route depends on, or null for routes without a subscription gate. */
 export const routeFeature = (pathname = '') =>
   ROUTE_FEATURE_RULES.find((rule) => rule.pattern.test(pathname))?.feature ?? null;

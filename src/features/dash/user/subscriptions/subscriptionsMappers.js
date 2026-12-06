@@ -84,8 +84,53 @@ export function toCatalogue(data) {
       currency: plan.currency || 'EUR',
       period: plan.period || '',
       vat: plan.vat || null,
+      priceInclVat: Number.isFinite(Number(plan.priceInclVat)) && plan.priceInclVat !== null
+        ? Number(plan.priceInclVat)
+        : null,
+      vatRatePercent: Number.isFinite(Number(plan.vatRatePercent)) ? Number(plan.vatRatePercent) : null,
       available: Boolean(plan.available),
     }));
+}
+
+const TIERS = ['BASIC', 'STANDARD', 'PREMIUM'];
+
+/**
+ * Plan-comparison data from `GET /subscriptions/plans`: Stripe Tax state, the
+ * lowest tier each gated feature needs, and monthly limits per tier (empty
+ * while an admin has not switched limits on). Older payloads yield empty data.
+ */
+export function toPlanComparison(data) {
+  const featureMatrix = Array.isArray(data?.featureMatrix)
+    ? data.featureMatrix
+        .filter((row) => row?.key)
+        .map((row) => ({
+          key: row.key,
+          label: row.label || row.key,
+          minimumTier: TIERS.includes(row.minimumTier) ? row.minimumTier : 'BASIC',
+        }))
+    : [];
+  const usage = data?.usageLimits;
+  const usageLimits = usage?.enforced && Array.isArray(usage.metrics)
+    ? usage.metrics
+        .filter((metric) => metric?.key)
+        .map((metric) => ({
+          key: metric.key,
+          label: metric.label || metric.key,
+          feature: metric.feature || null,
+          limits: Object.fromEntries(
+            TIERS.map((tier) => {
+              const value = metric.limits?.[tier];
+              return [tier, Number.isInteger(value) ? value : null];
+            }),
+          ),
+        }))
+    : [];
+  return {
+    taxCollected: data?.tax?.automatic === true,
+    vatRatePercent: Number.isFinite(Number(data?.tax?.ratePercent)) ? Number(data.tax.ratePercent) : null,
+    featureMatrix,
+    usageLimits,
+  };
 }
 
 const toFeatureDecision = (feature) => ({
@@ -124,7 +169,34 @@ export function toEntitlementsModel(data) {
     activeGrants: Array.isArray(data.activeGrants) ? data.activeGrants : [],
     supplierPlanEnforcement: Boolean(data.supplierPlanEnforcement),
     features,
+    usage: toUsageModel(data.usage),
   };
+}
+
+const countOrNull = (value) => (Number.isInteger(value) && value >= 0 ? value : null);
+
+/**
+ * Monthly allowances from the entitlements payload. Only metrics the member's
+ * plan actually caps are kept; `enforced` is false while limits are switched off.
+ */
+export function toUsageModel(usage) {
+  if (!usage?.enforced || !Array.isArray(usage.metrics)) {
+    return { enforced: false, resetsAt: null, metrics: [] };
+  }
+  const metrics = usage.metrics
+    .filter((metric) => metric?.key && countOrNull(metric.limit) !== null)
+    .map((metric) => {
+      const limit = countOrNull(metric.limit);
+      const used = countOrNull(metric.used) ?? 0;
+      return {
+        key: metric.key,
+        label: metric.label || metric.key,
+        limit,
+        used,
+        remaining: countOrNull(metric.remaining) ?? Math.max(0, limit - used),
+      };
+    });
+  return { enforced: true, resetsAt: usage.resetsAt || null, metrics };
 }
 
 /** Outcomes of `POST /subscriptions/change-plan` (`change.status`). */

@@ -3,7 +3,7 @@ import DashboardPage from '@/components/layout/DashboardPage';
 import { ACCESS_STATUS, DENIAL_CODES } from '@/features/dash/user/subscriptions';
 import { useFeatureAccess } from '@/shared/hooks/useFeatureAccess';
 import { useSubscriptionAccess } from '@/shared/hooks/useSubscriptionAccess';
-import { routeFeature } from '@/shared/constants/subscriptionAccess';
+import { routeFeature, stripPathPrefix } from '@/shared/constants/subscriptionAccess';
 import { getDenialCopy } from '@/shared/constants/subscriptionDenials';
 import AccessCheckState from './AccessCheckState';
 import FeatureLockedCard from './FeatureLockedCard';
@@ -28,12 +28,17 @@ const Locked = ({ copy }) => (
  *
  * Routes without a gated feature (subscription, profile, blogs, …) always pass.
  * It also loads the decisions once for the whole dashboard.
+ *
+ * `pathPrefix` lets another panel reuse the member route map (the supplier
+ * panel mounts the same features under `/supplier`). `memberFallback: false`
+ * skips the `/subscriptions/me` fallback, which only describes member plans.
  */
-const SubscriptionGate = ({ children }) => {
+const SubscriptionGate = ({ children, pathPrefix = '', memberFallback = true }) => {
   const location = useLocation();
-  const feature = routeFeature(location.pathname);
+  const feature = routeFeature(stripPathPrefix(location.pathname, pathPrefix));
   const access = useFeatureAccess(feature);
-  const legacy = useSubscriptionAccess();
+  const subscriptionAccess = useSubscriptionAccess();
+  const legacy = memberFallback ? subscriptionAccess : { isLocked: false };
 
   if (!feature) return children;
 

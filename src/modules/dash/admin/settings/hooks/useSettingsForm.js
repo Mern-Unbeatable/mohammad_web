@@ -9,8 +9,6 @@ import {
 } from "@/features/dash/admin/settings";
 import {
   addUniqueCategory,
-  parsePrice,
-  priceText,
   toTierForm,
   toTierPayload,
 } from "../utils/settingsForm";
@@ -36,19 +34,17 @@ const useCategoryList = (initial, key, successMessage, save, savingKey) => {
 };
 
 /**
- * Editable copy of the loaded settings: subscription prices, sponsored tiers and
- * both category lists, each saved on its own. Mount with a key per load.
+ * Editable copy of the loaded settings: sponsored tiers and both category
+ * lists, each saved on its own. Mount with a key per load. Membership prices
+ * are not editable here (they come from Stripe).
  */
 export const useSettingsForm = (settings) => {
   const dispatch = useDispatch();
   const savingKey = useSelector((state) => state.adminSettings.savingKey);
 
-  const subscription = settings[SETTINGS_KEYS.subscription];
   const marketCats = settings[SETTINGS_KEYS.marketplaceCategories];
   const generalCats = settings[SETTINGS_KEYS.generalCategories];
 
-  const [monthlyPrice, setMonthlyPrice] = useState(() => priceText(subscription?.monthly));
-  const [yearlyPrice, setYearlyPrice] = useState(() => priceText(subscription?.yearly));
   const [sponsoredTiers, setSponsoredTiers] = useState(() =>
     toTierForm(settings[SETTINGS_KEYS.sponsored]),
   );
@@ -75,24 +71,6 @@ export const useSettingsForm = (settings) => {
     savingKey,
   );
 
-  const saveSubscription = async () => {
-    const monthly = parsePrice(monthlyPrice);
-    const yearly = parsePrice(yearlyPrice);
-    if (monthly === null || yearly === null) {
-      toast.error(MESSAGES.INVALID_SUBSCRIPTION);
-      return;
-    }
-    const saved = await saveSetting(
-      SETTINGS_KEYS.subscription,
-      { monthly, yearly },
-      MESSAGES.SUBSCRIPTION_SAVED,
-    );
-    if (saved) {
-      setMonthlyPrice(priceText(saved.monthly));
-      setYearlyPrice(priceText(saved.yearly));
-    }
-  };
-
   const saveSponsored = async () => {
     const { tiers, invalid } = toTierPayload(sponsoredTiers);
     if (invalid) {
@@ -109,14 +87,6 @@ export const useSettingsForm = (settings) => {
     );
 
   return {
-    subscription: {
-      monthly: monthlyPrice,
-      yearly: yearlyPrice,
-      setMonthly: setMonthlyPrice,
-      setYearly: setYearlyPrice,
-      saving: savingKey === SETTINGS_KEYS.subscription,
-      save: saveSubscription,
-    },
     sponsored: {
       tiers: sponsoredTiers,
       setTierPrice,

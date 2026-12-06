@@ -1,6 +1,7 @@
 # Admin settings — structure
 
-Platform settings (`/admin/settings`): subscription prices, sponsored-post
+Platform settings (`/admin/settings`): a read-only membership plan summary
+(prices come from Stripe; `GET /admin/subscriptions/plans`), sponsored-post
 tier prices and the marketplace / general category lists, each saved on its
 own. Data comes from `@/features/dash/admin/settings` (`state.adminSettings`).
 
@@ -18,7 +19,7 @@ settings/
 │
 ├── components/
 │   ├── sections/
-│   │   ├── SubscriptionSection.jsx   Monthly / yearly prices, Save, included features
+│   │   ├── SubscriptionSection.jsx   Read-only membership plans: price, VAT basis, on-sale status, subscribers
 │   │   ├── SponsoredSection.jsx      One row per tier (day + price + Save)
 │   │   └── CategorySection.jsx       Save categories, add input, removable tags (used twice)
 │   └── common/
@@ -28,10 +29,12 @@ settings/
 │
 ├── hooks/
 │   ├── useAdminSettings.js           Load / reload, save error toasts → { status, settings, formKey }
-│   └── useSettingsForm.js            Editable copy of the settings and the four saves + toasts
+│   ├── useSettingsForm.js            Editable copy of the settings and the three saves + toasts
+│   └── useMembershipPlans.js         Loads the plan catalogue for the read-only summary
 │
 ├── utils/
-│   └── settingsForm.js               priceText, parsePrice, toTierForm, toTierPayload, addUniqueCategory, saveLabel
+│   ├── settingsForm.js               priceText, parsePrice, toTierForm, toTierPayload, addUniqueCategory, saveLabel
+│   └── membershipPlans.js            Admin plan payload → summary rows
 │
 ├── test/
 │   ├── settingsForm.test.js
