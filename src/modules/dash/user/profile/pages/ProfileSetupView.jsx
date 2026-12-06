@@ -10,7 +10,7 @@ const ProfileSetupView = () => {
 
   return (
     <DashboardPage width="narrow" spacing="relaxed">
-      <BackLink to={PROFILE_PATH} className="self-start">
+      <BackLink to={PROFILE_PATH} className="self-start mb-4">
         Back to profile
       </BackLink>
       {setup.loading ? (

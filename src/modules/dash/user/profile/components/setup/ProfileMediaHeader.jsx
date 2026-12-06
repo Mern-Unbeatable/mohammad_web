@@ -19,7 +19,7 @@ const ProfileMediaHeader = ({
   uploading,
 }) => (
   <>
-    <div className="relative h-32 overflow-hidden bg-deep-blue sm:h-36">
+    <div className="relative h-32 overflow-hidden bg-deep-blue sm:h-36 ">
       {values.coverUrl ? (
         <img src={values.coverUrl} alt="" className="h-full w-full object-cover opacity-90" />
       ) : null}
