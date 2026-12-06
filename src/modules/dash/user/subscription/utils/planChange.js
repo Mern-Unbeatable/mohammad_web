@@ -23,12 +23,39 @@ const PLAN_CHANGE_GUIDANCE = {
 export const resolvePlanChangeError = (error) =>
   resolveBillingError(error, PLAN_CHANGE_GUIDANCE, PLAN_CHANGE_FAILED_MESSAGE);
 
+const formatMoney = (amount, currency) => {
+  try {
+    return new Intl.NumberFormat('en-IE', { style: 'currency', currency: currency || 'EUR' }).format(amount);
+  } catch {
+    return `${currency || '€'} ${amount.toFixed(2)}`;
+  }
+};
+
+/**
+ * What a monthly ↔ yearly switch billed, from the invoice Stripe created: the
+ * billing period restarts today, unused time on the old plan is credited and
+ * the new plan is charged. Amounts are only quoted when the backend sent them.
+ */
+export const intervalChangeBilling = (invoice) => {
+  if (!invoice) return 'Your billing period restarts today.';
+  const { amountDue, currency, creditBalance } = invoice;
+  if (amountDue > 0) {
+    return `Your billing period restarts today and ${formatMoney(amountDue, currency)} was charged, after crediting the unused time on your previous plan.`;
+  }
+  return creditBalance > 0
+    ? `Your billing period restarts today. The unused time on your previous plan covered the new price, so nothing was charged and ${formatMoney(creditBalance, currency)} credit stays on your account.`
+    : 'Your billing period restarts today. The unused time on your previous plan covered the new price, so nothing was charged.';
+};
+
 /** Success toast for an applied change or resume; null when payment is still required. */
 export const planChangeSuccessMessage = (change, planLabel = 'your new plan') => {
   if (change?.status === PLAN_CHANGE_STATUS.RESUMED) {
     return `Your ${planLabel} plan will continue — the scheduled cancellation was undone.`;
   }
   if (change?.status !== PLAN_CHANGE_STATUS.APPLIED) return null;
+  if (change.proration === 'interval_change') {
+    return `Switched to ${planLabel}. ${intervalChangeBilling(change.invoice)}`;
+  }
   if (change.proration === 'invoiced_now') {
     return `Switched to ${planLabel}. The prorated difference has been charged.`;
   }

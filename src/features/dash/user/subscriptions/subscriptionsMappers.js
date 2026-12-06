@@ -135,18 +135,30 @@ export const PLAN_CHANGE_STATUS = {
 };
 
 /**
- * `{ subscription, change: { status, proration, invoiceUrl } }` from the
- * change-plan response. `proration` is `invoiced_now` (upgrade) or
- * `credited_next_invoice` (downgrade) for applied changes.
+ * `{ subscription, change: { status, proration, invoiceUrl, invoice } }` from
+ * the change-plan response. For applied changes `proration` reports what
+ * Stripe did: `invoiced_now` (upgrade), `credited_next_invoice` (downgrade),
+ * `interval_change` (monthly ↔ yearly: billed now, billing date reset) or null
+ * when no invoice was raised and no credit is promised.
  */
 export function toPlanChangeResult(payload) {
   const change = payload?.change || {};
+  const invoice = change.invoice;
   return {
     subscription: payload?.subscription || null,
     change: {
       status: change.status || PLAN_CHANGE_STATUS.APPLIED,
       proration: change.proration || null,
       invoiceUrl: change.invoiceUrl || null,
+      /** What Stripe billed for an applied change: `{ amountDue, currency, creditBalance }`, else null. */
+      invoice:
+        typeof invoice?.amountDue === 'number'
+          ? {
+              amountDue: invoice.amountDue,
+              currency: invoice.currency || 'EUR',
+              creditBalance: typeof invoice.creditBalance === 'number' ? invoice.creditBalance : null,
+            }
+          : null,
     },
   };
 }

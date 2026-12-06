@@ -87,6 +87,7 @@ const SubscriptionView = () => {
         open={page.confirmChangeOpen}
         plan={page.changeTarget}
         currentPlanLabel={page.currentPlanLabel}
+        intervalChange={page.changeIsIntervalSwitch}
         changing={page.saving}
         onClose={page.closeChange}
         onConfirm={page.confirmChange}

@@ -20,6 +20,14 @@ describe('ChangePlanModal', () => {
     expect(html).toContain('Keep current plan');
   });
 
+  it('explains that a monthly ↔ yearly switch restarts the billing period and is charged now', () => {
+    const html = render({ intervalChange: true });
+    expect(html).toContain('starts a new billing period today');
+    expect(html).toContain('charged now');
+    expect(html).not.toContain('credited to your next invoice');
+    expect(html).not.toContain('prorated difference');
+  });
+
   it('shows progress and locks the dialog while switching', () => {
     const html = render({ changing: true });
     expect(html).toContain('Switching…');

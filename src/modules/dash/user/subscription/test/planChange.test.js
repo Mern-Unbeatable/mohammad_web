@@ -68,10 +68,35 @@ describe('toPlanChangeResult', () => {
       }),
     ).toEqual({
       subscription: YEARLY,
-      change: { status: 'payment_required', proration: null, invoiceUrl: INVOICE_URL },
+      change: { status: 'payment_required', proration: null, invoiceUrl: INVOICE_URL, invoice: null },
     });
     expect(toPlanChangeResult({ subscription: YEARLY, change: { status: 'applied', proration: 'invoiced_now' } }).change)
-      .toEqual({ status: 'applied', proration: 'invoiced_now', invoiceUrl: null });
+      .toEqual({ status: 'applied', proration: 'invoiced_now', invoiceUrl: null, invoice: null });
+  });
+
+  it('keeps the invoice Stripe raised for an interval change', () => {
+    const change = toPlanChangeResult({
+      subscription: YEARLY,
+      change: {
+        status: 'applied',
+        proration: 'interval_change',
+        invoice: { amountDue: 229.88, currency: 'EUR', creditBalance: 0 },
+      },
+    }).change;
+    expect(change.invoice).toEqual({ amountDue: 229.88, currency: 'EUR', creditBalance: 0 });
+    expect(
+      toPlanChangeResult({
+        subscription: YEARLY,
+        change: { status: 'applied', invoice: { amountDue: 0, currency: 'EUR', creditBalance: null } },
+      }).change.invoice.creditBalance,
+    ).toBeNull();
+  });
+
+  it('ignores a malformed invoice', () => {
+    expect(
+      toPlanChangeResult({ subscription: YEARLY, change: { status: 'applied', invoice: { amountDue: 'x' } } })
+        .change.invoice,
+    ).toBeNull();
   });
 });
 
@@ -113,6 +138,36 @@ describe('plan change messages', () => {
     );
     expect(planChangeSuccessMessage({ status: 'resumed' }, 'Monthly')).toContain('cancellation was undone');
     expect(planChangeSuccessMessage({ status: 'payment_required' }, 'Yearly')).toBeNull();
+  });
+
+  describe('monthly ↔ yearly (interval change)', () => {
+    const switched = (invoice) =>
+      planChangeSuccessMessage({ status: 'applied', proration: 'interval_change', invoice }, 'Basic Yearly');
+
+    it('says the billing period restarts and quotes the amount Stripe charged', () => {
+      const message = switched({ amountDue: 229.88, currency: 'EUR', creditBalance: 0 });
+      expect(message).toContain('Switched to Basic Yearly.');
+      expect(message).toContain('billing period restarts today');
+      expect(message).toContain('€229.88');
+      expect(message).not.toContain('credited to your next invoice');
+    });
+
+    it('explains a switch fully covered by credit, with the remaining balance', () => {
+      const message = switched({ amountDue: 0, currency: 'EUR', creditBalance: 99.95 });
+      expect(message).toContain('nothing was charged');
+      expect(message).toContain('€99.95');
+      expect(switched({ amountDue: 0, currency: 'EUR', creditBalance: null })).not.toContain('credit stays');
+    });
+
+    it('does not invent an amount when the backend sent none', () => {
+      expect(switched(null)).toBe('Switched to Basic Yearly. Your billing period restarts today.');
+    });
+
+    it('stays neutral when Stripe raised no invoice and promised no credit', () => {
+      expect(planChangeSuccessMessage({ status: 'applied', proration: null }, 'Basic Yearly')).toBe(
+        'Switched to Basic Yearly.',
+      );
+    });
   });
 
   it('links to the invoice while payment is pending', () => {

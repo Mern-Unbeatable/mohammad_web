@@ -265,6 +265,10 @@ export const useSubscriptionPage = () => {
     startCheckout: onPrimaryAction,
     confirmChangeOpen,
     changeTarget: plan,
+    // Monthly ↔ yearly restarts the billing period, which Stripe bills differently from a same-interval change.
+    changeIsIntervalSwitch: Boolean(
+      currentPlanOption?.period && plan?.period && currentPlanOption.period !== plan.period,
+    ),
     currentPlanLabel: planLabelFor(planOptions, currentSub?.planCode) || null,
     closeChange: () => {
       if (!busy) setConfirmChangeOpen(false);

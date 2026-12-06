@@ -29,6 +29,8 @@ export const DENIAL_CODES = Object.freeze({
   SUBSCRIPTION_REQUIRED: 'SUBSCRIPTION_REQUIRED',
   PLAN_UPGRADE_REQUIRED: 'PLAN_UPGRADE_REQUIRED',
   SUPPLIER_PLAN_REQUIRED: 'SUPPLIER_PLAN_REQUIRED',
+  /** A monthly allowance for a creating action is used up (only once usage limits are switched on). */
+  USAGE_LIMIT_REACHED: 'USAGE_LIMIT_REACHED',
 });
 
 /** Billing error codes returned in `details.code` by the subscription endpoints. */

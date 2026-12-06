@@ -19,6 +19,17 @@ export function getDenialCopy(code, { status = null, planCode = null } = {}) {
     };
   }
 
+  if (code === DENIAL_CODES.USAGE_LIMIT_REACHED) {
+    return {
+      code,
+      title: 'Monthly limit reached',
+      message:
+        "You've used this month's allowance for this action on your current plan. It renews at the start of next month, or you can upgrade your plan for a higher limit.",
+      ctaLabel: 'View Plans',
+      ctaPath: PRICING_PATH,
+    };
+  }
+
   if (code === DENIAL_CODES.SUPPLIER_PLAN_REQUIRED) {
     return {
       code,
