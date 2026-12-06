@@ -194,7 +194,7 @@ describe('SubscriptionView plan cards', () => {
     expect(html).toContain('grid-cols-1');
     expect(card(html, 'BASIC')).toContain('min-w-0');
     expect(card(html, 'BASIC')).not.toMatch(/\bmin-w-\[\d+px\]|\bw-\[\d+px\]/);
-    expect(html).toContain('max-w-[1160px]');
+    expect(html).toContain('lg:grid-cols-3');
   });
 
   it('keeps the previous design under ?layout=classic and for a single tier', () => {

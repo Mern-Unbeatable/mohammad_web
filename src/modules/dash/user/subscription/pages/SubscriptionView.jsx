@@ -19,7 +19,7 @@ const SubscriptionView = () => {
   const page = useSubscriptionPage();
 
   return (
-    <DashboardPage className='py-10'>
+    <DashboardPage className='pb-10'>
       {page.showBanner && (
         <div className={`mb-2 ${page.cardLayout ? 'flex justify-center' : ''}`}>
           <StatusBanner subscription={page.currentSub} trialDaysLeft={page.trialDaysLeft} />

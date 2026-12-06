@@ -39,74 +39,86 @@ const PeriodSwitch = ({ periods, active, onChange, disabled }) =>
     </div>
   ) : null;
 
-const PlanCard = ({ card, fallbackFeatures, busy, onAction }) => {
-  const theme = TIER_THEME[card.tier] || TIER_THEME.BASIC;
-  const price = card.plan;
-  const working = busy && card.selected;
-  return (
-    <article
-      aria-label={`${card.label} plan`}
-      data-tier={card.tier}
-      data-selected={card.selected}
-      className={`flex min-w-0 flex-col rounded-[28px] bg-deep-blue p-2 shadow-lg ${
-        card.selected ? 'ring-2 ring-primary ring-offset-2 ring-offset-[#F3F4F6]' : 'ring-1 ring-black/10'
-      } ${card.available ? '' : 'opacity-70'}`}
-    >
-      <div className={`rounded-[20px] bg-gradient-to-br ${theme.header} p-5 text-white`}>
-        <div className="flex items-center justify-between gap-2">
+  const PlanCard = ({ card, fallbackFeatures, busy, onAction }) => {
+    const theme = TIER_THEME[card.tier] || TIER_THEME.BASIC;
+    const price = card.plan;
+    const working = busy && card.selected;
+    return (
+      <article
+        aria-label={`${card.label} plan`}
+        data-tier={card.tier}
+        data-selected={card.selected}
+        className={`flex min-w-0 flex-col rounded-[28px] bg-white p-2 shadow ${
+          card.selected
+            ? 'ring-2 ring-primary ring-offset-2 ring-offset-[#F3F4F6]'
+            : 'ring-1 ring-black/10'
+        } ${card.available ? '' : 'opacity-70'}`}
+      >
+       
+        <div className={`flex flex-col items-center rounded-[20px] bg-gradient-to-br ${theme.header} p-5 text-center text-white`}>
           <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-white/20 text-white">
             <theme.Icon className="h-4 w-4" aria-hidden="true" />
           </span>
           {card.current ? (
-            <span className="inline-flex items-center gap-1 rounded-full bg-white/20 px-2.5 py-1 text-[11px] font-semibold">
+            <span className="mt-2 inline-flex items-center gap-1 rounded-full bg-white/20 px-2.5 py-1 text-[11px] font-semibold">
               <Check className="h-3 w-3" strokeWidth={3} aria-hidden="true" />
               Current
             </span>
           ) : null}
+  
+          <h2 className="mt-3 text-[22px] font-bold leading-tight">{card.label}</h2>
+          <p className="mt-1 text-[13px] leading-snug text-white/95">
+            {price
+              ? `Lab Unity ${card.label}, billed ${price.period === 'year' ? 'yearly' : 'monthly'}`
+              : 'Not on sale yet'}
+          </p>
+  
+          <p className="mt-5 text-[36px] font-bold leading-none">
+            {price ? price.price : '—'}
+            {price ? (
+              <span className="text-[16px] font-semibold text-white/85"> / {price.period}</span>
+            ) : null}
+          </p>
+          <p className="mt-2 min-h-[2.25rem] text-[12px] leading-snug text-white/90">
+            {card.vatNote || (price ? 'No long-term commitment. Cancel anytime.' : '')}
+          </p>
+  
+          <button
+            type="button"
+            onClick={() => onAction(card.key)}
+            disabled={busy || card.disabled}
+            aria-busy={working || undefined}
+            className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-white px-4 py-3 text-[14px] font-semibold text-[#111827] transition-colors hover:bg-white/90 disabled:cursor-not-allowed disabled:bg-black/25 disabled:text-white/75"
+          >
+            {working ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
+            {card.buttonLabel}
+          </button>
         </div>
-
-        <h2 className="mt-3 text-[22px] font-bold leading-tight">{card.label}</h2>
-        <p className="mt-1 text-[13px] leading-snug text-white/95">
-          {price ? `Lab Unity ${card.label}, billed ${price.period === 'year' ? 'yearly' : 'monthly'}` : 'Not on sale yet'}
-        </p>
-
-        <p className="mt-5 text-[36px] font-bold leading-none">
-          {price ? price.price : '—'}
-          {price ? <span className="text-[16px] font-semibold text-white/85"> / {price.period}</span> : null}
-        </p>
-        <p className="mt-2 min-h-[2.25rem] text-[12px] leading-snug text-white/90">
-          {card.vatNote || (price ? 'No long-term commitment. Cancel anytime.' : '')}
-        </p>
-
-        <button
-          type="button"
-          onClick={() => onAction(card.key)}
-          disabled={busy || card.disabled}
-          aria-busy={working || undefined}
-          className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-white px-4 py-3 text-[14px] font-semibold text-[#111827] transition-colors hover:bg-white/90 disabled:cursor-not-allowed disabled:bg-black/25 disabled:text-white/75"
-        >
-          {working ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
-          {card.buttonLabel}
-        </button>
-      </div>
-
-      <div className="min-w-0 flex-1 px-4 pb-5 pt-5">
-        {card.panel ? (
-          <PlanDetailsList panel={card.panel} tone="dark" flat />
-        ) : (
-          <ul className="space-y-2.5">
-            {fallbackFeatures.map((feature) => (
-              <li key={feature} className="flex items-start gap-2.5">
-                <Check className="mt-0.5 h-4 w-4 shrink-0 text-green-primary" strokeWidth={2.5} aria-hidden="true" />
-                <span className="min-w-0 break-words text-[13px] leading-snug text-white/85">{feature}</span>
-              </li>
-            ))}
-          </ul>
-        )}
-      </div>
-    </article>
-  );
-};
+  
+        {/* ===== Light body (fix: dark text on light bg) ===== */}
+        <div className="min-w-0 flex-1 px-4 pb-5 pt-5">
+          {card.panel ? (
+            <PlanDetailsList panel={card.panel} tone="light" flat />
+          ) : (
+            <ul className="space-y-2.5">
+              {fallbackFeatures.map((feature) => (
+                <li key={feature} className="flex items-start gap-2.5">
+                  <Check
+                    className="mt-0.5 h-4 w-4 shrink-0 text-green-primary"
+                    strokeWidth={2.5}
+                    aria-hidden="true"
+                  />
+                  <span className="min-w-0 break-words text-[13px] leading-snug text-[#475467]">
+                    {feature}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      </article>
+    );
+  };
 
 /**
  * One card per tier with its price at the chosen interval, action button and
