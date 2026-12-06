@@ -6,6 +6,7 @@ import SubscriptionHeader from '../components/layout/SubscriptionHeader';
 import CycleToggle from '../components/plans/CycleToggle';
 import PlanPricePanel from '../components/plans/PlanPricePanel';
 import PlanFeaturesPanel from '../components/plans/PlanFeaturesPanel';
+import ChangePlanModal from '../components/plans/ChangePlanModal';
 import CancelSubscriptionModal from '@/components/modals/subscription/CancelSubscriptionModal';
 import { PaymentHistoryCard } from '@/components/payments';
 import { useSubscriptionPage } from '../hooks/useSubscriptionPage';
@@ -40,9 +41,10 @@ const SubscriptionView = () => {
               <PlanPricePanel
                 plan={page.plan}
                 saving={page.saving}
-                alreadyOnPlan={page.alreadyOnPlan}
+                disabled={page.subscribeDisabled}
                 subscribeLabel={page.subscribeLabel}
                 onSubscribe={page.startCheckout}
+                notice={page.checkoutNotice}
                 showCancel={page.showCancel}
                 onCancel={page.openCancel}
               />
@@ -58,6 +60,15 @@ const SubscriptionView = () => {
         title="Billing history"
         subtitle="Your membership payments with their Stripe invoices."
         emptyMessage="No payments yet. Invoices appear here after your first payment."
+      />
+
+      <ChangePlanModal
+        open={page.confirmChangeOpen}
+        plan={page.changeTarget}
+        currentPlanLabel={page.currentPlanLabel}
+        changing={page.saving}
+        onClose={page.closeChange}
+        onConfirm={page.confirmChange}
       />
 
       <CancelSubscriptionModal

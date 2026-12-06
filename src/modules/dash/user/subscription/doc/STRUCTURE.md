@@ -27,7 +27,8 @@ subscription/
 │   │
 │   ├── plans/                Plan selection and card
 │   │   ├── CycleToggle.jsx          Monthly / Yearly switch
-│   │   ├── PlanPricePanel.jsx       Price, perks, subscribe and cancel buttons
+│   │   ├── PlanPricePanel.jsx       Price, perks, main plan button, notice, cancel button
+│   │   ├── ChangePlanModal.jsx      Confirms switching the live subscription (ConfirmModal, primary tone)
 │   │   └── PlanFeaturesPanel.jsx    Included features, "membership ended" note, profile link
 │   │
 │   └── (CancelSubscriptionModal lives in @/components/modals/subscription; also used by the profile page)
@@ -35,15 +36,25 @@ subscription/
 ├── hooks/
 │   ├── useSubscriptionPage.js  Fetch plans / subscription / profile, derived state, checkout, cancel
 │   ├── useBillingCycle.js      Selected cycle; resets to the member's plan when it changes
-│   └── useCheckoutReturn.js    One-time Stripe return handling and refresh
+│   ├── useCheckoutReturn.js    One-time Stripe return handling and refresh
+│   ├── runCheckout.js          Subscribe → validate Checkout URL → redirect; refresh state after a refusal
+│   └── runPlanChange.js        Change plan → refresh subscription (+ entitlements when applied/resumed)
 │
 ├── utils/
-│   ├── plans.js                toPlanOptions, planFeatures, toApiPlan, subscriptionCycle, resolveCycle
-│   └── subscriptionStatus.js   isAlreadyOnPlan, canCancel, showCancelButton, hasMembershipEnded,
-│                               subscribeLabel, cancelSuccessMessage, statusBanner
+│   ├── plans.js                toPlanOptions (offered plans only), planFeatures, toApiPlan,
+│   │                           toSubscribeSelection, subscriptionCycle, resolveCycle
+│   ├── billingErrors.js        resolveBillingError: shared billing-code guidance + reload target
+│   ├── checkout.js             resolveCheckoutError, isSafeCheckoutUrl
+│   ├── planChange.js           resolvePlanChangeError, planChangeSuccessMessage, pendingPaymentNotice
+│   └── subscriptionStatus.js   PLAN_ACTION, planActionFor, hasLivePaidPlan, isAlreadyOnPlan, canCancel,
+│                               showCancelButton, hasMembershipEnded, subscribeLabel,
+│                               cancelSuccessMessage, statusBanner
 │
 ├── test/
 │   ├── SubscriptionView.test.jsx
+│   ├── ChangePlanModal.test.jsx
+│   ├── checkout.test.js
+│   ├── planChange.test.js
 │   ├── plans.test.js
 │   └── subscriptionStatus.test.js
 │
@@ -66,6 +77,16 @@ subscription/
   that cycle, the first offered plan is used.
 - The Stripe return is handled once per mount (ref guard) after the initial
   fetches, then the URL params are cleared.
+- Checkout sends the plan's backend `planCode` (legacy `plan` interval only for
+  payloads without codes). Plans the backend marks unavailable are not offered.
+  The `subscribe` thunk ignores repeat submissions while one is in flight, and
+  nothing about access changes until the backend confirms payment. Refusals are
+  stored in `checkoutError` and shown under the button.
+- The main plan button follows `planActionFor`: no live paid plan → checkout;
+  another plan → confirm, then `POST /subscriptions/change-plan` with the plan's
+  code; the same plan while a cancellation is scheduled → change-plan (the
+  backend resumes it); the current plan → disabled. A payment-pending change
+  keeps the current plan and shows the invoice link (`planChange`).
 
 ## How the page works
 

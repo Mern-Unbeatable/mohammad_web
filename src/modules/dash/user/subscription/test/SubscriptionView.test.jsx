@@ -34,6 +34,9 @@ const render = (subscriptionsState = {}) => {
   );
 };
 
+/** Opening tag of the subscribe button (the full-width primary button in the plan card). */
+const subscribeButton = (html) => html.match(/<button type="button"[^>]*mt-6 inline-flex w-full[^>]*>/)?.[0] ?? '';
+
 const selectedCycle = (html) =>
   html.match(/<button type="button" class="[^"]*bg-primary text-white shadow-sm[^"]*">([^<]+)</)?.[1];
 
@@ -64,9 +67,128 @@ describe('SubscriptionView', () => {
     expect(html).toContain('Cancel subscription');
   });
 
-  it('warns when Stripe is not configured', () => {
-    expect(render({ plans: { ...PLANS, paymentConfigured: false }, plansLoading: false })).toContain(
-      'Stripe is not configured on the server.',
-    );
+  it('warns when Stripe is not configured and blocks checkout', () => {
+    const html = render({ plans: { ...PLANS, paymentConfigured: false }, plansLoading: false });
+    expect(html).toContain('Stripe is not configured on the server.');
+    expect(subscribeButton(html)).toContain('disabled=""');
+  });
+
+  it('offers checkout to a trial member', () => {
+    const html = render({ plans: PLANS, plansLoading: false, subscription: { status: 'TRIAL', isActive: true } });
+    expect(subscribeButton(html)).not.toContain('disabled=""');
+    expect(html).not.toContain('role="alert"');
+  });
+
+  it('shows a busy, disabled button while checkout starts', () => {
+    const html = render({ plans: PLANS, plansLoading: false, saving: true });
+    expect(subscribeButton(html)).toContain('disabled=""');
+    expect(subscribeButton(html)).toContain('aria-busy="true"');
+  });
+
+  it('explains a refused checkout under the button', () => {
+    const html = render({
+      plans: PLANS,
+      plansLoading: false,
+      checkoutError: { code: 'PLAN_CHANGE_REQUIRED', status: 409, message: 'backend', accessEndsAt: null },
+    });
+    expect(html).toContain('role="alert"');
+    expect(html).toContain('Change your plan instead of starting a new one.');
+  });
+
+  it('does not offer plans the backend marks unavailable', () => {
+    const html = render({
+      plans: {
+        ...PLANS,
+        plans: [
+          { ...PLANS.plans[0], code: 'MEMBER_MONTHLY', available: true },
+          { ...PLANS.plans[1], code: 'MEMBER_YEARLY', available: false },
+        ],
+      },
+      plansLoading: false,
+    });
+    expect(selectedCycle(html)).toBe('Monthly');
+    expect(html).not.toContain('>Yearly<');
+  });
+
+  describe('plan change', () => {
+    const CODED = {
+      ...PLANS,
+      plans: [
+        { ...PLANS.plans[0], code: 'MEMBER_MONTHLY', available: true },
+        { ...PLANS.plans[1], code: 'MEMBER_YEARLY', available: true },
+      ],
+    };
+    const PAID_MONTHLY = { status: 'ACTIVE', isActive: true, plan: 'MONTHLY', planCode: 'MEMBER_MONTHLY' };
+
+    it('offers a switch when the selected plan differs from the paid plan', () => {
+      // Only yearly is offered, so the page selects it for a monthly member.
+      const html = render({
+        plans: { ...CODED, plans: [CODED.plans[1]] },
+        plansLoading: false,
+        subscription: PAID_MONTHLY,
+      });
+      expect(html).toContain('Switch to Yearly');
+      expect(subscribeButton(html)).not.toContain('disabled=""');
+    });
+
+    it('marks the paid plan as current and disables the button', () => {
+      const html = render({ plans: CODED, plansLoading: false, subscription: PAID_MONTHLY });
+      expect(html).toContain('Current plan');
+      expect(subscribeButton(html)).toContain('disabled=""');
+    });
+
+    it('offers to keep the plan while a cancellation is scheduled', () => {
+      const html = render({
+        plans: CODED,
+        plansLoading: false,
+        subscription: { ...PAID_MONTHLY, status: 'CANCELLED', cancelAtPeriodEnd: true },
+      });
+      expect(html).toContain('Keep Monthly plan');
+      expect(subscribeButton(html)).not.toContain('disabled=""');
+    });
+
+    it('is busy and disabled while a change is processing', () => {
+      const html = render({ plans: CODED, plansLoading: false, subscription: PAID_MONTHLY, saving: true });
+      expect(subscribeButton(html)).toContain('aria-busy="true"');
+      expect(subscribeButton(html)).toContain('disabled=""');
+    });
+
+    it('shows the pending payment with an invoice link, keeping the current plan', () => {
+      const html = render({
+        plans: CODED,
+        plansLoading: false,
+        subscription: PAID_MONTHLY,
+        planChange: {
+          planCode: 'MEMBER_YEARLY',
+          status: 'payment_required',
+          proration: null,
+          invoiceUrl: 'https://invoice.stripe.com/i/test',
+        },
+      });
+      expect(html).toContain('role="status"');
+      expect(html).toContain('Complete the payment to switch to Yearly');
+      expect(html).toContain('href="https://invoice.stripe.com/i/test"');
+      expect(html).toContain('Pay invoice');
+      expect(html).toContain('Current plan');
+    });
+
+    it('explains a refused plan change', () => {
+      const html = render({
+        plans: CODED,
+        plansLoading: false,
+        subscription: PAID_MONTHLY,
+        planChangeError: { code: 'PAYMENT_METHOD_UPDATE_REQUIRED', status: 409, message: 'backend' },
+      });
+      expect(html).toContain('role="alert"');
+      expect(html).toContain("Your last payment didn&#x27;t go through.");
+    });
+  });
+
+  it('shows the unavailable message when no plan is sold', () => {
+    const html = render({
+      plans: { ...PLANS, plans: PLANS.plans.map((plan) => ({ ...plan, available: false })) },
+      plansLoading: false,
+    });
+    expect(html).toContain('Unable to load subscription plans.');
   });
 });

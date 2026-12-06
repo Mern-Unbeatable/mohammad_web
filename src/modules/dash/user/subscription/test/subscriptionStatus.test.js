@@ -1,12 +1,61 @@
 import { describe, expect, it } from 'vitest';
 import {
+  PLAN_ACTION,
   canCancel,
+  hasLivePaidPlan,
   hasMembershipEnded,
   isAlreadyOnPlan,
+  planActionFor,
   showCancelButton,
   statusBanner,
   subscribeLabel,
 } from '../utils/subscriptionStatus';
+
+const monthlyPlan = { code: 'MEMBER_MONTHLY', label: 'Monthly', subscribeLabel: 'Subscribe monthly' };
+const yearlyPlan = { code: 'MEMBER_YEARLY', label: 'Yearly', subscribeLabel: 'Subscribe yearly' };
+const paidMonthly = { status: 'ACTIVE', isActive: true, plan: 'MONTHLY', planCode: 'MEMBER_MONTHLY' };
+
+describe('plan action', () => {
+  it('starts checkout without a live paid plan', () => {
+    for (const sub of [
+      null,
+      { status: 'TRIAL', isActive: true, plan: 'FREE', planCode: null },
+      { status: 'EXPIRED', isActive: false, plan: 'MONTHLY', planCode: 'MEMBER_MONTHLY' },
+      { status: 'CANCELLED', isActive: false, plan: 'MONTHLY', planCode: 'MEMBER_MONTHLY' },
+      { status: 'PAST_DUE', isActive: false, plan: 'MONTHLY', planCode: 'MEMBER_MONTHLY' },
+    ]) {
+      expect(planActionFor(sub, 'yearly', yearlyPlan)).toBe(PLAN_ACTION.CHECKOUT);
+    }
+  });
+
+  it('changes a live paid plan in place', () => {
+    expect(hasLivePaidPlan(paidMonthly)).toBe(true);
+    expect(planActionFor(paidMonthly, 'yearly', yearlyPlan)).toBe(PLAN_ACTION.CHANGE);
+    expect(planActionFor(paidMonthly, 'monthly', monthlyPlan)).toBe(PLAN_ACTION.CURRENT);
+  });
+
+  it('keeps (resumes) the same plan while a cancellation is scheduled', () => {
+    const cancelling = { ...paidMonthly, status: 'CANCELLED', cancelAtPeriodEnd: true };
+    expect(planActionFor(cancelling, 'monthly', monthlyPlan)).toBe(PLAN_ACTION.KEEP);
+    expect(planActionFor(cancelling, 'yearly', yearlyPlan)).toBe(PLAN_ACTION.CHANGE);
+    expect(subscribeLabel({ sub: cancelling, cycle: 'monthly', plan: monthlyPlan })).toBe('Keep Monthly plan');
+  });
+
+  it('matches the current plan by backend code before the interval', () => {
+    const standard = { ...paidMonthly, planCode: 'MEMBER_STANDARD_MONTHLY' };
+    expect(isAlreadyOnPlan(standard, 'monthly', monthlyPlan)).toBe(false);
+    expect(planActionFor(standard, 'monthly', monthlyPlan)).toBe(PLAN_ACTION.CHANGE);
+    expect(isAlreadyOnPlan(paidMonthly, 'monthly', monthlyPlan)).toBe(true);
+  });
+
+  it('labels each action', () => {
+    expect(subscribeLabel({ sub: paidMonthly, cycle: 'yearly', plan: yearlyPlan })).toBe('Switch to Yearly');
+    expect(subscribeLabel({ sub: paidMonthly, cycle: 'monthly', plan: monthlyPlan })).toBe('Current plan');
+    expect(subscribeLabel({ sub: { status: 'TRIAL', plan: 'FREE' }, cycle: 'yearly', plan: yearlyPlan })).toBe(
+      'Subscribe yearly',
+    );
+  });
+});
 
 const active = { status: 'ACTIVE', plan: 'MONTHLY', cancelAtPeriodEnd: false };
 const cancelling = { status: 'CANCELLED', plan: 'MONTHLY', cancelAtPeriodEnd: true, isActive: true };

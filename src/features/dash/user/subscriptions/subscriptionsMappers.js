@@ -11,6 +11,9 @@ export function toPlanModel(plan) {
 
   return {
     id: id || plan.id,
+    /** Backend catalogue code (`MEMBER_MONTHLY`, …); null for older payloads. */
+    code: plan.code || null,
+    available: plan.available !== false,
     label: plan.label || plan.name || id,
     price,
     period: plan.period || plan.interval || "",
@@ -121,6 +124,30 @@ export function toEntitlementsModel(data) {
     activeGrants: Array.isArray(data.activeGrants) ? data.activeGrants : [],
     supplierPlanEnforcement: Boolean(data.supplierPlanEnforcement),
     features,
+  };
+}
+
+/** Outcomes of `POST /subscriptions/change-plan` (`change.status`). */
+export const PLAN_CHANGE_STATUS = {
+  APPLIED: "applied",
+  PAYMENT_REQUIRED: "payment_required",
+  RESUMED: "resumed",
+};
+
+/**
+ * `{ subscription, change: { status, proration, invoiceUrl } }` from the
+ * change-plan response. `proration` is `invoiced_now` (upgrade) or
+ * `credited_next_invoice` (downgrade) for applied changes.
+ */
+export function toPlanChangeResult(payload) {
+  const change = payload?.change || {};
+  return {
+    subscription: payload?.subscription || null,
+    change: {
+      status: change.status || PLAN_CHANGE_STATUS.APPLIED,
+      proration: change.proration || null,
+      invoiceUrl: change.invoiceUrl || null,
+    },
   };
 }
 

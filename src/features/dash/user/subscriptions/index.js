@@ -13,6 +13,7 @@
 export { default as userSubscriptionsReducer } from "./subscriptionsSlice";
 export {
   clearSubscriptionsError,
+  clearPlanChange,
   invalidateEntitlements,
   entitlementDenied,
 } from "./subscriptionsSlice";
@@ -21,6 +22,7 @@ export {
   fetchPlans,
   fetchEntitlements,
   subscribe,
+  changePlan,
   confirmCheckout,
   cancelSubscription,
 } from "./subscriptionsThunks";
@@ -30,6 +32,8 @@ export {
   toPlansList,
   toCatalogue,
   toEntitlementsModel,
+  toPlanChangeResult,
+  PLAN_CHANGE_STATUS,
   unwrapSubscribePayload,
 } from "./subscriptionsMappers";
 export {

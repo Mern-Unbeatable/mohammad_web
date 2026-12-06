@@ -358,6 +358,7 @@ export const API_ENDPOINTS = {
       /** Per-feature access decisions for the signed-in account (backend entitlement policy). */
       ENTITLEMENTS: "/subscriptions/entitlements",
       SUBSCRIBE: "/subscriptions/subscribe",
+      CHANGE_PLAN: "/subscriptions/change-plan",
       CONFIRM_CHECKOUT: "/subscriptions/confirm-checkout",
       CANCEL: "/subscriptions/cancel",
     },

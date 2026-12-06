@@ -5,9 +5,11 @@ import {
   fetchPlans,
   fetchEntitlements,
   subscribe,
+  changePlan,
   confirmCheckout,
   cancelSubscription,
 } from "./subscriptionsThunks";
+import { PLAN_CHANGE_STATUS } from "./subscriptionsMappers";
 
 const initialState = {
   subscription: null,
@@ -16,6 +18,12 @@ const initialState = {
   plansLoading: false,
   saving: false,
   error: null,
+  /** `{ message, code, status, accessEndsAt }` from the last refused checkout. */
+  checkoutError: null,
+  /** `{ message, code, status }` from the last refused plan change. */
+  planChangeError: null,
+  /** Last plan-change outcome: `{ planCode, status, proration, invoiceUrl }`. */
+  planChange: null,
   /** Backend access decisions (`toEntitlementsModel`), or null until loaded. */
   entitlements: null,
   entitlementsLoading: false,
@@ -50,6 +58,11 @@ const subscriptionsSlice = createSlice({
   reducers: {
     clearSubscriptionsError: (state) => {
       state.error = null;
+      state.checkoutError = null;
+      state.planChangeError = null;
+    },
+    clearPlanChange: (state) => {
+      state.planChange = null;
     },
     /** Force the next entitlements read to hit the backend. */
     invalidateEntitlements: (state) => {
@@ -123,15 +136,46 @@ const subscriptionsSlice = createSlice({
       .addCase(subscribe.pending, (state) => {
         state.saving = true;
         state.error = null;
+        state.checkoutError = null;
       })
+      // The returned subscription is still the pre-payment one (checkout
+      // pending); entitlements are untouched until payment is confirmed.
       .addCase(subscribe.fulfilled, (state, action) => {
         state.saving = false;
-        state.subscription =
-          action.payload?.subscription || action.payload || null;
+        state.subscription = action.payload?.subscription || state.subscription;
       })
       .addCase(subscribe.rejected, (state, action) => {
         state.saving = false;
-        state.error = action.payload;
+        state.checkoutError = action.payload || {
+          message: "Checkout could not be started. Please try again.",
+          code: null,
+          status: null,
+          accessEndsAt: null,
+        };
+      })
+      .addCase(changePlan.pending, (state) => {
+        state.saving = true;
+        state.planChangeError = null;
+        state.planChange = null;
+      })
+      // A payment-pending change leaves the current plan (and access) as it is;
+      // only an applied change or resume can alter what the account may use.
+      .addCase(changePlan.fulfilled, (state, action) => {
+        const { subscription, change } = action.payload;
+        state.saving = false;
+        state.subscription = subscription || state.subscription;
+        state.planChange = { planCode: action.meta.arg, ...change };
+        if (change.status !== PLAN_CHANGE_STATUS.PAYMENT_REQUIRED) {
+          state.entitlementsStale = true;
+        }
+      })
+      .addCase(changePlan.rejected, (state, action) => {
+        state.saving = false;
+        state.planChangeError = action.payload || {
+          message: "Your plan could not be changed. Please try again.",
+          code: null,
+          status: null,
+        };
       })
       .addCase(confirmCheckout.pending, (state) => {
         state.loading = true;
@@ -169,6 +213,7 @@ const subscriptionsSlice = createSlice({
 
 export const {
   clearSubscriptionsError,
+  clearPlanChange,
   invalidateEntitlements,
   entitlementDenied,
 } = subscriptionsSlice.actions;

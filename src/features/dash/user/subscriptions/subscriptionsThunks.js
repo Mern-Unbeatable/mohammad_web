@@ -63,16 +63,50 @@ export const fetchPlans = createAsyncThunk(
   },
 );
 
+/**
+ * Start Stripe Checkout. `selection` is `{ planCode }` (preferred) or the
+ * legacy `{ plan: "MONTHLY" | "YEARLY" }`. Grants nothing: access changes only
+ * after the backend confirms payment (`confirmCheckout` / webhook). Ignored
+ * while another subscription change is in flight, so repeat clicks never
+ * send a second request.
+ */
 export const subscribe = createAsyncThunk(
   "userSubscriptions/subscribe",
-  async (plan, { rejectWithValue }) => {
+  async (selection, { rejectWithValue }) => {
     try {
-      return await subscriptionsApi.subscribe(plan);
+      return await subscriptionsApi.subscribe(selection);
+    } catch (err) {
+      return rejectWithValue({
+        ...toSubscriptionError(err, "Checkout could not be started. Please try again."),
+        accessEndsAt: err?.details?.accessEndsAt ?? null,
+      });
+    }
+  },
+  {
+    condition: (_selection, { getState }) => !getState().userSubscriptions?.saving,
+  },
+);
+
+/**
+ * Switch the live paid subscription to another plan (`planCode`). Upgrades are
+ * invoiced at once, downgrades credited to the next invoice; choosing the
+ * current plan while a cancellation is scheduled resumes it. If the upgrade
+ * payment needs action, the current plan stays until it is paid. Ignored while
+ * another subscription change is in flight.
+ */
+export const changePlan = createAsyncThunk(
+  "userSubscriptions/changePlan",
+  async (planCode, { rejectWithValue }) => {
+    try {
+      return await subscriptionsApi.changePlan(planCode);
     } catch (err) {
       return rejectWithValue(
-        subscriptionsApi.getApiErrorMessage(err, "Failed to subscribe"),
+        toSubscriptionError(err, "Your plan could not be changed. Please try again."),
       );
     }
+  },
+  {
+    condition: (_planCode, { getState }) => !getState().userSubscriptions?.saving,
   },
 );
 

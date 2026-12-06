@@ -6,11 +6,42 @@ const { TRIAL, ACTIVE, PAST_DUE, CANCELLED, EXPIRED } = SUBSCRIPTION_STATUS;
 
 const formatAccessDate = (value) => formatDate(value, { format: 'short', locale: 'en-GB' });
 
-/** Active, not cancelling, and already on the selected cycle. */
-export const isAlreadyOnPlan = (sub, cycle) =>
-  sub?.status === ACTIVE &&
-  !sub?.cancelAtPeriodEnd &&
-  String(sub?.plan || '').toUpperCase() === toApiPlan(cycle);
+const LEGACY_PAID_PLANS = new Set(['MONTHLY', 'YEARLY']);
+
+/** What the plan card's main button does for the selected plan. */
+export const PLAN_ACTION = {
+  CURRENT: 'current',
+  /** Same plan while a cancellation is scheduled — the backend resumes it. */
+  KEEP: 'keep',
+  CHANGE: 'change',
+  CHECKOUT: 'checkout',
+};
+
+/** Paid plans carry a catalogue code (legacy payloads: MONTHLY / YEARLY); trials have neither. */
+const hasPaidPlan = (sub) =>
+  Boolean(sub?.planCode) || LEGACY_PAID_PLANS.has(String(sub?.plan || '').toUpperCase());
+
+/** A paid plan that still bills or runs until period end, so it is changed in place. */
+export const hasLivePaidPlan = (sub) =>
+  hasPaidPlan(sub) && (sub.status === ACTIVE || (Boolean(sub.cancelAtPeriodEnd) && sub.isActive !== false));
+
+/** Same plan by backend code when both sides have one, else by billing interval. */
+const isSamePlan = (sub, cycle, plan) =>
+  sub?.planCode && plan?.code
+    ? sub.planCode === plan.code
+    : String(sub?.plan || '').toUpperCase() === toApiPlan(cycle);
+
+export const planActionFor = (sub, cycle, plan) => {
+  if (!hasLivePaidPlan(sub)) return PLAN_ACTION.CHECKOUT;
+  if (isSamePlan(sub, cycle, plan)) {
+    return sub.cancelAtPeriodEnd ? PLAN_ACTION.KEEP : PLAN_ACTION.CURRENT;
+  }
+  return PLAN_ACTION.CHANGE;
+};
+
+/** Active, not cancelling, and already on the selected plan. */
+export const isAlreadyOnPlan = (sub, cycle, plan) =>
+  sub?.status === ACTIVE && !sub?.cancelAtPeriodEnd && isSamePlan(sub, cycle, plan);
 
 export const canCancel = (sub) =>
   sub?.status === ACTIVE ||
@@ -27,9 +58,16 @@ export const hasMembershipEnded = (sub) =>
   sub?.status === EXPIRED || (sub?.status === CANCELLED && !sub?.isActive);
 
 export const subscribeLabel = ({ sub, cycle, plan }) => {
-  if (isAlreadyOnPlan(sub, cycle)) return 'Current plan';
-  if (sub?.status === ACTIVE || sub?.cancelAtPeriodEnd) return `Switch to ${plan?.label || 'plan'}`;
-  return plan?.subscribeLabel;
+  switch (planActionFor(sub, cycle, plan)) {
+    case PLAN_ACTION.CURRENT:
+      return 'Current plan';
+    case PLAN_ACTION.KEEP:
+      return `Keep ${plan?.label || 'current'} plan`;
+    case PLAN_ACTION.CHANGE:
+      return `Switch to ${plan?.label || 'plan'}`;
+    default:
+      return plan?.subscribeLabel;
+  }
 };
 
 export const cancelSuccessMessage = (sub) =>
