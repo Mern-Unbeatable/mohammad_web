@@ -28,6 +28,7 @@ const SubscriptionDetailsCard = ({ subscription, manageable = true, accent = fal
       <CancelSubscriptionModal
         open={manageable && card.cancel.confirmOpen}
         isTrial={card.isTrial}
+        accessUntil={card.accessUntil}
         saving={card.cancel.saving}
         onClose={card.cancel.close}
         onConfirm={card.cancel.confirm}

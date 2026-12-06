@@ -126,6 +126,13 @@ export const confirmCheckout = createAsyncThunk(
   },
 );
 
+/**
+ * Cancel the signed-in account's subscription (`POST /subscriptions/cancel`,
+ * no body). The backend decides the effect: a Stripe-billed plan is cancelled
+ * at period end, a trial without billing ends now. Resolves with the
+ * backend-confirmed subscription. Skipped while another subscription change is
+ * in flight, or when a cancellation is already scheduled.
+ */
 export const cancelSubscription = createAsyncThunk(
   "userSubscriptions/cancelSubscription",
   async (_, { rejectWithValue }) => {
@@ -133,11 +140,14 @@ export const cancelSubscription = createAsyncThunk(
       return await subscriptionsApi.cancelSubscription();
     } catch (err) {
       return rejectWithValue(
-        subscriptionsApi.getApiErrorMessage(
-          err,
-          "Failed to cancel subscription",
-        ),
+        toSubscriptionError(err, "Your subscription could not be cancelled. Please try again."),
       );
     }
+  },
+  {
+    condition: (_arg, { getState }) => {
+      const state = getState().userSubscriptions;
+      return !state?.saving && !state?.subscription?.cancelAtPeriodEnd;
+    },
   },
 );

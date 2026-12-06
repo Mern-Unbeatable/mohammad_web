@@ -2,7 +2,21 @@ import { useEffect, useState } from 'react';
 import { AlertTriangle, Loader2, X } from 'lucide-react';
 import { useBodyScrollLock } from '@/shared/hooks/useBodyScrollLock';
 
-const CancelSubscriptionModal = ({ open, isTrial, saving, onClose, onConfirm }) => {
+/**
+ * Cancellation confirmation. A trial ends immediately (two-step confirm); a
+ * paid plan is cancelled at period end — `accessUntil` (display date) names
+ * the paid-through date when known. `pastDue` explains that access is already
+ * paused while a payment is outstanding.
+ */
+const CancelSubscriptionModal = ({
+  open,
+  isTrial,
+  saving,
+  accessUntil = null,
+  pastDue = false,
+  onClose,
+  onConfirm,
+}) => {
   const [step, setStep] = useState('review');
   useBodyScrollLock(open);
 
@@ -111,16 +125,35 @@ const CancelSubscriptionModal = ({ open, isTrial, saving, onClose, onConfirm }) 
                 </div>
               </>
             )
+          ) : pastDue ? (
+            <>
+              <p className="text-sm leading-relaxed text-slate-600">
+                Your last payment is still outstanding, so premium access is paused. Cancelling
+                stops your subscription from renewing.
+              </p>
+              <div className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3">
+                <p className="text-[13px] leading-relaxed text-slate-600">
+                  You can subscribe again from the Subscription page whenever you’re ready.
+                </p>
+              </div>
+            </>
           ) : (
             <>
               <p className="text-sm leading-relaxed text-slate-600">
-                Your membership stays active until the end of the current billing period.
+                {accessUntil ? (
+                  <>
+                    Your membership stays active until{' '}
+                    <span className="font-semibold text-slate-900">{accessUntil}</span>.
+                  </>
+                ) : (
+                  'Your membership stays active until the end of the current billing period.'
+                )}{' '}
                 You won’t be charged again after that.
               </p>
               <div className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3">
                 <p className="text-[13px] leading-relaxed text-slate-600">
-                  You’ll keep full access until your renewal date, then the plan ends
-                  automatically.
+                  You’ll keep full access until {accessUntil || 'your renewal date'}, then the plan
+                  ends automatically.
                 </p>
               </div>
             </>

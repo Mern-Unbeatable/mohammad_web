@@ -24,6 +24,10 @@ const initialState = {
   planChangeError: null,
   /** Last plan-change outcome: `{ planCode, status, proration, invoiceUrl }`. */
   planChange: null,
+  /** `{ message, code, status }` from the last refused cancellation. */
+  cancelError: null,
+  /** Backend-confirmed state after the last cancellation: `{ status, isActive, cancelAtPeriodEnd, accessEndsAt, planCode }`. */
+  cancellation: null,
   /** Backend access decisions (`toEntitlementsModel`), or null until loaded. */
   entitlements: null,
   entitlementsLoading: false,
@@ -60,9 +64,13 @@ const subscriptionsSlice = createSlice({
       state.error = null;
       state.checkoutError = null;
       state.planChangeError = null;
+      state.cancelError = null;
     },
     clearPlanChange: (state) => {
       state.planChange = null;
+    },
+    clearCancellation: (state) => {
+      state.cancellation = null;
     },
     /** Force the next entitlements read to hit the backend. */
     invalidateEntitlements: (state) => {
@@ -192,16 +200,33 @@ const subscriptionsSlice = createSlice({
       })
       .addCase(cancelSubscription.pending, (state) => {
         state.saving = true;
-        state.error = null;
+        state.cancelError = null;
+        state.cancellation = null;
       })
+      // Access is not revoked here: the confirmed subscription is stored and the
+      // entitlements are reloaded from the backend.
       .addCase(cancelSubscription.fulfilled, (state, action) => {
+        const confirmed = action.payload || null;
         state.saving = false;
-        state.subscription = action.payload;
+        state.subscription = confirmed || state.subscription;
+        state.cancellation = confirmed
+          ? {
+              status: String(confirmed.status || "").toUpperCase(),
+              isActive: Boolean(confirmed.isActive),
+              cancelAtPeriodEnd: Boolean(confirmed.cancelAtPeriodEnd),
+              accessEndsAt: confirmed.accessEndsAt || null,
+              planCode: confirmed.planCode || null,
+            }
+          : null;
         state.entitlementsStale = true;
       })
       .addCase(cancelSubscription.rejected, (state, action) => {
         state.saving = false;
-        state.error = action.payload;
+        state.cancelError = action.payload || {
+          message: "Your subscription could not be cancelled. Please try again.",
+          code: null,
+          status: null,
+        };
       })
       // Never carry one account's plan or access into another session.
       .addCase(logoutUser.fulfilled, () => initialState)
@@ -214,6 +239,7 @@ const subscriptionsSlice = createSlice({
 export const {
   clearSubscriptionsError,
   clearPlanChange,
+  clearCancellation,
   invalidateEntitlements,
   entitlementDenied,
 } = subscriptionsSlice.actions;

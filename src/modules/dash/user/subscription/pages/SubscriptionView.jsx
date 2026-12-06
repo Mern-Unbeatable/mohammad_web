@@ -74,6 +74,8 @@ const SubscriptionView = () => {
       <CancelSubscriptionModal
         open={page.confirmCancelOpen}
         isTrial={page.isTrial}
+        pastDue={page.isPastDue}
+        accessUntil={page.cancelAccessUntil}
         saving={page.saving}
         onClose={page.closeCancel}
         onConfirm={page.confirmCancel}

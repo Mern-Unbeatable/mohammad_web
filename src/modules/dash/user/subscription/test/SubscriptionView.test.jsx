@@ -184,6 +184,67 @@ describe('SubscriptionView', () => {
     });
   });
 
+  describe('cancellation', () => {
+    const PAID = { status: 'ACTIVE', isActive: true, plan: 'MONTHLY', planCode: 'MEMBER_MONTHLY' };
+    const cancelButton = (html) => html.match(/<button type="button"[^>]*>Cancel subscription<\/button>/)?.[0] ?? '';
+
+    it('offers cancellation for an active plan', () => {
+      const html = render({ plans: PLANS, plansLoading: false, subscription: PAID });
+      expect(cancelButton(html)).not.toContain('disabled=""');
+    });
+
+    it('disables cancellation while another change is processing', () => {
+      const html = render({ plans: PLANS, plansLoading: false, subscription: PAID, saving: true });
+      expect(cancelButton(html)).toContain('disabled=""');
+    });
+
+    it('hides cancellation once it is scheduled and shows the access date', () => {
+      const html = render({
+        plans: PLANS,
+        plansLoading: false,
+        loading: true,
+        subscription: { ...PAID, status: 'CANCELLED', cancelAtPeriodEnd: true, accessEndsAt: '2027-01-15T00:00:00Z' },
+      });
+      expect(html).not.toContain('Cancel subscription');
+      expect(html).toContain('access until 15 Jan 2027');
+    });
+
+    it('shows the backend-confirmed outcome with its effective date', () => {
+      const confirmed = { status: 'CANCELLED', isActive: true, cancelAtPeriodEnd: true, accessEndsAt: '2027-01-15T00:00:00Z', planCode: 'MEMBER_MONTHLY' };
+      const html = render({
+        plans: PLANS,
+        plansLoading: false,
+        subscription: { ...PAID, ...confirmed },
+        cancellation: confirmed,
+      });
+      expect(html).toContain('Subscription cancelled. You keep full access until 15 Jan 2027');
+      expect(html).not.toContain('Cancel subscription');
+    });
+
+    it('does not offer a second cancellation after a past-due cancellation', () => {
+      const pastDue = { ...PAID, status: 'PAST_DUE', isActive: false };
+      const html = render({
+        plans: PLANS,
+        plansLoading: false,
+        subscription: pastDue,
+        cancellation: { status: 'PAST_DUE', isActive: false, cancelAtPeriodEnd: false, accessEndsAt: null, planCode: 'MEMBER_MONTHLY' },
+      });
+      expect(html).toContain('won&#x27;t renew');
+      expect(html).not.toContain('Cancel subscription');
+    });
+
+    it('explains a refused cancellation', () => {
+      const html = render({
+        plans: PLANS,
+        plansLoading: false,
+        subscription: PAID,
+        cancelError: { status: 400, code: null, message: 'There is no active subscription to cancel' },
+      });
+      expect(html).toContain('role="alert"');
+      expect(html).toContain('There is no active subscription to cancel');
+    });
+  });
+
   it('shows the unavailable message when no plan is sold', () => {
     const html = render({
       plans: { ...PLANS, plans: PLANS.plans.map((plan) => ({ ...plan, available: false })) },

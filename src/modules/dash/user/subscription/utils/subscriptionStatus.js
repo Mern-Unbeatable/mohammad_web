@@ -70,11 +70,6 @@ export const subscribeLabel = ({ sub, cycle, plan }) => {
   }
 };
 
-export const cancelSuccessMessage = (sub) =>
-  sub?.status === TRIAL
-    ? 'Trial cancelled'
-    : 'Subscription cancelled — access continues until period end';
-
 /** Banner `{ tone, icon, text }` for the current subscription, or null. */
 export const statusBanner = (sub, trialDaysLeft) => {
   if (!sub) return null;

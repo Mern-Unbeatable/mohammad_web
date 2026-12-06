@@ -13,7 +13,7 @@ export function useSubscriptionCard(subscription) {
   const statusKey = subscriptionStatusKey(details);
   const isTrial = statusKey === "TRIAL";
   const canCancel = canCancelSubscription(details);
-  const cancel = useCancelSubscription({ canCancel, isTrial });
+  const cancel = useCancelSubscription({ canCancel });
   const [billingOpen, setBillingOpen] = useState(false);
 
   return {
@@ -22,6 +22,7 @@ export function useSubscriptionCard(subscription) {
     isTrial,
     canCancel,
     cancelScheduled: Boolean(details.cancelAtPeriodEnd),
+    accessUntil: details.accessEndsAt && details.accessEndsAt !== "—" ? details.accessEndsAt : null,
     cancel,
     billing: {
       open: billingOpen,

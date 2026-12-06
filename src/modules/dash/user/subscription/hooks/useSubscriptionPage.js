@@ -4,7 +4,7 @@ import { toast } from 'react-hot-toast';
 import {
   fetchPlans,
   fetchMySubscription,
-  cancelSubscription,
+  clearCancellation,
   clearPlanChange,
   clearSubscriptionsError,
   toSubscriptionModel,
@@ -17,10 +17,10 @@ import {
   planChangeSuccessMessage,
   resolvePlanChangeError,
 } from '../utils/planChange';
+import { cancellationOutcome, formatAccessDate, resolveCancelError } from '../utils/cancellation';
 import {
   PLAN_ACTION,
   canCancel,
-  cancelSuccessMessage,
   hasMembershipEnded,
   planActionFor,
   showCancelButton,
@@ -31,6 +31,7 @@ import { useBillingCycle } from './useBillingCycle';
 import { useCheckoutReturn } from './useCheckoutReturn';
 import { runCheckout } from './runCheckout';
 import { runPlanChange } from './runPlanChange';
+import { runCancellation } from './runCancellation';
 
 const REDIRECTING_LABEL = 'Redirecting to secure checkout…';
 const CHANGING_LABEL = 'Updating your plan…';
@@ -51,6 +52,8 @@ export const useSubscriptionPage = () => {
     checkoutError,
     planChangeError,
     planChange,
+    cancelError,
+    cancellation,
   } = useSelector((state) => state.userSubscriptions);
   const { user } = useSelector((state) => state.userProfile);
   const profileUser = useMemo(() => toProfilePageUser(user), [user]);
@@ -68,6 +71,7 @@ export const useSubscriptionPage = () => {
   useEffect(() => {
     dispatch(clearSubscriptionsError());
     dispatch(clearPlanChange());
+    dispatch(clearCancellation());
     dispatch(fetchPlans());
     dispatch(fetchMySubscription());
     if (!user) dispatch(fetchUserProfile());
@@ -95,7 +99,7 @@ export const useSubscriptionPage = () => {
   const busy = saving || redirecting || changing;
 
   const setCycle = (next) => {
-    if (checkoutError || planChangeError) dispatch(clearSubscriptionsError());
+    if (checkoutError || planChangeError || cancelError) dispatch(clearSubscriptionsError());
     chooseCycle(next);
   };
 
@@ -137,18 +141,25 @@ export const useSubscriptionPage = () => {
     else if (planAction === PLAN_ACTION.KEEP) void applyPlanChange();
   };
 
+  const cancelRequested = Boolean(cancellation) || Boolean(currentSub?.cancelAtPeriodEnd);
+
+  const openCancel = () => {
+    if (cancelRequested || busy) return;
+    setConfirmCancelOpen(true);
+  };
+
+  // The outcome (status and effective date) is shown in the notice from the
+  // backend-confirmed subscription; refusals are shown there too.
   const confirmCancel = async () => {
-    if (!cancellable || saving) return;
-    const result = await dispatch(cancelSubscription());
-    if (cancelSubscription.fulfilled.match(result)) {
-      setConfirmCancelOpen(false);
-      toast.success(cancelSuccessMessage(currentSub));
-      dispatch(fetchMySubscription());
-      dispatch(fetchUserProfile());
-    }
+    if (!cancellable || busy) return;
+    const outcome = await runCancellation({ dispatch });
+    if (outcome.status !== 'skipped') setConfirmCancelOpen(false);
   };
 
   const notice = (() => {
+    if (cancelError) return { tone: 'danger', text: resolveCancelError(cancelError).message };
+    const cancelled = cancellationOutcome(cancellation);
+    if (cancelled) return { tone: cancelled.tone, text: cancelled.message };
     if (planChangeError) return { tone: 'danger', text: resolvePlanChangeError(planChangeError).message };
     const pending = pendingPaymentNotice(planChange, planLabelFor(planOptions, planChange?.planCode));
     if (pending) return pending;
@@ -187,13 +198,15 @@ export const useSubscriptionPage = () => {
       if (!busy) setConfirmChangeOpen(false);
     },
     confirmChange: applyPlanChange,
-    showCancel: cancellable && showCancelButton(currentSub),
+    showCancel: cancellable && showCancelButton(currentSub) && !cancelRequested,
     membershipEnded: hasMembershipEnded(currentSub),
     isTrial: currentSub?.status === SUBSCRIPTION_STATUS.TRIAL,
+    isPastDue: currentSub?.status === SUBSCRIPTION_STATUS.PAST_DUE,
+    cancelAccessUntil: formatAccessDate(currentSub?.accessEndsAt) || null,
     confirmCancelOpen,
-    openCancel: () => setConfirmCancelOpen(true),
+    openCancel,
     closeCancel: () => {
-      if (!saving) setConfirmCancelOpen(false);
+      if (!busy) setConfirmCancelOpen(false);
     },
     confirmCancel,
   };

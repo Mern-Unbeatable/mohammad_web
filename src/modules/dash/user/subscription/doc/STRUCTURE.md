@@ -38,7 +38,8 @@ subscription/
 │   ├── useBillingCycle.js      Selected cycle; resets to the member's plan when it changes
 │   ├── useCheckoutReturn.js    One-time Stripe return handling and refresh
 │   ├── runCheckout.js          Subscribe → validate Checkout URL → redirect; refresh state after a refusal
-│   └── runPlanChange.js        Change plan → refresh subscription (+ entitlements when applied/resumed)
+│   ├── runPlanChange.js        Change plan → refresh subscription (+ entitlements when applied/resumed)
+│   └── runCancellation.js      Cancel → classify the confirmed outcome → refresh subscription, entitlements, profile
 │
 ├── utils/
 │   ├── plans.js                toPlanOptions (offered plans only), planFeatures, toApiPlan,
@@ -46,13 +47,15 @@ subscription/
 │   ├── billingErrors.js        resolveBillingError: shared billing-code guidance + reload target
 │   ├── checkout.js             resolveCheckoutError, isSafeCheckoutUrl
 │   ├── planChange.js           resolvePlanChangeError, planChangeSuccessMessage, pendingPaymentNotice
+│   ├── cancellation.js         cancellationOutcome (scheduled / ended / past due), resolveCancelError,
+│   │                           formatAccessDate
 │   └── subscriptionStatus.js   PLAN_ACTION, planActionFor, hasLivePaidPlan, isAlreadyOnPlan, canCancel,
-│                               showCancelButton, hasMembershipEnded, subscribeLabel,
-│                               cancelSuccessMessage, statusBanner
+│                               showCancelButton, hasMembershipEnded, subscribeLabel, statusBanner
 │
 ├── test/
 │   ├── SubscriptionView.test.jsx
 │   ├── ChangePlanModal.test.jsx
+│   ├── cancellation.test.js
 │   ├── checkout.test.js
 │   ├── planChange.test.js
 │   ├── plans.test.js
@@ -87,6 +90,12 @@ subscription/
   code; the same plan while a cancellation is scheduled → change-plan (the
   backend resumes it); the current plan → disabled. A payment-pending change
   keeps the current plan and shows the invoice link (`planChange`).
+- Cancel confirms in `CancelSubscriptionModal`, then `POST /subscriptions/cancel`
+  (no body). The outcome shown (access until a date, ended, or past due) comes
+  only from the backend response (`cancellation`); refusals go to `cancelError`.
+  The thunk skips repeat requests and an already-scheduled cancellation, and
+  access is only updated by refetching entitlements afterwards. The profile
+  card uses the same `runCancellation`.
 
 ## How the page works
 
@@ -103,7 +112,8 @@ flowchart TD
 ## Public API (`index.js`)
 
 - `CancelSubscriptionModal` — used by `pages/profile/components/subscription/SubscriptionDetailsCard`.
-  Props: `open`, `isTrial`, `saving`, `onClose`, `onConfirm`.
+  Props: `open`, `isTrial`, `pastDue`, `accessUntil`, `saving`, `onClose`, `onConfirm`.
+- `runCancellation` — shared cancel flow, used by the profile `useCancelSubscription` hook.
 
 The route lazy-loads `SubscriptionView.jsx` directly.
 
