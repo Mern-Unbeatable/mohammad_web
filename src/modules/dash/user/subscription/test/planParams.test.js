@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  canonicalPlanParams,
   planKeyForTier,
   planKeyFromParams,
   readPlanParams,
@@ -96,6 +97,29 @@ describe('withPlanParams', () => {
     for (const [key, option] of Object.entries(options)) {
       expect(planKeyFromParams(options, readPlanParams(withPlanParams(new URLSearchParams(), option)))).toBe(key);
     }
+  });
+});
+
+describe('card layout URLs (billing only)', () => {
+  it('writes only the interval when tiers are shown as cards', () => {
+    expect(withPlanParams(new URLSearchParams('plan=basic'), options['standard-yearly'], { tier: false }).toString()).toBe(
+      'billing=yearly',
+    );
+  });
+
+  it('rewrites a plan in the URL to billing only, keeping other params', () => {
+    expect(canonicalPlanParams(new URLSearchParams('plan=basic&billing=monthly'), options.monthly, { tier: false }).toString()).toBe(
+      'billing=monthly',
+    );
+    expect(canonicalPlanParams(new URLSearchParams('layout=x&plan=premium&billing=yearly'), options['standard-yearly'], { tier: false }).toString()).toBe(
+      'layout=x&billing=yearly',
+    );
+  });
+
+  it('leaves billing-only URLs alone and still writes plan in the classic layout', () => {
+    expect(canonicalPlanParams(new URLSearchParams('billing=monthly'), options.monthly, { tier: false })).toBeNull();
+    expect(canonicalPlanParams(new URLSearchParams('plan=basic&billing=monthly'), options.monthly)).toBeNull();
+    expect(canonicalPlanParams(new URLSearchParams('plan=gold'), options.monthly).toString()).toBe('plan=basic&billing=monthly');
   });
 });
 

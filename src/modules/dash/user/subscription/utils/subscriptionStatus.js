@@ -112,7 +112,7 @@ export const statusBanner = (sub, trialDaysLeft) => {
       return {
         tone: 'warning',
         icon: 'clock',
-        text: 'Payment processing — your plan activates once confirmed',
+        text: 'Your plan will activate once confirmed',
       };
     }
     return { tone: 'warning', icon: 'clock', text: `Free trial ends in ${trialDaysLeft} days` };

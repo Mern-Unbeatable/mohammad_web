@@ -26,6 +26,7 @@ import {
   toTierPanel,
   toTierTabs,
   vatNote,
+  canonicalPlanParams,
   withPlanParams,
 } from '../utils/plans';
 import { resolveCheckoutError } from '../utils/checkout';
@@ -103,6 +104,17 @@ export const useSubscriptionPage = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const linkedKey = planKeyFromParams(planOptions, readPlanParams(searchParams), currentKey);
   const cycle = linkedKey ?? chosenCycle;
+  // Several tiers: one card per tier, so the address bar keeps only `billing`.
+  const tierTabs = useMemo(() => toTierTabs(plans, planOptions), [plans, planOptions]);
+  const cardLayout = Boolean(tierTabs) && searchParams.get(LAYOUT_PARAM) !== LAYOUT_CLASSIC;
+  useEffect(() => {
+    const option = planOptions?.[cycle];
+    const canonical = option ? canonicalPlanParams(searchParams, option, { tier: !cardLayout }) : null;
+    if (!canonical) return;
+    // Moving `plan` out of the URL: keep the selection in page state so the page does not change.
+    if (cardLayout && readPlanParams(searchParams).plan) chooseCycle(cycle);
+    setSearchParams(canonical, { replace: true });
+  }, [planOptions, cycle, cardLayout, searchParams, setSearchParams, chooseCycle]);
   const [confirmCancelOpen, setConfirmCancelOpen] = useState(false);
   const [confirmChangeOpen, setConfirmChangeOpen] = useState(false);
   const [confirmResumeOpen, setConfirmResumeOpen] = useState(false);
@@ -151,11 +163,10 @@ export const useSubscriptionPage = () => {
   const setCycle = (next) => {
     if (checkoutError || planChangeError || cancelError || resumeError || portalError) dispatch(clearSubscriptionsError());
     chooseCycle(next);
-    setSearchParams((prev) => withPlanParams(prev, planOptions?.[next]), { replace: true });
+    setSearchParams((prev) => withPlanParams(prev, planOptions?.[next], { tier: !cardLayout }), { replace: true });
   };
 
   // Tier selector: only present when the backend lists more than one tier.
-  const tierTabs = useMemo(() => toTierTabs(plans, planOptions), [plans, planOptions]);
   const selectedTier = plan?.tier || null;
   const currentTier = (currentKey && planOptions?.[currentKey]?.tier) || null;
   const intervalOptions =
@@ -312,7 +323,7 @@ export const useSubscriptionPage = () => {
 
   return {
     // Cards are the default with several tiers; `?layout=classic` shows the previous tabs-and-panel design.
-    cardLayout: Boolean(planCards) && searchParams.get(LAYOUT_PARAM) !== LAYOUT_CLASSIC,
+    cardLayout,
     sharedFeatures: planFeatures(plans, plan),
     planCards,
     periods,

@@ -355,14 +355,26 @@ export const readPlanParams = (searchParams) => ({
  * `searchParams` with the plan selection set to `option`, other params kept.
  * `plan` is only written when the page shows tiers.
  */
-export const withPlanParams = (searchParams, option) => {
+export const withPlanParams = (searchParams, option, { tier = true } = {}) => {
   const next = new URLSearchParams(searchParams);
   next.delete(PLAN_PARAM);
   next.delete(BILLING_PARAM);
-  if (option?.tier) next.set(PLAN_PARAM, option.tier.toLowerCase());
+  if (tier && option?.tier) next.set(PLAN_PARAM, option.tier.toLowerCase());
   const billing = PERIOD_BILLING[option?.period];
   if (billing) next.set(BILLING_PARAM, billing);
   return next;
+};
+
+/**
+ * `searchParams` rewritten to the form the page uses: `plan` and `billing` when
+ * `tier` is true (classic layout), `billing` only otherwise (card layout). Null
+ * when the URL names no plan or interval, or is already in that form.
+ */
+export const canonicalPlanParams = (searchParams, option, { tier = true } = {}) => {
+  const { plan, billing } = readPlanParams(searchParams);
+  if (!plan && !billing) return null;
+  const next = withPlanParams(searchParams, option, { tier });
+  return next.toString() === searchParams.toString() ? null : next;
 };
 
 /** Link to the subscription page with a tier (and optionally an interval) selected. */

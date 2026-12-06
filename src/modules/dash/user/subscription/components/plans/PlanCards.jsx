@@ -20,7 +20,7 @@ const PeriodSwitch = ({ periods, active, onChange, disabled }) =>
     <div
       role="group"
       aria-label="Billing interval"
-      className="mx-auto mt-6 flex w-full max-w-[320px] rounded-full bg-deep-blue p-1 ring-1 ring-white/10"
+      className="mx-auto mt-6 flex w-full max-w-[320px] rounded-full border border-gray-300 p-1"
     >
       {periods.map((period) => (
         <button
@@ -30,7 +30,7 @@ const PeriodSwitch = ({ periods, active, onChange, disabled }) =>
           disabled={disabled}
           onClick={() => onChange(period)}
           className={`flex-1 rounded-full px-5 py-2 text-[13px] font-semibold transition-colors disabled:cursor-not-allowed ${
-            active === period ? 'bg-primary text-white shadow-sm' : 'text-white/60 hover:text-white'
+            active === period ? 'bg-primary text-white shadow-sm' : 'text-gray-500 hover:text-gray-700'
           }`}
         >
           {PERIOD_LABEL[period]}
