@@ -52,6 +52,9 @@ const payload = (overrides = {}) => ({
   ...overrides,
 });
 
+// The right-hand panel belongs to the tabs-and-panel layout, which `?layout=classic` keeps.
+const classic = (url) => `${url}${url.includes('?') ? '&' : '?'}layout=classic`;
+
 const render = (plans, url = '/subscription') => {
   const store = configureStore({
     reducer: { userSubscriptions: userSubscriptionsReducer, userProfile: userProfileReducer },
@@ -61,7 +64,7 @@ const render = (plans, url = '/subscription') => {
   });
   return renderToStaticMarkup(
     <Provider store={store}>
-      <MemoryRouter initialEntries={[url]}>
+      <MemoryRouter initialEntries={[classic(url)]}>
         <SubscriptionView />
       </MemoryRouter>
     </Provider>,
@@ -217,7 +220,7 @@ describe('SubscriptionView plan details panel', () => {
     });
     const html = renderToStaticMarkup(
       <Provider store={store}>
-        <MemoryRouter initialEntries={['/subscription']}>
+        <MemoryRouter initialEntries={[classic('/subscription')]}>
           <SubscriptionView />
         </MemoryRouter>
       </Provider>,

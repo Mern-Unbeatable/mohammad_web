@@ -1,35 +1,20 @@
-import { Check, Clock, Gauge, Infinity as InfinityIcon, Minus } from 'lucide-react';
 import { PANEL_STATE } from '../../utils/plans';
+import { LABEL_TONE, STATE_STYLE } from './planStateStyle';
 
-/** Icon, colour and screen-reader text for each way a feature can be offered. */
-const STATE_STYLE = {
-  [PANEL_STATE.INCLUDED]: { Icon: Check, icon: 'text-green-primary', label: 'Included' },
-  [PANEL_STATE.LIMITED]: { Icon: Gauge, icon: 'text-primary', label: 'Limited' },
-  [PANEL_STATE.UNLIMITED]: { Icon: InfinityIcon, icon: 'text-green-primary', label: 'Unlimited' },
-  [PANEL_STATE.UNAVAILABLE]: { Icon: Minus, icon: 'text-[#98A2B3]', label: 'Not included' },
-  [PANEL_STATE.UNDEFINED]: { Icon: Clock, icon: 'text-[#98A2B3]', label: 'Not yet defined' },
-};
+const SECTION_TITLE = { light: 'text-deep-blue', dark: 'text-white/60' };
 
-const Item = ({ item }) => {
+const Item = ({ item, tone }) => {
   const style = STATE_STYLE[item.state];
   const muted = item.state === PANEL_STATE.UNAVAILABLE || item.state === PANEL_STATE.UNDEFINED;
   return (
     <li data-state={item.state} className="flex items-start gap-2.5">
-      <style.Icon className={`mt-0.5 h-4 w-4 shrink-0 ${style.icon}`} strokeWidth={2.5} aria-hidden="true" />
+      <style.Icon className={`mt-0.5 h-4 w-4 shrink-0 ${style.icon[tone]}`} strokeWidth={2.5} aria-hidden="true" />
       <span className="sr-only">{style.label}: </span>
-      <span className={`min-w-0 flex-1 break-words text-[13px] leading-snug ${muted ? 'text-[#98A2B3]' : 'text-[#475467]'}`}>
+      <span className={`min-w-0 flex-1 break-words text-[13px] leading-snug ${LABEL_TONE[muted ? 'muted' : 'normal'][tone]}`}>
         {item.label}
       </span>
-      {item.detail ? (
-        <span
-          className={`shrink-0 rounded px-1.5 py-0.5 text-[11px] font-semibold ${
-            item.state === PANEL_STATE.LIMITED
-              ? 'bg-primary/10 text-primary'
-              : item.state === PANEL_STATE.UNLIMITED
-                ? 'bg-green-secondary text-green-primary'
-                : 'bg-[#F2F4F7] text-[#667085]'
-          }`}
-        >
+      {item.detail && style.badge ? (
+        <span className={`shrink-0 rounded px-1.5 py-0.5 text-[11px] font-semibold ${style.badge[tone]}`}>
           {item.detail}
         </span>
       ) : null}
@@ -37,32 +22,42 @@ const Item = ({ item }) => {
   );
 };
 
-const Section = ({ title, children }) => (
-  <section aria-label={title} className="mt-5 first:mt-4">
-    <h3 className="text-[12px] font-bold text-deep-blue">{title}</h3>
-    <ul className="mt-2.5 space-y-2.5">{children}</ul>
+const Section = ({ title, label = title, tone, children }) => (
+  <section aria-label={label} className="mt-5 first:mt-0">
+    {title ? <h3 className={`text-[12px] font-bold ${SECTION_TITLE[tone]}`}>{title}</h3> : null}
+    <ul className={`space-y-2.5 ${title ? 'mt-2.5' : ''}`}>{children}</ul>
   </section>
 );
 
 /**
- * Features, monthly allowances and offers of the selected tier. Content comes
- * from `toTierPanel`; values that are not configured are labelled as such.
+ * Features, monthly allowances and offers of one tier. Content comes from
+ * `toTierPanel`; values that are not configured are labelled as such.
+ * `tone="dark"` is for the plan cards; `flat` lists the features without area titles.
  */
-const PlanDetailsList = ({ panel }) => (
+const PlanDetailsList = ({ panel, tone = 'light', flat = false }) => (
   <div data-tier={panel.tier}>
-    {panel.areas.map((area) => (
-      <Section key={area.id} title={area.label}>
-        {area.items.map((item) => (
-          <Item key={item.key} item={item} />
+    {flat ? (
+      <Section title={null} label="Features" tone={tone}>
+        {panel.areas.flatMap((area) => area.items).map((item) => (
+          <Item key={item.key} item={item} tone={tone} />
         ))}
       </Section>
-    ))}
+    ) : (
+      panel.areas.map((area) => (
+        <Section key={area.id} title={area.label} tone={tone}>
+          {area.items.map((item) => (
+            <Item key={item.key} item={item} tone={tone} />
+          ))}
+        </Section>
+      ))
+    )}
 
-    <Section title="Monthly allowances">
+    <Section title="Monthly allowances" tone={tone}>
       {panel.allowances.defined ? (
-        panel.allowances.items.map((item) => <Item key={item.key} item={item} />)
+        panel.allowances.items.map((item) => <Item key={item.key} item={item} tone={tone} />)
       ) : (
         <Item
+          tone={tone}
           item={{
             key: 'undefined',
             label: 'Monthly usage limits are not yet defined for this plan.',
@@ -72,13 +67,14 @@ const PlanDetailsList = ({ panel }) => (
       )}
     </Section>
 
-    <Section title="Offers">
+    <Section title="Offers" tone={tone}>
       {panel.offers.length ? (
         panel.offers.map((offer) => (
-          <Item key={offer} item={{ key: offer, label: offer, state: PANEL_STATE.INCLUDED }} />
+          <Item key={offer} tone={tone} item={{ key: offer, label: offer, state: PANEL_STATE.INCLUDED }} />
         ))
       ) : (
         <Item
+          tone={tone}
           item={{ key: 'none', label: 'No offers are available for this plan right now.', state: PANEL_STATE.UNDEFINED }}
         />
       )}

@@ -25,6 +25,9 @@ const PLANS = {
   features: ['Full directory access'],
 };
 
+// These tests describe the tabs-and-panel layout, which `?layout=classic` keeps; the card layout has its own tests.
+const classic = (url) => `${url}${url.includes('?') ? '&' : '?'}layout=classic`;
+
 const render = (state = {}, url = '/subscription') => {
   const store = configureStore({
     reducer: { userSubscriptions: userSubscriptionsReducer, userProfile: userProfileReducer },
@@ -34,7 +37,7 @@ const render = (state = {}, url = '/subscription') => {
   });
   return renderToStaticMarkup(
     <Provider store={store}>
-      <MemoryRouter initialEntries={[url]}>
+      <MemoryRouter initialEntries={[classic(url)]}>
         <SubscriptionView />
       </MemoryRouter>
     </Provider>,

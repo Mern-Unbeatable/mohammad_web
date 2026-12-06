@@ -14,7 +14,9 @@ const PlanFeaturesPanel = ({ features, details = null, tierLabel = null, members
       {details && tierLabel ? `${tierLabel} plan details` : 'Everything Included'}
     </h2>
     {details ? (
-      <PlanDetailsList panel={details} />
+      <div className="mt-4">
+        <PlanDetailsList panel={details} />
+      </div>
     ) : (
       <ul className="mt-4 space-y-3">
         {features.map((feature) => (

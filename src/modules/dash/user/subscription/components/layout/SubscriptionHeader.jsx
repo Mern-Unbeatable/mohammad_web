@@ -1,6 +1,6 @@
 /** Page title, subtitle, and a warning when Stripe isn't configured. */
-const SubscriptionHeader = ({ paymentConfigured, multiTier = false }) => (
-  <>
+const SubscriptionHeader = ({ paymentConfigured, multiTier = false, centered = false }) => (
+  <div className={centered ? 'text-center' : ''}>
     <h1 className="mt-5 text-[28px] font-bold leading-tight text-deep-blue sm:text-[34px]">
       {multiTier ? 'Choose your plan' : 'Choose your billing cycle'}
     </h1>
@@ -16,7 +16,7 @@ const SubscriptionHeader = ({ paymentConfigured, multiTier = false }) => (
         and price IDs are set.
       </p>
     )}
-  </>
+  </div>
 );
 
 export default SubscriptionHeader;

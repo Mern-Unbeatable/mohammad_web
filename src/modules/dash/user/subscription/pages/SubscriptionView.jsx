@@ -7,6 +7,8 @@ import CycleToggle from '../components/plans/CycleToggle';
 import PlanTierTabs from '../components/plans/PlanTierTabs';
 import PlanPricePanel from '../components/plans/PlanPricePanel';
 import PlanFeaturesPanel from '../components/plans/PlanFeaturesPanel';
+import PlanCards from '../components/plans/PlanCards';
+import PlanCardsActions from '../components/plans/PlanCardsActions';
 import ChangePlanModal from '../components/plans/ChangePlanModal';
 import UsageCard from '../components/usage/UsageCard';
 import CancelSubscriptionModal from '@/components/modals/subscription/CancelSubscriptionModal';
@@ -18,14 +20,18 @@ const SubscriptionView = () => {
   const page = useSubscriptionPage();
 
   return (
-    <DashboardPage width="medium" spacing="relaxed">
+    <DashboardPage width={page.cardLayout ? 'wide' : 'medium'} spacing="relaxed">
       {page.showBanner && (
-        <div className="mb-2">
+        <div className={`mb-2 ${page.cardLayout ? 'flex justify-center' : ''}`}>
           <StatusBanner subscription={page.currentSub} trialDaysLeft={page.trialDaysLeft} />
         </div>
       )}
 
-      <SubscriptionHeader paymentConfigured={page.paymentConfigured} multiTier={Boolean(page.tierTabs)} />
+      <SubscriptionHeader
+        paymentConfigured={page.paymentConfigured}
+        multiTier={Boolean(page.tierTabs)}
+        centered={page.cardLayout}
+      />
 
       {page.plansLoading ? (
         <div className="mt-10 flex justify-center">
@@ -35,6 +41,28 @@ const SubscriptionView = () => {
         <p className="mt-10 text-center text-[14px] text-[#64748B]">
           Unable to load subscription plans.
         </p>
+      ) : page.cardLayout ? (
+        <>
+          <PlanCards
+            cards={page.planCards}
+            periods={page.periods}
+            activePeriod={page.shownPeriod}
+            onPeriod={page.setPeriod}
+            fallbackFeatures={page.sharedFeatures}
+            busy={page.saving}
+            onAction={page.runPlanAction}
+          />
+          <PlanCardsActions
+            notice={page.checkoutNotice}
+            showCancel={page.showCancel}
+            onCancel={page.openCancel}
+            showBilling={page.showBilling}
+            billingOpening={page.billingOpening}
+            onManageBilling={page.manageBilling}
+            saving={page.saving}
+            membershipEnded={page.membershipEnded}
+          />
+        </>
       ) : (
         <>
           {page.tierTabs ? (

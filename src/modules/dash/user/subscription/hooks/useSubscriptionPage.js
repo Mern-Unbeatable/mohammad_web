@@ -46,7 +46,7 @@ import {
   showCancelButton,
   subscribeLabel,
 } from '../utils/subscriptionStatus';
-import { SUBSCRIPTION_STATUS } from '../constant/constants';
+import { LAYOUT_CLASSIC, LAYOUT_PARAM, SUBSCRIPTION_STATUS } from '../constant/constants';
 import { useBillingCycle } from './useBillingCycle';
 import { useCheckoutReturn } from './useCheckoutReturn';
 import { runCheckout } from './runCheckout';
@@ -108,6 +108,7 @@ export const useSubscriptionPage = () => {
   const [confirmResumeOpen, setConfirmResumeOpen] = useState(false);
   const [redirecting, setRedirecting] = useState(false);
   const [changing, setChanging] = useState(false);
+  const [changeKey, setChangeKey] = useState(null);
 
   useEffect(() => {
     dispatch(clearSubscriptionsError());
@@ -168,10 +169,10 @@ export const useSubscriptionPage = () => {
     setCycle(planKeyForTier(planOptions, tab.tier, plan?.period, currentKey) ?? tab.defaultKey);
   };
 
-  const startCheckout = async () => {
+  const startCheckout = async (target = plan, targetKey = cycle) => {
     const outcome = await runCheckout({
       dispatch,
-      selection: toSubscribeSelection(plan, cycle),
+      selection: toSubscribeSelection(target, targetKey),
       redirect: (url) => {
         setRedirecting(true);
         toast('Redirecting to Stripe Checkout…');
@@ -181,30 +182,40 @@ export const useSubscriptionPage = () => {
     if (outcome.status === 'failed' && !outcome.refused) toast.error(outcome.message);
   };
 
+  // The plan a confirmed change switches to: the one whose button opened the dialog.
+  const changePlan = planOptions?.[changeKey] ?? plan;
+
   const applyPlanChange = async () => {
     if (busy) return;
-    if (!plan?.code) {
+    if (!changePlan?.code) {
       toast.error('This plan cannot be changed right now. Refresh the page and try again.');
       return;
     }
     setChanging(true);
-    const outcome = await runPlanChange({ dispatch, planCode: plan.code });
+    const outcome = await runPlanChange({ dispatch, planCode: changePlan.code });
     setChanging(false);
     if (outcome.status === 'skipped') return;
     setConfirmChangeOpen(false);
-    const success = planChangeSuccessMessage(outcome.change, plan.label);
+    const success = planChangeSuccessMessage(outcome.change, changePlan.label);
     if (success) {
       toast.success(success);
       dispatch(fetchUserProfile());
     }
   };
 
-  const onPrimaryAction = () => {
-    if (!plan || busy || !paymentConfigured) return;
-    if (planAction === PLAN_ACTION.CHECKOUT) void startCheckout();
-    else if (planAction === PLAN_ACTION.CHANGE) setConfirmChangeOpen(true);
-    else if (planAction === PLAN_ACTION.KEEP) setConfirmResumeOpen(true);
+  // What a plan's button does (checkout, change or resume), selecting that plan first.
+  const runPlanAction = (key) => {
+    const target = planOptions?.[key];
+    if (!target || busy || !paymentConfigured) return;
+    const action = planActionFor(currentSub, key, target);
+    if (key !== cycle) setCycle(key);
+    if (action === PLAN_ACTION.CHECKOUT) void startCheckout(target, key);
+    else if (action === PLAN_ACTION.CHANGE) {
+      setChangeKey(key);
+      setConfirmChangeOpen(true);
+    } else if (action === PLAN_ACTION.KEEP) setConfirmResumeOpen(true);
   };
+  const onPrimaryAction = () => runPlanAction(cycle);
 
   // Resume is only offered for a resumable scheduled cancellation (backend state).
   const confirmResume = async () => {
@@ -258,7 +269,56 @@ export const useSubscriptionPage = () => {
     return subscribeLabel({ sub: currentSub, cycle, plan });
   })();
 
+  // Card layout: one card per tier, each priced at the interval on screen (its own plan when the
+  // tier doesn't sell that interval). Every card acts on its own plan; the selected one keeps the busy label.
+  const shownPeriod = plan?.period || null;
+  const periods = ['month', 'year'].filter((period) =>
+    Object.values(planOptions || {}).some((option) => option.period === period),
+  );
+  const setPeriod = (period) => {
+    if (busy || !planOptions) return;
+    const preferred = planKeyForTier(planOptions, selectedTier, period, currentKey);
+    const next =
+      planOptions[preferred]?.period === period
+        ? preferred
+        : Object.keys(planOptions).find((key) => planOptions[key].period === period);
+    if (next && next !== cycle) setCycle(next);
+  };
+  const planCards = tierTabs
+    ? tierTabs.map((tab) => {
+        const key = planKeyForTier(planOptions, tab.tier, shownPeriod, currentKey);
+        const option = key ? planOptions[key] : null;
+        const action = option ? planActionFor(currentSub, key, option) : null;
+        const selected = tab.tier === selectedTier;
+        return {
+          tier: tab.tier,
+          label: tab.label,
+          key,
+          plan: option,
+          available: Boolean(option),
+          selected,
+          current: tab.tier === currentTier,
+          buttonLabel: !option
+            ? 'Coming soon'
+            : selected
+              ? primaryLabel
+              : subscribeLabel({ sub: currentSub, cycle: key, plan: option }),
+          disabled: !option || action === PLAN_ACTION.CURRENT || !paymentConfigured,
+          vatNote: vatNote(catalogueEntryFor(plans, option?.code), comparison),
+          panel: toTierPanel(comparison, tab.tier),
+        };
+      })
+    : null;
+
   return {
+    // Cards are the default with several tiers; `?layout=classic` shows the previous tabs-and-panel design.
+    cardLayout: Boolean(planCards) && searchParams.get(LAYOUT_PARAM) !== LAYOUT_CLASSIC,
+    sharedFeatures: planFeatures(plans, plan),
+    planCards,
+    periods,
+    shownPeriod,
+    setPeriod,
+    runPlanAction,
     showBanner: Boolean(loading || profileUser),
     currentSub,
     trialDaysLeft: currentSub?.trialDaysLeft ?? profileUser?.trialDaysLeft ?? 0,
@@ -285,10 +345,10 @@ export const useSubscriptionPage = () => {
     checkoutNotice: notice,
     startCheckout: onPrimaryAction,
     confirmChangeOpen,
-    changeTarget: plan,
+    changeTarget: changePlan,
     // Monthly ↔ yearly restarts the billing period, which Stripe bills differently from a same-interval change.
     changeIsIntervalSwitch: Boolean(
-      currentPlanOption?.period && plan?.period && currentPlanOption.period !== plan.period,
+      currentPlanOption?.period && changePlan?.period && currentPlanOption.period !== changePlan.period,
     ),
     currentPlanLabel: planLabelFor(planOptions, currentSub?.planCode) || null,
     closeChange: () => {
