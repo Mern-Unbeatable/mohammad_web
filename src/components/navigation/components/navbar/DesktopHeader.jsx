@@ -8,10 +8,10 @@ import DesktopNavLinks from "./DesktopNavLinks";
 const DesktopHeader = ({ search, pathname, badgeFor, badgeLabelFor }) => (
   <Container className="hidden h-[62px] items-center gap-4 xl:flex xl:gap-6">
     <Link to="/" className="flex shrink-0 items-center gap-2">
-      <img src={logo} alt="Lab Unity" className="h-8 w-auto" />
-      <span className="text-[17px] font-bold text-deep-blue">
+      <img src={logo} alt="Lab Unity" className="h-12 w-auto" />
+      {/* <span className="text-[17px] font-bold text-deep-blue">
         Lab Unity
-      </span>
+      </span> */}
     </Link>
 
     <NavSearchField

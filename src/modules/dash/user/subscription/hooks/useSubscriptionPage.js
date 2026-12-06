@@ -121,6 +121,8 @@ export const useSubscriptionPage = () => {
   const [redirecting, setRedirecting] = useState(false);
   const [changing, setChanging] = useState(false);
   const [changeKey, setChangeKey] = useState(null);
+  // Card whose button was pressed: it alone shows the busy state (the highlighted card may be another one).
+  const [actingKey, setActingKey] = useState(null);
 
   useEffect(() => {
     dispatch(clearSubscriptionsError());
@@ -219,6 +221,7 @@ export const useSubscriptionPage = () => {
     const target = planOptions?.[key];
     if (!target || busy || !paymentConfigured) return;
     const action = planActionFor(currentSub, key, target);
+    setActingKey(key);
     if (key !== cycle) setCycle(key);
     if (action === PLAN_ACTION.CHECKOUT) void startCheckout(target, key);
     else if (action === PLAN_ACTION.CHANGE) {
@@ -242,6 +245,7 @@ export const useSubscriptionPage = () => {
 
   const openCancel = () => {
     if (cancelRequested || busy) return;
+    setActingKey(null);
     setConfirmCancelOpen(true);
   };
 
@@ -256,6 +260,7 @@ export const useSubscriptionPage = () => {
   // The portal changes nothing here; it only needs the plan card to be idle.
   const manageBilling = () => {
     if (busy) return;
+    setActingKey(null);
     void billingPortal.open();
   };
 
@@ -295,12 +300,14 @@ export const useSubscriptionPage = () => {
         : Object.keys(planOptions).find((key) => planOptions[key].period === period);
     if (next && next !== cycle) setCycle(next);
   };
+  const busyLabel = redirecting ? REDIRECTING_LABEL : changing ? CHANGING_LABEL : null;
   const planCards = tierTabs
     ? tierTabs.map((tab) => {
         const key = planKeyForTier(planOptions, tab.tier, shownPeriod, currentKey);
         const option = key ? planOptions[key] : null;
         const action = option ? planActionFor(currentSub, key, option) : null;
         const selected = tab.tier === selectedTier;
+        const acting = Boolean(key) && key === (changing ? changeKey : actingKey);
         return {
           tier: tab.tier,
           label: tab.label,
@@ -309,10 +316,11 @@ export const useSubscriptionPage = () => {
           available: Boolean(option),
           selected,
           current: tab.tier === currentTier,
+          acting,
           buttonLabel: !option
             ? 'Coming soon'
-            : selected
-              ? primaryLabel
+            : acting && busyLabel
+              ? busyLabel
               : subscribeLabel({ sub: currentSub, cycle: key, plan: option }),
           disabled: !option || action === PLAN_ACTION.CURRENT || !paymentConfigured,
           vatNote: vatNote(catalogueEntryFor(plans, option?.code), comparison),

@@ -42,7 +42,7 @@ const PeriodSwitch = ({ periods, active, onChange, disabled }) =>
   const PlanCard = ({ card, fallbackFeatures, busy, onAction }) => {
     const theme = TIER_THEME[card.tier] || TIER_THEME.BASIC;
     const price = card.plan;
-    const working = busy && card.selected;
+    const working = busy && card.acting;
     return (
       <article
         aria-label={`${card.label} plan`}

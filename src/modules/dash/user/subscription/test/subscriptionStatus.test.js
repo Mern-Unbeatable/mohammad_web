@@ -114,7 +114,7 @@ describe('statusBanner', () => {
       { status: 'TRIAL', checkoutPending: true },
       5,
       'warning',
-      'Payment processing — your plan activates once confirmed',
+      'Your plan will activate once confirmed',
     ],
   ])('%o → %s', (sub, days, tone, text) => {
     expect(statusBanner(sub, days)).toMatchObject({ tone, text });
