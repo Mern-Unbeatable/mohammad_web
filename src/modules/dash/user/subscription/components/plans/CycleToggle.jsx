@@ -13,7 +13,7 @@ const CycleToggle = ({ planOptions, cycle, onChange }) => (
             cycle === key ? 'bg-primary text-white shadow-sm' : 'text-[#64748B] hover:text-deep-blue'
           }`}
         >
-          {option.label}
+          {option.intervalLabel || option.label}
         </button>
       );
     })}

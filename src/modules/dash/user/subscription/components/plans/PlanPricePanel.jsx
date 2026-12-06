@@ -17,7 +17,7 @@ const PlanPricePanel = ({
 }) => (
   <div className="border-b border-[#E4E7EC] p-6 sm:p-8 lg:border-b-0 lg:border-r">
     <span className="inline-flex rounded-md bg-[#E67E22] px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-white">
-      Lab Unity Membership
+      {plan.tierLabel ? `Lab Unity ${plan.tierLabel}` : 'Lab Unity Membership'}
     </span>
 
     <p className="mt-5 text-[36px] font-bold leading-none text-deep-blue sm:text-[42px]">

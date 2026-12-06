@@ -11,7 +11,13 @@ import {
   toSubscriptionModel,
 } from '@/features/dash/user/subscriptions';
 import { fetchUserProfile, toProfilePageUser } from '@/features/dash/user/profile';
-import { planFeatures, toPlanOptions, toSubscribeSelection } from '../utils/plans';
+import {
+  cycleKey,
+  planFeatures,
+  toMemberPlanOptions,
+  toSubscribeSelection,
+  toTierTabs,
+} from '../utils/plans';
 import { resolveCheckoutError } from '../utils/checkout';
 import {
   pendingPaymentNotice,
@@ -66,12 +72,23 @@ export const useSubscriptionPage = () => {
   } = useSelector((state) => state.userSubscriptions);
   const { user } = useSelector((state) => state.userProfile);
   const profileUser = useMemo(() => toProfilePageUser(user), [user]);
-  const planOptions = useMemo(() => toPlanOptions(plans), [plans]);
+  const planOptions = useMemo(() => toMemberPlanOptions(plans), [plans]);
   const currentSub = useMemo(
     () => toSubscriptionModel(subscription || profileUser?.raw?.subscription),
     [subscription, profileUser],
   );
-  const [cycle, chooseCycle] = useBillingCycle({ planOptions, subscriptionPlan: currentSub?.plan });
+  // Key of the member's own plan among the offered options (selects its tier on load).
+  const currentKey = useMemo(() => {
+    const match = Object.values(planOptions || {}).find(
+      (option) => option.code && option.code === currentSub?.planCode,
+    );
+    return match ? cycleKey(match.id) : null;
+  }, [planOptions, currentSub?.planCode]);
+  const [cycle, chooseCycle] = useBillingCycle({
+    planOptions,
+    subscriptionPlan: currentSub?.plan,
+    currentKey,
+  });
   const [confirmCancelOpen, setConfirmCancelOpen] = useState(false);
   const [confirmChangeOpen, setConfirmChangeOpen] = useState(false);
   const [confirmResumeOpen, setConfirmResumeOpen] = useState(false);
@@ -116,6 +133,21 @@ export const useSubscriptionPage = () => {
   const setCycle = (next) => {
     if (checkoutError || planChangeError || cancelError || resumeError || portalError) dispatch(clearSubscriptionsError());
     chooseCycle(next);
+  };
+
+  // Tier selector: only present when the backend lists more than one tier.
+  const tierTabs = useMemo(() => toTierTabs(plans, planOptions), [plans, planOptions]);
+  const selectedTier = plan?.tier || null;
+  const currentTier = (currentKey && planOptions?.[currentKey]?.tier) || null;
+  const intervalOptions =
+    tierTabs && selectedTier
+      ? Object.fromEntries(
+          Object.entries(planOptions || {}).filter(([, option]) => option.tier === selectedTier),
+        )
+      : planOptions;
+  const selectTier = (tab) => {
+    if (busy || !tab?.available || tab.tier === selectedTier) return;
+    setCycle(currentTier === tab.tier ? currentKey : tab.defaultKey);
   };
 
   const startCheckout = async () => {
@@ -215,6 +247,11 @@ export const useSubscriptionPage = () => {
     paymentConfigured,
     plansLoading: plansLoading && !planOptions,
     planOptions,
+    intervalOptions,
+    tierTabs,
+    selectedTier,
+    currentTier,
+    selectTier,
     plan,
     features: planFeatures(plans, plan),
     cycle,

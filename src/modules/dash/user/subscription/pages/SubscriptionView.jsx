@@ -4,6 +4,7 @@ import Card from '@/components/ui/Card';
 import StatusBanner from '../components/status/StatusBanner';
 import SubscriptionHeader from '../components/layout/SubscriptionHeader';
 import CycleToggle from '../components/plans/CycleToggle';
+import PlanTierTabs from '../components/plans/PlanTierTabs';
 import PlanPricePanel from '../components/plans/PlanPricePanel';
 import PlanFeaturesPanel from '../components/plans/PlanFeaturesPanel';
 import ChangePlanModal from '../components/plans/ChangePlanModal';
@@ -35,7 +36,23 @@ const SubscriptionView = () => {
         </p>
       ) : (
         <>
-          <CycleToggle planOptions={page.planOptions} cycle={page.cycle} onChange={page.setCycle} />
+          {page.tierTabs ? (
+            <PlanTierTabs
+              tabs={page.tierTabs}
+              selectedTier={page.selectedTier}
+              currentTier={page.currentTier}
+              onSelect={page.selectTier}
+              disabled={page.saving}
+            />
+          ) : null}
+
+          {!page.tierTabs || Object.keys(page.intervalOptions).length > 1 ? (
+            <CycleToggle
+              planOptions={page.intervalOptions}
+              cycle={page.cycle}
+              onChange={page.setCycle}
+            />
+          ) : null}
 
           <Card className="mt-6 overflow-hidden">
             <div className="grid grid-cols-1 lg:grid-cols-2">

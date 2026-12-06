@@ -1,4 +1,4 @@
-import { toCatalogue, toPlansList } from '@/features/dash/user/subscriptions';
+import { toCatalogue, toPlanModel, toPlansList } from '@/features/dash/user/subscriptions';
 import { CYCLE, DEFAULT_CYCLE, PLAN_API } from '../constant/constants';
 
 export const cycleKey = (planId) => String(planId).toLowerCase();
@@ -19,6 +19,103 @@ export const toPlanOptions = (plans) => {
   const catalogue = Array.isArray(plans?.catalogue) ? toCatalogue(plans) : null;
   const list = toPlansList(plans).filter((plan) => isOffered(plan, catalogue));
   return list.length ? Object.fromEntries(list.map((plan) => [cycleKey(plan.id), plan])) : null;
+};
+
+export const TIER = { BASIC: 'BASIC', STANDARD: 'STANDARD', PREMIUM: 'PREMIUM' };
+export const TIER_ORDER = [TIER.BASIC, TIER.STANDARD, TIER.PREMIUM];
+export const TIER_LABEL = { BASIC: 'Basic', STANDARD: 'Standard', PREMIUM: 'Premium' };
+
+const formatPrice = (value) => `€${Number(value).toFixed(2)}`;
+
+/** Catalogue entries of the member product (the only family sold on this page). */
+const memberCatalogue = (plans) =>
+  toCatalogue(plans).filter((entry) => !entry.family || entry.family === 'MEMBER');
+
+/** Tiers the backend lists for members; fewer than two means there is nothing to choose between. */
+const listedTiers = (catalogue) =>
+  TIER_ORDER.filter((tier) => catalogue.some((entry) => (entry.tier || TIER.BASIC) === tier));
+
+/**
+ * Offered plans keyed by id, including Standard and Premium when the backend
+ * lists and sells them. With a single listed tier this equals `toPlanOptions`
+ * and nothing about the plans changes. With several, Basic labels name their
+ * tier (`Basic Monthly`) and every plan carries `tier`, `tierLabel` and
+ * `intervalLabel`. Prices, codes and availability always come from the backend.
+ */
+export const toMemberPlanOptions = (plans) => {
+  const base = toPlanOptions(plans);
+  const catalogue = memberCatalogue(plans);
+  if (listedTiers(catalogue).length < 2) return base;
+
+  const byCode = new Map(catalogue.map((entry) => [entry.code, entry]));
+  const merged = { ...(base || {}) };
+  for (const entry of catalogue) {
+    if (!entry.available || Object.values(merged).some((plan) => plan.code === entry.code)) continue;
+    const model = toPlanModel({
+      id: entry.id || entry.code,
+      code: entry.code,
+      label: entry.label,
+      price: entry.price,
+      period: entry.period,
+      available: true,
+    });
+    merged[cycleKey(model.id)] = {
+      ...model,
+      subscribeLabel: `Subscribe — ${model.price} / ${model.period}`,
+      fullPrice: `${model.price} / ${model.period}`,
+    };
+  }
+
+  const entries = Object.entries(merged).map(([key, plan]) => {
+    const tier = byCode.get(plan.code)?.tier || TIER.BASIC;
+    const tierLabel = TIER_LABEL[tier] || tier;
+    return [
+      key,
+      {
+        ...plan,
+        tier,
+        tierLabel,
+        intervalLabel: plan.label,
+        label: tier === TIER.BASIC ? `${tierLabel} ${plan.label}` : plan.label,
+      },
+    ];
+  });
+  // Cheapest first inside a tier, tiers in their natural order.
+  entries.sort(
+    ([, a], [, b]) =>
+      TIER_ORDER.indexOf(a.tier) - TIER_ORDER.indexOf(b.tier) ||
+      (a.period === 'month' ? 0 : 1) - (b.period === 'month' ? 0 : 1),
+  );
+  return entries.length ? Object.fromEntries(entries) : null;
+};
+
+/**
+ * Tier tabs for the plan selector, or null when the backend lists fewer than
+ * two tiers. A tab is `available` only when one of its plans is offered; the
+ * rest are shown disabled (e.g. no Stripe price configured yet).
+ */
+export const toTierTabs = (plans, planOptions) => {
+  const catalogue = memberCatalogue(plans);
+  const tiers = listedTiers(catalogue);
+  if (tiers.length < 2) return null;
+
+  return tiers.map((tier) => {
+    const listed = catalogue
+      .filter((entry) => (entry.tier || TIER.BASIC) === tier && entry.price != null)
+      .sort((a, b) => a.price - b.price);
+    const entry = listed.find((item) => item.period === 'month') || listed[0];
+    const keys = Object.entries(planOptions || {})
+      .filter(([, plan]) => plan.tier === tier)
+      .map(([key]) => key);
+    return {
+      tier,
+      label: TIER_LABEL[tier] || tier,
+      price: entry ? formatPrice(entry.price) : null,
+      period: entry?.period || '',
+      available: keys.length > 0,
+      defaultKey: keys[0] || null,
+    };
+  });
 };
 
 /** Shared feature list, falling back to the selected plan's own list. */
@@ -42,8 +139,9 @@ export const subscriptionCycle = (plan) => {
  * Cycle to show: the user's choice, else the current plan's cycle, else monthly;
  * replaced by the first offered plan when the server doesn't offer it.
  */
-export const resolveCycle = ({ chosen, subscriptionPlan, planOptions }) => {
-  const preferred = chosen ?? subscriptionCycle(subscriptionPlan) ?? DEFAULT_CYCLE;
+export const resolveCycle = ({ chosen, subscriptionPlan, planOptions, currentKey = null }) => {
+  const current = currentKey && planOptions?.[currentKey] ? currentKey : null;
+  const preferred = chosen ?? current ?? subscriptionCycle(subscriptionPlan) ?? DEFAULT_CYCLE;
   if (!planOptions || planOptions[preferred]) return preferred;
   return Object.keys(planOptions)[0] ?? preferred;
 };
