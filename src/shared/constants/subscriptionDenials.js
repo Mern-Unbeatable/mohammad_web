@@ -46,10 +46,10 @@ export function getDenialCopy(code, { status = null, planCode = null } = {}) {
   if (normalized === 'EXPIRED' || normalized === 'CANCELLED') {
     return {
       code: resolved,
-      title: planCode ? 'Membership ended' : 'Free trial ended',
+      title: planCode ? 'Your membership has expired.' : 'Your free trial has expired.',
       message: planCode
-        ? 'Your membership has ended. Choose a plan to continue using this feature.'
-        : 'Your free trial has ended. Choose a plan to continue using this feature.',
+        ? 'Choose a plan to continue using this feature.'
+        : 'Choose a plan to continue using this feature.',
       ctaLabel: 'View Pricing Plans',
       ctaPath: PRICING_PATH,
     };
