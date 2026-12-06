@@ -17,6 +17,7 @@ const SubscriptionLimitCard = ({
   max,
   unit = '',
   pricingPath = PRICING_PATH,
+  ctaLabel = 'View Pricing Plans',
   onViewPricing,
   className = '',
 }) => {
@@ -50,7 +51,7 @@ const SubscriptionLimitCard = ({
         onClick={handleViewPricing}
         className="mt-6 inline-flex w-full items-center justify-center rounded-lg bg-primary px-4 py-3 text-[14px] font-semibold text-white transition-colors hover:bg-[#066BB0]"
       >
-        View Pricing Plans
+        {ctaLabel}
       </button>
     </div>
   );

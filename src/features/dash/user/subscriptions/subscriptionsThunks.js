@@ -1,9 +1,38 @@
 import { createAsyncThunk } from "@reduxjs/toolkit";
 import * as subscriptionsApi from "./subscriptionsApi";
+import { toEntitlementsModel } from "./subscriptionsMappers";
+import { toSubscriptionError } from "./subscriptionErrors";
+import { ENTITLEMENTS_TTL_MS } from "./entitlementCatalog";
 
 /**
  * User subscriptions async thunks — orchestration only; HTTP in subscriptionsApi.
  */
+
+/**
+ * Per-feature access for the signed-in account. Deduplicated: skipped while a
+ * request is in flight, and while the last result is fresh unless `force` is
+ * set or the data was marked stale (subscription change, unexpected 403).
+ */
+export const fetchEntitlements = createAsyncThunk(
+  "userSubscriptions/fetchEntitlements",
+  async (_options, { rejectWithValue }) => {
+    try {
+      return toEntitlementsModel(await subscriptionsApi.getEntitlements());
+    } catch (err) {
+      return rejectWithValue(
+        toSubscriptionError(err, "Failed to load your plan access"),
+      );
+    }
+  },
+  {
+    condition: ({ force = false } = {}, { getState }) => {
+      const state = getState().userSubscriptions;
+      if (!state || state.entitlementsLoading) return false;
+      if (force || state.entitlementsStale || !state.entitlementsFetchedAt) return true;
+      return Date.now() - state.entitlementsFetchedAt >= ENTITLEMENTS_TTL_MS;
+    },
+  },
+);
 
 export const fetchMySubscription = createAsyncThunk(
   "userSubscriptions/fetchMySubscription",

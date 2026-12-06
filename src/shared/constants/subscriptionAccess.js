@@ -1,47 +1,48 @@
+import { FEATURES } from '@/features/dash/user/subscriptions/entitlementCatalog';
+
 /**
- * Central definition of which member features require an active subscription.
- * Mirrors the backend entitlement gate (`requireEntitlement`) applied to the
- * feed, marketplace, recruitment, general, search, contacts and messages
- * routers. The backend remains authoritative (it answers 403
- * SUBSCRIPTION_REQUIRED); this list only drives the UI gate so a locked user
- * sees the Subscription Limit card instead of feature errors.
+ * Which backend feature (entitlement key) each member route depends on. The
+ * backend decides access per feature (`GET /subscriptions/entitlements`, and
+ * 403 on the API); this map only lets the route gate show the right
+ * subscription screen instead of a page full of rejected requests.
  */
 
 /** Where the "View Pricing Plans" action sends the user. */
 export const PRICING_PATH = '/subscription';
 
-/** Route prefixes that require an active subscription for USER accounts. */
-export const PREMIUM_PATH_PREFIXES = Object.freeze([
-  '/feed',
-  '/search',
-  '/contacts',
-  '/marketplace',
-  '/recruitment',
-  '/general',
-  '/chat',
-  '/messages',
+const edit = (section) => new RegExp(`^/${section}/[^/]+/edit/?$`);
+const exact = (path) => new RegExp(`^${path}/?$`);
+const section = (name) => new RegExp(`^/${name}(/|$)`);
+
+/** Ordered: the first matching rule wins, so specific paths come before their section. */
+export const ROUTE_FEATURE_RULES = Object.freeze([
+  { pattern: section('feed'), feature: FEATURES.FEED_READ },
+  { pattern: section('search'), feature: FEATURES.SEARCH_GLOBAL },
+  { pattern: section('contacts'), feature: FEATURES.CONTACTS_MANAGE },
+  { pattern: section('chat'), feature: FEATURES.MESSAGING_USE },
+  { pattern: section('messages'), feature: FEATURES.MESSAGING_USE },
+
+  { pattern: exact('/marketplace/create'), feature: FEATURES.MARKETPLACE_SELL },
+  { pattern: edit('marketplace'), feature: FEATURES.MARKETPLACE_SELL },
+  { pattern: section('marketplace'), feature: FEATURES.MARKETPLACE_BROWSE },
+
+  { pattern: exact('/recruitment/create'), feature: FEATURES.RECRUITMENT_POST },
+  { pattern: edit('recruitment'), feature: FEATURES.RECRUITMENT_POST },
+  { pattern: exact('/recruitment/my-jobs'), feature: FEATURES.RECRUITMENT_POST },
+  { pattern: section('recruitment'), feature: FEATURES.RECRUITMENT_BROWSE },
+
+  // General posts are publicly readable; only managing your own posts is gated.
+  { pattern: exact('/general/my-posts'), feature: FEATURES.GENERAL_PUBLISH },
+
+  // Surplus browse and detail stay open; publishing surfaces are gated.
+  { pattern: exact('/surplus/create'), feature: FEATURES.SURPLUS_PUBLISH },
+  { pattern: exact('/surplus/my-listings'), feature: FEATURES.SURPLUS_PUBLISH },
+  { pattern: edit('surplus'), feature: FEATURES.SURPLUS_PUBLISH },
 ]);
 
-/**
- * Surplus public listings + detail stay open without a plan; write surfaces require one.
- * (Do not add `/surplus` as a prefix — that would lock browse/detail.)
- */
-const SURPLUS_PREMIUM_EXACT = Object.freeze([
-  '/surplus/create',
-  '/surplus/my-listings',
-]);
-
-const SURPLUS_EDIT_PATH = /^\/surplus\/[^/]+\/edit\/?$/;
+/** Feature key the route depends on, or null for routes without a subscription gate. */
+export const routeFeature = (pathname = '') =>
+  ROUTE_FEATURE_RULES.find((rule) => rule.pattern.test(pathname))?.feature ?? null;
 
 /** True when `pathname` belongs to a subscription-gated feature. */
-export const isPremiumPath = (pathname = '') => {
-  if (
-    PREMIUM_PATH_PREFIXES.some(
-      (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`),
-    )
-  ) {
-    return true;
-  }
-  if (SURPLUS_PREMIUM_EXACT.includes(pathname)) return true;
-  return SURPLUS_EDIT_PATH.test(pathname);
-};
+export const isPremiumPath = (pathname = '') => routeFeature(pathname) !== null;

@@ -32,6 +32,7 @@ export function toSubscriptionModel(subscription) {
   return {
     id: subscription.id || null,
     plan: subscription.plan || subscription.planId || null,
+    planCode: subscription.planCode || null,
     status,
     amount: subscription.amount ?? null,
     billingCycle: subscription.billingCycle || null,
@@ -58,6 +59,69 @@ export function toPlansList(data) {
     return Object.values(data).map(toPlanModel).filter(Boolean);
   }
   return [];
+}
+
+/**
+ * Purchasable-plan catalogue from `GET /subscriptions/plans` (`catalogue` field).
+ * Prices and availability come from the backend; an older payload without the
+ * field yields an empty list.
+ */
+export function toCatalogue(data) {
+  if (!Array.isArray(data?.catalogue)) return [];
+  return data.catalogue
+    .filter((plan) => plan?.code)
+    .map((plan) => ({
+      code: plan.code,
+      id: plan.id || null,
+      family: plan.family || null,
+      tier: plan.tier || null,
+      label: plan.label || plan.code,
+      interval: plan.interval || null,
+      price: Number.isFinite(Number(plan.price)) ? Number(plan.price) : null,
+      currency: plan.currency || 'EUR',
+      period: plan.period || '',
+      vat: plan.vat || null,
+      available: Boolean(plan.available),
+    }));
+}
+
+const toFeatureDecision = (feature) => ({
+  key: feature.key,
+  label: feature.label || feature.key,
+  allowed: Boolean(feature.allowed),
+  source: feature.allowed ? feature.source || null : null,
+  code: feature.allowed ? null : feature.code || 'SUBSCRIPTION_REQUIRED',
+});
+
+/** `GET /subscriptions/entitlements` → decisions keyed by feature key. */
+export function toEntitlementsModel(data) {
+  if (!data || typeof data !== 'object') return null;
+  const subscription = data.subscription
+    ? {
+        productFamily: data.subscription.productFamily || null,
+        planCode: data.subscription.planCode || null,
+        tier: data.subscription.tier || null,
+        status: String(data.subscription.status || '').toUpperCase() || null,
+        isActive: Boolean(data.subscription.isActive),
+        accessEndsAt: data.subscription.accessEndsAt || null,
+      }
+    : null;
+  const features = Array.isArray(data.features)
+    ? Object.fromEntries(
+        data.features
+          .filter((feature) => feature?.key)
+          .map((feature) => [feature.key, toFeatureDecision(feature)]),
+      )
+    : {};
+
+  return {
+    role: data.role || null,
+    profileType: data.profileType || null,
+    subscription,
+    activeGrants: Array.isArray(data.activeGrants) ? data.activeGrants : [],
+    supplierPlanEnforcement: Boolean(data.supplierPlanEnforcement),
+    features,
+  };
 }
 
 export function unwrapSubscribePayload(payload) {

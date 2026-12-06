@@ -15,6 +15,13 @@ export async function getMySubscription() {
   return unwrapApiData(response) || response;
 }
 
+export async function getEntitlements() {
+  const response = await crudService.get(
+    API_ENDPOINTS.USER.SUBSCRIPTIONS.ENTITLEMENTS,
+  );
+  return unwrapApiData(response) || response;
+}
+
 export async function getPlans() {
   const response = await crudService.get(
     API_ENDPOINTS.PUBLIC.SUBSCRIPTION_PLANS,
