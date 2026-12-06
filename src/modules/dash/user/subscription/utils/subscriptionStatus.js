@@ -91,6 +91,9 @@ export const statusBanner = (sub, trialDaysLeft) => {
       text: `Active · ${plan === 'YEARLY' ? 'Yearly' : 'Monthly'} membership`,
     };
   }
+  if (status === PAST_DUE && cancelAtPeriodEnd) {
+    return { tone: 'danger', text: 'Payment overdue · cancellation scheduled' };
+  }
   if (status === PAST_DUE) {
     return {
       tone: 'danger',

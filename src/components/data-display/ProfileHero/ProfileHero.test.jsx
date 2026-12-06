@@ -57,6 +57,24 @@ describe("ProfileHero", () => {
     expect(html).toContain("Free trial member");
   });
 
+  it.each([
+    [{ membershipStatus: "expired", isActive: false }, "Membership expired"],
+    [{ membershipStatus: "expired", isActive: false, trialEnded: true }, "Free trial ended"],
+    [{ membershipStatus: "past_due", isActive: false }, "Payment overdue"],
+    [{ membershipStatus: "cancelled", isActive: true }, "Premium Member"],
+    [{ membershipStatus: "cancelled", isActive: false }, "Membership ended"],
+  ])("labels the membership badge for %o", (state, label) => {
+    const html = render({ user: { ...user, ...state } });
+    expect(html).toContain(label);
+    expect(html).not.toContain("Free trial member");
+  });
+
+  it("shows no membership badge for an account without a subscription", () => {
+    const html = render({ user: { ...user, membershipStatus: "free" } });
+    expect(html).not.toContain("Free trial member");
+    expect(html).not.toContain("Premium Member");
+  });
+
   it("opens a dialog from Message instead of linking when a handler is given", () => {
     const html = render({
       showMessage: true,

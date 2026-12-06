@@ -25,7 +25,8 @@ profile/
 │   │   ├── SubscriptionDetailsCard.jsx Composition: header, rows, cancel button, modals
 │   │   ├── SubscriptionCardHeader.jsx  Title + billing-history gear button
 │   │   ├── SubscriptionDetailsList.jsx Label / value rows, row icons, status pill
-│   │   └── CancelSubscriptionButton.jsx Red cancel action / "Cancellation scheduled"
+│   │   ├── CancelSubscriptionButton.jsx Red cancel action / "Cancellation scheduled"
+│   │   └── RenewMembershipLink.jsx      Ended / past-due action: link to the membership page
 │   │
 │   ├── reports/              "My reports" sidebar
 │   │   ├── MyReportsCard.jsx       Loading / empty states and the list
@@ -43,7 +44,8 @@ profile/
 │   └── useCancelSubscription.js  Confirm dialog and cancel the signed-in subscription
 │
 ├── utils/                    Pure functions, no React
-│   ├── subscription.js       Defaults, status key / colour, can-cancel, detail rows, showsSubscriptionCard
+│   ├── subscription.js       Defaults, status key / colour, can-cancel, renew action, detail rows
+│   │                         (trial / ended trial / paid / ended / past due), showsSubscriptionCard
 │   └── profileSetup.js       Country options, image type check, initials, form validation
 │
 ├── constant/

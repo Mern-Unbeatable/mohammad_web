@@ -81,6 +81,7 @@ describe('subscription status', () => {
     expect(canCancel({ status: 'EXPIRED' })).toBe(false);
     expect(canCancel({ status: 'PAST_DUE' })).toBe(true);
     expect(showCancelButton({ status: 'PAST_DUE' })).toBe(true);
+    expect(showCancelButton({ status: 'PAST_DUE', cancelAtPeriodEnd: true })).toBe(false);
   });
 
   it('detects an ended membership', () => {
@@ -103,6 +104,7 @@ describe('statusBanner', () => {
     [{ status: 'EXPIRED' }, 0, 'danger', 'Membership expired'],
     [{ status: 'CANCELLED' }, 0, 'danger', 'Membership cancelled'],
     [{ status: 'PAST_DUE' }, 0, 'danger', 'Payment problem — update your payment method to restore access'],
+    [{ status: 'PAST_DUE', cancelAtPeriodEnd: true }, 0, 'danger', 'Payment overdue · cancellation scheduled'],
     [
       { status: 'TRIAL', checkoutPending: true },
       5,

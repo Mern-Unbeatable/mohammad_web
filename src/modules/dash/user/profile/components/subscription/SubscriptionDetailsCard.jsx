@@ -5,6 +5,7 @@ import {
 } from '@/modules/dash/user/subscription';
 import { useSubscriptionCard } from '../../hooks/useSubscriptionCard';
 import CancelSubscriptionButton from './CancelSubscriptionButton';
+import RenewMembershipLink from './RenewMembershipLink';
 import SubscriptionCardHeader from './SubscriptionCardHeader';
 import SubscriptionDetailsList from './SubscriptionDetailsList';
 
@@ -17,7 +18,8 @@ const SubscriptionDetailsCard = ({ subscription, manageable = true, accent = fal
       <SubscriptionCardHeader accent={accent} onOpenBilling={card.billing.show} />
       <SubscriptionDetailsList rows={card.rows} statusKey={card.statusKey} />
 
-      {manageable ? (
+      {manageable && card.renewLabel ? <RenewMembershipLink label={card.renewLabel} /> : null}
+      {manageable && !card.renewLabel ? (
         <CancelSubscriptionButton
           scheduled={card.cancelScheduled}
           disabled={!card.canCancel || card.cancel.saving}

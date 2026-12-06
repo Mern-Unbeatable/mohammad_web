@@ -57,7 +57,7 @@ const ProfileView = () => {
           postsTitle="My Posts"
         />
 
-        {!profileUser.isActive && <MembershipPrompt />}
+        {!profileUser.isActive && !profile.showSubscription && <MembershipPrompt />}
       </DashboardPage>
 
       <ReportPostModal

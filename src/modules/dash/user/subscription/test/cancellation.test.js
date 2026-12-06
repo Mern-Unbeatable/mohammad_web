@@ -20,8 +20,10 @@ import { fetchUserProfile } from '@/features/dash/user/profile';
 import {
   changePlan,
   fetchEntitlements,
+  fetchMySubscription,
   subscribe,
   toEntitlementsModel,
+  toSubscriptionModel,
   userSubscriptionsReducer,
 } from '@/features/dash/user/subscriptions';
 import { ENTITLEMENT_PAYLOADS } from '@/features/dash/user/subscriptions/test/fixtures';
@@ -180,15 +182,55 @@ describe('runCancellation', () => {
     await vi.waitFor(() => expect(subs(store).entitlements.features['feed.read'].allowed).toBe(false));
   });
 
-  it('reports a past-due cancellation without restoring access', async () => {
-    subscriptionsApi.cancelSubscription.mockResolvedValue(PAST_DUE);
-    subscriptionsApi.getMySubscription.mockResolvedValue(PAST_DUE);
-    subscriptionsApi.getEntitlements.mockResolvedValue(ENTITLEMENT_PAYLOADS.pastDue);
-    const store = makeStore(PAST_DUE);
+  describe('past due', () => {
+    const PAST_DUE_SCHEDULED = { ...PAST_DUE, cancelAtPeriodEnd: true };
 
-    const result = await cancel(store);
+    const confirmPastDue = () => {
+      subscriptionsApi.cancelSubscription.mockResolvedValue(PAST_DUE_SCHEDULED);
+      subscriptionsApi.getMySubscription.mockResolvedValue(PAST_DUE_SCHEDULED);
+      subscriptionsApi.getEntitlements.mockResolvedValue(ENTITLEMENT_PAYLOADS.pastDue);
+    };
 
-    expect(result.outcome.kind).toBe(CANCEL_OUTCOME.PAST_DUE);
+    it('cancels a past-due plan and keeps the backend scheduling flag', async () => {
+      confirmPastDue();
+      const store = makeStore(PAST_DUE);
+
+      const result = await cancel(store);
+
+      expect(subscriptionsApi.cancelSubscription).toHaveBeenCalledTimes(1);
+      expect(result.outcome.kind).toBe(CANCEL_OUTCOME.PAST_DUE);
+      expect(subs(store).subscription).toMatchObject({ status: 'PAST_DUE', cancelAtPeriodEnd: true });
+      await vi.waitFor(() => expect(subs(store).loading).toBe(false));
+      expect(subs(store).subscription.cancelAtPeriodEnd).toBe(true);
+      expect(subs(store).entitlements.features['feed.read'].allowed).toBe(false);
+    });
+
+    it('does not cancel again in the same visit', async () => {
+      confirmPastDue();
+      const store = makeStore(PAST_DUE);
+      await cancel(store);
+
+      await expect(cancel(store)).resolves.toEqual({ status: 'skipped' });
+      expect(subscriptionsApi.cancelSubscription).toHaveBeenCalledTimes(1);
+    });
+
+    it('does not cancel again after a reload', async () => {
+      subscriptionsApi.getMySubscription.mockResolvedValue(PAST_DUE_SCHEDULED);
+      const store = makeStore(null);
+      await store.dispatch(fetchMySubscription());
+
+      await expect(cancel(store)).resolves.toEqual({ status: 'skipped' });
+      expect(subscriptionsApi.cancelSubscription).not.toHaveBeenCalled();
+    });
+
+    it('does not treat PAST_DUE alone as scheduled', async () => {
+      confirmPastDue();
+      const store = makeStore(PAST_DUE);
+      expect(toSubscriptionModel(subs(store).subscription).cancelAtPeriodEnd).toBe(false);
+
+      await expect(cancel(store)).resolves.toMatchObject({ status: 'done' });
+      expect(subscriptionsApi.cancelSubscription).toHaveBeenCalledTimes(1);
+    });
   });
 
   it('does not send another request when a cancellation is already scheduled', async () => {

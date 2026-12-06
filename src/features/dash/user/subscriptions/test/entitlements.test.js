@@ -197,6 +197,12 @@ describe('subscriptions slice — entitlements', () => {
     expect(state.entitlementsStale).toBe(false);
   });
 
+  it('keeps the scheduled-cancellation flag of a past-due subscription', () => {
+    const payload = { status: 'past_due', isActive: false, planCode: 'MEMBER_MONTHLY', cancelAtPeriodEnd: true };
+    expect(toSubscriptionModel(payload)).toMatchObject({ status: 'PAST_DUE', isActive: false, cancelAtPeriodEnd: true });
+    expect(toSubscriptionModel({ ...payload, cancelAtPeriodEnd: undefined }).cancelAtPeriodEnd).toBe(false);
+  });
+
   it('locks a feature immediately when the backend refuses it unexpectedly', () => {
     let state = loaded(ENTITLEMENT_PAYLOADS.trial);
     state = reducer(state, entitlementDenied({ feature: 'marketplace.sell', code: 'SUBSCRIPTION_REQUIRED' }));

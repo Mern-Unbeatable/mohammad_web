@@ -82,6 +82,7 @@ describe('membership', () => {
     expect(sidebarMembershipCard(null)).toBeNull();
     expect(sidebarMembershipCard({ membershipStatus: 'trial' })).toBe('trial');
     expect(sidebarMembershipCard({ membershipStatus: 'cancelled', isActive: false })).toBe('upgrade');
+    expect(sidebarMembershipCard({ membershipStatus: 'past_due', isActive: false })).toBe('upgrade');
     expect(sidebarMembershipCard({ membershipStatus: 'cancelled', isActive: true })).toBeNull();
     expect(sidebarMembershipCard({ membershipStatus: 'active', isActive: false })).toBeNull();
   });

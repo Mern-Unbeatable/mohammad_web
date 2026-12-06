@@ -1,6 +1,7 @@
 import { useState } from "react";
 import {
   canCancelSubscription,
+  renewActionLabel,
   subscriptionRows,
   subscriptionStatusKey,
   withSubscriptionDefaults,
@@ -21,6 +22,7 @@ export function useSubscriptionCard(subscription) {
     statusKey,
     isTrial,
     canCancel,
+    renewLabel: renewActionLabel(details),
     cancelScheduled: Boolean(details.cancelAtPeriodEnd),
     accessUntil: details.accessEndsAt && details.accessEndsAt !== "—" ? details.accessEndsAt : null,
     cancel,

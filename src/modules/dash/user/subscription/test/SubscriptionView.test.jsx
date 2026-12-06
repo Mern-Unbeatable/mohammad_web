@@ -221,16 +221,42 @@ describe('SubscriptionView', () => {
       expect(html).not.toContain('Cancel subscription');
     });
 
-    it('does not offer a second cancellation after a past-due cancellation', () => {
-      const pastDue = { ...PAID, status: 'PAST_DUE', isActive: false };
-      const html = render({
-        plans: PLANS,
-        plansLoading: false,
-        subscription: pastDue,
-        cancellation: { status: 'PAST_DUE', isActive: false, cancelAtPeriodEnd: false, accessEndsAt: null, planCode: 'MEMBER_MONTHLY' },
+    describe('past due', () => {
+      const PAST_DUE = { ...PAID, status: 'PAST_DUE', isActive: false, cancelAtPeriodEnd: false };
+      const PAST_DUE_SCHEDULED = { ...PAST_DUE, cancelAtPeriodEnd: true };
+
+      it('offers cancellation while nothing is scheduled', () => {
+        const html = render({ plans: PLANS, plansLoading: false, loading: true, subscription: PAST_DUE });
+        expect(cancelButton(html)).not.toContain('disabled=""');
+        expect(html).toContain('Payment problem — update your payment method to restore access');
       });
-      expect(html).toContain('won&#x27;t renew');
-      expect(html).not.toContain('Cancel subscription');
+
+      it('hides cancellation right after the backend confirms it', () => {
+        const html = render({
+          plans: PLANS,
+          plansLoading: false,
+          subscription: PAST_DUE_SCHEDULED,
+          cancellation: { status: 'PAST_DUE', isActive: false, cancelAtPeriodEnd: true, accessEndsAt: null, planCode: 'MEMBER_MONTHLY' },
+        });
+        expect(html).toContain('won&#x27;t renew');
+        expect(html).not.toContain('Cancel subscription');
+      });
+
+      it('keeps cancellation hidden after a reload or a later visit', () => {
+        const html = render({ plans: PLANS, plansLoading: false, loading: true, subscription: PAST_DUE_SCHEDULED });
+        expect(html).not.toContain('Cancel subscription');
+        expect(html).toContain('Payment overdue · cancellation scheduled');
+      });
+
+      it('follows the backend subscription rather than the last cancel response', () => {
+        const html = render({
+          plans: PLANS,
+          plansLoading: false,
+          subscription: PAST_DUE,
+          cancellation: { status: 'PAST_DUE', isActive: false, cancelAtPeriodEnd: true, accessEndsAt: null, planCode: 'MEMBER_MONTHLY' },
+        });
+        expect(html).toContain('Cancel subscription');
+      });
     });
 
     it('explains a refused cancellation', () => {

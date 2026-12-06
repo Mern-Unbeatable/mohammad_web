@@ -5,8 +5,8 @@ export const SUBSCRIPTION_PATH = "/subscription";
 
 /* ---------- Profile page ---------- */
 
-/** Membership statuses that count as premium and show the subscription card. */
-export const PAID_MEMBERSHIP_STATUSES = ["premium", "trial", "cancelled"];
+/** Membership statuses with a subscription to show (running, ended or overdue); not "free". */
+export const SUBSCRIPTION_CARD_STATUSES = ["premium", "trial", "cancelled", "expired", "past_due"];
 
 export const MY_REPORTS_QUERY = { page: 1, pageSize: 10, sort: "desc" };
 

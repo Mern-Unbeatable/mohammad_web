@@ -141,7 +141,8 @@ export const useSubscriptionPage = () => {
     else if (planAction === PLAN_ACTION.KEEP) void applyPlanChange();
   };
 
-  const cancelRequested = Boolean(cancellation) || Boolean(currentSub?.cancelAtPeriodEnd);
+  // Backend state only: `cancelAtPeriodEnd` stays set after reloads, including for PAST_DUE.
+  const cancelRequested = Boolean(currentSub?.cancelAtPeriodEnd);
 
   const openCancel = () => {
     if (cancelRequested || busy) return;

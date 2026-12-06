@@ -3,6 +3,8 @@ import { Link } from 'react-router';
 import {
   Briefcase,
   Building2,
+  Clock,
+  CreditCard,
   Crown,
   Mail,
   MapPin,
@@ -47,17 +49,46 @@ export const MetaItem = ({ icon, children }) => {
   );
 };
 
-const MembershipBadge = ({ status }) => {
-  const isPremium = status === 'premium';
-  const Icon = isPremium ? Crown : Sparkles;
+const BADGE_TONES = {
+  premium: 'bg-[#FEF3E8] text-[#E67E22]',
+  trial: 'bg-[#FEF9E6] text-[#B8860B]',
+  ended: 'bg-[#FEE2E2] text-[#DC2626]',
+};
+
+/** Badge for the member's own membership state; none for accounts without one. */
+const membershipBadge = (user) => {
+  switch (user.membershipStatus) {
+    case 'premium':
+      return { icon: Crown, tone: 'premium', label: 'Premium Member' };
+    case 'cancelled':
+      return user.isActive
+        ? { icon: Crown, tone: 'premium', label: 'Premium Member' }
+        : { icon: Clock, tone: 'ended', label: 'Membership ended' };
+    case 'trial':
+      return { icon: Sparkles, tone: 'trial', label: 'Free trial member' };
+    case 'expired':
+      return {
+        icon: Clock,
+        tone: 'ended',
+        label: user.trialEnded ? 'Free trial ended' : 'Membership expired',
+      };
+    case 'past_due':
+      return { icon: CreditCard, tone: 'ended', label: 'Payment overdue' };
+    default:
+      return null;
+  }
+};
+
+const MembershipBadge = ({ user }) => {
+  const badge = membershipBadge(user);
+  if (!badge) return null;
+  const Icon = badge.icon;
   return (
     <span
-      className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold ${
-        isPremium ? 'bg-[#FEF3E8] text-[#E67E22]' : 'bg-[#FEF9E6] text-[#B8860B]'
-      }`}
+      className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold ${BADGE_TONES[badge.tone]}`}
     >
       <Icon aria-hidden className="h-3.5 w-3.5" strokeWidth={2.25} />
-      {isPremium ? 'Premium Member' : 'Free trial member'}
+      {badge.label}
     </span>
   );
 };
@@ -120,9 +151,7 @@ const ProfileHero = ({
                     {presence === 'online' ? 'Online' : presence === 'loading' ? 'Checking status' : 'Offline'}
                   </span>
                 ) : null}
-                {user.membershipStatus ? (
-                  <MembershipBadge status={user.membershipStatus} />
-                ) : null}
+                <MembershipBadge user={user} />
               </div>
 
               {hasText(user.title) ? (

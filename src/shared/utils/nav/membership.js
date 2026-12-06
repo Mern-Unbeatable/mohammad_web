@@ -28,6 +28,7 @@ export const sidebarMembershipCard = (user) => {
   if (
     user.membershipStatus === 'expired' ||
     user.membershipStatus === 'free' ||
+    user.membershipStatus === 'past_due' ||
     (user.membershipStatus === 'cancelled' && !user.isActive)
   ) {
     return 'upgrade';
