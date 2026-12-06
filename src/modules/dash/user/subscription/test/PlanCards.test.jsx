@@ -176,12 +176,17 @@ describe('SubscriptionView plan cards', () => {
     expect(card(unavailable, 'PREMIUM')).toContain('Not on sale yet');
   });
 
-  it('keeps cancel and billing actions under the cards for a paying member', () => {
+  it('shows no cancel, billing or help strip under the cards', () => {
     const html = render(payload(), '/subscription', ACTIVE_STANDARD);
-    const actions = html.slice(html.lastIndexOf('</article>'));
-    expect(actions).toContain('Cancel subscription');
-    expect(actions).toContain('Manage billing');
-    expect(render(payload())).not.toContain('Cancel subscription');
+    const below = html.slice(html.lastIndexOf('</article>'));
+    expect(below).not.toContain('Cancel subscription');
+    expect(below).not.toContain('Manage billing');
+    expect(below).not.toContain('Need help?');
+  });
+
+  it('keeps the membership-ended note under the cards as plain text', () => {
+    const html = render(payload(), '/subscription', { status: 'EXPIRED', isActive: false, plan: 'MONTHLY', planCode: 'MEMBER_MONTHLY' });
+    expect(html).toContain('Your previous membership has ended.');
   });
 
   it('stacks the cards on small screens without fixed widths', () => {

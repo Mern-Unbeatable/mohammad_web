@@ -8,19 +8,18 @@ import PlanTierTabs from '../components/plans/PlanTierTabs';
 import PlanPricePanel from '../components/plans/PlanPricePanel';
 import PlanFeaturesPanel from '../components/plans/PlanFeaturesPanel';
 import PlanCards from '../components/plans/PlanCards';
-import PlanCardsActions from '../components/plans/PlanCardsActions';
+import PlanCardsNotice from '../components/plans/PlanCardsNotice';
 import ChangePlanModal from '../components/plans/ChangePlanModal';
 import UsageCard from '../components/usage/UsageCard';
 import CancelSubscriptionModal from '@/components/modals/subscription/CancelSubscriptionModal';
 import ResumeSubscriptionModal from '@/components/modals/subscription/ResumeSubscriptionModal';
-import { PaymentHistoryCard } from '@/components/payments';
 import { useSubscriptionPage } from '../hooks/useSubscriptionPage';
 
 const SubscriptionView = () => {
   const page = useSubscriptionPage();
 
   return (
-    <DashboardPage width={page.cardLayout ? 'wide' : 'medium'} spacing="relaxed">
+    <DashboardPage className='py-10'>
       {page.showBanner && (
         <div className={`mb-2 ${page.cardLayout ? 'flex justify-center' : ''}`}>
           <StatusBanner subscription={page.currentSub} trialDaysLeft={page.trialDaysLeft} />
@@ -52,16 +51,7 @@ const SubscriptionView = () => {
             busy={page.saving}
             onAction={page.runPlanAction}
           />
-          <PlanCardsActions
-            notice={page.checkoutNotice}
-            showCancel={page.showCancel}
-            onCancel={page.openCancel}
-            showBilling={page.showBilling}
-            billingOpening={page.billingOpening}
-            onManageBilling={page.manageBilling}
-            saving={page.saving}
-            membershipEnded={page.membershipEnded}
-          />
+          <PlanCardsNotice notice={page.checkoutNotice} membershipEnded={page.membershipEnded} />
         </>
       ) : (
         <>
@@ -112,14 +102,6 @@ const SubscriptionView = () => {
       )}
 
       <UsageCard className="mt-6" />
-
-      <PaymentHistoryCard
-        id="billing-history"
-        className="mt-6"
-        title="Billing history"
-        subtitle="Your membership payments with their Stripe invoices."
-        emptyMessage="No payments yet. Invoices appear here after your first payment."
-      />
 
       <ChangePlanModal
         open={page.confirmChangeOpen}
