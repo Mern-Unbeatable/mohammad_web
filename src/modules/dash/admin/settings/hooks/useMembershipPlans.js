@@ -1,38 +1,32 @@
-import { useCallback, useEffect, useState } from 'react';
-import { settingsApi } from '@/features/dash/admin/settings';
+import { useCallback, useEffect, useMemo } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
+import { fetchMembershipPlans } from '@/features/dash/admin/settings';
 import { toMembershipPlanRows } from '../utils/membershipPlans';
 
-const fetchRows = async () => {
-  try {
-    const plans = await settingsApi.getMembershipPlans();
-    return { loading: false, error: null, rows: toMembershipPlanRows(plans) };
-  } catch (err) {
-    return {
-      loading: false,
-      error: settingsApi.getApiErrorMessage(err, 'Could not load membership plans'),
-      rows: [],
-    };
-  }
-};
-
-/** The membership plan catalogue as the backend sells it, for the read-only summary. */
+/**
+ * The membership plan catalogue as the backend sells it, for the read-only tab. It lives in the
+ * store: plans loaded on an earlier visit show at once while a refresh runs in the background.
+ */
 export const useMembershipPlans = () => {
-  const [state, setState] = useState({ loading: true, error: null, rows: [] });
+  const dispatch = useDispatch();
+  const { plans, plansLoading, plansError } = useSelector((state) => state.adminSettings);
+
+  const reload = useCallback(() => {
+    dispatch(fetchMembershipPlans());
+  }, [dispatch]);
 
   useEffect(() => {
-    let active = true;
-    void fetchRows().then((next) => {
-      if (active) setState(next);
-    });
-    return () => {
-      active = false;
-    };
-  }, []);
+    reload();
+  }, [reload]);
 
-  const reload = useCallback(async () => {
-    setState((prev) => ({ ...prev, loading: true, error: null }));
-    setState(await fetchRows());
-  }, []);
+  const rows = useMemo(() => toMembershipPlanRows(plans), [plans]);
 
-  return { ...state, reload };
+  return {
+    // Only the first load (nothing stored yet) shows a loader or an error.
+    loading: plans === null && !plansError,
+    error: plans === null ? plansError : null,
+    refreshing: plansLoading && plans !== null,
+    rows,
+    reload,
+  };
 };

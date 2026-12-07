@@ -22,6 +22,22 @@ export const fetchAdminSettings = createAsyncThunk(
 );
 
 // ═══════════════════════════════════════════════════════════════════════
+// Membership plan catalogue (read-only summary)
+// ═══════════════════════════════════════════════════════════════════════
+export const fetchMembershipPlans = createAsyncThunk(
+  "adminSettings/fetchMembershipPlans",
+  async (_, { rejectWithValue }) => {
+    try {
+      return await settingsApi.getMembershipPlans();
+    } catch (err) {
+      return rejectWithValue(
+        settingsApi.getApiErrorMessage(err, "Could not load membership plans"),
+      );
+    }
+  },
+);
+
+// ═══════════════════════════════════════════════════════════════════════
 // Save one setting
 // ═══════════════════════════════════════════════════════════════════════
 export const saveAdminSetting = createAsyncThunk(

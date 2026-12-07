@@ -77,6 +77,51 @@ describe("AdminSettingsView", () => {
     expect(html.match(/Saving…/g)).toHaveLength(1);
   });
 
+  it("shows edits kept in the store, with their section and tab flagged as unsaved", () => {
+    const state = {
+      ...ready,
+      drafts: {
+        [SETTINGS_KEYS.marketplaceCategories]: ["Microscopy", "Draft category"],
+        [SETTINGS_KEYS.sponsored]: [{ id: "d1", label: "1 day", price: "7" }],
+      },
+    };
+    const categories = render(state, "/admin/settings?tab=categories");
+    expect(categories).toContain("Remove Draft category");
+    expect(categories).toContain("You have unsaved changes");
+    expect(categories).toContain("(unsaved changes)");
+
+    const sponsored = render(state, "/admin/settings?tab=sponsored");
+    expect(sponsored).toContain('value="7"');
+    expect(sponsored).toContain("Discard");
+  });
+
+  it("shows the plans kept in the store straight away, without a loader", () => {
+    const html = render({
+      ...ready,
+      plans: [
+        {
+          code: "MEMBER_MONTHLY",
+          family: "MEMBER",
+          tier: "BASIC",
+          interval: "MONTHLY",
+          price: 19.99,
+          stripePriceConfigured: true,
+          enabled: true,
+          billedSubscribers: 3,
+        },
+      ],
+    });
+    expect(html).toContain("€19.99");
+    expect(html).toContain("On sale");
+    expect(html).not.toContain('aria-busy="true"');
+  });
+
+  it("shows the page from the store while a refresh is running", () => {
+    const html = render({ ...ready, loading: true }, "/admin/settings?tab=categories");
+    expect(html).toContain("Remove Microscopy");
+    expect(html).not.toContain('aria-busy="true"');
+  });
+
   it("shows the retry card when the first load failed", () => {
     const html = render({ loadedRequestId: null, loading: false, error: "Server down" });
     expect(html).toContain("Server down");

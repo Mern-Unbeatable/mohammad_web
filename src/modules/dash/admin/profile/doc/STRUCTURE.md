@@ -10,6 +10,10 @@ name, email, Administrator badge) and two tabs selected with `?tab=account|secur
 | Account  | Edit the display name. The email is the sign-in, so it is shown locked. Save stays disabled until the name changes; Discard restores the saved name; the tab shows an orange dot while there are unsaved edits. |
 | Security | Change password with the requirements (same rules as the server) ticking off as you type, and a mismatch hint. |
 
+## Data kept in Redux
+
+The profile (`user`) and the name field (`form`) live in `state.adminProfile`. After the first load a later visit shows them at once and refreshes in the background (no skeleton), and a refresh keeps a name that was typed but not saved. Sign-out resets the slice. Passwords are deliberately **not** stored: they stay in component state and vanish when you leave the page. In-memory only: a full reload starts fresh.
+
 ## Folder layout
 
 ```

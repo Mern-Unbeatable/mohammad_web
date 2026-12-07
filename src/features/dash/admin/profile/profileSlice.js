@@ -1,4 +1,5 @@
 import { createSlice } from "@reduxjs/toolkit";
+import { logoutUser, resetAuth } from "@/features/auth";
 import {
   fetchAdminProfile,
   updateAdminProfile,
@@ -48,9 +49,13 @@ const profileSlice = createSlice({
         state.error = null;
       })
       .addCase(fetchAdminProfile.fulfilled, (state, action) => {
+        // A refresh on a later visit must not wipe a name the admin has typed but not saved.
+        const savedName = state.user ? mapUserToForm(state.user).name : null;
+        const hasUnsavedName = savedName !== null && state.form.name !== savedName;
+        const next = mapUserToForm(action.payload);
         state.loading = false;
         state.user = action.payload;
-        state.form = mapUserToForm(action.payload);
+        state.form = hasUnsavedName ? { ...next, name: state.form.name } : next;
       })
       .addCase(fetchAdminProfile.rejected, (state, action) => {
         state.loading = false;
@@ -94,7 +99,11 @@ const profileSlice = createSlice({
       .addCase(changeAdminPassword.rejected, (state, action) => {
         state.savingPassword = false;
         state.saveError = action.payload;
-      });
+      })
+      // Nothing from one admin session may show up in the next.
+      .addCase(resetAuth, () => initialState)
+      .addCase(logoutUser.fulfilled, () => initialState)
+      .addCase(logoutUser.rejected, () => initialState);
   },
 });
 

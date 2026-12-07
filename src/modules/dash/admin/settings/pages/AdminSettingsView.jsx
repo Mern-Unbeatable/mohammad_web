@@ -30,7 +30,7 @@ const withUnsavedDot = (tab, unsaved) =>
       }
     : tab;
 
-/** Form state is seeded from `settings` once; the parent remounts it per load via `key`. */
+/** Saved values and unsaved edits both come from the store, so this can mount at any time. */
 const SettingsEditor = ({ settings }) => {
   const form = useSettingsForm(settings);
   const plans = useMembershipPlans();
@@ -85,9 +85,9 @@ const SettingsEditor = ({ settings }) => {
 };
 
 const AdminSettingsView = () => {
-  const { status, error, reload, settings, formKey } = useAdminSettings();
+  const { status, error, reload, settings } = useAdminSettings();
 
-  if (status === "ready") return <SettingsEditor key={formKey} settings={settings} />;
+  if (status === "ready") return <SettingsEditor settings={settings} />;
 
   return (
     <PanelPage width="wide">

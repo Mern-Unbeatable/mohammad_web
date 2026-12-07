@@ -15,6 +15,15 @@ unsaved edits gets an orange dot. Edits live above the tabs, so switching tabs k
 
 Data comes from `@/features/dash/admin/settings` (`state.adminSettings`).
 
+## Data kept in Redux
+
+Everything this page shows is held in the store, so leaving and coming back is instant and loses nothing:
+
+- `settings` and `plans` stay after the first load; a later visit shows them at once and refreshes them in the background (only the very first load shows a skeleton).
+- `drafts` (`{ [settingKey]: value }`) holds unsaved sponsored prices and category edits. A save clears that key's draft, Discard drops it, a background refresh leaves it alone.
+- Sign-out (`logoutUser` or `resetAuth`) resets the whole slice, so nothing carries over to the next admin.
+- This is in-memory only: a full page reload starts fresh.
+
 ## Folder layout
 
 ```
@@ -41,10 +50,10 @@ settings/
 │       └── SettingsLoadError.jsx     Message + Retry
 │
 ├── hooks/
-│   ├── useAdminSettings.js           Load / reload, save error toasts → { status, settings, formKey }
-│   ├── useSettingsForm.js            Editable + last-saved copy of the settings, `dirty` / `reset` / save per section
+│   ├── useAdminSettings.js           Load / background refresh, save error toasts → { status, settings, refreshing }
+│   ├── useSettingsForm.js            Saved values (store settings) + drafts (store), `dirty` / `reset` / save per section
 │   ├── useSettingsTab.js             `?tab=` ↔ open tab
-│   └── useMembershipPlans.js         Loads the plan catalogue for the read-only tab
+│   └── useMembershipPlans.js         Plan catalogue from the store for the read-only tab (refreshes on mount)
 │
 ├── utils/
 │   ├── settingsForm.js               priceText, parsePrice, tier form, addUniqueCategory, sameList, tiersChanged, isDuplicateCategory, saveLabel

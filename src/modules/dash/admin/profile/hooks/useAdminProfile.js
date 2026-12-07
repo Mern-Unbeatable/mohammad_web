@@ -87,7 +87,8 @@ export const useAdminProfile = () => {
   };
 
   return {
-    loading,
+    // Only the first load (no profile in the store yet) shows the skeleton; later visits refresh quietly.
+    loading: loading && !user,
     form,
     passwords,
     dirty,
