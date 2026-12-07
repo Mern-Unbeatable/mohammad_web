@@ -69,13 +69,31 @@ describe("SettingsView", () => {
     expect(html).not.toContain("Account details");
   });
 
-  it("shows the subscription card, with its settings button, for a member with a plan", () => {
+  it("shows the subscription card with its actions laid out directly, and no settings button", () => {
     const html = render("/settings?tab=subscription");
     expect(html).toMatch(/aria-selected="true"[^>]*>(<svg.*?<\/svg>)?Subscription</);
     expect(html).toContain("Subscription Details");
-    expect(html).toContain("Open subscription settings");
-    expect(html).toContain("Compare plans");
+    expect(html).not.toContain("Open subscription settings");
+    expect(html).not.toContain('role="dialog"');
+    for (const text of [
+      "Plan actions",
+      "Change plan",
+      "Cancel subscription",
+      "Cancel Subscription",
+      "Payment method",
+      "Billing history",
+    ]) {
+      expect(html).toContain(text);
+    }
     expect(html).not.toContain("No active plan");
+  });
+
+  it("offers resume instead of cancel when a cancellation is scheduled", () => {
+    const html = render("/settings?tab=subscription", {
+      subscription: { ...ACTIVE, status: "CANCELLED", cancelAtPeriodEnd: true, paymentMethod: "Stripe" },
+    });
+    expect(html).toContain("Resume subscription");
+    expect(html).not.toContain("Cancel Subscription");
   });
 
   it("shows a cover between the tabs and the card, coloured by the current tier", () => {

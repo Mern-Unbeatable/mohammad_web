@@ -14,14 +14,7 @@ const SubscriptionSection = ({ user }) => {
     return (
       <div className="space-y-3">
         <PlanCover subscription={user.subscription} />
-        <SubscriptionDetailsCard subscription={user.subscription} />
-        <p className="px-1 text-[12px] text-[#64748B]">
-          Use the settings icon on the card for your billing history, to cancel or resume your plan,
-          and to manage your card.{" "}
-          <Link to={SUBSCRIPTION_PATH} className="font-semibold text-primary hover:underline">
-            Compare plans
-          </Link>
-        </p>
+        <SubscriptionDetailsCard subscription={user.subscription} inline />
       </div>
     );
   }

@@ -9,7 +9,7 @@ Account).
 | ------------ | --------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
 | Account      | Name, email, phone, job title, company, location (read-only) and an **Edit profile** link | `GET /users/me` (already loaded by the profile feature)      |
 | Security     | Change password with a live requirements checklist (8+ chars, uppercase, number, symbol)  | `PATCH /users/me/password` via `changeUserPassword`          |
-| Subscription | The profile module's `SubscriptionDetailsCard`; its gear opens Billing / Actions / Manage; a "No active plan" prompt when there is nothing to manage | `GET /subscriptions/me`, Stripe billing portal |
+| Subscription | The profile module's `SubscriptionDetailsCard`; rendered `inline`: no gear button, the plan actions (change plan, cancel / resume), payment method (Stripe portal) and billing history sit directly under the details; a "No active plan" prompt when there is nothing to manage | `GET /subscriptions/me`, Stripe billing portal |
 
 ## Folder layout
 

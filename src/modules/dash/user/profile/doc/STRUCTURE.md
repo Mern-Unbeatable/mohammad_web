@@ -102,7 +102,7 @@ flowchart TD
 
 Code outside this folder must import from `@/modules/dash/user/profile` only:
 
-- `SubscriptionDetailsCard` (props: `subscription`, `manageable`, `accent`),
+- `SubscriptionDetailsCard` (props: `subscription`, `manageable`, `accent`, `inline`; `inline` lays the actions out under the details via `SubscriptionManagePanel` instead of the gear dialog, both built from `SubscriptionSettingsTabs`),
   used by `AdminUserDetailView`
 - `ProfileSetupForm`, used by `SupplierProfileView`
 
