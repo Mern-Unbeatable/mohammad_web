@@ -1,5 +1,62 @@
 import { describe, expect, it } from 'vitest';
-import { planFeatures, resolveCycle, subscriptionCycle, toApiPlan } from '../utils/plans';
+import {
+  planFeatures,
+  resolveCycle,
+  subscriptionCycle,
+  toApiPlan,
+  toPlanOptions,
+  toSubscribeSelection,
+} from '../utils/plans';
+
+const legacyPlan = (id, code, available = true) => ({ id, code, label: id, price: 10, period: 'month', available });
+
+describe('toPlanOptions', () => {
+  it('keys offered plans by cycle and keeps the backend code', () => {
+    const options = toPlanOptions({
+      plans: [legacyPlan('monthly', 'MEMBER_MONTHLY'), legacyPlan('yearly', 'MEMBER_YEARLY')],
+    });
+    expect(Object.keys(options)).toEqual(['monthly', 'yearly']);
+    expect(options.yearly).toMatchObject({ code: 'MEMBER_YEARLY', available: true });
+  });
+
+  it('hides plans the backend marks unavailable', () => {
+    const options = toPlanOptions({
+      plans: [legacyPlan('monthly', 'MEMBER_MONTHLY'), legacyPlan('yearly', 'MEMBER_YEARLY', false)],
+    });
+    expect(Object.keys(options)).toEqual(['monthly']);
+  });
+
+  it('follows the catalogue when present (e.g. no Stripe price configured)', () => {
+    const options = toPlanOptions({
+      plans: [legacyPlan('monthly', 'MEMBER_MONTHLY'), legacyPlan('yearly', 'MEMBER_YEARLY')],
+      catalogue: [
+        { code: 'MEMBER_MONTHLY', available: true },
+        { code: 'MEMBER_YEARLY', available: false },
+      ],
+    });
+    expect(Object.keys(options)).toEqual(['monthly']);
+  });
+
+  it('keeps older payloads without codes or availability', () => {
+    expect(Object.keys(toPlanOptions({ plans: [{ id: 'MONTHLY', price: 10 }] }))).toEqual(['monthly']);
+  });
+
+  it('returns null when nothing is offered', () => {
+    expect(toPlanOptions({ plans: [legacyPlan('monthly', 'MEMBER_MONTHLY', false)] })).toBeNull();
+    expect(toPlanOptions(null)).toBeNull();
+  });
+});
+
+describe('toSubscribeSelection', () => {
+  it('prefers the catalogue plan code', () => {
+    expect(toSubscribeSelection({ code: 'MEMBER_YEARLY' }, 'yearly')).toEqual({ planCode: 'MEMBER_YEARLY' });
+  });
+
+  it('falls back to the legacy interval', () => {
+    expect(toSubscribeSelection({ code: null }, 'monthly')).toEqual({ plan: 'MONTHLY' });
+    expect(toSubscribeSelection(undefined, 'yearly')).toEqual({ plan: 'YEARLY' });
+  });
+});
 
 const options = (...keys) => Object.fromEntries(keys.map((key) => [key, { id: key }]));
 

@@ -95,6 +95,7 @@ export const API_ENDPOINTS = {
 
     SETTINGS: "/admin/settings",
     SETTING: (key) => `/admin/settings/${key}`,
+    SUBSCRIPTION_PLANS: "/admin/subscriptions/plans",
 
     USERS: {
       LIST: "/users",
@@ -355,9 +356,16 @@ export const API_ENDPOINTS = {
 
     SUBSCRIPTIONS: {
       ME: "/subscriptions/me",
+      /** Per-feature access decisions for the signed-in account (backend entitlement policy). */
+      ENTITLEMENTS: "/subscriptions/entitlements",
       SUBSCRIBE: "/subscriptions/subscribe",
+      CHANGE_PLAN: "/subscriptions/change-plan",
       CONFIRM_CHECKOUT: "/subscriptions/confirm-checkout",
       CANCEL: "/subscriptions/cancel",
+      /** Undo a scheduled cancellation (no body). */
+      RESUME: "/subscriptions/resume",
+      /** Stripe Customer Portal session for the signed-in account (no body; returns `{ url }`). */
+      BILLING_PORTAL: "/subscriptions/billing-portal",
     },
 
     UPLOADS: {

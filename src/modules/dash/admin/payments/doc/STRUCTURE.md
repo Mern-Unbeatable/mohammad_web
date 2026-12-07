@@ -34,6 +34,9 @@ payments/
 - Data comes from `GET /admin/payments` (`kind`, `status`, `search`, `userId`,
   `page`, `pageSize`); `meta.summary` holds EUR paid totals for the current
   filters.
+- The stat cards and the "N payments" count show skeletons (`StatCardSkeleton`, "Loading payments…")
+  until the totals for the current filters arrive: on first load, when search / type / status change,
+  and after a Stripe sync. Paging alone keeps them (`usePaymentHistory` → `summaryLoading`).
 - Invoice buttons call `GET /payments/:id/links` on click, which re-reads the
   links from Stripe because Stripe-hosted links can expire.
 - "Sync from Stripe" calls `POST /admin/payments/sync`: it imports every Stripe

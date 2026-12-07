@@ -3,14 +3,30 @@ import { Link } from "react-router";
 import { Building2, MapPin, Users } from "lucide-react";
 import Card from "@/components/ui/Card";
 import Avatar from "@/components/ui/Avatar";
-import { coverGradientClass } from "@/shared/utils/gradient/coverGradient";
+import { memberCoverClass } from "@/shared/utils/plan/planTier";
 import { PROFILE_PATH } from "../../constant/constants";
 import MetaLine from "./MetaLine";
 
-const ProfileCard = ({ user }) => {
+const ProfileCard = ({ user, error = null, onRetry }) => {
   const [failedCover, setFailedCover] = useState(null);
 
   if (!user) {
+    if (error) {
+      return (
+        <Card className="flex flex-col items-center gap-3 px-4 py-8 text-center text-[13px] text-[#64748B]">
+          <p>Couldn&apos;t load your profile.</p>
+          {onRetry ? (
+            <button
+              type="button"
+              onClick={onRetry}
+              className="rounded-lg border border-primary px-3 py-1.5 text-[12px] font-semibold text-primary hover:bg-secondary"
+            >
+              Try again
+            </button>
+          ) : null}
+        </Card>
+      );
+    }
     return (
       <Card className="px-4 py-8 text-center text-[13px] text-[#64748B]">
         Loading profile…
@@ -24,7 +40,7 @@ const ProfileCard = ({ user }) => {
     <Card className="text-center">
       <Link to={PROFILE_PATH} className="block">
         <div
-          className={`h-16 overflow-hidden ${coverGradientClass(user.id || user.name)}`}
+          className={`h-16 overflow-hidden ${memberCoverClass(user)}`}
         >
           {showCover ? (
             <img

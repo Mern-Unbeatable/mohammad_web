@@ -76,7 +76,9 @@ export const useAdminReports = () => {
   return {
     error,
     statCards,
-    statsLoading: statsLoading && !statCards.length,
+    // `toStatCards` always returns four cards (zeros without data), so "no cards yet" can't be
+    // used: wait for the first stats instead. Later refreshes keep the numbers on screen.
+    statsLoading: !stats && (statsLoading || !error),
     rows,
     loading: reportsLoading,
     search,

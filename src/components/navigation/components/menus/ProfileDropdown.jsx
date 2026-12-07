@@ -1,9 +1,9 @@
 import { useSelector } from "react-redux";
-import { Clock, Crown, Loader2, LogOut, Sparkles, User } from "lucide-react";
+import { Clock, Crown, Loader2, LogOut, Settings, Sparkles, User } from "lucide-react";
 import { Link } from "react-router";
 import Avatar from "@/components/ui/Avatar";
 import { toProfilePageUser } from "@/features/dash/user/profile";
-import { AVATAR_ACCENT_CLASS, PROFILE_PATH } from "../../constant/constants";
+import { AVATAR_ACCENT_CLASS, PROFILE_PATH, SETTINGS_PATH } from "../../constant/constants";
 import { useDropdown } from "../../hooks/useDropdown";
 import { useLogout } from "../../hooks/useLogout";
 import {
@@ -98,6 +98,20 @@ const ProfileDropdown = () => {
                   strokeWidth={1.8}
                 />
                 Profile
+              </Link>
+            </li>
+            <li>
+              <Link
+                to={SETTINGS_PATH}
+                role="menuitem"
+                onClick={close}
+                className="flex items-center gap-3 px-4 py-2.5 text-[13px] font-medium text-[#475467] transition-colors hover:bg-[#F9FAFB]"
+              >
+                <Settings
+                  className="h-[18px] w-[18px] text-[#64748B]"
+                  strokeWidth={1.8}
+                />
+                Settings
               </Link>
             </li>
           </ul>

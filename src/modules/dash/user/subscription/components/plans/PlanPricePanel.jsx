@@ -1,19 +1,24 @@
 import { Loader2 } from 'lucide-react';
-import { PLAN_PERKS } from '../../constant/constants';
+import { BANNER_TONE_CLASSES, PLAN_PERKS } from '../../constant/constants';
 
 /** Left half of the plan card: price, perks, subscribe and cancel. */
 const PlanPricePanel = ({
   plan,
   saving,
-  alreadyOnPlan,
+  disabled,
   subscribeLabel,
   onSubscribe,
+  vatNote = null,
+  notice,
   showCancel,
   onCancel,
+  showBilling = false,
+  billingOpening = false,
+  onManageBilling,
 }) => (
-  <div className="border-b border-[#E4E7EC] p-6 sm:p-8 lg:border-b-0 lg:border-r">
+  <div className="min-w-0 border-b border-[#E4E7EC] p-6 sm:p-8 md:border-b-0 md:border-r">
     <span className="inline-flex rounded-md bg-[#E67E22] px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-white">
-      Lab Unity Membership
+      {plan.tierLabel ? `Lab Unity ${plan.tierLabel}` : 'Lab Unity Membership'}
     </span>
 
     <p className="mt-5 text-[36px] font-bold leading-none text-deep-blue sm:text-[42px]">
@@ -23,6 +28,7 @@ const PlanPricePanel = ({
         / {plan.period}
       </span>
     </p>
+    {vatNote ? <p className="mt-2 text-[12px] text-[#64748B]">{vatNote}</p> : null}
     <p className="mt-3 text-[14px] text-[#64748B]">No long-term commitment. Cancel anytime.</p>
 
     <ul className="mt-5 space-y-2.5">
@@ -37,12 +43,34 @@ const PlanPricePanel = ({
     <button
       type="button"
       onClick={onSubscribe}
-      disabled={saving || alreadyOnPlan}
+      disabled={saving || disabled}
+      aria-busy={(saving && !billingOpening) || undefined}
       className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-lg bg-primary px-4 py-3 text-[14px] font-semibold text-white transition-colors hover:bg-[#066BB0] disabled:opacity-60"
     >
-      {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
+      {saving && !billingOpening ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
       {subscribeLabel}
     </button>
+
+    {notice ? (
+      <div
+        role={notice.tone === 'danger' ? 'alert' : 'status'}
+        className={`mt-3 rounded-lg border px-3 py-2 text-[12px] font-medium ${
+          BANNER_TONE_CLASSES[notice.tone] || BANNER_TONE_CLASSES.danger
+        }`}
+      >
+        <p>{notice.text}</p>
+        {notice.link ? (
+          <a
+            href={notice.link.href}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-1.5 inline-flex font-semibold underline underline-offset-2"
+          >
+            {notice.link.label}
+          </a>
+        ) : null}
+      </div>
+    ) : null}
 
     {showCancel ? (
       <button
@@ -52,6 +80,19 @@ const PlanPricePanel = ({
         className="mt-3 w-full rounded-lg border border-[#E4E7EC] px-4 py-2.5 text-[13px] font-semibold text-[#475467] transition-colors hover:bg-[#F9FAFB] disabled:opacity-60"
       >
         Cancel subscription
+      </button>
+    ) : null}
+
+    {showBilling ? (
+      <button
+        type="button"
+        onClick={onManageBilling}
+        disabled={saving}
+        aria-busy={billingOpening || undefined}
+        className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-lg border border-[#E4E7EC] px-4 py-2.5 text-[13px] font-semibold text-[#475467] transition-colors hover:bg-[#F9FAFB] disabled:opacity-60"
+      >
+        {billingOpening ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
+        {billingOpening ? 'Opening billing portal…' : 'Manage billing'}
       </button>
     ) : null}
 

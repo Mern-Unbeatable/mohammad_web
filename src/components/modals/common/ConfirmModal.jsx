@@ -2,9 +2,23 @@ import { useEffect } from "react";
 import { useBodyScrollLock } from "@/shared/hooks/useBodyScrollLock";
 import { Loader2, Trash2, TriangleAlert, X } from "lucide-react";
 
+const TONES = {
+  danger: {
+    badge: "bg-[#FEE4E2] ring-[#FEF3F2]",
+    icon: "text-[#CC1016]",
+    button: "bg-[#CC1016] hover:bg-[#B30E13]",
+  },
+  primary: {
+    badge: "bg-[#E0F2FE] ring-[#F0F9FF]",
+    icon: "text-primary",
+    button: "bg-primary hover:bg-[#066BB0]",
+  },
+};
+
 /**
  * Reusable confirm dialog — same shell pattern as CancelSubscriptionModal.
  * Pass `icon={null}` / `confirmIcon={null}` to hide the warning or button icon.
+ * `tone="primary"` styles a non-destructive confirmation.
  */
 const ConfirmModal = ({
   open,
@@ -16,9 +30,11 @@ const ConfirmModal = ({
   confirmingLabel = "Deleting…",
   cancelLabel = "Cancel",
   confirming = false,
+  tone = "danger",
   onClose,
   onConfirm,
 }) => {
+  const toneClasses = TONES[tone] || TONES.danger;
   useBodyScrollLock(open);
 
   useEffect(() => {
@@ -66,10 +82,10 @@ const ConfirmModal = ({
         <div className="flex items-start gap-4 px-4 py-5 sm:px-5">
           {Icon ? (
             <div
-              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#FEE4E2] ring-8 ring-[#FEF3F2]"
+              className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full ring-8 ${toneClasses.badge}`}
               aria-hidden="true"
             >
-              <Icon className="h-5 w-5 text-[#CC1016]" />
+              <Icon className={`h-5 w-5 ${toneClasses.icon}`} />
             </div>
           ) : null}
           <div className="min-w-0 flex-1 self-center">
@@ -96,7 +112,7 @@ const ConfirmModal = ({
             type="button"
             onClick={onConfirm}
             disabled={confirming}
-            className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#CC1016] px-4 py-2.5 text-[13px] font-semibold text-white transition-colors hover:bg-[#B30E13] disabled:cursor-not-allowed disabled:opacity-60"
+            className={`inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-[13px] font-semibold text-white transition-colors disabled:cursor-not-allowed disabled:opacity-60 ${toneClasses.button}`}
           >
             {confirming ? (
               <Loader2 className="h-4 w-4 animate-spin" />

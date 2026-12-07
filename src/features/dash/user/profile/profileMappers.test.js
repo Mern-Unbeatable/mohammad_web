@@ -35,3 +35,41 @@ describe("user profile location mapping", () => {
     expect(user).toMatchObject({ city: "Antwerp", country: "Belgium", location: "Antwerp, Belgium" });
   });
 });
+
+describe("profile membership mapping", () => {
+  const withSubscription = (subscription) => toProfilePageUser({ ...apiUser({}), subscription });
+
+  it("maps an expired paid membership", () => {
+    const user = withSubscription({
+      status: "EXPIRED",
+      isActive: false,
+      plan: "MONTHLY",
+      planCode: "MEMBER_MONTHLY",
+      accessEndsAt: "2026-11-30T00:00:00.000Z",
+    });
+    expect(user).toMatchObject({ membershipStatus: "expired", isActive: false, trialEnded: false });
+    expect(user.subscription).toMatchObject({
+      status: "Expired",
+      statusKey: "EXPIRED",
+      planName: "Lab Unity Membership (Monthly)",
+      accessEndsAt: "30 November 2026",
+      trialEnded: false,
+    });
+  });
+
+  it("maps an ended free trial", () => {
+    const user = withSubscription({ status: "EXPIRED", isActive: false, plan: "FREE", planCode: null });
+    expect(user).toMatchObject({ membershipStatus: "expired", trialEnded: true });
+    expect(user.subscription).toMatchObject({ planName: "Free trial", trialEnded: true });
+  });
+
+  it("maps a past-due membership instead of treating it as free", () => {
+    const user = withSubscription({ status: "PAST_DUE", isActive: false, plan: "YEARLY", planCode: "MEMBER_YEARLY" });
+    expect(user.membershipStatus).toBe("past_due");
+    expect(user.subscription.status).toBe("Past due");
+  });
+
+  it("keeps accounts without a subscription as free", () => {
+    expect(toProfilePageUser(apiUser({})).membershipStatus).toBe("free");
+  });
+});

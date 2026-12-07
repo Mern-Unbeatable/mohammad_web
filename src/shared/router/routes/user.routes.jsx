@@ -32,6 +32,7 @@ const NotificationsView = lazyPage(() => import('@/modules/dash/user/notificatio
 const SubscriptionView = lazyPage(() => import('@/modules/dash/user/subscription/pages/SubscriptionView'));
 const ProfileView = lazyPage(() => import('@/modules/dash/user/profile/pages/ProfileView'));
 const ProfileSetupView = lazyPage(() => import('@/modules/dash/user/profile/pages/ProfileSetupView'));
+const SettingsView = lazyPage(() => import('@/modules/dash/user/settings/pages/SettingsView'));
 const SearchView = lazyPage(() => import('@/modules/dash/user/search/pages/SearchView'));
 
 export const userRoutes = {
@@ -154,6 +155,7 @@ export const userRoutes = {
           element: <SubscriptionView />,
           handle: { title: 'Subscription' },
         },
+        { path: '/settings', element: <SettingsView />, handle: { title: 'Settings' } },
         { path: '/profile', element: <ProfileView />, handle: { title: 'Profile' } },
         {
           path: '/profile/edit',

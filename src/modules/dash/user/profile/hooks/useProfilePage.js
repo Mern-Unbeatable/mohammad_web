@@ -8,7 +8,7 @@ import {
 } from "@/features/dash/user/profile";
 import { fetchMyReports, clearReportsError, toMyReportModel } from "@/features/dash/user/reports";
 import { MY_REPORTS_QUERY } from "../constant/constants";
-import { showsSubscriptionCard } from "../utils/membership";
+import { showsSubscriptionCard } from "../utils/subscription";
 
 /** Signed-in user's profile and submitted reports, with membership flags. */
 export function useProfilePage() {

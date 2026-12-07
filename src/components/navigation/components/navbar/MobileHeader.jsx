@@ -17,20 +17,16 @@ const MobileHeader = ({
   const unreadNotifications = badges.notifications?.count ?? 0;
 
   return (
-    <div className="mx-auto flex h-(--dashboard-header-h) w-full items-center gap-1.5 px-4 sm:gap-2 sm:px-6 xl:hidden">
+    <div className="mx-auto flex h-[50px] w-full items-center gap-4 px-4 sm:px-6 xl:hidden">
       <Link
         to="/"
         className="flex shrink-0 items-center gap-2"
         onClick={onCloseMenu}
       >
-        <img src={logo} alt="Lab Unity" className="h-7 w-auto sm:h-8" />
-        <span className="hidden text-[16px] font-bold text-deep-blue sm:inline lg:text-[17px]">
-          Lab Unity
-        </span>
+        <img src={logo} alt="Lab Unity" className="h-8 w-auto" />
       </Link>
 
       <div className="hidden flex-1 sm:block" aria-hidden="true" />
-
       <NavSearchField
         containerRef={search.mobileSearchRef}
         className="relative min-w-0 flex-1 sm:w-[200px] sm:flex-none md:w-[240px] lg:w-[280px]"

@@ -5,8 +5,8 @@ export const SUBSCRIPTION_PATH = "/subscription";
 
 /* ---------- Profile page ---------- */
 
-/** Membership statuses that count as premium and show the subscription card. */
-export const PAID_MEMBERSHIP_STATUSES = ["premium", "trial", "cancelled"];
+/** Membership statuses with a subscription to show (running, ended or overdue); not "free". */
+export const SUBSCRIPTION_CARD_STATUSES = ["premium", "trial", "cancelled", "expired", "past_due"];
 
 export const MY_REPORTS_QUERY = { page: 1, pageSize: 10, sort: "desc" };
 
@@ -15,15 +15,18 @@ export const DELETE_POST_DESCRIPTION =
 
 /* ---------- Subscription card ---------- */
 
+/** Shown for any subscription field the API left empty. */
+export const EMPTY_VALUE = "—";
+
 export const EMPTY_SUBSCRIPTION = {
-  planName: "—",
-  status: "—",
-  startDate: "—",
-  renewalDate: "—",
-  amount: "—",
-  billingCycle: "—",
-  nextPayment: "—",
-  paymentMethod: "—",
+  planName: EMPTY_VALUE,
+  status: EMPTY_VALUE,
+  startDate: EMPTY_VALUE,
+  renewalDate: EMPTY_VALUE,
+  amount: EMPTY_VALUE,
+  billingCycle: EMPTY_VALUE,
+  nextPayment: EMPTY_VALUE,
+  paymentMethod: EMPTY_VALUE,
 };
 
 export const SUBSCRIPTION_STATUS_CLASS = {
@@ -36,3 +39,12 @@ export const SUBSCRIPTION_STATUS_FALLBACK_CLASS = "bg-[#FEE2E2] text-[#DC2626]";
 /* ---------- Profile setup ---------- */
 
 export const PROFILE_IMAGE_MIME_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
+
+/** `accept` attribute for the avatar / cover file inputs. */
+export const PROFILE_IMAGE_ACCEPT = [...PROFILE_IMAGE_MIME_TYPES].join(",");
+
+export const PROFILE_IMAGE_HINTS = {
+  avatar: "JPG, PNG or WebP · 400×400px",
+  cover: "JPG, PNG or WebP · 1600×600px",
+  summary: "Photo 400×400px · Cover 1600×600px · JPG, PNG or WebP",
+};

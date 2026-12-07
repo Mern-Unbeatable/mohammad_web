@@ -4,7 +4,7 @@ import Avatar from "@/components/ui/Avatar";
 import { DEFAULT_INITIALS, IMAGE_ACCEPT } from "../../constant/constants";
 
 /** Round avatar that opens a file picker; read-only without `onPick`. */
-const AvatarPicker = ({ src, initials, alt, onPick, uploading }) => {
+const AvatarPicker = ({ src, initials, alt, onPick, uploading, size = "lg", avatarClassName = "" }) => {
   const inputRef = useRef(null);
   const disabled = uploading || !onPick;
 
@@ -28,7 +28,13 @@ const AvatarPicker = ({ src, initials, alt, onPick, uploading }) => {
           if (file) onPick?.(file);
         }}
       />
-      <Avatar src={src || null} alt={alt} initials={initials || DEFAULT_INITIALS} size="lg" />
+      <Avatar
+        src={src || null}
+        alt={alt}
+        initials={initials || DEFAULT_INITIALS}
+        size={size}
+        className={avatarClassName}
+      />
       {uploading ? (
         <span className="absolute inset-0 flex items-center justify-center rounded-full bg-deep-blue/50">
           <Loader2 className="h-5 w-5 animate-spin text-white" />
@@ -38,8 +44,8 @@ const AvatarPicker = ({ src, initials, alt, onPick, uploading }) => {
           <span className="absolute inset-0 flex items-center justify-center rounded-full bg-deep-blue/40 opacity-0 transition-opacity group-hover:opacity-100">
             <Camera className="h-5 w-5 text-white" />
           </span>
-          <span className="absolute -bottom-0.5 -right-0.5 flex h-6 w-6 items-center justify-center rounded-full border-2 border-white bg-primary text-white">
-            <Camera className="h-3 w-3" />
+          <span className="absolute bottom-0.5 right-0.5 flex h-7 w-7 items-center justify-center rounded-full border-2 border-white bg-primary text-white">
+            <Camera className="h-3.5 w-3.5" />
           </span>
         </>
       ) : null}

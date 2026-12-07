@@ -11,9 +11,12 @@ const formatDisplayDate = (value) => {
   return formatDate(value, { format: "long", locale: "en-GB", fallback: String(value) });
 };
 
+const PAID_PLAN_KEYS = new Set(["MONTHLY", "YEARLY"]);
+
 const formatPlanName = (plan) => {
   if (!plan) return "Lab Unity Membership";
   const key = String(plan).toUpperCase();
+  if (key === "FREE") return "Free trial";
   if (key === "MONTHLY") return "Lab Unity Membership (Monthly)";
   if (key === "YEARLY") return "Lab Unity Membership (Yearly)";
   return String(plan);
@@ -26,6 +29,7 @@ const formatStatusLabel = (status) => {
   if (key === "TRIAL") return "Trial";
   if (key === "CANCELLED" || key === "CANCELED") return "Cancelled";
   if (key === "EXPIRED") return "Expired";
+  if (key === "PAST_DUE") return "Past due";
   return String(status);
 };
 
@@ -99,12 +103,17 @@ export function toProfilePageUser(user) {
     subscription.isActive ?? ["ACTIVE", "TRIAL"].includes(status),
   );
   const cancelAtPeriodEnd = Boolean(subscription.cancelAtPeriodEnd);
+  const planKey = String(subscription.plan || "").toUpperCase();
+  const hasPaidPlan = Boolean(subscription.planCode) || PAID_PLAN_KEYS.has(planKey);
+  // An expired account that never paid is an ended free trial.
+  const trialEnded = status === "EXPIRED" && !hasPaidPlan;
 
   let membershipStatus = "free";
   if (status === "TRIAL" && isActive) membershipStatus = "trial";
   else if (status === "ACTIVE" && isActive) membershipStatus = "premium";
   else if (status === "CANCELLED" && isActive) membershipStatus = "cancelled";
   else if (status === "EXPIRED") membershipStatus = "expired";
+  else if (status === "PAST_DUE") membershipStatus = "past_due";
   else if (status === "CANCELLED") membershipStatus = "cancelled";
 
   return {
@@ -136,9 +145,12 @@ export function toProfilePageUser(user) {
     membershipStatus,
     isActive,
     cancelAtPeriodEnd,
+    trialEnded,
     trialDaysLeft: subscription.trialDaysLeft ?? 0,
     trialDaysTotal: subscription.trialDaysTotal ?? 90,
     subscription: {
+      plan: subscription.plan || null,
+      planCode: subscription.planCode || null,
       planName: formatPlanName(subscription.plan),
       status: formatStatusLabel(subscription.status),
       statusKey: status,
@@ -156,6 +168,7 @@ export function toProfilePageUser(user) {
       ),
       cancelAtPeriodEnd,
       isActive,
+      trialEnded,
     },
     raw: user,
   };

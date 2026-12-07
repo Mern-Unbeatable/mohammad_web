@@ -5,8 +5,8 @@ import SupplierCell from "./SupplierCell";
 import { ADS_PAGE_SIZE, STATUS_FILTER_OPTIONS } from "../../constant/constants";
 
 const COLUMNS = [
-  { key: "title", header: "Advertisement", render: (_, row) => <AdCell row={row} /> },
   { key: "supplierName", header: "User", render: (_, row) => <SupplierCell row={row} /> },
+  { key: "title", header: "Advertisement", render: (_, row) => <AdCell row={row} /> },
   { key: "views", header: "Views" },
   { key: "clicks", header: "Clicks" },
   { key: "duration", header: "Duration", className: "font-semibold" },

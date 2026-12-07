@@ -48,6 +48,23 @@ describe("AdminReportsView", () => {
     expect(html).toContain("2 Warnings");
   });
 
+  it("shows skeletons instead of zero totals until the stats have loaded", () => {
+    const html = render(<AdminReportsView />, { state: { stats: null } });
+    expect(html).not.toContain("Total Reports");
+    expect(html).not.toContain("Resolved Reports");
+    expect(html.match(/animate-pulse/g)?.length).toBeGreaterThanOrEqual(4 * 3);
+  });
+
+  it("keeps the numbers on screen while the stats refresh", () => {
+    const html = render(<AdminReportsView />, { state: { stats: { total: 7 }, statsLoading: true } });
+    expect(html).toContain("Total Reports");
+  });
+
+  it("falls back to the cards, not an endless skeleton, when the stats failed to load", () => {
+    const html = render(<AdminReportsView />, { state: { stats: null, error: "Server down" } });
+    expect(html).toContain("Total Reports");
+  });
+
   it("shows the store error", () => {
     expect(render(<AdminReportsView />, { state: { error: "Server down" } })).toContain("Server down");
   });

@@ -1,53 +1,70 @@
-import { Calculator } from "lucide-react";
+import { CalendarDays, Megaphone } from "lucide-react";
 import Card from "@/components/ui/Card";
-import {
-  panelPageTheme,
-  panelPrimaryBtn,
-} from "@/components/layout/panelPageTheme";
-import { Input } from "@/components/form-controls";
 import SectionHeader from "../common/SectionHeader";
 import PriceField from "../common/PriceField";
-import { saveLabel } from "../../utils/settingsForm";
+import SaveBar from "../common/SaveBar";
+import { parsePrice } from "../../utils/settingsForm";
 
-/** One row per sponsored tier (read-only day label + price); every Save sends all tiers. */
+/** One row per sponsored tier: the duration it covers and its price. One Save sends every tier. */
 const SponsoredSection = ({ sponsored }) => (
   <Card className="overflow-hidden">
     <SectionHeader
-      icon={Calculator}
+      icon={Megaphone}
       iconClass="bg-[#FEF3E8] text-[#E67E22]"
-      title="Sponsored Post Pricing"
-      subtitle="Manage Sponsored post pricing."
+      title="Sponsored post pricing"
+      subtitle="What members pay to promote a post, by how long it runs."
     />
 
-    <div className="space-y-3 px-4 py-4 sm:px-5">
-      {sponsored.tiers.map((tier) => (
-        <div
-          key={tier.id}
-          className="flex flex-col gap-3 border-b border-[#F4F5F7] pb-3 last:border-b-0 last:pb-0 sm:flex-row sm:items-end"
-        >
-          <div className="grid min-w-0 flex-1 grid-cols-1 gap-3 sm:grid-cols-2">
-            <div>
-              <label className={`mb-1.5 block ${panelPageTheme.cardBody} font-medium`}>Day</label>
-              <Input variant="settings" type="text" value={tier.label} readOnly />
-            </div>
-            <PriceField
-              id={`price-${tier.id}`}
-              label="Price"
-              value={tier.price}
-              onChange={(price) => sponsored.setTierPrice(tier.id, price)}
-            />
-          </div>
-          <button
-            type="button"
-            disabled={sponsored.saving}
-            onClick={sponsored.save}
-            className={`${panelPrimaryBtn} w-full sm:w-auto sm:shrink-0 disabled:opacity-60`}
-          >
-            {saveLabel(sponsored.saving)}
-          </button>
-        </div>
-      ))}
-    </div>
+    {sponsored.tiers.length === 0 ? (
+      <p className="px-4 py-10 text-center text-[14px] text-[#64748B]">
+        No sponsored tiers are configured yet.
+      </p>
+    ) : (
+      <ul className="divide-y divide-[#F2F4F7]">
+        {sponsored.tiers.map((tier) => {
+          const invalid = parsePrice(tier.price) === null;
+          return (
+            <li
+              key={tier.id}
+              className="flex flex-col gap-3 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-5"
+            >
+              <div className="flex min-w-0 items-center gap-3">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-secondary text-primary">
+                  <CalendarDays className="h-4 w-4" aria-hidden />
+                </span>
+                <div className="min-w-0">
+                  <p className="text-[15px] font-semibold text-deep-blue">{tier.label}</p>
+                  <p className="text-[12px] text-[#64748B]">Price for one sponsored post</p>
+                </div>
+              </div>
+
+              <div className="w-full sm:w-44">
+                <PriceField
+                  id={`price-${tier.id}`}
+                  label={`Price for ${tier.label}`}
+                  value={tier.price}
+                  invalid={invalid}
+                  onChange={(price) => sponsored.setTierPrice(tier.id, price)}
+                />
+                {invalid ? (
+                  <p role="alert" className="mt-1 text-[12px] text-[#D92D20]">
+                    Enter a price like 4.99
+                  </p>
+                ) : null}
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+    )}
+
+    <SaveBar
+      dirty={sponsored.dirty}
+      saving={sponsored.saving}
+      onSave={sponsored.save}
+      onReset={sponsored.reset}
+      saveText="Save prices"
+    />
   </Card>
 );
 

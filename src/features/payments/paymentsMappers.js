@@ -38,19 +38,38 @@ const formatPeriod = (start, end) => {
   return from && to ? `${from} – ${to}` : "";
 };
 
+/**
+ * Stripe line descriptions often look like `1 × Membership (at €19.99 / month)`.
+ * Strip quantity + embedded price so the UI does not repeat the amount column.
+ */
+export function friendlyPaymentTitle(description, fallback = "Membership") {
+  const raw = String(description || "").trim();
+  if (!raw) return fallback;
+  return (
+    raw
+      .replace(/^\d+\s*[×x]\s*/i, "")
+      .replace(/\s*\(\s*at\s+[^)]+\)\s*$/i, "")
+      .trim() || fallback
+  );
+}
+
 /** View model for one payment row. */
 export function toPaymentModel(payment = {}) {
   const status = PAYMENT_STATUS[payment.status] || { label: payment.status || "—", tone: "muted" };
   const kindLabel = PAYMENT_KIND_LABELS[payment.kind] || PAYMENT_KIND_LABELS.OTHER;
 
+  let title = kindLabel;
+  if (payment.kind === "ADVERTISEMENT" && payment.advertisement?.title) {
+    title = payment.advertisement.title;
+  } else if (payment.description) {
+    title = friendlyPaymentTitle(payment.description, kindLabel);
+  }
+
   return {
     id: payment.id,
     kind: payment.kind,
     kindLabel,
-    title:
-      payment.kind === "ADVERTISEMENT" && payment.advertisement?.title
-        ? `Advertisement: ${payment.advertisement.title}`
-        : payment.description || kindLabel,
+    title,
     description: payment.description || "",
     amount: formatMoney(payment.amount, payment.currency),
     date: formatDate(payment.paidAt || payment.issuedAt, { format: "short", fallback: "—" }),

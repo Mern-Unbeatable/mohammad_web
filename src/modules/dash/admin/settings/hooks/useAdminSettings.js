@@ -4,8 +4,9 @@ import { toast } from "react-hot-toast";
 import { clearSettingsError, fetchAdminSettings } from "@/features/dash/admin/settings";
 
 /**
- * Loads the settings and reports `status`: "error" (first load failed), "loading",
- * or "ready" with `formKey` (the request id) so the form remounts after each load.
+ * Loads the settings and reports `status`: "error" (first load failed), "loading" (nothing in the
+ * store yet) or "ready". Settings already in the store show straight away on a later visit while
+ * a refresh runs in the background (`refreshing`), so the page never flashes a skeleton.
  */
 export const useAdminSettings = () => {
   const dispatch = useDispatch();
@@ -27,8 +28,7 @@ export const useAdminSettings = () => {
   }, [saveError]);
 
   let status = "ready";
-  if (!loadedRequestId && error && !loading) status = "error";
-  else if (loading || !loadedRequestId) status = "loading";
+  if (!loadedRequestId) status = error && !loading ? "error" : "loading";
 
-  return { status, error, reload, settings, formKey: loadedRequestId };
+  return { status, error, reload, settings, refreshing: loading && Boolean(loadedRequestId) };
 };

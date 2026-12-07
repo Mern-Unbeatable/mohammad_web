@@ -16,6 +16,8 @@ const initialState = {
   },
   selectedUser: null,
   usersLoading: false,
+  /** A list response has arrived once, so `usersMeta.summary` holds real counts (not the zero defaults). */
+  usersLoaded: false,
   selectedUserLoading: false,
   error: null,
 };
@@ -40,6 +42,7 @@ const usersSlice = createSlice({
       })
       .addCase(fetchUsersList.fulfilled, (state, action) => {
         state.usersLoading = false;
+        state.usersLoaded = true;
         state.users = action.payload.data;
         state.usersMeta = action.payload.meta;
       })

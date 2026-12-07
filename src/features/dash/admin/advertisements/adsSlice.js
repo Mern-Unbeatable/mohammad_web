@@ -16,6 +16,8 @@ const initialState = {
   },
   selectedAd: null,
   adsLoading: false,
+  /** A list response has arrived once, so `adsMeta.summary` holds real counts (not the zero defaults). */
+  adsLoaded: false,
   selectedAdLoading: false,
   actionLoading: false,
   error: null,
@@ -49,6 +51,7 @@ const adsSlice = createSlice({
       })
       .addCase(fetchAdsList.fulfilled, (state, action) => {
         state.adsLoading = false;
+        state.adsLoaded = true;
         state.ads = action.payload.data;
         state.adsMeta = action.payload.meta;
       })

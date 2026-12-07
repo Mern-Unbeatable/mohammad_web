@@ -8,8 +8,8 @@
  */
 
 export { default as adminSettingsReducer } from "./settingsSlice";
-export { clearSettingsError } from "./settingsSlice";
-export { fetchAdminSettings, saveAdminSetting } from "./settingsThunks";
+export { clearSettingsError, setSettingsDraft, discardSettingsDraft } from "./settingsSlice";
+export { fetchAdminSettings, fetchMembershipPlans, saveAdminSetting } from "./settingsThunks";
 export * as settingsApi from "./settingsApi";
 export {
   SETTINGS_KEYS,

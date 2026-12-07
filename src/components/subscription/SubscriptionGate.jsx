@@ -1,30 +1,65 @@
 import { useLocation } from 'react-router';
 import DashboardPage from '@/components/layout/DashboardPage';
+import { ACCESS_STATUS, DENIAL_CODES } from '@/features/dash/user/subscriptions';
+import { useFeatureAccess } from '@/shared/hooks/useFeatureAccess';
 import { useSubscriptionAccess } from '@/shared/hooks/useSubscriptionAccess';
-import { isPremiumPath } from '@/shared/constants/subscriptionAccess';
-import SubscriptionLimitCard from './SubscriptionLimitCard';
+import { routeFeature, stripPathPrefix } from '@/shared/constants/subscriptionAccess';
+import { getDenialCopy } from '@/shared/constants/subscriptionDenials';
+import AccessCheckState from './AccessCheckState';
+import FeatureLockedCard from './FeatureLockedCard';
 
-const LOCK_MESSAGE =
-  "Your current plan no longer includes access to this feature. View our pricing plans to continue.";
+const Locked = ({ copy }) => (
+  <DashboardPage width="medium" spacing="relaxed">
+    <FeatureLockedCard copy={copy} />
+  </DashboardPage>
+);
 
 /**
- * Wraps the member dashboard outlet. When the subscription is no longer active
- * (expired / past due) and the current route is a subscription-gated feature,
- * it renders the reusable Subscription Limit card in place of the feature —
- * instead of letting the page make calls the backend would reject with 403.
+ * Route-level gate around the member dashboard outlet. Each route is mapped to
+ * the backend feature it depends on (`routeFeature`), and the backend's
+ * entitlement decision for that feature decides what renders:
  *
- * Active and trial members, and all non-premium routes (subscription, profile,
- * blogs, notifications), pass straight through.
+ * - allowed → the page
+ * - denied → the subscription-required / upgrade-required screen
+ * - decisions still loading → the page, unless `/subscriptions/me` already
+ *   reports the subscription inactive (then a short access check instead of a
+ *   page whose requests would be refused)
+ * - decisions failed to load → falls back to `/subscriptions/me` (`isActive`)
+ *
+ * Routes without a gated feature (subscription, profile, blogs, …) always pass.
+ * It also loads the decisions once for the whole dashboard.
+ *
+ * `pathPrefix` lets another panel reuse the member route map (the supplier
+ * panel mounts the same features under `/supplier`). `memberFallback: false`
+ * skips the `/subscriptions/me` fallback, which only describes member plans.
  */
-const SubscriptionGate = ({ children }) => {
+const SubscriptionGate = ({ children, pathPrefix = '', memberFallback = true }) => {
   const location = useLocation();
-  const { isLocked } = useSubscriptionAccess();
+  const feature = routeFeature(stripPathPrefix(location.pathname, pathPrefix));
+  const access = useFeatureAccess(feature);
+  const subscriptionAccess = useSubscriptionAccess();
+  const legacy = memberFallback ? subscriptionAccess : { isLocked: false };
 
-  if (isLocked && isPremiumPath(location.pathname)) {
+  if (!feature) return children;
+
+  if (access.status === ACCESS_STATUS.DENIED) return <Locked copy={access.copy} />;
+
+  if (legacy.isLocked && access.status === ACCESS_STATUS.LOADING) {
     return (
       <DashboardPage width="medium" spacing="relaxed">
-        <SubscriptionLimitCard message={LOCK_MESSAGE} />
+        <AccessCheckState />
       </DashboardPage>
+    );
+  }
+
+  if (legacy.isLocked && access.status === ACCESS_STATUS.ERROR) {
+    return (
+      <Locked
+        copy={getDenialCopy(DENIAL_CODES.SUBSCRIPTION_REQUIRED, {
+          status: legacy.status,
+          planCode: legacy.subscription?.planCode ?? null,
+        })}
+      />
     );
   }
 

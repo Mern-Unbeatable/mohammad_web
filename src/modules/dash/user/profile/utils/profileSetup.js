@@ -6,6 +6,13 @@ export const countryOptions = (current, countries) =>
 
 export const isProfileImage = (file) => PROFILE_IMAGE_MIME_TYPES.has(file?.type);
 
+/** Avatar fallback letters from the form's first / last name. */
+export const toInitials = (firstName, lastName) =>
+  [firstName, lastName]
+    .map((part) => part?.trim()?.[0]?.toUpperCase())
+    .filter(Boolean)
+    .join("") || "U";
+
 /** First validation message for the setup form, or null when valid. */
 export const profileFormError = (form) =>
   !form.firstName?.trim() || !form.lastName?.trim()

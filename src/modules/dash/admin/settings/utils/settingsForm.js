@@ -30,4 +30,19 @@ export const addUniqueCategory = (list, value) => {
   return [...list, trimmed];
 };
 
+/** Same entries in the same order. */
+export const sameList = (a, b) =>
+  Array.isArray(a) && Array.isArray(b) && a.length === b.length && a.every((item, i) => item === b[i]);
+
+/** Whether any tier's price text differs from the last saved rows (ignoring surrounding spaces). */
+export const tiersChanged = (rows, saved) =>
+  rows.length !== saved.length ||
+  rows.some((row, i) => saved[i].id !== row.id || saved[i].price.trim() !== row.price.trim());
+
+/** Whether `value` (trimmed) is already in `list`. */
+export const isDuplicateCategory = (list, value) => {
+  const trimmed = value.trim();
+  return Boolean(trimmed) && list.includes(trimmed);
+};
+
 export const saveLabel = (saving, idle = "Save") => (saving ? "Saving…" : idle);

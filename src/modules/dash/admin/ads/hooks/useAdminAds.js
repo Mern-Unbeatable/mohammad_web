@@ -16,7 +16,7 @@ import {
 export const useAdminAds = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
-  const { ads, adsMeta, adsLoading, error } = useSelector((state) => state.adminAds);
+  const { ads, adsMeta, adsLoading, adsLoaded, error } = useSelector((state) => state.adminAds);
   const { busy, review } = useAdReview();
 
   const [statusFilter, setStatusFilter] = useState(DEFAULT_STATUS_FILTER);
@@ -59,6 +59,10 @@ export const useAdminAds = () => {
     error,
     page: adsMeta?.page || page,
     total: adsMeta?.total || 0,
+    // The counts cover all ads whatever the filters, so only the first load waits; later refreshes
+    // (filters, paging, a review) keep the numbers on screen. After a failed first load the cards
+    // show with zeros next to the error instead of staying as skeletons.
+    summaryLoading: !adsLoaded && (adsLoading || !error),
     summary: adsMeta?.summary || {
       total: 0,
       active: 0,

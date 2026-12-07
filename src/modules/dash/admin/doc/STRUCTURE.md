@@ -19,7 +19,7 @@ admin/
 │
 ├── users/                                   Full feature layout; see users/doc/STRUCTURE.md
 │   ├── pages/        AdminUsersView (/admin/users), AdminUserDetailView (/admin/users/:userId)
-│   ├── components/   list/ (userColumns, SubscriptionPill), detail/ (AccountDetailsCard, ProfileActivityTabs), activity/ (ActivityTabBar, ActivityItems, ContentRow)
+│   ├── components/   list/ (userColumns, SubscriptionPill), detail/ (AccountDetailsCard, ProfileActivityTabs, UserDetailLayout, UserDetailSkeleton), activity/ (ActivityTabBar, ActivityItems, ContentCard)
 │   ├── hooks/        useAdminUsers, useAdminUserDetail, useActivityTab
 │   ├── utils/        usersList, userDetail, activity
 │   ├── constant/ test/ doc/
@@ -91,7 +91,7 @@ admin/
 │
 ├── settings/                                Full feature layout; see settings/doc/STRUCTURE.md
 │   ├── pages/        AdminSettingsView (/admin/settings)
-│   ├── components/   sections/ (SubscriptionSection, SponsoredSection, CategorySection), common/ (SectionHeader, PriceField, SettingsLoadError)
+│   ├── components/   membership/ (MembershipSection, PlanTierCard), sections/ (SponsoredSection, CategorySection), common/ (SectionHeader, SaveBar, PriceField, SettingsLoadError)
 │   ├── hooks/        useAdminSettings, useSettingsForm
 │   ├── utils/        settingsForm
 │   ├── constant/ test/ doc/
@@ -99,7 +99,7 @@ admin/
 │
 ├── profile/                                 Full feature layout; see profile/doc/STRUCTURE.md
 │   ├── pages/        AdminProfileView (/admin/profile)
-│   ├── components/   form/ (AdminAccountForm, ProfileSummary, AvatarPicker, AccountInfoSection, PasswordSection)
+│   ├── components/   form/ (AdminAccountForm, ProfileSummary, AvatarPicker, AccountInfoSection, PasswordSection; Account / Security tabs)
 │   ├── hooks/        useAdminProfile
 │   ├── utils/        profileForm
 │   ├── constant/ test/ doc/
