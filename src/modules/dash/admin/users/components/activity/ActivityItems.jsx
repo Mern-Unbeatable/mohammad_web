@@ -1,25 +1,28 @@
-import ContentRow from "./ContentRow";
+import ContentCard from "./ContentCard";
 import { ROW_DETAILS } from "../../utils/activity";
 
-const GRID_CLASS =
-  "grid grid-cols-1 gap-3 p-4 sm:px-6 md:grid-cols-2 2xl:grid-cols-3";
+/** Fills the width: as many cards per row as fit at 240px or more. */
+const GRID_CLASS = "grid grid-cols-[repeat(auto-fill,minmax(240px,1fr))] gap-4 p-4 sm:p-5";
 
-/** Rows for one content kind (`advertisements` | `listings` | `jobs`). */
-const ActivityItems = ({ kind, section, loading, empty, gridClassName = GRID_CLASS }) => {
+const CardSkeleton = () => (
+  <li className="overflow-hidden rounded-xl border border-[#E4E7EC]">
+    <span className="block aspect-[16/9] animate-pulse bg-[#E4E7EC]" />
+    <span className="block space-y-2 p-3.5">
+      <span className="block h-3.5 w-3/4 animate-pulse rounded bg-[#E4E7EC]" />
+      <span className="block h-3 w-1/2 animate-pulse rounded bg-[#E4E7EC]" />
+    </span>
+  </li>
+);
+
+/** Cards for one content kind (`advertisements` | `listings` | `jobs`), or a skeleton / empty state. */
+const ActivityItems = ({ kind, section, loading, empty, emptyIcon, gridClassName = GRID_CLASS }) => {
+  const EmptyIcon = emptyIcon;
+
   if (loading) {
     return (
-      <ul className={gridClassName}>
+      <ul className={gridClassName} aria-busy="true">
         {[0, 1, 2].map((key) => (
-          <li
-            key={key}
-            className="flex items-center gap-3 rounded-xl border border-[#E4E7EC] p-3"
-          >
-            <span className="h-12 w-12 shrink-0 animate-pulse rounded-lg bg-[#E4E7EC]" />
-            <span className="flex-1 space-y-2">
-              <span className="block h-3.5 w-2/3 animate-pulse rounded bg-[#E4E7EC]" />
-              <span className="block h-3 w-1/3 animate-pulse rounded bg-[#E4E7EC]" />
-            </span>
-          </li>
+          <CardSkeleton key={key} />
         ))}
       </ul>
     );
@@ -27,25 +30,23 @@ const ActivityItems = ({ kind, section, loading, empty, gridClassName = GRID_CLA
 
   if (!section?.items?.length) {
     return (
-      <p className="px-5 py-10 text-center text-[14px] text-[#64748B] sm:px-6">
-        {empty}
-      </p>
+      <div className="flex flex-col items-center px-6 py-14 text-center">
+        {EmptyIcon ? (
+          <span className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-secondary text-primary">
+            <EmptyIcon className="h-5 w-5" aria-hidden />
+          </span>
+        ) : null}
+        <p className="text-[14px] font-semibold text-deep-blue">{empty}</p>
+      </div>
     );
   }
 
   return (
-    <>
-      <ul className={gridClassName}>
-        {section.items.map((item) => (
-          <ContentRow key={item.id} item={item} details={ROW_DETAILS[kind](item)} />
-        ))}
-      </ul>
-      {section.total > section.items.length ? (
-        <p className="border-t border-[#E4E7EC] px-5 py-3 text-[12px] text-[#64748B] sm:px-6">
-          Showing the latest {section.items.length} of {section.total}.
-        </p>
-      ) : null}
-    </>
+    <ul className={gridClassName}>
+      {section.items.map((item) => (
+        <ContentCard key={item.id} item={item} details={ROW_DETAILS[kind](item)} />
+      ))}
+    </ul>
   );
 };
 

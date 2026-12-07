@@ -125,6 +125,25 @@ describe("AdminUserDetailView", () => {
     expect(html).toContain("Account details");
     expect(html).toContain("Suspend user");
   });
+
+  it("puts the account controls before the activity on small screens, and keeps the reference cards after it", () => {
+    const html = render(<AdminUserDetailView />, {
+      ...detail,
+      state: { selectedUser: { ...apiUser, profileType: "LABORATORY" } },
+    });
+    const account = html.indexOf("Account details");
+    const activity = html.indexOf('role="tablist"');
+    const payments = html.indexOf("Payment history");
+    expect(account).toBeGreaterThan(-1);
+    expect(account).toBeLessThan(activity);
+    expect(activity).toBeLessThan(payments);
+  });
+
+  it("shows a layout-matching skeleton while loading", () => {
+    const html = render(<AdminUserDetailView />, { ...detail, state: { selectedUserLoading: true } });
+    expect(html).toContain('aria-busy="true"');
+    expect(html).not.toContain("Account details");
+  });
 });
 
 describe("AccountDetailsCard", () => {
@@ -135,6 +154,15 @@ describe("AccountDetailsCard", () => {
     expect(html).toContain("Suspended");
     expect(html).toContain("Activate user");
     expect(html).not.toContain("Suspend user");
+  });
+
+  it("highlights warnings only when there are some", () => {
+    const render = (warnings) =>
+      renderToStaticMarkup(
+        <AccountDetailsCard user={{ status: "ACTIVE", role: "USER", warnings }} updating={false} />,
+      );
+    expect(render(2)).toContain("text-[#B54708]");
+    expect(render(0)).not.toContain("text-[#B54708]");
   });
 });
 
@@ -148,6 +176,47 @@ describe("ProfileActivityTabs", () => {
 
   it("shows posts by default", () => {
     expect(renderTabs("/admin/users/u1", {})).toContain("POSTS");
+  });
+
+  it("shows content as cards with status, stats and a View link, plus a 'Latest n of m' note", () => {
+    const html = renderTabs("/admin/users/u1?tab=ads", {
+      kinds: ["advertisements"],
+      content: {
+        advertisements: {
+          total: 5,
+          items: [
+            { id: "ad1", title: "New HPLC column", status: "ACTIVE", category: "PRODUCT", views: 12, clicks: 3 },
+            { id: "ad2", title: "Spare pump", status: "PENDING", category: "PRODUCT", imageUrl: "/pump.png" },
+          ],
+        },
+      },
+    });
+    expect(html).toContain("Advertisements");
+    expect(html).toContain("Latest 2 of 5");
+    expect(html).toContain("New HPLC column");
+    expect(html).toContain("12 views");
+    expect(html).toContain("3 clicks");
+    expect(html).toContain('aria-label="View New HPLC column"');
+    expect(html).toContain('src="/pump.png"');
+    expect(html.match(/<li /g)).toHaveLength(2);
+  });
+
+  it("says how many there are when everything fits", () => {
+    const html = renderTabs("/admin/users/u1?tab=ads", {
+      kinds: ["advertisements"],
+      content: { advertisements: { total: 1, items: [{ id: "ad1", title: "Only one", status: "ACTIVE" }] } },
+    });
+    expect(html).toContain("1 in total");
+    expect(html).not.toContain("Latest");
+  });
+
+  it("shows card skeletons while the content loads", () => {
+    const html = renderTabs("/admin/users/u1?tab=ads", {
+      kinds: ["advertisements"],
+      contentLoading: true,
+    });
+    expect(html.match(/aspect-\[16\/9\]/g)).toHaveLength(3);
+    expect(html).not.toContain("No advertisements yet.");
   });
 
   it("opens the tab named in ?tab=", () => {

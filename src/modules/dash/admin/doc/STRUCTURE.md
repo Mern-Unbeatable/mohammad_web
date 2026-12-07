@@ -19,7 +19,7 @@ admin/
 │
 ├── users/                                   Full feature layout; see users/doc/STRUCTURE.md
 │   ├── pages/        AdminUsersView (/admin/users), AdminUserDetailView (/admin/users/:userId)
-│   ├── components/   list/ (userColumns, SubscriptionPill), detail/ (AccountDetailsCard, ProfileActivityTabs), activity/ (ActivityTabBar, ActivityItems, ContentRow)
+│   ├── components/   list/ (userColumns, SubscriptionPill), detail/ (AccountDetailsCard, ProfileActivityTabs, UserDetailLayout, UserDetailSkeleton), activity/ (ActivityTabBar, ActivityItems, ContentCard)
 │   ├── hooks/        useAdminUsers, useAdminUserDetail, useActivityTab
 │   ├── utils/        usersList, userDetail, activity
 │   ├── constant/ test/ doc/

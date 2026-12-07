@@ -65,12 +65,24 @@ export const ACCOUNT_STATUS_CLASS = {
 export const SUPPLIER_CONTENT_KINDS = ["advertisements", "listings", "jobs"];
 export const USER_CONTENT_KINDS = ["jobs"];
 
-export const POSTS_TAB = { id: "posts", param: "posts", label: "Posts", icon: Newspaper };
+export const POSTS_TAB = { id: "posts", param: "posts", label: "Posts", title: "Posts", icon: Newspaper };
 
 export const CONTENT_TABS = {
-  advertisements: { param: "ads", label: "Ads", icon: Megaphone, empty: "No advertisements yet." },
-  listings: { param: "marketplace", label: "Marketplace", icon: Store, empty: "No marketplace listings yet." },
-  jobs: { param: "jobs", label: "Jobs", icon: Briefcase, empty: "No job posts yet." },
+  advertisements: {
+    param: "ads",
+    label: "Ads",
+    title: "Advertisements",
+    icon: Megaphone,
+    empty: "No advertisements yet.",
+  },
+  listings: {
+    param: "marketplace",
+    label: "Marketplace",
+    title: "Marketplace listings",
+    icon: Store,
+    empty: "No marketplace listings yet.",
+  },
+  jobs: { param: "jobs", label: "Jobs", title: "Job posts", icon: Briefcase, empty: "No job posts yet." },
 };
 
 export const CONTENT_STATUS_CLASS = {
