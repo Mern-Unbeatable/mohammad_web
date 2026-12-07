@@ -131,6 +131,10 @@ export const useSubscriptionPage = () => {
     dispatch(clearResumption());
     dispatch(fetchPlans());
     dispatch(fetchMySubscription());
+  }, [dispatch]);
+
+  // Separate so the profile arriving doesn't refetch the plans and subscription a second time.
+  useEffect(() => {
     if (!user) dispatch(fetchUserProfile());
   }, [dispatch, user]);
 
