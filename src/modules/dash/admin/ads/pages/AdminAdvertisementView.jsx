@@ -1,5 +1,6 @@
 import { CheckCircle2, Clock3, Megaphone, TimerOff } from "lucide-react";
 import StatCard from "@/components/data-display/StatCard/StatCard";
+import { StatCardSkeleton } from "@/components/loader";
 import PanelPage from "@/components/layout/PanelPage";
 import PanelPageHeader from "@/components/layout/PanelPageHeader";
 import AdsTable from "../components/list/AdsTable";
@@ -46,10 +47,13 @@ const AdminAdvertisementView = () => {
     <PanelPage>
       <PanelPageHeader title="Advertisement" subtitle="Manage advertisement post" />
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        {stats.map((stat) => (
-          <StatCard key={stat.id} {...stat} />
-        ))}
+      <div
+        className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4"
+        aria-busy={ads.summaryLoading || undefined}
+      >
+        {ads.summaryLoading
+          ? stats.map((stat) => <StatCardSkeleton key={stat.id} />)
+          : stats.map((stat) => <StatCard key={stat.id} {...stat} />)}
       </div>
 
       {ads.error ? <ErrorBanner>{ads.error}</ErrorBanner> : null}

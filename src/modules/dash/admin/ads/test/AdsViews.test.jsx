@@ -35,6 +35,33 @@ const apiAd = {
 };
 
 describe("AdminAdvertisementView", () => {
+  const summary = { total: 12, active: 7, pending: 3, expired: 2 };
+
+  it("shows skeletons instead of zero counts until the first list has loaded", () => {
+    const html = render(<AdminAdvertisementView />, { state: { adsLoading: true } });
+    expect(html).toContain('aria-busy="true"');
+    // "Active" / "Pending" / "Expired" also appear in the table's status filter, so use the unique label and the zeros.
+    expect(html).not.toContain("Total ads");
+    expect(html).not.toMatch(/text-\[22px\][^>]*>0</);
+    expect(html.match(/animate-pulse/g)?.length).toBeGreaterThanOrEqual(4 * 3);
+  });
+
+  it("shows the counts once loaded, and keeps them while a filter or page reloads", () => {
+    const state = { ads: [apiAd], adsMeta: { page: 1, total: 1, summary }, adsLoaded: true };
+    for (const adsLoading of [false, true]) {
+      const html = render(<AdminAdvertisementView />, { state: { ...state, adsLoading } });
+      expect(html).toContain("Total ads");
+      expect(html).toContain(">12<");
+      expect(html).toContain(">7<");
+    }
+  });
+
+  it("falls back to the cards, not an endless skeleton, when the first load failed", () => {
+    const html = render(<AdminAdvertisementView />, { state: { error: "Server down" } });
+    expect(html).toContain("Total ads");
+    expect(html).toContain("Server down");
+  });
+
   it("renders the header, search and ad rows", () => {
     const html = render(<AdminAdvertisementView />, {
       state: { ads: [apiAd], adsMeta: { page: 1, total: 1 }, adsLoading: false },
