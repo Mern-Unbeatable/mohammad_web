@@ -93,6 +93,22 @@ describe("AdminUsersView", () => {
     expect(html).toContain("Monthly");
   });
 
+  it("offers an eye button on each row that opens the details page", () => {
+    const html = render(<AdminUsersView />, {
+      state: { users: [apiUser], usersMeta: { total: 1, page: 1, pageSize: 10 }, usersLoading: false, usersLoaded: true },
+    });
+    expect(html).toContain('aria-label="See Details"');
+    expect(html).toContain("aria-haspopup");
+  });
+
+  it("links the avatar and name to the user's details page", () => {
+    const html = render(<AdminUsersView />, {
+      state: { users: [apiUser], usersMeta: { total: 1, page: 1, pageSize: 10 }, usersLoading: false, usersLoaded: true },
+    });
+    const link = html.match(/<a\b[^>]*aria-label="Open Ana Lee"[^>]*>/)?.[0];
+    expect(link).toContain('href="/admin/users/u1"');
+  });
+
   it("hides the subscription filter on the supplier tab", () => {
     const html = render(<AdminUsersView />, {
       path: "/admin/users?tab=supplier",

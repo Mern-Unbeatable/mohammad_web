@@ -36,6 +36,8 @@ const DataTable = ({
   actions = [],
   getActions,
   actionType = 'menu',
+  /** Id of one row action to show as an icon button beside the menu (menu mode only). */
+  quickActionId,
   actionHeader = 'Action',
 
   showPagination = false,
@@ -73,12 +75,12 @@ const DataTable = ({
 
             {showSearch || (showFilters && filters.length > 0) ? (
               <div
-                className={`flex w-full min-w-0 flex-col gap-3 sm:flex-row sm:items-center sm:justify-between ${
+                className={`flex w-full min-w-0 flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between ${
                   showTabs && tabs.length > 0 ? 'lg:ml-auto lg:w-auto lg:justify-end' : ''
                 }`}
               >
                 {showSearch ? (
-                  <label className="flex w-full min-w-0 max-w-md items-center rounded-lg border border-[#E4E7EC] bg-white px-3 py-2 focus-within:border-primary">
+                  <label className="flex h-10 w-full min-w-0 max-w-md items-center rounded-lg border border-[#E4E7EC] bg-white px-3 focus-within:border-primary sm:min-w-[220px] sm:flex-1">
                     <input
                       type="search"
                       value={searchValue}
@@ -89,7 +91,7 @@ const DataTable = ({
                   </label>
                 ) : null}
                 {showFilters && filters.length > 0 ? (
-                  <div className="self-end sm:self-auto sm:ml-auto">
+                  <div className="w-full sm:ml-auto sm:w-auto">
                     <FiltersBar filterLabel={filterLabel} filters={filters} />
                   </div>
                 ) : null}
@@ -176,6 +178,7 @@ const DataTable = ({
                               typeof getActions === 'function' ? getActions(row) : actions
                             }
                             actionType={actionType}
+                            quickActionId={quickActionId}
                           />
                         </td>
                       ) : null}
@@ -203,7 +206,7 @@ const DataTable = ({
 
 function FiltersBar({ filterLabel, filters }) {
   return (
-    <div className="flex shrink-0 flex-wrap items-center gap-2 sm:gap-3">
+    <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto sm:shrink-0 sm:gap-3">
       {filterLabel ? (
         <span className="text-sm font-medium text-deep-blue">{filterLabel}</span>
       ) : null}
@@ -216,7 +219,7 @@ function FiltersBar({ filterLabel, filters }) {
 
 function FilterSelect({ filter }) {
   return (
-    <label className="relative inline-flex min-w-[140px] items-center">
+    <label className="relative inline-flex min-w-[140px] flex-1 items-center sm:flex-none">
       <select
         value={filter.value ?? ''}
         onChange={(event) => filter.onChange?.(event.target.value)}
@@ -243,7 +246,23 @@ function FilterSelect({ filter }) {
   );
 }
 
-function RowActions({ row, actions, actionType }) {
+function QuickAction({ row, action }) {
+  const Icon = action.icon;
+  return (
+    <button
+      type="button"
+      title={action.label}
+      aria-label={action.label}
+      disabled={action.disabled?.(row)}
+      onClick={() => action.onClick?.(row)}
+      className="rounded-md p-1.5 text-[#64748B] transition-colors hover:bg-secondary hover:text-primary disabled:cursor-not-allowed disabled:opacity-50"
+    >
+      {Icon ? <Icon className="h-5 w-5" aria-hidden /> : action.label}
+    </button>
+  );
+}
+
+function RowActions({ row, actions, actionType, quickActionId }) {
   if (actionType === 'buttons') {
     return (
       <div className="flex flex-wrap items-center gap-2">
@@ -266,7 +285,16 @@ function RowActions({ row, actions, actionType }) {
     );
   }
 
-  return <ActionMenu row={row} actions={actions} />;
+  const quick = quickActionId ? actions.find((action) => action.id === quickActionId) : null;
+  if (!quick) return <ActionMenu row={row} actions={actions} />;
+
+  const rest = actions.filter((action) => action !== quick);
+  return (
+    <div className="flex items-center gap-0.5">
+      <QuickAction row={row} action={quick} />
+      {rest.length > 0 ? <ActionMenu row={row} actions={rest} /> : null}
+    </div>
+  );
 }
 
 function ActionMenu({ row, actions }) {

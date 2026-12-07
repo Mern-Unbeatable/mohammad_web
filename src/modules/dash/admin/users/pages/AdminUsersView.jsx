@@ -129,6 +129,7 @@ const AdminUsersView = () => {
         emptyMessage="No users found for the current filters."
         showActions
         getActions={rowActions}
+        quickActionId="details"
         showPagination
         pagination={pagination}
       />

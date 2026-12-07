@@ -71,6 +71,23 @@ describe("AdminAdvertisementView", () => {
     expect(headers.indexOf("User")).toBeLessThan(headers.indexOf("Advertisement"));
   });
 
+  it("links the supplier to their user page, or shows plain text when the id is unknown", () => {
+    const linked = render(<AdminAdvertisementView />, {
+      state: {
+        ads: [{ ...apiAd, supplier: { id: "sup1", firstName: "Ana", lastName: "Lee" } }],
+        adsMeta: { page: 1, total: 1 },
+        adsLoading: false,
+      },
+    });
+    expect(linked).toContain('href="/admin/users/sup1"');
+    expect(linked).toContain('aria-label="Open Ana Lee"');
+
+    const plain = render(<AdminAdvertisementView />, {
+      state: { ads: [apiAd], adsMeta: { page: 1, total: 1 }, adsLoading: false },
+    });
+    expect(plain).not.toContain('href="/admin/users/');
+  });
+
   it("renders the header, search and ad rows", () => {
     const html = render(<AdminAdvertisementView />, {
       state: { ads: [apiAd], adsMeta: { page: 1, total: 1 }, adsLoading: false },
