@@ -9,34 +9,49 @@ import {
 } from "@/features/dash/admin/settings";
 import {
   addUniqueCategory,
+  isDuplicateCategory,
+  sameList,
+  tiersChanged,
   toTierForm,
   toTierPayload,
 } from "../utils/settingsForm";
 import { MESSAGES } from "../constant/constants";
 
+/** Editable list plus the last saved copy, so the section knows when it has unsaved changes. */
 const useCategoryList = (initial, key, successMessage, save, savingKey) => {
-  const [items, setItems] = useState(() => (Array.isArray(initial) ? initial : []));
+  const start = Array.isArray(initial) ? initial : [];
+  const [items, setItems] = useState(() => start);
+  const [saved, setSaved] = useState(() => start);
   const [draft, setDraft] = useState("");
 
   return {
     items,
     draft,
     setDraft,
+    duplicate: isDuplicateCategory(items, draft),
+    dirty: !sameList(items, saved),
     add: () => {
-      if (!draft.trim()) return;
+      if (!draft.trim() || isDuplicateCategory(items, draft)) return;
       setItems((prev) => addUniqueCategory(prev, draft));
       setDraft("");
     },
     remove: (category) => setItems((prev) => prev.filter((item) => item !== category)),
+    reset: () => {
+      setItems(saved);
+      setDraft("");
+    },
     saving: savingKey === key,
-    save: () => save(key, items, successMessage),
+    save: async () => {
+      const value = await save(key, items, successMessage);
+      if (value) setSaved(Array.isArray(value) ? value : items);
+    },
   };
 };
 
 /**
  * Editable copy of the loaded settings: sponsored tiers and both category
- * lists, each saved on its own. Mount with a key per load. Membership prices
- * are not editable here (they come from Stripe).
+ * lists, each saved on its own, with `dirty` and `reset` per section. Mount with
+ * a key per load. Membership prices are not editable here (they come from Stripe).
  */
 export const useSettingsForm = (settings) => {
   const dispatch = useDispatch();
@@ -46,6 +61,9 @@ export const useSettingsForm = (settings) => {
   const generalCats = settings[SETTINGS_KEYS.generalCategories];
 
   const [sponsoredTiers, setSponsoredTiers] = useState(() =>
+    toTierForm(settings[SETTINGS_KEYS.sponsored]),
+  );
+  const [savedTiers, setSavedTiers] = useState(() =>
     toTierForm(settings[SETTINGS_KEYS.sponsored]),
   );
 
@@ -78,7 +96,11 @@ export const useSettingsForm = (settings) => {
       return;
     }
     const saved = await saveSetting(SETTINGS_KEYS.sponsored, tiers, MESSAGES.SPONSORED_SAVED);
-    if (saved) setSponsoredTiers(toTierForm(saved));
+    if (saved) {
+      const rows = toTierForm(saved);
+      setSponsoredTiers(rows);
+      setSavedTiers(rows);
+    }
   };
 
   const setTierPrice = (tierId, price) =>
@@ -90,6 +112,8 @@ export const useSettingsForm = (settings) => {
     sponsored: {
       tiers: sponsoredTiers,
       setTierPrice,
+      dirty: tiersChanged(sponsoredTiers, savedTiers),
+      reset: () => setSponsoredTiers(savedTiers),
       saving: savingKey === SETTINGS_KEYS.sponsored,
       save: saveSponsored,
     },

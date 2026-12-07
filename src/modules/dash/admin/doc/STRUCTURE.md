@@ -91,7 +91,7 @@ admin/
 │
 ├── settings/                                Full feature layout; see settings/doc/STRUCTURE.md
 │   ├── pages/        AdminSettingsView (/admin/settings)
-│   ├── components/   sections/ (SubscriptionSection, SponsoredSection, CategorySection), common/ (SectionHeader, PriceField, SettingsLoadError)
+│   ├── components/   membership/ (MembershipSection, PlanTierCard), sections/ (SponsoredSection, CategorySection), common/ (SectionHeader, SaveBar, PriceField, SettingsLoadError)
 │   ├── hooks/        useAdminSettings, useSettingsForm
 │   ├── utils/        settingsForm
 │   ├── constant/ test/ doc/
