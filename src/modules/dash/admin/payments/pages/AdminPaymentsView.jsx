@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import { CreditCard, Loader2, Megaphone, RefreshCw, Wallet } from 'lucide-react';
 import DataTable from '@/components/data-display/DataTable/DataTable';
+import { StatCardSkeleton } from '@/components/loader';
 import StatCard from '@/components/data-display/StatCard/StatCard';
 import PanelPage from '@/components/layout/PanelPage';
 import PanelPageHeader from '@/components/layout/PanelPageHeader';
@@ -48,7 +49,11 @@ const AdminPaymentsView = () => {
     <PanelPage>
       <PanelPageHeader
         title="Payments & Invoices"
-        subtitle={`${payments.total} payments from members and suppliers`}
+        subtitle={
+          payments.summaryLoading
+            ? 'Loading payments…'
+            : `${payments.total} payments from members and suppliers`
+        }
         action={
           <button
             type="button"
@@ -67,10 +72,13 @@ const AdminPaymentsView = () => {
         }
       />
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        {stats.map((stat) => (
-          <StatCard key={stat.id} {...stat} />
-        ))}
+      <div
+        className="grid grid-cols-1 gap-4 sm:grid-cols-3"
+        aria-busy={payments.summaryLoading || undefined}
+      >
+        {payments.summaryLoading
+          ? stats.map((stat) => <StatCardSkeleton key={stat.id} />)
+          : stats.map((stat) => <StatCard key={stat.id} {...stat} />)}
       </div>
 
       {payments.error ? (

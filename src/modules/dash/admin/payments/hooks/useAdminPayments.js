@@ -44,6 +44,8 @@ export const useAdminPayments = () => {
   return {
     rows: history.items,
     loading: history.loading,
+    // Totals and the count follow the filters, so they load again when those change (not when paging).
+    summaryLoading: history.summaryLoading,
     error: history.error,
     summary: history.summary,
     total: history.total,

@@ -24,26 +24,35 @@ export function usePaymentHistory({
   }
 
   const requestKey = `${paramsKey}|${page}|${pageSize}|${reloadToken}`;
-  const [result, setResult] = useState({ key: null, items: [], meta: null, error: null });
+  // The summary only depends on the filters (and reloads), not on the page being shown.
+  const summaryKey = `${paramsKey}|${reloadToken}`;
+  const [result, setResult] = useState({
+    key: null,
+    summaryKey: null,
+    items: [],
+    meta: null,
+    error: null,
+  });
 
   useEffect(() => {
     let cancelled = false;
     fetcher({ ...JSON.parse(paramsKey), page, pageSize })
       .then(({ items, meta }) => {
-        if (!cancelled) setResult({ key: requestKey, items, meta, error: null });
+        if (!cancelled) setResult({ key: requestKey, summaryKey, items, meta, error: null });
       })
       .catch((err) => {
         if (cancelled) return;
         setResult((prev) => ({
           ...prev,
           key: requestKey,
+          summaryKey,
           error: paymentsApi.getApiErrorMessage(err, 'Failed to load payment history'),
         }));
       });
     return () => {
       cancelled = true;
     };
-  }, [fetcher, paramsKey, page, pageSize, requestKey]);
+  }, [fetcher, paramsKey, page, pageSize, requestKey, summaryKey]);
 
   const items = useMemo(() => {
     const seen = new Set();
@@ -59,6 +68,8 @@ export function usePaymentHistory({
   return {
     items,
     loading: result.key !== requestKey,
+    /** The summary / total shown belong to other filters (or none yet): paging alone does not set this. */
+    summaryLoading: result.summaryKey !== summaryKey,
     error: result.error,
     page,
     setPage,
