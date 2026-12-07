@@ -3,6 +3,7 @@ import { Crown } from "lucide-react";
 import Card from "@/components/ui/Card";
 import { SubscriptionDetailsCard, showsSubscriptionCard } from "@/modules/dash/user/profile";
 import { SUBSCRIPTION_PATH } from "../../constant/constants";
+import PlanCover from "./PlanCover";
 
 /**
  * Subscription tab: the member's plan, status, renewal and payment details. The gear on the
@@ -12,6 +13,7 @@ const SubscriptionSection = ({ user }) => {
   if (showsSubscriptionCard(user)) {
     return (
       <div className="space-y-3">
+        <PlanCover subscription={user.subscription} />
         <SubscriptionDetailsCard subscription={user.subscription} />
         <p className="px-1 text-[12px] text-[#64748B]">
           Use the settings icon on the card for your billing history, to cancel or resume your plan,

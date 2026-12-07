@@ -19,11 +19,14 @@ settings/
 ├── components/
 │   ├── account/AccountSection.jsx                Read-only rows + Edit profile link
 │   ├── security/PasswordSection.jsx              Password form + requirements checklist
-│   └── subscription/SubscriptionSection.jsx      Subscription card or "No active plan" prompt
+│   └── subscription/
+│       ├── SubscriptionSection.jsx               Cover + subscription card, or "No active plan" prompt
+│       └── PlanCover.jsx                         Banner above the card, coloured by the current tier
 ├── hooks/
 │   ├── useSettingsPage.js                        Loads the profile, reads / writes `?tab=`
 │   └── useChangePassword.js                      Form state, validation, request, toasts
 ├── utils/
+│   ├── plan.js                                   Tier from the plan code, cover colours (same as the plan cards)
 │   ├── password.js                               Rules mirroring the server schema, validation, payload
 │   └── account.js                                Tab resolution, account rows
 ├── constant/constants.js                         Paths, tabs, messages

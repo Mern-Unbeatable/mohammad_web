@@ -78,6 +78,27 @@ describe("SettingsView", () => {
     expect(html).not.toContain("No active plan");
   });
 
+  it("shows a cover between the tabs and the card, coloured by the current tier", () => {
+    const cases = [
+      [{ ...ACTIVE, planCode: "MEMBER_MONTHLY" }, "#0876c4", "Lab Unity Basic"],
+      [{ ...ACTIVE, planCode: "MEMBER_STANDARD_YEARLY" }, "#c2185b", "Lab Unity Standard"],
+      [{ ...ACTIVE, planCode: "MEMBER_PREMIUM_MONTHLY" }, "#ee7f12", "Lab Unity Premium"],
+    ];
+    for (const [subscription, colour, title] of cases) {
+      const html = render("/settings?tab=subscription", { subscription });
+      expect(html).toContain('data-testid="plan-cover"');
+      expect(html).toContain(colour);
+      expect(html).toContain(title);
+      expect(html.indexOf('role="tablist"')).toBeLessThan(html.indexOf('data-testid="plan-cover"'));
+      expect(html.indexOf('data-testid="plan-cover"')).toBeLessThan(html.indexOf("Subscription Details"));
+    }
+  });
+
+  it("shows no cover on the other tabs or without a plan", () => {
+    expect(render("/settings")).not.toContain("plan-cover");
+    expect(render("/settings?tab=subscription", { subscription: null })).not.toContain("plan-cover");
+  });
+
   it("offers plans to a member without a subscription", () => {
     const html = render("/settings?tab=subscription", { subscription: null });
     expect(html).toContain("No active plan");
