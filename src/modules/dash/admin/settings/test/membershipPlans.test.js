@@ -8,7 +8,7 @@ const plan = (overrides) => ({
   interval: "MONTHLY",
   price: 19.99,
   vat: "EXCLUSIVE",
-  priceEnvKey: "STRIPE_PRICE_MONTHLY",
+  priceEnvKey: "STRIPE_PRICE_MEMBER_BASIC_MONTHLY",
   stripePriceConfigured: true,
   enabled: true,
   purchasable: true,
