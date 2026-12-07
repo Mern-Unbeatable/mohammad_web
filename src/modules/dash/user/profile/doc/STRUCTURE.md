@@ -22,12 +22,10 @@ profile/
 │   │   └── ImagePickButton.jsx         Button backed by a hidden image file input
 │   │
 │   ├── subscription/
-│   │   ├── SubscriptionDetailsCard.jsx Composition: header, rows, cancel button, modals
-│   │   ├── SubscriptionCardHeader.jsx  Title + billing-history gear button
+│   │   ├── SubscriptionDetailsCard.jsx Composition: header, rows, renew link, modals
+│   │   ├── SubscriptionCardHeader.jsx  Title + settings gear button
 │   │   ├── SubscriptionDetailsList.jsx Label / value rows, row icons, status pill
-│   │   ├── CancelSubscriptionButton.jsx Red cancel action / "Cancellation scheduled"
-│   │   ├── ResumeSubscriptionButton.jsx "Resume subscription" (resumable scheduled cancellation only)
-│   │   ├── ManageBillingButton.jsx      "Manage billing" → Stripe billing portal (Stripe-billed members only)
+│   │   ├── SubscriptionSettingsModal.jsx Gear dialog, tabs: Billing (history), Actions (change plan, cancel / resume), Manage (card and invoices via Stripe portal)
 │   │   └── RenewMembershipLink.jsx      Ended / past-due action: link to the membership page
 │   │
 │   ├── reports/              "My reports" sidebar
@@ -42,7 +40,7 @@ profile/
 │   ├── useMyPosts.js             My posts: load, load more, report target, delete flow
 │   ├── useProfileSetup.js        Load form, field changes, validate and save
 │   ├── useProfileImageUpload.js  Avatar / cover type check, upload, toasts
-│   ├── useSubscriptionCard.js    Card view model: rows, status, cancel flow, billing modal
+│   ├── useSubscriptionCard.js    Card view model: rows, status, cancel flow, settings dialog
 │   ├── useCancelSubscription.js  Confirm dialog and cancel the signed-in subscription
 │   └── useResumeSubscription.js  Confirm dialog and resume a scheduled cancellation
 │
@@ -62,7 +60,7 @@ profile/
 
 Shared pieces used from elsewhere: `DeletePostModal` (`@/components/modals/common`),
 `ProfileSetupLoading` (`@/components/loader/spinners`), `CancelSubscriptionModal` /
-`BillingHistoryModal` (`@/modules/dash/user/subscription`), post editing via
+`ResumeSubscriptionModal` (`@/modules/dash/user/subscription`), post editing via
 `usePostEditor` and the feed's `CreatePostModal` / `ReportPostModal`.
 
 ## Layers and rules
@@ -78,7 +76,7 @@ Shared pieces used from elsewhere: `DeletePostModal` (`@/components/modals/commo
 - Components never dispatch. `SubscriptionDetailsCard` is the one container: it
   reads everything from `useSubscriptionCard` and passes plain props to its
   children, so `SubscriptionCardHeader`, `SubscriptionDetailsList` and
-  `CancelSubscriptionButton` stay presentational.
+  `SubscriptionSettingsModal` stay presentational.
 - `ProfileSetupForm` is fully controlled (`values` + `onChange(key, value)`), so the
   user and supplier pages can each supply their own hook.
 - Errors from the profile, reports and posts slices are shown as toasts by the
@@ -92,7 +90,7 @@ flowchart TD
   ProfileView --> ProfilePageContent
   ProfilePageContent --> SubscriptionDetailsCard
   SubscriptionDetailsCard --> useSubscriptionCard --> useCancelSubscription
-  SubscriptionDetailsCard --> SubscriptionCardHeader & SubscriptionDetailsList & CancelSubscriptionButton
+  SubscriptionDetailsCard --> SubscriptionCardHeader & SubscriptionDetailsList & SubscriptionSettingsModal
   ProfilePageContent --> MyReportsCard --> ReportRow
   ProfileView --> MembershipPrompt
   ProfileView --> ReportPostModal & CreatePostModal & DeletePostModal

@@ -45,13 +45,7 @@ describe("SubscriptionDetailsCard", () => {
     expect(html).not.toContain("Billing Cycle");
   });
 
-  it("keeps the cancel action for an active plan", () => {
-    const html = render({ status: "ACTIVE", isActive: true, plan: "MONTHLY", planCode: "MEMBER_MONTHLY" });
-    expect(html).toContain("Cancel Subscription");
-    expect(html).not.toContain("Renew membership");
-  });
-
-  describe("manage billing", () => {
+  it("keeps the cancel, resume and billing-portal actions out of the card (they live in the settings dialog)", () => {
     const paid = {
       status: "ACTIVE",
       isActive: true,
@@ -61,71 +55,25 @@ describe("SubscriptionDetailsCard", () => {
       amount: 19.99,
       accessEndsAt: "2027-01-15T00:00:00.000Z",
     };
-
-    it.each([
-      ["an active subscription", paid],
-      ["a scheduled cancellation", { ...paid, status: "CANCELLED", cancelAtPeriodEnd: true }],
-      ["a past-due subscription", { ...paid, status: "PAST_DUE", isActive: false }],
-      ["an expired subscription", { ...paid, status: "EXPIRED", isActive: false }],
-    ])("offers Manage billing for %s", (_label, subscription) => {
+    const states = [
+      paid,
+      { ...paid, status: "CANCELLED", cancelAtPeriodEnd: true },
+      { ...paid, status: "PAST_DUE", isActive: false },
+      { status: "TRIAL", isActive: true, plan: "FREE", paymentMethod: null },
+    ];
+    for (const subscription of states) {
       const html = render(subscription);
-      expect(html).toContain("Manage billing");
-      expect(html).not.toContain("disabled=\"\"");
-    });
-
-    it.each([
-      ["a trial without a Stripe customer", { status: "TRIAL", isActive: true, plan: "FREE", paymentMethod: null }],
-      ["a manually activated subscription", { ...paid, paymentMethod: null }],
-    ])("does not offer Manage billing for %s", (_label, subscription) => {
-      expect(render(subscription)).not.toContain("Manage billing");
-    });
-
-    it("hides Manage billing in the read-only (admin) view", () => {
-      expect(render(paid, { manageable: false })).not.toContain("Manage billing");
-    });
-
-    it("keeps the cancel action and the billing-history button", () => {
-      const html = render(paid);
-      expect(html).toContain("Cancel Subscription");
-      expect(html).toContain("Open billing history");
-    });
-  });
-
-  describe("resume", () => {
-    const scheduled = {
-      status: "CANCELLED",
-      isActive: true,
-      plan: "MONTHLY",
-      planCode: "MEMBER_MONTHLY",
-      paymentMethod: "Stripe",
-      cancelAtPeriodEnd: true,
-      amount: 19.99,
-      accessEndsAt: "2027-01-15T00:00:00.000Z",
-    };
-
-    it("offers resume instead of cancel while a cancellation is scheduled", () => {
-      const html = render(scheduled);
-      expect(html).toContain("Resume subscription");
       expect(html).not.toContain("Cancel Subscription");
-    });
-
-    it.each([
-      ["an active subscription", { ...scheduled, status: "ACTIVE", cancelAtPeriodEnd: false }],
-      ["a past-due subscription", { ...scheduled, status: "PAST_DUE", isActive: false }],
-      ["an expired subscription", { ...scheduled, status: "EXPIRED", isActive: false, cancelAtPeriodEnd: false }],
-      ["a subscription without a linked Stripe subscription", { ...scheduled, paymentMethod: null }],
-    ])("does not offer resume for %s", (_label, subscription) => {
-      expect(render(subscription)).not.toContain("Resume subscription");
-    });
-
-    it("hides resume in the read-only (admin) view", () => {
-      expect(render(scheduled, { manageable: false })).not.toContain("Resume subscription");
-    });
+      expect(html).not.toContain("Cancellation scheduled");
+      expect(html).not.toContain("Resume subscription");
+      expect(html).not.toContain("Manage billing");
+      expect(html).toContain("Open subscription settings");
+    }
   });
 
-  it("shows no actions in the read-only (admin) view", () => {
-    const html = render({ status: "EXPIRED", isActive: false, plan: "MONTHLY" }, { manageable: false });
-    expect(html).not.toContain("Renew membership");
-    expect(html).not.toContain("Cancel Subscription");
+  it("still links to the membership page for an ended membership, but not in the read-only (admin) view", () => {
+    const ended = { status: "EXPIRED", isActive: false, plan: "MONTHLY", planCode: "MEMBER_MONTHLY" };
+    expect(render(ended)).toContain("Renew membership");
+    expect(render(ended, { manageable: false })).not.toContain("Renew membership");
   });
 });

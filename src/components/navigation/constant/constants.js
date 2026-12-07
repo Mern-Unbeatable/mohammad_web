@@ -16,6 +16,7 @@ import { PUBLIC_GENERAL_PATH } from '@/modules/public/general';
 
 export const FEED_PATH = '/feed';
 export const PROFILE_PATH = '/profile';
+export const SETTINGS_PATH = '/settings';
 export const SUBSCRIPTION_PATH = '/subscription';
 export const NOTIFICATIONS_PATH = '/notifications';
 export const LOGIN_PATH = '/login';

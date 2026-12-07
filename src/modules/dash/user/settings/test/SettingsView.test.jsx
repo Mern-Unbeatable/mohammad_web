@@ -1,0 +1,93 @@
+import { describe, expect, it } from "vitest";
+import { renderToStaticMarkup } from "react-dom/server";
+import { Provider } from "react-redux";
+import { MemoryRouter } from "react-router";
+import { configureStore } from "@reduxjs/toolkit";
+import { userProfileReducer } from "@/features/dash/user/profile";
+import { userSubscriptionsReducer } from "@/features/dash/user/subscriptions";
+import SettingsView from "../pages/SettingsView";
+
+const API_USER = {
+  id: "u1",
+  email: "ana@example.com",
+  profile: { firstName: "Ana", lastName: "Lee", company: "Lab Co", phone: "+32 400 00 00 00", title: "Chemist" },
+};
+
+const ACTIVE = { status: "ACTIVE", isActive: true, plan: "MONTHLY", planCode: "MEMBER_MONTHLY", amount: 19.99 };
+
+const render = (url = "/settings", { user = API_USER, subscription = ACTIVE, loading = false } = {}) => {
+  const initialProfile = userProfileReducer(undefined, { type: "init" });
+  const store = configureStore({
+    reducer: { userProfile: userProfileReducer, userSubscriptions: userSubscriptionsReducer },
+    preloadedState: {
+      userProfile: {
+        ...initialProfile,
+        loading,
+        user: user ? { ...user, subscription } : null,
+      },
+    },
+  });
+  return renderToStaticMarkup(
+    <Provider store={store}>
+      <MemoryRouter initialEntries={[url]}>
+        <SettingsView />
+      </MemoryRouter>
+    </Provider>,
+  );
+};
+
+describe("SettingsView", () => {
+  it("opens on the Account tab with the member's details and a link to edit them", () => {
+    const html = render();
+    expect(html).toContain("Settings");
+    expect(html).toContain('role="tablist"');
+    for (const label of ["Account", "Security", "Subscription"]) expect(html).toContain(`>${label}</button>`);
+    expect(html).toMatch(/aria-selected="true"[^>]*>Account</);
+    expect(html).toContain("Ana Lee");
+    expect(html).toContain("ana@example.com");
+    expect(html).toContain("Lab Co");
+    expect(html).toContain('href="/profile/edit"');
+    expect(html).not.toContain("Change password");
+  });
+
+  it("falls back to the Account tab for an unknown tab", () => {
+    expect(render("/settings?tab=nope")).toContain("Account details");
+  });
+
+  it("shows the password form with its requirements on the Security tab", () => {
+    const html = render("/settings?tab=security");
+    expect(html).toMatch(/aria-selected="true"[^>]*>Security</);
+    expect(html).toContain("Change password");
+    expect(html).toContain("Current password");
+    expect(html).toContain("Confirm new password");
+    expect(html).toContain('autoComplete="current-password"');
+    expect(html).toContain('autoComplete="new-password"');
+    for (const rule of ["At least 8 characters", "One uppercase letter", "One number", "One symbol"]) {
+      expect(html).toContain(rule);
+    }
+    expect(html).toContain("Update password");
+    expect(html).not.toContain("Account details");
+  });
+
+  it("shows the subscription card, with its settings button, for a member with a plan", () => {
+    const html = render("/settings?tab=subscription");
+    expect(html).toMatch(/aria-selected="true"[^>]*>Subscription</);
+    expect(html).toContain("Subscription Details");
+    expect(html).toContain("Open subscription settings");
+    expect(html).toContain("Compare plans");
+    expect(html).not.toContain("No active plan");
+  });
+
+  it("offers plans to a member without a subscription", () => {
+    const html = render("/settings?tab=subscription", { subscription: null });
+    expect(html).toContain("No active plan");
+    expect(html).toContain("View plans");
+    expect(html).toContain('href="/subscription"');
+    expect(html).not.toContain("Subscription Details");
+  });
+
+  it("shows loading and error states while the account is not available", () => {
+    expect(render("/settings", { user: null, loading: true })).toContain("Loading settings…");
+    expect(render("/settings", { user: null })).toContain("Unable to load your account.");
+  });
+});

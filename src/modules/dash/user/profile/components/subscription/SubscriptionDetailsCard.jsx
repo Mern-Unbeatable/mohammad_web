@@ -1,45 +1,21 @@
 import Card from '@/components/ui/Card';
-import {
-  BillingHistoryModal,
-  CancelSubscriptionModal,
-  ResumeSubscriptionModal,
-} from '@/modules/dash/user/subscription';
+import { CancelSubscriptionModal, ResumeSubscriptionModal } from '@/modules/dash/user/subscription';
 import { useSubscriptionCard } from '../../hooks/useSubscriptionCard';
-import CancelSubscriptionButton from './CancelSubscriptionButton';
-import ManageBillingButton from './ManageBillingButton';
 import RenewMembershipLink from './RenewMembershipLink';
-import ResumeSubscriptionButton from './ResumeSubscriptionButton';
 import SubscriptionCardHeader from './SubscriptionCardHeader';
 import SubscriptionDetailsList from './SubscriptionDetailsList';
+import SubscriptionSettingsModal from './SubscriptionSettingsModal';
 
-/** `manageable` shows the cancel action, which acts on the signed-in account. */
+/** `manageable` shows the account actions (settings Actions / Manage tabs, renew), which act on the signed-in account. */
 const SubscriptionDetailsCard = ({ subscription, manageable = true, accent = false }) => {
   const card = useSubscriptionCard(subscription);
 
   return (
     <Card className="h-full overflow-hidden">
-      <SubscriptionCardHeader accent={accent} onOpenBilling={card.billing.show} />
+      <SubscriptionCardHeader accent={accent} onOpenSettings={card.settings.show} />
       <SubscriptionDetailsList rows={card.rows} statusKey={card.statusKey} />
 
       {manageable && card.renewLabel ? <RenewMembershipLink label={card.renewLabel} /> : null}
-      {manageable && card.canResume ? (
-        <ResumeSubscriptionButton disabled={card.resume.saving} onClick={card.resume.open} />
-      ) : null}
-      {manageable && !card.renewLabel && !card.canResume ? (
-        <CancelSubscriptionButton
-          scheduled={card.cancelScheduled}
-          disabled={!card.canCancel || card.cancel.saving}
-          onClick={card.cancel.open}
-        />
-      ) : null}
-
-      {manageable && card.canManageBilling ? (
-        <ManageBillingButton
-          opening={card.portal.opening}
-          disabled={card.portal.busy}
-          onClick={card.portal.open}
-        />
-      ) : null}
 
       <CancelSubscriptionModal
         open={manageable && card.cancel.confirmOpen}
@@ -58,7 +34,33 @@ const SubscriptionDetailsCard = ({ subscription, manageable = true, accent = fal
         onClose={card.resume.close}
         onConfirm={card.resume.confirm}
       />
-      <BillingHistoryModal open={card.billing.open} onClose={card.billing.hide} />
+      <SubscriptionSettingsModal
+        open={card.settings.open}
+        onClose={card.settings.hide}
+        manageable={manageable}
+        actions={{
+          renewLabel: card.renewLabel,
+          canResume: card.canResume,
+          cancelScheduled: card.cancelScheduled,
+          canCancel: card.canCancel,
+          saving: card.cancel.saving || card.resume.saving,
+          // The confirm dialogs sit on the card, so the settings dialog closes before they open.
+          onCancel: () => {
+            card.settings.hide();
+            card.cancel.open();
+          },
+          onResume: () => {
+            card.settings.hide();
+            card.resume.open();
+          },
+        }}
+        manage={{
+          canManageBilling: card.canManageBilling,
+          opening: card.portal.opening,
+          busy: card.portal.busy,
+          onOpenPortal: card.portal.open,
+        }}
+      />
     </Card>
   );
 };

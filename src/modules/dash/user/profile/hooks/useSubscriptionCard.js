@@ -12,7 +12,7 @@ import {
 import { useCancelSubscription } from "./useCancelSubscription";
 import { useResumeSubscription } from "./useResumeSubscription";
 
-/** View model for `SubscriptionDetailsCard`: detail rows, cancel flow and billing modal. */
+/** View model for `SubscriptionDetailsCard`: detail rows, cancel flow and settings dialog. */
 export function useSubscriptionCard(subscription) {
   const details = withSubscriptionDefaults(subscription);
   const statusKey = subscriptionStatusKey(details);
@@ -21,7 +21,7 @@ export function useSubscriptionCard(subscription) {
   const cancel = useCancelSubscription({ canCancel });
   const canResume = canResumeSubscription(details);
   const resume = useResumeSubscription({ canResume });
-  const [billingOpen, setBillingOpen] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
   const portal = useBillingPortal({ toastRefusals: true });
 
   return {
@@ -39,10 +39,10 @@ export function useSubscriptionCard(subscription) {
     resume,
     planName: details.planName !== "—" ? details.planName : null,
     amount: details.amount && details.amount !== "—" ? details.amount : null,
-    billing: {
-      open: billingOpen,
-      show: () => setBillingOpen(true),
-      hide: () => setBillingOpen(false),
+    settings: {
+      open: settingsOpen,
+      show: () => setSettingsOpen(true),
+      hide: () => setSettingsOpen(false),
     },
   };
 }

@@ -1,4 +1,4 @@
-import { Loader2, LogOut, UserRound } from "lucide-react";
+import { Loader2, LogOut, Settings, UserRound } from "lucide-react";
 import { Link } from "react-router";
 import Avatar from "@/components/ui/Avatar";
 import CountBadge from "@/components/ui/CountBadge";
@@ -6,6 +6,7 @@ import {
   AVATAR_ACCENT_CLASS,
   NAV_ITEMS,
   PROFILE_PATH,
+  SETTINGS_PATH,
 } from "../../constant/constants";
 import { isNavItemActive } from "@/shared/utils/nav/navActive";
 import { profileSubtitle } from "@/shared/utils/nav/membership";
@@ -23,6 +24,8 @@ const MobileMenuDrawer = ({
 }) => {
   const profileActive =
     pathname === PROFILE_PATH || pathname?.startsWith(`${PROFILE_PATH}/`);
+  const settingsActive =
+    pathname === SETTINGS_PATH || pathname?.startsWith(`${SETTINGS_PATH}/`);
 
   return (
     <>
@@ -108,12 +111,30 @@ const MobileMenuDrawer = ({
                 My profile
               </Link>
             </li>
+            <li
+              className="motion-safe:animate-menu-item-in"
+              style={{ animationDelay: `${60 + (NAV_ITEMS.length + 1) * 30}ms` }}
+            >
+              <Link
+                to={SETTINGS_PATH}
+                onClick={onClose}
+                aria-current={settingsActive ? "page" : undefined}
+                className={`flex w-full items-center gap-3 rounded-lg px-3 py-3 text-left text-[13px] font-medium transition-colors ${
+                  settingsActive
+                    ? "bg-secondary text-primary"
+                    : "text-[#475467] hover:bg-[#F9FAFB]"
+                }`}
+              >
+                <Settings className="h-5 w-5 shrink-0" />
+                Settings
+              </Link>
+            </li>
           </ul>
         </div>
 
         <div
           className="shrink-0 border-t border-[#E4E7EC] px-4 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] motion-safe:animate-menu-item-in"
-          style={{ animationDelay: `${60 + (NAV_ITEMS.length + 1) * 30}ms` }}
+          style={{ animationDelay: `${60 + (NAV_ITEMS.length + 2) * 30}ms` }}
         >
           <button
             type="button"
