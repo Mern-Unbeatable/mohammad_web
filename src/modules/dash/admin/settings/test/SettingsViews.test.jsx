@@ -55,7 +55,7 @@ describe("AdminSettingsView", () => {
     expect(html).toContain("1 day");
     expect(html).toContain('value="5"');
     expect(html.match(/Save prices/g)).toHaveLength(1);
-    expect(html).toMatch(/<button[^>]*disabled[^>]*>Save prices/);
+    expect(html).toMatch(/<button[^>]*disabled=""[^>]*>Save prices/);
     expect(html).toContain("All changes saved");
     expect(html).not.toContain("Discard");
   });

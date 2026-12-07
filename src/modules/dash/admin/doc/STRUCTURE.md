@@ -99,7 +99,7 @@ admin/
 │
 ├── profile/                                 Full feature layout; see profile/doc/STRUCTURE.md
 │   ├── pages/        AdminProfileView (/admin/profile)
-│   ├── components/   form/ (AdminAccountForm, ProfileSummary, AvatarPicker, AccountInfoSection, PasswordSection)
+│   ├── components/   form/ (AdminAccountForm, ProfileSummary, AvatarPicker, AccountInfoSection, PasswordSection; Account / Security tabs)
 │   ├── hooks/        useAdminProfile
 │   ├── utils/        profileForm
 │   ├── constant/ test/ doc/

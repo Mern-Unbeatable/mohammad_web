@@ -5,11 +5,18 @@ import {
   changeAdminPassword,
   clearProfileError,
   fetchAdminProfile,
+  mapUserToForm,
   setProfileField,
   updateAdminAvatar,
   updateAdminProfile,
 } from "@/features/dash/admin/profile";
-import { avatarFileError, passwordError, toPasswordPayload } from "../utils/profileForm";
+import {
+  avatarFileError,
+  nameChanged,
+  passwordChecks,
+  passwordError,
+  toPasswordPayload,
+} from "../utils/profileForm";
 import { EMPTY_PASSWORDS, MESSAGES } from "../constant/constants";
 
 const ignoreSubmit = (e) => e.preventDefault();
@@ -17,7 +24,7 @@ const ignoreSubmit = (e) => e.preventDefault();
 /** Loads the admin's profile; name / avatar / password updates with toasts. */
 export const useAdminProfile = () => {
   const dispatch = useDispatch();
-  const { form, loading, savingProfile, uploadingAvatar, savingPassword, error, saveError } =
+  const { user, form, loading, savingProfile, uploadingAvatar, savingPassword, error, saveError } =
     useSelector((state) => state.adminProfile);
   const [passwords, setPasswords] = useState(EMPTY_PASSWORDS);
 
@@ -34,9 +41,14 @@ export const useAdminProfile = () => {
     if (saveError) toast.error(saveError);
   }, [saveError]);
 
+  // The name as last saved, so the form can tell when there is something to save.
+  const savedName = user ? mapUserToForm(user).name : form.name;
+  const dirty = nameChanged(form.name, savedName);
+
   const changeProfileField = (key, value) => dispatch(setProfileField({ key, value }));
   const changePasswordField = (key, value) =>
     setPasswords((prev) => ({ ...prev, [key]: value }));
+  const resetProfile = () => dispatch(setProfileField({ key: "name", value: savedName }));
 
   const updateProfile = async (e) => {
     e.preventDefault();
@@ -78,8 +90,14 @@ export const useAdminProfile = () => {
     loading,
     form,
     passwords,
+    dirty,
+    savingProfile,
+    savingPassword,
+    passwordChecks: passwordChecks(passwords.next),
+    passwordMismatch: Boolean(passwords.confirm) && passwords.next !== passwords.confirm,
     changeProfileField,
     changePasswordField,
+    resetProfile,
     updateProfile: savingProfile ? ignoreSubmit : updateProfile,
     changePassword: savingPassword ? ignoreSubmit : changePassword,
     changeAvatar,
