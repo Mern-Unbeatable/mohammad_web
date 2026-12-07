@@ -3,7 +3,7 @@ import { Link } from "react-router";
 import { Building2, MapPin, Users } from "lucide-react";
 import Card from "@/components/ui/Card";
 import Avatar from "@/components/ui/Avatar";
-import { coverGradientClass } from "@/shared/utils/gradient/coverGradient";
+import { memberCoverClass } from "@/shared/utils/plan/planTier";
 import { PROFILE_PATH } from "../../constant/constants";
 import MetaLine from "./MetaLine";
 
@@ -40,7 +40,7 @@ const ProfileCard = ({ user, error = null, onRetry }) => {
     <Card className="text-center">
       <Link to={PROFILE_PATH} className="block">
         <div
-          className={`h-16 overflow-hidden ${coverGradientClass(user.id || user.name)}`}
+          className={`h-16 overflow-hidden ${memberCoverClass(user)}`}
         >
           {showCover ? (
             <img

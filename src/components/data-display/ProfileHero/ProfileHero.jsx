@@ -5,7 +5,6 @@ import {
   Building2,
   Clock,
   CreditCard,
-  Crown,
   Mail,
   MapPin,
   MessageCircle,
@@ -20,7 +19,7 @@ import ExpandableRichText from '@/components/data-display/RichText/ExpandableRic
 import PresenceDot from '@/components/ui/PresenceDot';
 import { useUserPresence } from '@/features/messages/useUserPresence';
 import { currentUser } from '@/modules/dash/user/data/dashboard';
-import { coverGradientClass } from '@/shared/utils/gradient/coverGradient';
+import { PLAN_TIERS, memberCoverClass, planTier } from '@/shared/utils/plan/planTier';
 
 export const InfoTile = ({ icon, label, value }) => {
   const Icon = icon;
@@ -50,19 +49,27 @@ export const MetaItem = ({ icon, children }) => {
 };
 
 const BADGE_TONES = {
-  premium: 'bg-[#FEF3E8] text-[#E67E22]',
   trial: 'bg-[#FEF9E6] text-[#B8860B]',
   ended: 'bg-[#FEE2E2] text-[#DC2626]',
+};
+
+/**
+ * "Basic / Standard / Premium Member" in the tier's colour. The tier comes from the plan code;
+ * without subscription details (no `planCode`) it stays "Premium Member".
+ */
+const tierBadge = (user) => {
+  const tier = PLAN_TIERS[planTier(user.subscription) ?? 'PREMIUM'];
+  return { icon: tier.Icon, className: tier.badge, label: `${tier.label} Member` };
 };
 
 /** Badge for the member's own membership state; none for accounts without one. */
 const membershipBadge = (user) => {
   switch (user.membershipStatus) {
     case 'premium':
-      return { icon: Crown, tone: 'premium', label: 'Premium Member' };
+      return tierBadge(user);
     case 'cancelled':
       return user.isActive
-        ? { icon: Crown, tone: 'premium', label: 'Premium Member' }
+        ? tierBadge(user)
         : { icon: Clock, tone: 'ended', label: 'Membership ended' };
     case 'trial':
       return { icon: Sparkles, tone: 'trial', label: 'Free trial member' };
@@ -85,7 +92,7 @@ const MembershipBadge = ({ user }) => {
   const Icon = badge.icon;
   return (
     <span
-      className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold ${BADGE_TONES[badge.tone]}`}
+      className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold ${badge.className ?? BADGE_TONES[badge.tone]}`}
     >
       <Icon aria-hidden className="h-3.5 w-3.5" strokeWidth={2.25} />
       {badge.label}
@@ -113,7 +120,7 @@ const ProfileHero = ({
   return (
     <Card>
       <div
-        className={`relative h-32 overflow-hidden sm:h-36 ${coverGradientClass(user.id || user.name)}`}
+        className={`relative h-32 overflow-hidden sm:h-36 ${memberCoverClass(user)}`}
       >
         {showCover ? (
           <img
