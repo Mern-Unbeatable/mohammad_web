@@ -59,13 +59,6 @@ const PeriodSwitch = ({ periods, active, onChange, disabled }) =>
           <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-white/20 text-white">
             <theme.Icon className="h-4 w-4" aria-hidden="true" />
           </span>
-          {card.current ? (
-            <span className="mt-2 inline-flex items-center gap-1 rounded-full bg-white/20 px-2.5 py-1 text-[11px] font-semibold">
-              <Check className="h-3 w-3" strokeWidth={3} aria-hidden="true" />
-              Current
-            </span>
-          ) : null}
-  
           <h2 className="mt-3 text-[22px] font-bold leading-tight">{card.label}</h2>
           <p className="mt-1 text-[13px] leading-snug text-white/95">
             {price

@@ -12,6 +12,13 @@ describe('left sidebar cards', () => {
     expect(render(<ProfileCard user={null} />)).toContain('Loading profile…');
   });
 
+  it('shows an error with retry when the profile failed to load', () => {
+    const html = render(<ProfileCard user={null} error="Network Error" onRetry={() => {}} />);
+    expect(html).not.toContain('Loading profile…');
+    expect(html).toContain('Couldn&#x27;t load your profile.');
+    expect(html).toContain('Try again');
+  });
+
   it('renders the profile card', () => {
     const html = render(
       <ProfileCard

@@ -163,7 +163,7 @@ describe('SubscriptionView plan cards', () => {
     const member = render(payload(), '/subscription', ACTIVE_STANDARD);
     expect(buttonText(card(member, 'STANDARD'))).toBe('Current plan');
     expect(card(member, 'STANDARD')).toMatch(/<button[^>]*disabled=""/);
-    expect(card(member, 'STANDARD')).toContain('Current</span>');
+    expect(card(member, 'STANDARD')).not.toContain('>Current</span>');
     expect(buttonText(card(member, 'BASIC'))).toBe('Switch to Basic Monthly');
     expect(buttonText(card(member, 'PREMIUM'))).toBe('Switch to Premium Monthly');
     expect(card(member, 'BASIC')).not.toMatch(/<button[^>]*disabled=""/);
