@@ -1,3 +1,5 @@
+import { CreditCard, ShieldCheck, UserRound } from "lucide-react";
+
 /* ---------- Routes ---------- */
 
 export const SETTINGS_PATH = "/settings";
@@ -15,9 +17,9 @@ export const SETTINGS_TAB = {
 };
 
 export const SETTINGS_TABS = [
-  { id: SETTINGS_TAB.ACCOUNT, label: "Account" },
-  { id: SETTINGS_TAB.SECURITY, label: "Security" },
-  { id: SETTINGS_TAB.SUBSCRIPTION, label: "Subscription" },
+  { id: SETTINGS_TAB.ACCOUNT, label: "Account", icon: UserRound },
+  { id: SETTINGS_TAB.SECURITY, label: "Security", icon: ShieldCheck },
+  { id: SETTINGS_TAB.SUBSCRIPTION, label: "Subscription", icon: CreditCard },
 ];
 
 /* ---------- Account ---------- */

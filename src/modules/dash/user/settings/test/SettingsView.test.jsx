@@ -42,7 +42,7 @@ describe("SettingsView", () => {
     expect(html).toContain("Settings");
     expect(html).toContain('role="tablist"');
     for (const label of ["Account", "Security", "Subscription"]) expect(html).toContain(`>${label}</button>`);
-    expect(html).toMatch(/aria-selected="true"[^>]*>Account</);
+    expect(html).toMatch(/aria-selected="true"[^>]*>(<svg.*?<\/svg>)?Account</);
     expect(html).toContain("Ana Lee");
     expect(html).toContain("ana@example.com");
     expect(html).toContain("Lab Co");
@@ -56,7 +56,7 @@ describe("SettingsView", () => {
 
   it("shows the password form with its requirements on the Security tab", () => {
     const html = render("/settings?tab=security");
-    expect(html).toMatch(/aria-selected="true"[^>]*>Security</);
+    expect(html).toMatch(/aria-selected="true"[^>]*>(<svg.*?<\/svg>)?Security</);
     expect(html).toContain("Change password");
     expect(html).toContain("Current password");
     expect(html).toContain("Confirm new password");
@@ -71,7 +71,7 @@ describe("SettingsView", () => {
 
   it("shows the subscription card, with its settings button, for a member with a plan", () => {
     const html = render("/settings?tab=subscription");
-    expect(html).toMatch(/aria-selected="true"[^>]*>Subscription</);
+    expect(html).toMatch(/aria-selected="true"[^>]*>(<svg.*?<\/svg>)?Subscription</);
     expect(html).toContain("Subscription Details");
     expect(html).toContain("Open subscription settings");
     expect(html).toContain("Compare plans");

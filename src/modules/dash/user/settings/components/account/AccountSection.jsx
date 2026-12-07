@@ -21,11 +21,14 @@ const AccountSection = ({ user }) => (
     </div>
 
     <dl className="divide-y divide-[#E4E7EC]">
-      {accountRows(user).map(({ id, label, value }) => (
-        <div key={id} className="flex items-start justify-between gap-6 px-5 py-3.5 sm:px-6">
-          <dt className="text-[13px] text-[#64748B]">{label}</dt>
+      {accountRows(user).map((row) => (
+        <div key={row.id} className="flex items-start justify-between gap-6 px-5 py-3.5 sm:px-6">
+          <dt className="flex shrink-0 items-center gap-2.5 text-[13px] text-[#64748B]">
+            <row.icon className="h-4 w-4 shrink-0 text-primary" aria-hidden />
+            {row.label}
+          </dt>
           <dd className="min-w-0 break-words text-right text-[13px] font-semibold text-deep-blue">
-            {value}
+            {row.value}
           </dd>
         </div>
       ))}
