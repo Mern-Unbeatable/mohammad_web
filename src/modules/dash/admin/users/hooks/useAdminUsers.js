@@ -30,7 +30,9 @@ import {
 export const useAdminUsers = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
-  const { users, usersMeta, usersLoading, error } = useSelector((state) => state.adminUsers);
+  const { users, usersMeta, usersLoading, usersLoaded, error } = useSelector(
+    (state) => state.adminUsers,
+  );
 
   const [searchParams, setSearchParams] = useSearchParams();
   const { tab, page, planFilter, statusFilter, search: urlSearch } = readListParams(searchParams);
@@ -86,6 +88,10 @@ export const useAdminUsers = () => {
   return {
     error: error && !usersLoading ? error : null,
     total: usersMeta.total || 0,
+    // The counts cover all users whatever the filters, so only the first load waits; later
+    // refreshes (tabs, filters, paging, a status change) keep the numbers on screen. After a
+    // failed first load the cards show with zeros next to the error instead of skeletons forever.
+    summaryLoading: !usersLoaded && (usersLoading || !error),
     summary: usersMeta.summary || {
       total: 0,
       users: 0,

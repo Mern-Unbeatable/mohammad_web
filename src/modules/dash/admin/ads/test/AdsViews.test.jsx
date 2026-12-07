@@ -62,6 +62,15 @@ describe("AdminAdvertisementView", () => {
     expect(html).toContain("Server down");
   });
 
+  it("lists the User column before the Advertisement column", () => {
+    const html = render(<AdminAdvertisementView />, {
+      state: { ads: [apiAd], adsMeta: { page: 1, total: 1 }, adsLoading: false },
+    });
+    const headers = [...html.matchAll(/<th[^>]*>(.*?)<\/th>/g)].map((m) => m[1].replace(/<[^>]+>/g, ""));
+    expect(headers.indexOf("User")).toBeGreaterThan(-1);
+    expect(headers.indexOf("User")).toBeLessThan(headers.indexOf("Advertisement"));
+  });
+
   it("renders the header, search and ad rows", () => {
     const html = render(<AdminAdvertisementView />, {
       state: { ads: [apiAd], adsMeta: { page: 1, total: 1 }, adsLoading: false },

@@ -46,9 +46,43 @@ const apiUser = {
 };
 
 describe("AdminUsersView", () => {
+  const summary = { total: 40, users: 31, suppliers: 9, active: 28 };
+
+  it("shows skeletons instead of zero counts until the first list has loaded", () => {
+    const html = render(<AdminUsersView />, { state: { usersLoading: true } });
+    expect(html).toContain('aria-busy="true"');
+    expect(html).toContain("Loading customers");
+    expect(html).not.toContain("Total members");
+    expect(html).not.toContain("Total Customers");
+    expect(html).not.toMatch(/text-\[22px\][^>]*>0</);
+    expect(html.match(/animate-pulse/g)?.length).toBeGreaterThanOrEqual(4 * 3);
+  });
+
+  it("shows the counts once loaded, and keeps them while a tab or filter reloads", () => {
+    const state = {
+      users: [apiUser],
+      usersMeta: { total: 40, page: 1, pageSize: 10, summary },
+      usersLoaded: true,
+    };
+    for (const usersLoading of [false, true]) {
+      const html = render(<AdminUsersView />, { state: { ...state, usersLoading } });
+      expect(html).toContain("Total members");
+      expect(html).toContain(">40<");
+      expect(html).toContain(">31<");
+      expect(html).toContain("40 Total Customers");
+      expect(html).not.toContain("Loading customers");
+    }
+  });
+
+  it("falls back to the cards, not an endless skeleton, when the first load failed", () => {
+    const html = render(<AdminUsersView />, { state: { error: "Server down" } });
+    expect(html).toContain("Total members");
+    expect(html).toContain("Server down");
+  });
+
   it("renders the header, tabs, filters and rows", () => {
     const html = render(<AdminUsersView />, {
-      state: { users: [apiUser], usersMeta: { total: 1, page: 1, pageSize: 10 }, usersLoading: false },
+      state: { users: [apiUser], usersMeta: { total: 1, page: 1, pageSize: 10 }, usersLoading: false, usersLoaded: true },
     });
     expect(html).toContain("Users &amp; Subscriptions");
     expect(html).toContain("1 Total Customers");
