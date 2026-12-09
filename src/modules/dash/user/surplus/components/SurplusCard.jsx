@@ -1,5 +1,5 @@
 import { Link } from 'react-router';
-import { Heart } from 'lucide-react';
+import { Eye, Heart } from 'lucide-react';
 import Avatar from '@/components/ui/Avatar';
 import Card from '@/components/ui/Card';
 import SurplusExpiryBadge from './SurplusExpiryBadge';
@@ -69,6 +69,14 @@ const SurplusCard = ({
           </div>
         ) : null}
 
+        <Link
+          to={href}
+          className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-md bg-primary px-3 py-2 text-[12px] font-semibold text-white hover:bg-[#066BB0]"
+        >
+          <Eye className="h-3.5 w-3.5" aria-hidden />
+          View details
+        </Link>
+
         <div className="mt-auto flex items-center gap-2.5 border-t border-[#EEF2F6] pt-3 mt-4">
           <Avatar
             src={owner.avatar}
@@ -85,13 +93,6 @@ const SurplusCard = ({
             ) : null}
           </div>
         </div>
-
-        <Link
-          to={href}
-          className="mt-4 inline-flex w-full items-center justify-center rounded-md bg-primary px-3 py-2 text-[12px] font-semibold text-white hover:bg-[#066BB0]"
-        >
-          View details
-        </Link>
       </div>
     </Card>
   );

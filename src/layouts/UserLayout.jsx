@@ -40,7 +40,7 @@ const UserLayout = ({ children }) => {
           <FloatingChatProvider>
             <div className="dashboard-shell flex min-h-screen flex-col bg-[#F3F4F6]">
               <DashboardNavbar />
-              <main className="flex-1 pb-safe-nav sm:pb-0">
+              <main className="flex flex-1 flex-col pb-safe-nav sm:pb-0">
                 <SubscriptionGate>{children ?? <Outlet />}</SubscriptionGate>
               </main>
               <div className="hidden xl:block">

@@ -60,6 +60,9 @@ describe('isPremiumPath', () => {
     '/marketplace/create',
     '/recruitment/5',
     '/chat/messages/1',
+    '/surplus',
+    '/surplus/public-listings',
+    '/surplus/abc-123',
     '/surplus/create',
     '/surplus/my-listings',
     '/surplus/abc-123/edit',
@@ -71,9 +74,6 @@ describe('isPremiumPath', () => {
     '/blogs',
     '/notifications',
     '/dashboard',
-    '/surplus',
-    '/surplus/public-listings',
-    '/surplus/abc-123',
     '/general',
     '/general/42',
   ])('treats %s as non-premium', (path) => expect(isPremiumPath(path)).toBe(false));
@@ -100,6 +100,8 @@ describe('routeFeature', () => {
     ['/surplus/create', 'surplus.publish'],
     ['/surplus/my-listings', 'surplus.publish'],
     ['/surplus/abc/edit', 'surplus.publish'],
+    ['/surplus/public-listings', 'surplus.contact'],
+    ['/surplus/abc-123', 'surplus.contact'],
   ])('maps %s to %s', (path, feature) => expect(routeFeature(path)).toBe(feature));
 
   it('ignores look-alike sections and trailing slashes', () => {
