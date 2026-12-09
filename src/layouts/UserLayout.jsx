@@ -9,6 +9,7 @@ import { FloatingChatProvider } from "@/modules/dash/user/floatingChat";
 import AuthFooter from "@/components/navigation/footer/AuthFooter";
 import { SubscriptionGate } from "@/components/subscription";
 import { fetchUserProfile } from "@/features/dash/user/profile";
+import { fetchMySubscription } from "@/features/dash/user/subscriptions";
 import { withChunkReload } from "@/shared/router/utils/chunkReload";
 
 const QuickCreatePost = lazy(
@@ -28,10 +29,17 @@ const renderQuickCreatePost = ({ onClose }) => (
 const UserLayout = ({ children }) => {
   const dispatch = useDispatch();
   const user = useSelector((state) => state.userProfile.user);
+  const subscriptionReady = useSelector(
+    (state) => state.userSubscriptions?.subscriptionReady,
+  );
 
   useEffect(() => {
     if (!user) dispatch(fetchUserProfile());
   }, [dispatch, user]);
+
+  useEffect(() => {
+    if (!subscriptionReady) dispatch(fetchMySubscription());
+  }, [dispatch, subscriptionReady]);
 
   return (
     <CreatePostActionProvider renderFallback={renderQuickCreatePost}>

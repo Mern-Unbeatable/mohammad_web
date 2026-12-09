@@ -184,10 +184,21 @@ describe('subscriptions slice — entitlements', () => {
   it('marks decisions stale only when /me reports a different access state', () => {
     let state = loaded(ENTITLEMENT_PAYLOADS.trial);
     state = reducer(state, fetchMySubscription.fulfilled({ status: 'TRIAL', isActive: true, planCode: null }, 'r4'));
+    expect(state.subscriptionReady).toBe(true);
     expect(state.entitlementsStale).toBe(false);
 
     state = reducer(state, fetchMySubscription.fulfilled({ status: 'EXPIRED', isActive: false, planCode: null }, 'r5'));
     expect(state.entitlementsStale).toBe(true);
+  });
+
+  it('marks /subscriptions/me ready after a failed load', () => {
+    let state = reducer(undefined, { type: '@@init' });
+    state = reducer(
+      state,
+      fetchMySubscription.rejected(null, 'r-fail', undefined, 'Failed to load subscription'),
+    );
+    expect(state.subscriptionReady).toBe(true);
+    expect(state.subscription).toBeNull();
   });
 
   it('does not refetch for a paid member when /me reports the same plan', () => {

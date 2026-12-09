@@ -11,10 +11,12 @@ import {
   resumeSubscription,
   openBillingPortal,
 } from "./subscriptionsThunks";
-import { PLAN_CHANGE_STATUS } from "./subscriptionsMappers";
+import { PLAN_CHANGE_STATUS, toSubscriptionModel } from "./subscriptionsMappers";
 
 const initialState = {
   subscription: null,
+  /** True after `/subscriptions/me` has settled (success or failure). */
+  subscriptionReady: false,
   plans: null,
   loading: false,
   plansLoading: false,
@@ -118,11 +120,13 @@ const subscriptionsSlice = createSlice({
       })
       .addCase(fetchMySubscription.fulfilled, (state, action) => {
         state.loading = false;
-        state.subscription = action.payload;
-        markStaleIfAccessChanged(state, action.payload);
+        state.subscriptionReady = true;
+        state.subscription = toSubscriptionModel(action.payload) || action.payload;
+        markStaleIfAccessChanged(state, state.subscription);
       })
       .addCase(fetchMySubscription.rejected, (state, action) => {
         state.loading = false;
+        state.subscriptionReady = true;
         state.error = action.payload;
       })
       .addCase(fetchPlans.pending, (state) => {

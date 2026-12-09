@@ -108,6 +108,14 @@ describe('membership', () => {
     ]);
   });
 
+  it('uses the locked nav while membership is still unknown (callers pass isLocked)', () => {
+    // useSubscriptionAccess sets isLocked until membership is loaded and active.
+    expect(navItemsForMembership(NAV_ITEMS, { isLocked: true }).map((item) => item.id)).toEqual([
+      'general',
+      'blogs',
+    ]);
+  });
+
   it('summarises the active paid plan for the profile dropdown', () => {
     expect(dropdownActivePlan({ membershipStatus: 'trial', isActive: true })).toBeNull();
     expect(dropdownActivePlan({ membershipStatus: 'expired', isActive: false })).toBeNull();

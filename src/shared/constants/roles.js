@@ -18,6 +18,9 @@ export const ROLE_HOME_PATH = {
   supplier: '/supplier',
 };
 
+/** Where inactive / expired members land after sign-in. */
+export const MEMBER_SUBSCRIPTION_PATH = '/subscription';
+
 export const ROLE_LABELS = {
   USER: 'User',
   ADMIN: 'Admin',
@@ -48,6 +51,23 @@ export function normalizeAppRole(user) {
 export function roleHomePath(role) {
   if (!role) return '/login';
   return ROLE_HOME_PATH[role] || ROLE_HOME_PATH[String(role).toUpperCase()] || '/login';
+}
+
+/** True when the member still has trial or paid access. */
+export function isSubscriptionActive(subscription) {
+  if (!subscription) return false;
+  const status = String(subscription.status || '').toUpperCase();
+  return Boolean(subscription.isActive ?? ['ACTIVE', 'TRIAL'].includes(status));
+}
+
+/**
+ * Post-login home for a USER: active membership → feed, otherwise subscription
+ * plans. Other roles keep using `roleHomePath`.
+ */
+export function memberHomePath(subscription) {
+  return isSubscriptionActive(subscription)
+    ? ROLE_HOME_PATH.USER
+    : MEMBER_SUBSCRIPTION_PATH;
 }
 
 export function roleLabel(role) {

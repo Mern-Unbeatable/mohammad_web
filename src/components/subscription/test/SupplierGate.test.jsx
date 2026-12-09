@@ -57,12 +57,13 @@ describe('SubscriptionGate in the supplier panel', () => {
     },
   );
 
-  it('does not lock a supplier from a member subscription record while decisions load', () => {
+  it('checks access while decisions load instead of using a member subscription record', () => {
     const html = renderSupplierGate({
       path: '/supplier/chat',
       loading: true,
       subscription: { status: 'EXPIRED', isActive: false },
     });
-    expect(html).toContain('SUPPLIER_PAGE');
+    expect(html).toContain('Checking your plan access');
+    expect(html).not.toContain('SUPPLIER_PAGE');
   });
 });

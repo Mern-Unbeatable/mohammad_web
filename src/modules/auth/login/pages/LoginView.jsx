@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate } from 'react-router';
 import { Loader2, Mail } from 'lucide-react';
 import { toast } from 'react-hot-toast';
 import { useAuth } from '@/shared/hooks/useAuth';
+import { MEMBER_SUBSCRIPTION_PATH } from '@/shared/constants/roles';
 import { getSafeRedirectPath } from '@/shared/router/utils/safeRedirect';
 import { CONTACT_PATH } from '@/modules/public/contact';
 import SuspensionNotice from '../components/SuspensionNotice';
@@ -37,7 +38,12 @@ const LoginView = () => {
 
     toast.success('Login successful!');
     const fallback = result.redirectTo || homePath;
-    navigate(getSafeRedirectPath(location.state?.from, fallback), { replace: true });
+    // Inactive members always land on plans — do not bounce them back into a gated `from` path.
+    const target =
+      fallback === MEMBER_SUBSCRIPTION_PATH
+        ? MEMBER_SUBSCRIPTION_PATH
+        : getSafeRedirectPath(location.state?.from, fallback);
+    navigate(target, { replace: true });
   };
 
   return (

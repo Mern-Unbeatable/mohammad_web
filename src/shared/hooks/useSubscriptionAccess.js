@@ -1,4 +1,5 @@
 import { useSelector } from 'react-redux';
+import { isSubscriptionActive } from '@/shared/constants/roles';
 
 /**
  * Reads the authenticated member's subscription from the store and derives
@@ -6,31 +7,30 @@ import { useSelector } from 'react-redux';
  * subscription slice (updated after subscribe/cancel) falls back to the profile
  * payload loaded on app start.
  *
- * `isActive` is taken from the backend-serialized value (true for an unexpired
- * trial, an active paid plan, or a cancelled plan still inside its period;
- * false for PAST_DUE / EXPIRED). While the subscription is still loading we do
- * not lock anything — the backend stays authoritative.
+ * Until membership is known (`subscriptionReady` or a subscription object),
+ * `isLocked` is true so the navbar and gates do not flash premium UI. Once
+ * loaded, `isActive` follows the backend (`ACTIVE` / `TRIAL` / unexpired cancel).
  */
 export const useSubscriptionAccess = () => {
-  const subscription = useSelector(
-    (state) =>
-      state.userSubscriptions?.subscription ||
-      state.userProfile?.user?.subscription ||
-      null,
+  const sliceSubscription = useSelector((state) => state.userSubscriptions?.subscription);
+  const subscriptionReady = useSelector((state) =>
+    Boolean(state.userSubscriptions?.subscriptionReady),
+  );
+  const profileSubscription = useSelector(
+    (state) => state.userProfile?.user?.subscription || null,
   );
 
-  const loaded = subscription != null;
+  const subscription = sliceSubscription || profileSubscription || null;
+  const loaded = subscriptionReady || subscription != null;
   const status = String(subscription?.status || '').toUpperCase();
-  const isActive = subscription
-    ? Boolean(subscription.isActive ?? ['ACTIVE', 'TRIAL'].includes(status))
-    : true;
+  const isActive = loaded ? isSubscriptionActive(subscription) : false;
 
   return {
     subscription,
     status,
     loaded,
     isActive,
-    isLocked: loaded && !isActive,
+    isLocked: !loaded || !isActive,
   };
 };
 
