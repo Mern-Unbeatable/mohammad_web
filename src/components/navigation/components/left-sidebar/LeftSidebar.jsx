@@ -4,6 +4,7 @@ import ProfileCard from "./ProfileCard";
 import TrialCard from "./TrialCard";
 import QuickLinksCard from "./QuickLinksCard";
 import SponsoredAdsCard from "./SponsoredAdsCard";
+import ActivePlanCard from "./ActivePlanCard";
 
 const LeftSidebar = () => {
   const dispatch = useDispatch();
@@ -18,6 +19,7 @@ const LeftSidebar = () => {
           error={error}
           onRetry={() => dispatch(fetchUserProfile())}
         />
+        <ActivePlanCard user={profileUser} />
         <TrialCard user={profileUser} />
         <SponsoredAdsCard />
         <QuickLinksCard />

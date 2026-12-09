@@ -2,17 +2,16 @@ import { useSelector } from "react-redux";
 import { Clock, Crown, Loader2, LogOut, Settings, Sparkles, User } from "lucide-react";
 import { Link } from "react-router";
 import Avatar from "@/components/ui/Avatar";
+import { ActivePlanBanner } from "@/components/subscription/PlanBanner";
 import { toProfilePageUser } from "@/features/dash/user/profile";
 import {
   AVATAR_ACCENT_CLASS,
   PROFILE_PATH,
   SETTINGS_PATH,
-  SUBSCRIPTION_PATH,
 } from "../../constant/constants";
 import { useDropdown } from "../../hooks/useDropdown";
 import { useLogout } from "../../hooks/useLogout";
 import {
-  dropdownActivePlan,
   dropdownMembershipBanner,
   expiredOrUpgradeText,
   profileSubtitle,
@@ -28,8 +27,6 @@ const ProfileDropdown = () => {
   const displayName = profile?.name || "Member";
   const subtitle = profileSubtitle(profile);
   const banner = dropdownMembershipBanner(profile);
-  const activePlan = banner ? null : dropdownActivePlan(profile);
-  const ActivePlanIcon = activePlan?.Icon;
 
   return (
     <div ref={rootRef} className="relative shrink-0">
@@ -91,46 +88,9 @@ const ProfileDropdown = () => {
               </p>
               <ViewPlansLink onClick={close} />
             </div>
-          ) : activePlan ? (
-            <div className="border-b border-[#E4E7EC] p-3">
-              <Link
-                to={SUBSCRIPTION_PATH}
-                onClick={close}
-                className={`relative flex items-center gap-3 overflow-hidden rounded-xl bg-gradient-to-br ${activePlan.gradient} px-3.5 py-3.5 text-white transition-opacity hover:opacity-95`}
-              >
-                <span
-                  className="pointer-events-none absolute -right-8 -top-10 h-28 w-28 rounded-full bg-white/10"
-                  aria-hidden
-                />
-                <span
-                  className="pointer-events-none absolute -bottom-12 right-10 h-24 w-24 rounded-full bg-white/10"
-                  aria-hidden
-                />
-
-                <span className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/20">
-                  {ActivePlanIcon ? (
-                    <ActivePlanIcon className="h-5 w-5" aria-hidden />
-                  ) : null}
-                </span>
-
-                <span className="relative min-w-0 flex-1">
-                  <span className="block text-[10px] font-semibold uppercase tracking-wide text-white/80">
-                    Your plan
-                  </span>
-                  <span className="mt-0.5 block truncate text-[15px] font-bold leading-tight">
-                    {activePlan.title}
-                  </span>
-                  <span className="mt-0.5 block text-[12px] text-white/85">
-                    {activePlan.subtitle}
-                  </span>
-                </span>
-
-                {activePlan.status ? (
-                  <span className="relative shrink-0 rounded-full bg-white/20 px-2.5 py-1 text-[11px] font-semibold">
-                    {activePlan.status}
-                  </span>
-                ) : null}
-              </Link>
+          ) : !banner ? (
+            <div className="border-b border-[#E4E7EC] p-3 empty:hidden">
+              <ActivePlanBanner profile={profile} onClick={close} size="compact" />
             </div>
           ) : null}
 
