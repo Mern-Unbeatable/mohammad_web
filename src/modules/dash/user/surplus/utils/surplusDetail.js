@@ -1,5 +1,5 @@
 import { sellerContactLinks } from '@/features/dash/user/marketplace';
-import { editSurplusPath } from '../constant/constants';
+import { editSurplusPath, surplusDetailPath } from '../constant/constants';
 
 export const surplusGalleryImages = (listing) =>
   listing.image ? [listing.image] : listing.imageUrl ? [listing.imageUrl] : [];
@@ -12,9 +12,11 @@ export const ownerProfileHref = (ownerId, userId) =>
 export const surplusViewerState = (listing, userId) => {
   const ownerId = listing.owner?.id || listing.seller?.id;
   const isOwnListing = Boolean(ownerId && ownerId === userId);
+  const listingUrl =
+    typeof window !== 'undefined' ? `${window.location.origin}${surplusDetailPath(listing.id)}` : '';
   const { emailHref, whatsAppHref } = isOwnListing
     ? { emailHref: null, whatsAppHref: null }
-    : sellerContactLinks(listing.owner || listing.seller, listing.title);
+    : sellerContactLinks(listing.owner || listing.seller, listing.title, listingUrl);
   return {
     ownerId,
     sellerId: ownerId,

@@ -34,6 +34,19 @@ describe("sellerContactLinks", () => {
     );
   });
 
+  it("appends the listing URL to WhatsApp and email when provided", () => {
+    const url = "https://labunity.example/marketplace/abc";
+    const { emailHref, whatsAppHref } = sellerContactLinks(
+      { email: "ana@lab.io", phone: "+33 612345678" },
+      "Benchtop Centrifuge",
+      url,
+    );
+    const body =
+      "Hi, I'm interested in your listing \"Benchtop Centrifuge\" on Lab Unity.\n\n" + url;
+    expect(decodeURIComponent(whatsAppHref.split("text=")[1])).toBe(body);
+    expect(decodeURIComponent(emailHref.split("body=")[1])).toBe(body);
+  });
+
   it("returns no links when the seller shared no contact details", () => {
     expect(sellerContactLinks({}, "X")).toEqual({ emailHref: null, whatsAppHref: null });
     expect(sellerContactLinks(undefined)).toEqual({ emailHref: null, whatsAppHref: null });

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Loader2, Send, X } from "lucide-react";
+import { Loader2, MessageCircle, MessageSquare, Package, Send, X } from "lucide-react";
 import ChatListingCard from "@/components/data-display/Messenger/ChatListingCard";
 import { getApiErrorMessage } from "@/config";
 import { toChatListingModel } from "@/features/messages";
@@ -80,11 +80,12 @@ const StartConversationForm = ({
         onClick={(event) => event.stopPropagation()}
       >
         <div className="flex shrink-0 items-start justify-between border-b border-[#E4E7EC] px-5 py-4">
-          <div>
+          <div className="min-w-0 pr-3">
             <h2
               id="start-conversation-title"
-              className="text-[17px] font-bold text-deep-blue sm:text-[18px]"
+              className="inline-flex items-center gap-2 text-[17px] font-bold text-deep-blue sm:text-[18px]"
             >
+              <MessageCircle className="h-4 w-4 shrink-0 text-primary" aria-hidden />
               {title}
             </h2>
             {description ? (
@@ -111,14 +112,19 @@ const StartConversationForm = ({
         >
           {listingCard ? (
             <>
-              <p className="mb-1.5 text-[13px] font-semibold text-deep-blue">
+              <p className="mb-1.5 inline-flex items-center gap-1.5 text-[13px] font-semibold text-deep-blue">
+                <Package className="h-3.5 w-3.5 shrink-0 text-[#64748B]" aria-hidden />
                 About this listing
               </p>
               <ChatListingCard listing={listingCard} className="!max-w-none" />
             </>
           ) : null}
 
-          <FormLabel htmlFor="start-conversation-message" className="mt-5">
+          <FormLabel
+            htmlFor="start-conversation-message"
+            className="mt-5 inline-flex items-center gap-1.5"
+          >
+            <MessageSquare className="h-3.5 w-3.5 shrink-0 text-[#64748B]" aria-hidden />
             Message<span className="text-pink-light"> *</span>
           </FormLabel>
           <Textarea
