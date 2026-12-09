@@ -41,11 +41,14 @@ describe('RecipientPicker empty states', () => {
 });
 
 describe('CreateGroupModal member search', () => {
-  it('lists any member returned by the search', () => {
+  it('starts on the name step before showing members', () => {
     const html = renderToStaticMarkup(
       <CreateGroupModal open recipients={[{ id: 'u2', name: 'Bruno Stranger' }]} />,
     );
     expect(html).toContain('Create Group Chat');
-    expect(html).toContain('Bruno Stranger');
+    expect(html).toContain('Group Name');
+    expect(html).toContain('Next');
+    expect(html).not.toContain('Bruno Stranger');
+    expect(html).not.toContain('Create Group</button>');
   });
 });
