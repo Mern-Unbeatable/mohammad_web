@@ -2,6 +2,7 @@
  * Map API user ↔ ProfileSetupForm / ProfilePageContent shape.
  */
 import { formatDate } from "@/shared/utils/dates/date";
+import { PLAN_TIERS, planTier } from "@/shared/utils/plan/planTier";
 
 const formatDisplayDate = (value) => {
   if (!value) return null;
@@ -13,13 +14,24 @@ const formatDisplayDate = (value) => {
 
 const PAID_PLAN_KEYS = new Set(["MONTHLY", "YEARLY"]);
 
-const formatPlanName = (plan) => {
-  if (!plan) return "Lab Unity Membership";
-  const key = String(plan).toUpperCase();
-  if (key === "FREE") return "Free trial";
-  if (key === "MONTHLY") return "Lab Unity Membership (Monthly)";
-  if (key === "YEARLY") return "Lab Unity Membership (Yearly)";
-  return String(plan);
+/** Display name from tier (Basic / Standard / Premium) plus billing interval. */
+const formatPlanName = (subscription) => {
+  const plan = String(subscription?.plan || "").toUpperCase();
+  if (!plan || plan === "FREE") return "Free trial";
+
+  const tierKey = planTier(subscription) ?? "BASIC";
+  const label = PLAN_TIERS[tierKey].label;
+  const cycle = subscription?.billingCycle;
+  const interval =
+    cycle && cycle !== "—"
+      ? cycle
+      : plan === "YEARLY"
+        ? "Yearly"
+        : plan === "MONTHLY"
+          ? "Monthly"
+          : null;
+
+  return interval ? `${label} (${interval})` : label;
 };
 
 const formatStatusLabel = (status) => {
@@ -151,7 +163,7 @@ export function toProfilePageUser(user) {
     subscription: {
       plan: subscription.plan || null,
       planCode: subscription.planCode || null,
-      planName: formatPlanName(subscription.plan),
+      planName: formatPlanName(subscription),
       status: formatStatusLabel(subscription.status),
       statusKey: status,
       startDate: formatDisplayDate(subscription.startDate),
@@ -166,6 +178,12 @@ export function toProfilePageUser(user) {
       accessEndsAt: formatDisplayDate(
         subscription.accessEndsAt || subscription.renewalDate,
       ),
+      // ISO originals for the period progress bar (display fields are formatted).
+      periodStartAt: subscription.startDate || null,
+      periodEndAt:
+        subscription.accessEndsAt || subscription.renewalDate || null,
+      trialDaysLeft: subscription.trialDaysLeft ?? 0,
+      trialDaysTotal: subscription.trialDaysTotal ?? 90,
       cancelAtPeriodEnd,
       isActive,
       trialEnded,

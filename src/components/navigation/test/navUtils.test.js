@@ -3,6 +3,7 @@ import { BOTTOM_NAV_TABS, NAV_ITEMS } from '../constant/constants';
 import { isBottomTabActive, isNavItemActive } from '@/shared/utils/nav/navActive';
 import { buildNavBadges, countLabel, hasMenuAlerts, menuToggleLabel } from '@/shared/utils/nav/badges';
 import {
+  dropdownActivePlan,
   dropdownMembershipBanner,
   expiredOrUpgradeText,
   navItemsForMembership,
@@ -105,6 +106,32 @@ describe('membership', () => {
       'general',
       'blogs',
     ]);
+  });
+
+  it('summarises the active paid plan for the profile dropdown', () => {
+    expect(dropdownActivePlan({ membershipStatus: 'trial', isActive: true })).toBeNull();
+    expect(dropdownActivePlan({ membershipStatus: 'expired', isActive: false })).toBeNull();
+    expect(
+      dropdownActivePlan({
+        membershipStatus: 'premium',
+        isActive: true,
+        subscription: {
+          plan: 'MONTHLY',
+          planCode: 'MEMBER_STANDARD_MONTHLY',
+          planName: 'Standard (Monthly)',
+          status: 'Active',
+          statusKey: 'ACTIVE',
+          renewalDate: '7 January 2027',
+          periodStartAt: '2026-12-07T00:00:00.000Z',
+          periodEndAt: '2027-01-07T00:00:00.000Z',
+        },
+      }),
+    ).toMatchObject({
+      tierKey: 'STANDARD',
+      label: 'Standard (Monthly)',
+      status: 'Active',
+      footnote: 'Renews 7 January 2027',
+    });
   });
 });
 

@@ -3,10 +3,16 @@ import { Clock, Crown, Loader2, LogOut, Settings, Sparkles, User } from "lucide-
 import { Link } from "react-router";
 import Avatar from "@/components/ui/Avatar";
 import { toProfilePageUser } from "@/features/dash/user/profile";
-import { AVATAR_ACCENT_CLASS, PROFILE_PATH, SETTINGS_PATH } from "../../constant/constants";
+import {
+  AVATAR_ACCENT_CLASS,
+  PROFILE_PATH,
+  SETTINGS_PATH,
+  SUBSCRIPTION_PATH,
+} from "../../constant/constants";
 import { useDropdown } from "../../hooks/useDropdown";
 import { useLogout } from "../../hooks/useLogout";
 import {
+  dropdownActivePlan,
   dropdownMembershipBanner,
   expiredOrUpgradeText,
   profileSubtitle,
@@ -22,6 +28,8 @@ const ProfileDropdown = () => {
   const displayName = profile?.name || "Member";
   const subtitle = profileSubtitle(profile);
   const banner = dropdownMembershipBanner(profile);
+  const activePlan = banner ? null : dropdownActivePlan(profile);
+  const ActivePlanIcon = activePlan?.Icon;
 
   return (
     <div ref={rootRef} className="relative shrink-0">
@@ -82,6 +90,54 @@ const ProfileDropdown = () => {
                 {expiredOrUpgradeText(profile?.membershipStatus)}
               </p>
               <ViewPlansLink onClick={close} />
+            </div>
+          ) : activePlan ? (
+            <div className="border-b border-[#E4E7EC] px-4 py-3">
+              <div className="flex items-start gap-2.5">
+                <span
+                  className={`inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${activePlan.badge}`}
+                >
+                  {ActivePlanIcon ? (
+                    <ActivePlanIcon className="h-4 w-4" aria-hidden />
+                  ) : null}
+                </span>
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="truncate text-[13px] font-semibold text-deep-blue">
+                      {activePlan.label}
+                    </p>
+                    <span className="shrink-0 rounded-full bg-green-secondary px-2 py-0.5 text-[10px] font-semibold text-green-primary">
+                      {activePlan.status}
+                    </span>
+                  </div>
+                  {activePlan.footnote ? (
+                    <p className="mt-1 text-[11px] text-[#64748B]">{activePlan.footnote}</p>
+                  ) : null}
+                  {activePlan.progress ? (
+                    <div className="mt-2">
+                      <div className="mb-1 flex items-center justify-between gap-2 text-[11px] text-[#64748B]">
+                        <span className="inline-flex items-center gap-1">
+                          <Clock aria-hidden className="h-3 w-3" />
+                          {activePlan.progress.left} of {activePlan.progress.total} days left
+                        </span>
+                      </div>
+                      <div className="h-1.5 overflow-hidden rounded-full bg-[#E4E7EC]">
+                        <div
+                          className="h-full rounded-full bg-primary"
+                          style={{ width: `${activePlan.progress.remainingPercent}%` }}
+                        />
+                      </div>
+                    </div>
+                  ) : null}
+                </div>
+              </div>
+              <Link
+                to={SUBSCRIPTION_PATH}
+                onClick={close}
+                className="mt-3 flex w-full items-center justify-center rounded-md border border-[#E4E7EC] py-2 text-[12px] font-semibold text-deep-blue transition-colors hover:bg-[#F9FAFB]"
+              >
+                Manage plan
+              </Link>
             </div>
           ) : null}
 

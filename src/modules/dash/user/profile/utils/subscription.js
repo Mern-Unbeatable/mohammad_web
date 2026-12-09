@@ -1,4 +1,6 @@
+import { DEFAULT_TRIAL_DAYS } from "@/components/navigation/constant/constants";
 import { canManageBilling, canResume } from "@/modules/dash/user/subscription/utils/subscriptionStatus";
+import { toDate } from "@/shared/utils/dates/date";
 import {
   EMPTY_SUBSCRIPTION,
   EMPTY_VALUE,
@@ -6,6 +8,8 @@ import {
   SUBSCRIPTION_STATUS_CLASS,
   SUBSCRIPTION_STATUS_FALLBACK_CLASS,
 } from "../constant/constants";
+
+const MS_PER_DAY = 86_400_000;
 
 /** The profile page shows the card for any trial / paid membership, including ended or overdue ones. */
 export const showsSubscriptionCard = (user) =>
@@ -60,6 +64,34 @@ export const renewActionLabel = (details) => {
 
 export const subscriptionStatusClass = (statusKey) =>
   SUBSCRIPTION_STATUS_CLASS[statusKey] || SUBSCRIPTION_STATUS_FALLBACK_CLASS;
+
+/**
+ * Remaining-time bar for an active trial or paid period (same shape as the
+ * sidebar trial card). `null` when ended / overdue / dates missing.
+ */
+export const subscriptionPeriodProgress = (details, now = Date.now()) => {
+  const key = subscriptionStatusKey(details);
+  if (key === "EXPIRED" || key === "PAST_DUE") return null;
+
+  if (key === "TRIAL") {
+    const total = details.trialDaysTotal || DEFAULT_TRIAL_DAYS;
+    const left = Math.max(0, details.trialDaysLeft ?? 0);
+    if (!total) return null;
+    const remainingPercent = Math.min(100, Math.max(0, (left / total) * 100));
+    return { total, left, remainingPercent, label: "trial" };
+  }
+
+  const start = toDate(details.periodStartAt);
+  const end = toDate(details.periodEndAt);
+  if (!start || !end || end.getTime() <= start.getTime()) return null;
+
+  const totalMs = end.getTime() - start.getTime();
+  const leftMs = Math.max(0, end.getTime() - now);
+  const total = Math.max(1, Math.round(totalMs / MS_PER_DAY));
+  const left = Math.max(0, Math.ceil(leftMs / MS_PER_DAY));
+  const remainingPercent = Math.min(100, Math.max(0, (leftMs / totalMs) * 100));
+  return { total, left, remainingPercent, label: "period" };
+};
 
 /** `fallback` when the field is missing or still the "—" default. */
 const orPlaceholder = (value, fallback) =>
