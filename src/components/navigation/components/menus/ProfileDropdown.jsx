@@ -92,51 +92,44 @@ const ProfileDropdown = () => {
               <ViewPlansLink onClick={close} />
             </div>
           ) : activePlan ? (
-            <div className="border-b border-[#E4E7EC] px-4 py-3">
-              <div className="flex items-start gap-2.5">
-                <span
-                  className={`inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${activePlan.badge}`}
-                >
-                  {ActivePlanIcon ? (
-                    <ActivePlanIcon className="h-4 w-4" aria-hidden />
-                  ) : null}
-                </span>
-                <div className="min-w-0 flex-1">
-                  <div className="flex items-center justify-between gap-2">
-                    <p className="truncate text-[13px] font-semibold text-deep-blue">
-                      {activePlan.label}
-                    </p>
-                    <span className="shrink-0 rounded-full bg-green-secondary px-2 py-0.5 text-[10px] font-semibold text-green-primary">
-                      {activePlan.status}
-                    </span>
-                  </div>
-                  {activePlan.footnote ? (
-                    <p className="mt-1 text-[11px] text-[#64748B]">{activePlan.footnote}</p>
-                  ) : null}
-                  {activePlan.progress ? (
-                    <div className="mt-2">
-                      <div className="mb-1 flex items-center justify-between gap-2 text-[11px] text-[#64748B]">
-                        <span className="inline-flex items-center gap-1">
-                          <Clock aria-hidden className="h-3 w-3" />
-                          {activePlan.progress.left} of {activePlan.progress.total} days left
-                        </span>
-                      </div>
-                      <div className="h-1.5 overflow-hidden rounded-full bg-[#E4E7EC]">
-                        <div
-                          className="h-full rounded-full bg-primary"
-                          style={{ width: `${activePlan.progress.remainingPercent}%` }}
-                        />
-                      </div>
-                    </div>
-                  ) : null}
-                </div>
-              </div>
+            <div className="border-b border-[#E4E7EC] p-3">
               <Link
                 to={SUBSCRIPTION_PATH}
                 onClick={close}
-                className="mt-3 flex w-full items-center justify-center rounded-md border border-[#E4E7EC] py-2 text-[12px] font-semibold text-deep-blue transition-colors hover:bg-[#F9FAFB]"
+                className={`relative flex items-center gap-3 overflow-hidden rounded-xl bg-gradient-to-br ${activePlan.gradient} px-3.5 py-3.5 text-white transition-opacity hover:opacity-95`}
               >
-                Manage plan
+                <span
+                  className="pointer-events-none absolute -right-8 -top-10 h-28 w-28 rounded-full bg-white/10"
+                  aria-hidden
+                />
+                <span
+                  className="pointer-events-none absolute -bottom-12 right-10 h-24 w-24 rounded-full bg-white/10"
+                  aria-hidden
+                />
+
+                <span className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/20">
+                  {ActivePlanIcon ? (
+                    <ActivePlanIcon className="h-5 w-5" aria-hidden />
+                  ) : null}
+                </span>
+
+                <span className="relative min-w-0 flex-1">
+                  <span className="block text-[10px] font-semibold uppercase tracking-wide text-white/80">
+                    Your plan
+                  </span>
+                  <span className="mt-0.5 block truncate text-[15px] font-bold leading-tight">
+                    {activePlan.title}
+                  </span>
+                  <span className="mt-0.5 block text-[12px] text-white/85">
+                    {activePlan.subtitle}
+                  </span>
+                </span>
+
+                {activePlan.status ? (
+                  <span className="relative shrink-0 rounded-full bg-white/20 px-2.5 py-1 text-[11px] font-semibold">
+                    {activePlan.status}
+                  </span>
+                ) : null}
               </Link>
             </div>
           ) : null}

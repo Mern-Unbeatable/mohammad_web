@@ -11,18 +11,21 @@ export const PLAN_TIERS = {
     Icon: Zap,
     gradient: "from-[#0b4f94] via-[#0876c4] to-[#0a90dc]",
     badge: "bg-[#E6F1FB] text-[#0876C4]",
+    surface: "bg-[#E6F1FB]",
   },
   STANDARD: {
     label: "Standard",
     Icon: Sparkles,
     gradient: "from-[#8f1f7e] via-[#c2185b] to-[#e8236d]",
     badge: "bg-[#FCE8F1] text-[#C2185B]",
+    surface: "bg-[#FCE8F1]",
   },
   PREMIUM: {
     label: "Premium",
     Icon: Crown,
     gradient: "from-[#c9560c] via-[#ee7f12] to-[#f59a1c]",
     badge: "bg-[#FEF3E8] text-[#E67E22]",
+    surface: "bg-[#FEF3E8]",
   },
 };
 

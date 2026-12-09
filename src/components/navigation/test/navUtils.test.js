@@ -121,16 +121,13 @@ describe('membership', () => {
           planName: 'Standard (Monthly)',
           status: 'Active',
           statusKey: 'ACTIVE',
-          renewalDate: '7 January 2027',
-          periodStartAt: '2026-12-07T00:00:00.000Z',
-          periodEndAt: '2027-01-07T00:00:00.000Z',
+          billingCycle: 'Monthly',
         },
       }),
     ).toMatchObject({
-      tierKey: 'STANDARD',
-      label: 'Standard (Monthly)',
+      title: 'Lab Unity Standard',
+      subtitle: 'Monthly membership',
       status: 'Active',
-      footnote: 'Renews 7 January 2027',
     });
   });
 });

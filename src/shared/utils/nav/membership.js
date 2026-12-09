@@ -2,8 +2,7 @@ import {
   DEFAULT_TRIAL_DAYS,
   EXPIRED_MEMBERSHIP_NAV_IDS,
 } from '@/components/navigation/constant/constants';
-import { PLAN_TIERS, planTier } from '@/shared/utils/plan/planTier';
-import { subscriptionPeriodProgress } from '@/modules/dash/user/profile/utils/subscription';
+import { planCover } from '@/modules/dash/user/settings/utils/plan';
 
 /** When membership is locked, keep only General and Blogs in the main nav. */
 export const navItemsForMembership = (items, { isLocked } = {}) =>
@@ -12,7 +11,7 @@ export const navItemsForMembership = (items, { isLocked } = {}) =>
     : items;
 
 /**
- * Short active-plan summary for the profile dropdown.
+ * Short active-plan summary for the profile dropdown (PlanCover-style banner).
  * `null` when there is no live paid plan to show (trial / upgrade use other banners).
  */
 export const dropdownActivePlan = (profile) => {
@@ -22,26 +21,13 @@ export const dropdownActivePlan = (profile) => {
   const sub = profile.subscription;
   if (!sub?.planCode && String(sub?.plan || '').toUpperCase() === 'FREE') return null;
 
-  const tierKey = planTier(sub) ?? 'BASIC';
-  const theme = PLAN_TIERS[tierKey];
-  const progress = subscriptionPeriodProgress(sub);
-  const renews = sub?.renewalDate && sub.renewalDate !== '—' ? sub.renewalDate : null;
-  const until = sub?.accessEndsAt && sub.accessEndsAt !== '—' ? sub.accessEndsAt : renews;
-
+  const cover = planCover(sub);
   return {
-    tierKey,
-    label: sub?.planName || theme.label,
-    status: sub?.status || 'Active',
-    Icon: theme.Icon,
-    badge: theme.badge,
-    progress,
-    footnote: sub?.cancelAtPeriodEnd
-      ? until
-        ? `Access until ${until}`
-        : 'Cancellation scheduled'
-      : renews
-        ? `Renews ${renews}`
-        : null,
+    title: cover.title,
+    subtitle: cover.subtitle,
+    status: cover.status || 'Active',
+    Icon: cover.Icon,
+    gradient: cover.gradient,
   };
 };
 
