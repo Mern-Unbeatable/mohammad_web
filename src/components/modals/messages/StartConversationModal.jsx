@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from "react";
 import { Loader2, Send, X } from "lucide-react";
-import Avatar from "@/components/ui/Avatar";
 import ChatListingCard from "@/components/data-display/Messenger/ChatListingCard";
 import { getApiErrorMessage } from "@/config";
 import { toChatListingModel } from "@/features/messages";
@@ -8,16 +7,11 @@ import { START_CONVERSATION_MAX_LENGTH } from "@/modules/messages/constant/const
 import { FormError, FormLabel, Textarea } from "@/components/form-controls";
 import { useBodyScrollLock } from "@/shared/hooks/useBodyScrollLock";
 
-/** Profile models fill missing fields with "—"; those are left out. */
-const isShown = (value) =>
-  typeof value === "string" && value.trim() !== "" && value.trim() !== "—";
-
 /**
  * `onSend(message)` must resolve once the message is delivered (the caller
  * navigates away) or throw to keep the form open for a retry.
  */
 const StartConversationForm = ({
-  recipient,
   listing = null,
   title = "New message",
   description,
@@ -32,9 +26,6 @@ const StartConversationForm = ({
 
   const body = message.trim();
   const canSubmit = body.length > 0 && !sending;
-  const subtitle = [recipient.title, recipient.company]
-    .filter(isShown)
-    .join(" · ");
   const listingCard = listing ? toChatListingModel(listing) : null;
 
   useBodyScrollLock();
@@ -118,28 +109,9 @@ const StartConversationForm = ({
           className="overflow-y-auto px-5 py-5 pb-[max(1.25rem,env(safe-area-inset-bottom))]"
           noValidate
         >
-          <div className="flex items-center gap-3">
-            <Avatar
-              src={recipient.avatar}
-              alt={recipient.name}
-              initials={recipient.initials}
-              size="md"
-            />
-            <div className="min-w-0">
-              <p className="truncate text-[14px] font-semibold text-deep-blue">
-                {recipient.name}
-              </p>
-              {subtitle ? (
-                <p className="truncate text-[12px] text-[#64748B]">
-                  {subtitle}
-                </p>
-              ) : null}
-            </div>
-          </div>
-
           {listingCard ? (
             <>
-              <p className="mb-1.5 mt-5 text-[13px] font-semibold text-deep-blue">
+              <p className="mb-1.5 text-[13px] font-semibold text-deep-blue">
                 About this listing
               </p>
               <ChatListingCard listing={listingCard} className="!max-w-none" />

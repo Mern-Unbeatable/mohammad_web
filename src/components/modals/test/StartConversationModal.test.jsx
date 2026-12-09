@@ -38,20 +38,13 @@ describe('StartConversationModal', () => {
     expect(render({ open: false })).toBe('');
   });
 
-  it('shows who the message goes to', () => {
+  it('shows the dialog title and description without a recipient card', () => {
     const html = render({ title: 'New message', description: 'Start a conversation with Ana Lab.' });
     expect(html).toContain('role="dialog"');
     expect(html).toContain('New message');
     expect(html).toContain('Start a conversation with Ana Lab.');
-    expect(html).toContain('Ana Lab');
-    expect(html).toContain('Lab Manager · BioCore');
-    expect(html).toContain('src="https://cdn.example.com/ana.jpg"');
-  });
-
-  it('hides placeholder title/company values', () => {
-    const html = render({ recipient: { ...recipient, company: '—' } });
-    expect(html).toContain('Lab Manager');
-    expect(html).not.toContain('—');
+    expect(html).not.toContain('Lab Manager · BioCore');
+    expect(html).not.toContain('src="https://cdn.example.com/ana.jpg"');
   });
 
   it('has no listing section when messaging from a profile', () => {
