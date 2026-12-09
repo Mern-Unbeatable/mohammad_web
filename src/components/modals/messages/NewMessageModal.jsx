@@ -1,9 +1,11 @@
 import { useState } from 'react';
-import { Loader2, X } from 'lucide-react';
+import { ArrowLeft, Loader2 } from 'lucide-react';
 import ChatListingCard from '@/components/data-display/Messenger/ChatListingCard';
 import RecipientPicker from '@/modules/messages/components/recipients/RecipientPicker';
 import { FormLabel, Textarea } from '@/components/form-controls';
 import { useBodyScrollLock } from '@/shared/hooks/useBodyScrollLock';
+
+const STEPS = { USER: 'user', MESSAGE: 'message' };
 
 const NewMessageForm = ({
   onClose,
@@ -16,18 +18,34 @@ const NewMessageForm = ({
   onRemoveListing,
   submitting,
 }) => {
+  const [step, setStep] = useState(initialRecipientId ? STEPS.MESSAGE : STEPS.USER);
   const [selected, setSelected] = useState(initialRecipientId ? [initialRecipientId] : []);
   const [message, setMessage] = useState('');
 
   useBodyScrollLock();
 
   const recipientId = selected[0] || '';
+  const selectedUser = recipients.find((r) => r.id === recipientId);
   const listingId = listing && !listing.loading ? listing.id : undefined;
   const canSubmit =
     Boolean(recipientId) &&
     (message.trim().length > 0 || Boolean(listingId)) &&
     !listing?.loading &&
     !submitting;
+
+  const handleBack = () => {
+    if (step === STEPS.MESSAGE && !initialRecipientId) {
+      setStep(STEPS.USER);
+      return;
+    }
+    onClose();
+  };
+
+  const handleNext = (e) => {
+    e.preventDefault();
+    if (!recipientId) return;
+    setStep(STEPS.MESSAGE);
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -49,43 +67,61 @@ const NewMessageForm = ({
         aria-labelledby="new-message-title"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex shrink-0 items-start justify-between border-b border-[#E4E7EC] px-5 py-4">
-          <div>
-            <h2 id="new-message-title" className="text-[17px] font-bold text-deep-blue sm:text-[18px]">
-              New Message
-            </h2>
-            <p className="mt-1 text-[13px] text-[#64748B] sm:text-[14px]">
-              Send a message to someone in your network.
-            </p>
-          </div>
+        <div className="flex shrink-0 items-center gap-3 border-b border-[#E4E7EC] px-5 py-4">
           <button
             type="button"
-            onClick={onClose}
-            className="rounded-md p-1.5 text-[#64748B] hover:bg-[#F9FAFB]"
-            aria-label="Close"
+            onClick={handleBack}
+            className="rounded-md p-1 text-[#64748B] hover:bg-[#F9FAFB]"
+            aria-label={step === STEPS.MESSAGE && !initialRecipientId ? 'Back to user list' : 'Back'}
           >
-            <X className="h-5 w-5" />
+            <ArrowLeft className="h-5 w-5" />
           </button>
+          <h2 id="new-message-title" className="min-w-0 truncate text-[17px] font-bold text-deep-blue sm:text-[18px]">
+            {step === STEPS.USER
+              ? 'Select User'
+              : selectedUser?.name
+                ? `Message ${selectedUser.name}`
+                : 'New Message'}
+          </h2>
         </div>
 
-        <form
-          onSubmit={handleSubmit}
-          className="overflow-y-auto px-5 py-5 pb-[max(1.25rem,env(safe-area-inset-bottom))]"
-        >
-          <div className="mb-4">
-            <FormLabel as="p">
-              Select User<span className="text-pink-light"> *</span>
-            </FormLabel>
-            <RecipientPicker
-              recipients={recipients}
-              loading={recipientsLoading}
-              selected={selected}
-              onChange={setSelected}
-              onSearch={onSearchRecipients}
-            />
-          </div>
+        {step === STEPS.USER ? (
+          <form
+            onSubmit={handleNext}
+            className="overflow-y-auto pb-[max(1.25rem,env(safe-area-inset-bottom))]"
+          >
+            <div className="">
+              <RecipientPicker
+                recipients={recipients}
+                loading={recipientsLoading}
+                selected={selected}
+                onChange={setSelected}
+                onSearch={onSearchRecipients}
+              />
+            </div>
 
-          <div>
+            <div className="mx-5 mt-4 grid grid-cols-2 gap-3">
+              <button
+                type="button"
+                onClick={onClose}
+                className="rounded-lg border border-[#E4E7EC] px-4 py-2.5 text-[13px] font-semibold text-[#475467] hover:bg-[#F9FAFB]"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                disabled={!recipientId}
+                className="rounded-lg bg-primary px-4 py-2.5 text-[13px] font-semibold text-white hover:bg-[#066BB0] disabled:opacity-60"
+              >
+                Next
+              </button>
+            </div>
+          </form>
+        ) : (
+          <form
+            onSubmit={handleSubmit}
+            className="overflow-y-auto px-5 py-5 pb-[max(1.25rem,env(safe-area-inset-bottom))]"
+          >
             <FormLabel htmlFor="new-message-body">
               Message{listing ? null : <span className="text-pink-light"> *</span>}
             </FormLabel>
@@ -103,27 +139,28 @@ const NewMessageForm = ({
               }
               className="resize-y"
               required={!listing}
+              autoFocus
             />
-          </div>
 
-          <div className="mt-6 grid grid-cols-2 gap-3">
-            <button
-              type="button"
-              onClick={onClose}
-              className="rounded-lg border border-[#E4E7EC] px-4 py-2.5 text-[13px] font-semibold text-[#475467] hover:bg-[#F9FAFB]"
-            >
-              Cancel
-            </button>
-            <button
-              type="submit"
-              disabled={!canSubmit}
-              className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-primary px-4 py-2.5 text-[13px] font-semibold text-white hover:bg-[#066BB0] disabled:opacity-60"
-            >
-              {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
-              Send Message
-            </button>
-          </div>
-        </form>
+            <div className="mt-6 grid grid-cols-2 gap-3">
+              <button
+                type="button"
+                onClick={onClose}
+                className="rounded-lg border border-[#E4E7EC] px-4 py-2.5 text-[13px] font-semibold text-[#475467] hover:bg-[#F9FAFB]"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                disabled={!canSubmit}
+                className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-primary px-4 py-2.5 text-[13px] font-semibold text-white hover:bg-[#066BB0] disabled:opacity-60"
+              >
+                {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
+                Send Message
+              </button>
+            </div>
+          </form>
+        )}
       </div>
     </div>
   );
