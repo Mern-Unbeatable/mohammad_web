@@ -46,6 +46,7 @@ const ProfileView = () => {
           onReport={posts.openReport}
           onEdit={editor.openEditor}
           onDelete={posts.deleting ? undefined : posts.requestDelete}
+          showEdit={Boolean(profileUser.isActive)}
           subscriptionSlot={
             profile.showSubscription ? (
               <SubscriptionDetailsCard subscription={profileUser.subscription} />

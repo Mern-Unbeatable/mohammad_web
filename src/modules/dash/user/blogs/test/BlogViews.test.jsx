@@ -56,7 +56,7 @@ describe('BlogDetailView', () => {
 
   it('shows the empty sidebar text when there are no other posts', () => {
     expect(renderDetail({ selectedBlog: blog(1), latestBlogs: [] })).toContain(
-      'No other articles yet.',
+      'No other articles yet',
     );
   });
 });

@@ -1,4 +1,7 @@
+import { Calendar, Clock, User } from 'lucide-react';
 import BackLink from '@/components/layout/BackLink';
+
+const metaItem = 'inline-flex items-center gap-1.5';
 
 const BlogArticle = ({ detail, basePath }) => (
   <article className="min-w-0">
@@ -6,23 +9,36 @@ const BlogArticle = ({ detail, basePath }) => (
       Back to Blogs
     </BackLink>
 
-    <h1 className="text-[22px] font-bold leading-tight text-deep-blue sm:text-[28px] lg:text-[32px]">
-      {detail.title}
-    </h1>
-
-    <p className="mt-3 flex flex-col gap-1 text-[12px] text-[#64748B] sm:flex-row sm:flex-wrap sm:gap-x-2 sm:text-[13px]">
-      <span>By {detail.authorDisplay}</span>
-      <span className="hidden sm:inline">|</span>
-      <span>Published on {detail.publishedOn}</span>
-      <span className="hidden sm:inline">|</span>
-      <span>{detail.readTime}</span>
-    </p>
-
     <img
       src={detail.image}
       alt=""
-      className="mt-5 aspect-[16/9] w-full rounded-lg object-cover sm:mt-6 sm:rounded-xl"
+      className="aspect-[16/9] w-full rounded-lg object-cover sm:rounded-xl"
     />
+
+    <h1 className="mt-5 text-[22px] font-bold leading-tight text-deep-blue sm:mt-6 sm:text-[28px] lg:text-[32px]">
+      {detail.title}
+    </h1>
+
+    <p className="mt-3 flex flex-col gap-1.5 text-[12px] text-[#64748B] sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-2 sm:text-[13px]">
+      <span className={metaItem}>
+        <User className="h-3.5 w-3.5 shrink-0" aria-hidden />
+        By {detail.authorDisplay}
+      </span>
+      <span className="hidden sm:inline" aria-hidden>
+        |
+      </span>
+      <span className={metaItem}>
+        <Calendar className="h-3.5 w-3.5 shrink-0" aria-hidden />
+        Published on {detail.publishedOn}
+      </span>
+      <span className="hidden sm:inline" aria-hidden>
+        |
+      </span>
+      <span className={metaItem}>
+        <Clock className="h-3.5 w-3.5 shrink-0" aria-hidden />
+        {detail.readTime}
+      </span>
+    </p>
 
     <div className="mt-6 space-y-4 sm:mt-8">
       {detail.body.map((paragraph) => (
