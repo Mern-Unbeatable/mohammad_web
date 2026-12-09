@@ -9,7 +9,11 @@ import {
   SETTINGS_PATH,
 } from "../../constant/constants";
 import { isNavItemActive } from "@/shared/utils/nav/navActive";
-import { profileSubtitle } from "@/shared/utils/nav/membership";
+import {
+  navItemsForMembership,
+  profileSubtitle,
+} from "@/shared/utils/nav/membership";
+import { useSubscriptionAccess } from "@/shared/hooks/useSubscriptionAccess";
 import TrialCard from "../left-sidebar/TrialCard";
 
 /** Mobile slide-in menu; mount only while open so closed layers never cover the header. */
@@ -22,6 +26,8 @@ const MobileMenuDrawer = ({
   onLogout,
   loggingOut,
 }) => {
+  const { isLocked } = useSubscriptionAccess();
+  const navItems = navItemsForMembership(NAV_ITEMS, { isLocked });
   const profileActive =
     pathname === PROFILE_PATH || pathname?.startsWith(`${PROFILE_PATH}/`);
   const settingsActive =
@@ -64,7 +70,7 @@ const MobileMenuDrawer = ({
           </div>
 
           <ul className="space-y-1">
-            {NAV_ITEMS.map((item, index) => {
+            {navItems.map((item, index) => {
               const { id, label, to } = item;
               const active = isNavItemActive(item, pathname);
               return (
@@ -95,7 +101,7 @@ const MobileMenuDrawer = ({
             })}
             <li
               className="motion-safe:animate-menu-item-in"
-              style={{ animationDelay: `${60 + NAV_ITEMS.length * 30}ms` }}
+              style={{ animationDelay: `${60 + navItems.length * 30}ms` }}
             >
               <Link
                 to={PROFILE_PATH}
@@ -113,7 +119,7 @@ const MobileMenuDrawer = ({
             </li>
             <li
               className="motion-safe:animate-menu-item-in"
-              style={{ animationDelay: `${60 + (NAV_ITEMS.length + 1) * 30}ms` }}
+              style={{ animationDelay: `${60 + (navItems.length + 1) * 30}ms` }}
             >
               <Link
                 to={SETTINGS_PATH}
@@ -134,7 +140,7 @@ const MobileMenuDrawer = ({
 
         <div
           className="shrink-0 border-t border-[#E4E7EC] px-4 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] motion-safe:animate-menu-item-in"
-          style={{ animationDelay: `${60 + (NAV_ITEMS.length + 2) * 30}ms` }}
+          style={{ animationDelay: `${60 + (navItems.length + 2) * 30}ms` }}
         >
           <button
             type="button"

@@ -1,4 +1,13 @@
-import { DEFAULT_TRIAL_DAYS } from '@/components/navigation/constant/constants';
+import {
+  DEFAULT_TRIAL_DAYS,
+  EXPIRED_MEMBERSHIP_NAV_IDS,
+} from '@/components/navigation/constant/constants';
+
+/** When membership is locked, keep only General and Blogs in the main nav. */
+export const navItemsForMembership = (items, { isLocked } = {}) =>
+  isLocked
+    ? items.filter((item) => EXPIRED_MEMBERSHIP_NAV_IDS.includes(item.id))
+    : items;
 
 export const profileSubtitle = (profile) =>
   [profile?.title, profile?.company].filter(Boolean).join(' · ');

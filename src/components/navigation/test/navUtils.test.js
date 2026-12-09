@@ -5,6 +5,7 @@ import { buildNavBadges, countLabel, hasMenuAlerts, menuToggleLabel } from '@/sh
 import {
   dropdownMembershipBanner,
   expiredOrUpgradeText,
+  navItemsForMembership,
   profileSubtitle,
   sidebarMembershipCard,
   trialProgress,
@@ -96,6 +97,14 @@ describe('membership', () => {
     expect(trialProgress({})).toEqual({ total: 90, left: 0, remainingPercent: 0 });
     expect(expiredOrUpgradeText('expired')).toBe('Your membership has expired.');
     expect(expiredOrUpgradeText('free')).toBe('Upgrade for full Lab Unity access.');
+  });
+
+  it('keeps only General and Blogs when membership is locked', () => {
+    expect(navItemsForMembership(NAV_ITEMS, { isLocked: false })).toBe(NAV_ITEMS);
+    expect(navItemsForMembership(NAV_ITEMS, { isLocked: true }).map((item) => item.id)).toEqual([
+      'general',
+      'blogs',
+    ]);
   });
 });
 
