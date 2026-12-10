@@ -107,6 +107,8 @@ export function toPlanComparison(data) {
           key: row.key,
           label: row.label || row.key,
           minimumTier: TIERS.includes(row.minimumTier) ? row.minimumTier : 'BASIC',
+          // Tiers below `minimumTier` show as a paid add-on instead of unavailable.
+          addonBelow: Boolean(row.addonBelow),
         }))
     : [];
   const usage = data?.usageLimits;
@@ -117,6 +119,7 @@ export function toPlanComparison(data) {
           key: metric.key,
           label: metric.label || metric.key,
           feature: metric.feature || null,
+          period: metric.period === 'year' ? 'year' : 'month',
           limits: Object.fromEntries(
             TIERS.map((tier) => {
               const value = metric.limits?.[tier];

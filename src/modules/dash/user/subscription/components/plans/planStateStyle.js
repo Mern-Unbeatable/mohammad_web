@@ -30,6 +30,12 @@ export const STATE_STYLE = {
     icon: { light: 'text-[#98A2B3]', dark: 'text-white/35' },
     badge: { light: 'bg-[#F2F4F7] text-[#667085]', dark: 'bg-white/10 text-white/55' },
   },
+  [PANEL_STATE.ADDON]: {
+    Icon: Minus,
+    label: 'Paid add-on',
+    icon: { light: 'text-[#98A2B3]', dark: 'text-white/35' },
+    badge: { light: 'bg-[#F2F4F7] text-[#667085]', dark: 'bg-white/10 text-white/55' },
+  },
   [PANEL_STATE.UNDEFINED]: {
     Icon: Clock,
     label: 'Not yet defined',

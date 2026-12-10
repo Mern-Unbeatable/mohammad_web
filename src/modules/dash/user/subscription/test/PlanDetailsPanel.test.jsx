@@ -145,21 +145,24 @@ describe('PlanDetailsList', () => {
 });
 
 describe('SubscriptionView plan details panel', () => {
-  it('shows Basic, Standard and Premium their own content from the URL', () => {
+  it('shows Basic, Standard and Premium their own marketing comparison content from the URL', () => {
     const basic = panelOf(render(payload(), '/subscription?plan=basic'));
     expect(basic).toContain('Basic plan details');
-    expect(stateOf(basic, 'Post jobs and review applicants')).toBe('unavailable');
-    expect(row(basic, 'Feed posts')).toContain('Up to 30 / month');
+    expect(stateOf(basic, 'Company Page')).toBe('unavailable');
+    expect(stateOf(basic, 'Professional Feed')).toBe('included');
+    expect(row(basic, 'Active Marketplace Listings')).toContain('Up to 3 / month');
 
     const standard = panelOf(render(payload(), '/subscription?plan=standard&billing=monthly'));
     expect(standard).toContain('Standard plan details');
-    expect(stateOf(standard, 'Post jobs and review applicants')).toBe('included');
-    expect(row(standard, 'Feed posts')).toContain('Up to 100 / month');
+    expect(stateOf(standard, 'Company Page')).toBe('included');
+    expect(stateOf(standard, 'Featured Placement')).toBe('addon');
+    expect(row(standard, 'Active Job Posts')).toContain('Up to 2 / month');
 
     const premium = panelOf(render(payload(), '/subscription?plan=premium&billing=monthly'));
     expect(premium).toContain('Premium plan details');
-    expect(stateOf(premium, 'Create surplus listings')).toBe('included');
-    expect(stateOf(premium, 'Feed posts')).toBe('unlimited');
+    expect(stateOf(premium, 'Analytics')).toBe('included');
+    expect(stateOf(premium, 'Active Marketplace Listings')).toBe('unlimited');
+    expect(row(premium, 'Sponsored Blog Interview / Year')).toContain('Up to 1 / year');
   });
 
   it('keeps the same content when the interval changes', () => {
@@ -189,20 +192,19 @@ describe('SubscriptionView plan details panel', () => {
     expect(cardOf(html)).not.toMatch(/min-w-\[\d+px\]|\bw-\[\d+px\]/);
   });
 
-  it('says limits and offers are not defined when none are published', () => {
+  it('always shows the marketing allowances and offers placeholder', () => {
     const html = panelOf(render(payload({ usageLimits: { enforced: false, metrics: [] } }), '/subscription?plan=premium'));
-    expect(html).toContain('Monthly usage limits are not yet defined for this plan.');
-    expect(stateOf(html, 'Monthly usage limits are not yet defined')).toBe('undefined');
-    expect(html).not.toContain('/ month');
-    expect(html).not.toContain('Unlimited');
+    expect(html).toContain('Active Job Posts');
+    expect(html).toContain('Up to 5 / month');
+    expect(html).toContain('Unlimited');
     expect(html).toContain('No offers are available for this plan right now.');
   });
 
-  it('falls back to the shared feature list without a published matrix', () => {
+  it('keeps plan details when the API omits a feature matrix', () => {
     const html = render(payload({ featureMatrix: [] }), '/subscription?plan=standard');
-    expect(html).toContain('Everything Included');
-    expect(html).toContain('Full directory access');
-    expect(html).not.toContain('plan details');
+    expect(html).toContain('Standard plan details');
+    expect(html).toContain('Professional Feed');
+    expect(html).toContain('Company Page');
   });
 
   it('keeps the current-plan and unavailable-plan states', () => {

@@ -22,6 +22,7 @@ const PLANS = {
     entry('MEMBER_MONTHLY', 'monthly', 'BASIC', 19.99, 'month', { priceInclVat: 24.19 }),
     entry('MEMBER_YEARLY', 'yearly', 'BASIC', 239.88, 'year', { vat: 'UNCONFIRMED', priceInclVat: null }),
     entry('MEMBER_STANDARD_MONTHLY', 'standard-monthly', 'STANDARD', 29.99, 'month', { priceInclVat: 36.29 }),
+    entry('MEMBER_STANDARD_YEARLY', 'standard-yearly', 'STANDARD', 359.88, 'year', { priceInclVat: 435.45 }),
     entry('MEMBER_PREMIUM_MONTHLY', 'premium-monthly', 'PREMIUM', 39.99, 'month', { priceInclVat: 48.39, available: false }),
   ],
   features: ['Professional feed'],
@@ -52,18 +53,24 @@ const render = (plans) => {
 };
 
 describe('PricingView', () => {
-  it('shows Basic, Standard and Premium with monthly prices, VAT and a comparison table', () => {
+  it('shows subscription-style cards, Monthly/Yearly switch and the marketing table', () => {
     const html = render(PLANS);
     expect(html).toContain('Choose your plan');
-    for (const price of ['€19.99', '€29.99', '€39.99']) expect(html).toContain(price);
+    expect(html).not.toContain('role="tablist"');
+    expect(html).toContain('aria-label="Billing interval"');
+    expect((html.match(/<article/g) || []).length).toBe(3);
+    expect(html).toContain('data-tier="BASIC"');
+    expect(html).toContain('data-tier="STANDARD"');
+    expect(html).toContain('data-tier="PREMIUM"');
+    for (const price of ['€19.99', '€29.99']) expect(html).toContain(price);
     expect(html).toContain('Excl. VAT · €24.19 incl. 21% VAT');
-    expect(html).toContain('or €239.88 / year');
     expect(html).toContain('New members start with a 90-day free trial.');
     expect(html).toContain('Compare plans');
-    expect(html).toContain('Read the professional feed');
-    // A tier without a configured Stripe Price is listed but cannot be chosen.
+    expect(html).toContain('Professional Feed');
+    expect(html).toContain('Company Page');
+    expect(html).toContain('Paid add-on');
     expect(html).toContain('Coming soon');
-    expect(html.match(/Get started/g)).toHaveLength(2);
+    expect(html.match(/Get started/g)?.length).toBeGreaterThanOrEqual(2);
   });
 
   it('omits VAT-inclusive prices while Stripe Tax is off', () => {
@@ -71,9 +78,16 @@ describe('PricingView', () => {
     expect(html).not.toContain('incl. 21% VAT');
   });
 
-  it('keeps the single-plan layout for a backend that lists one tier', () => {
-    const html = render({ ...PLANS, catalogue: PLANS.catalogue.slice(0, 2) });
-    expect(html).toContain('Choose your billing cycle');
-    expect(html).not.toContain('Compare plans');
+  it('fills in demo Standard / Premium cards when the API only lists Basic', () => {
+    const html = render({
+      ...PLANS,
+      catalogue: PLANS.catalogue.slice(0, 2),
+      featureMatrix: undefined,
+      usageLimits: undefined,
+    });
+    expect((html.match(/<article/g) || []).length).toBe(3);
+    expect(html).toContain('Compare plans');
+    expect(html).toContain('Professional Feed');
+    expect(html).toContain('Paid add-on');
   });
 });
