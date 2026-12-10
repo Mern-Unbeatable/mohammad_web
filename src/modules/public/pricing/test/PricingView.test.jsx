@@ -33,7 +33,7 @@ const PLANS = {
   paymentConfigured: true,
 };
 
-const render = (plans) => {
+const render = (plans, path = '/pricing') => {
   const store = configureStore({
     reducer: {
       userSubscriptions: userSubscriptionsReducer,
@@ -45,7 +45,7 @@ const render = (plans) => {
   });
   return renderToStaticMarkup(
     <Provider store={store}>
-      <MemoryRouter>
+      <MemoryRouter initialEntries={[path]}>
         <PricingView />
       </MemoryRouter>
     </Provider>,
@@ -89,5 +89,13 @@ describe('PricingView', () => {
     expect(html).toContain('Compare plans');
     expect(html).toContain('Professional Feed');
     expect(html).toContain('Paid add-on');
+  });
+
+  it('honours ?billing=yearly for card prices and the interval switch', () => {
+    const html = render(PLANS, '/pricing?billing=yearly');
+    expect(html).toMatch(/aria-pressed="true"[^>]*>Yearly</);
+    expect(html).toContain('€239.88');
+    expect(html).toContain('€359.88');
+    expect(html).toContain('/ year');
   });
 });
