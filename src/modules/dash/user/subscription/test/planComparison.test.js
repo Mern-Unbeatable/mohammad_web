@@ -33,7 +33,7 @@ describe('toPlanComparison', () => {
     expect(toPlanComparison(PAYLOAD)).toEqual({
       taxCollected: true,
       vatRatePercent: 21,
-      featureMatrix: PAYLOAD.featureMatrix,
+      featureMatrix: PAYLOAD.featureMatrix.map((row) => ({ ...row, addonBelow: false })),
       usageLimits: [],
     });
   });
@@ -47,6 +47,7 @@ describe('toPlanComparison', () => {
       },
     });
     expect(comparison.usageLimits[0].limits).toEqual({ BASIC: 2, STANDARD: 10, PREMIUM: null });
+    expect(comparison.usageLimits[0].period).toBe('month');
   });
 
   it('treats an older payload as having nothing to compare', () => {

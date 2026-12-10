@@ -20,9 +20,15 @@ const SubscriptionView = () => {
 
   return (
     <DashboardPage className='pb-10'>
-      {/* Height is reserved so the title doesn't jump down when the status arrives. */}
-      <div className={`mb-2 min-h-[28px] ${page.cardLayout ? 'flex justify-center' : ''}`}>
-        {page.showBanner && <StatusBanner subscription={page.currentSub} trialDaysLeft={page.trialDaysLeft} />}
+      {/* Height reserved so the title doesn't jump; center while plans load (cardLayout is still false). */}
+      <div
+        className={`mb-2 flex min-h-[28px] ${
+          page.cardLayout || page.plansLoading ? 'justify-center' : ''
+        }`}
+      >
+        {page.showBanner && (
+          <StatusBanner subscription={page.currentSub} trialDaysLeft={page.trialDaysLeft} />
+        )}
       </div>
 
       <SubscriptionHeader

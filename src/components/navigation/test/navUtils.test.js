@@ -3,8 +3,10 @@ import { BOTTOM_NAV_TABS, NAV_ITEMS } from '../constant/constants';
 import { isBottomTabActive, isNavItemActive } from '@/shared/utils/nav/navActive';
 import { buildNavBadges, countLabel, hasMenuAlerts, menuToggleLabel } from '@/shared/utils/nav/badges';
 import {
+  dropdownActivePlan,
   dropdownMembershipBanner,
   expiredOrUpgradeText,
+  navItemsForMembership,
   profileSubtitle,
   sidebarMembershipCard,
   trialProgress,
@@ -96,6 +98,45 @@ describe('membership', () => {
     expect(trialProgress({})).toEqual({ total: 90, left: 0, remainingPercent: 0 });
     expect(expiredOrUpgradeText('expired')).toBe('Your membership has expired.');
     expect(expiredOrUpgradeText('free')).toBe('Upgrade for full Lab Unity access.');
+  });
+
+  it('keeps only General and Blogs when membership is locked', () => {
+    expect(navItemsForMembership(NAV_ITEMS, { isLocked: false })).toBe(NAV_ITEMS);
+    expect(navItemsForMembership(NAV_ITEMS, { isLocked: true }).map((item) => item.id)).toEqual([
+      'general',
+      'blogs',
+    ]);
+  });
+
+  it('uses the locked nav while membership is still unknown (callers pass isLocked)', () => {
+    // useSubscriptionAccess sets isLocked until membership is loaded and active.
+    expect(navItemsForMembership(NAV_ITEMS, { isLocked: true }).map((item) => item.id)).toEqual([
+      'general',
+      'blogs',
+    ]);
+  });
+
+  it('summarises the active paid plan for the profile dropdown', () => {
+    expect(dropdownActivePlan({ membershipStatus: 'trial', isActive: true })).toBeNull();
+    expect(dropdownActivePlan({ membershipStatus: 'expired', isActive: false })).toBeNull();
+    expect(
+      dropdownActivePlan({
+        membershipStatus: 'premium',
+        isActive: true,
+        subscription: {
+          plan: 'MONTHLY',
+          planCode: 'MEMBER_STANDARD_MONTHLY',
+          planName: 'Standard (Monthly)',
+          status: 'Active',
+          statusKey: 'ACTIVE',
+          billingCycle: 'Monthly',
+        },
+      }),
+    ).toMatchObject({
+      title: 'Lab Unity Standard',
+      subtitle: 'Monthly membership',
+      status: 'Active',
+    });
   });
 });
 

@@ -43,6 +43,7 @@ const PeriodSwitch = ({ periods, active, onChange, disabled }) =>
     const theme = TIER_THEME[card.tier] || TIER_THEME.BASIC;
     const price = card.plan;
     const working = busy && card.acting;
+    const hasDetails = Boolean(card.panel) || (fallbackFeatures?.length > 0);
     return (
       <article
         aria-label={`${card.label} plan`}
@@ -54,7 +55,6 @@ const PeriodSwitch = ({ periods, active, onChange, disabled }) =>
             : 'ring-1 ring-black/10'
         } ${card.available ? '' : 'opacity-70'}`}
       >
-       
         <div className={`flex flex-col items-center rounded-[20px] bg-gradient-to-br ${theme.header} p-5 text-center text-white`}>
           <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-white/20 text-white">
             <theme.Icon className="h-4 w-4" aria-hidden="true" />
@@ -65,7 +65,7 @@ const PeriodSwitch = ({ periods, active, onChange, disabled }) =>
               ? `Lab Unity ${card.label}, billed ${price.period === 'year' ? 'yearly' : 'monthly'}`
               : 'Not on sale yet'}
           </p>
-  
+
           <p className="mt-5 text-[36px] font-bold leading-none">
             {price ? price.price : '—'}
             {price ? (
@@ -75,7 +75,7 @@ const PeriodSwitch = ({ periods, active, onChange, disabled }) =>
           <p className="mt-2 min-h-[2.25rem] text-[12px] leading-snug text-white/90">
             {card.vatNote || (price ? 'No long-term commitment. Cancel anytime.' : '')}
           </p>
-  
+
           <button
             type="button"
             onClick={() => onAction(card.key)}
@@ -87,28 +87,29 @@ const PeriodSwitch = ({ periods, active, onChange, disabled }) =>
             {card.buttonLabel}
           </button>
         </div>
-  
-        {/* ===== Light body (fix: dark text on light bg) ===== */}
-        <div className="min-w-0 flex-1 px-4 pb-5 pt-5">
-          {card.panel ? (
-            <PlanDetailsList panel={card.panel} tone="light" flat />
-          ) : (
-            <ul className="space-y-2.5">
-              {fallbackFeatures.map((feature) => (
-                <li key={feature} className="flex items-start gap-2.5">
-                  <Check
-                    className="mt-0.5 h-4 w-4 shrink-0 text-green-primary"
-                    strokeWidth={2.5}
-                    aria-hidden="true"
-                  />
-                  <span className="min-w-0 break-words text-[13px] leading-snug text-[#475467]">
-                    {feature}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
+
+        {hasDetails ? (
+          <div className="min-w-0 flex-1 px-4 pb-5 pt-5">
+            {card.panel ? (
+              <PlanDetailsList panel={card.panel} tone="light" flat />
+            ) : (
+              <ul className="space-y-2.5">
+                {fallbackFeatures.map((feature) => (
+                  <li key={feature} className="flex items-start gap-2.5">
+                    <Check
+                      className="mt-0.5 h-4 w-4 shrink-0 text-green-primary"
+                      strokeWidth={2.5}
+                      aria-hidden="true"
+                    />
+                    <span className="min-w-0 break-words text-[13px] leading-snug text-[#475467]">
+                      {feature}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        ) : null}
       </article>
     );
   };

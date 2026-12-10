@@ -178,14 +178,28 @@ export const toComparisonRows = (comparison, tiers) => {
     key: row.key,
     label: row.label,
     kind: 'feature',
-    cells: Object.fromEntries(tiers.map((tier) => [tier, includes(row.key, tier)])),
+    addonBelow: Boolean(row.addonBelow),
+    cells: Object.fromEntries(
+      tiers.map((tier) => {
+        if (includes(row.key, tier)) return [tier, true];
+        if (row.addonBelow) return [tier, 'addon'];
+        return [tier, false];
+      }),
+    ),
   }));
   const limits = (comparison?.usageLimits || []).map((metric) => ({
     key: metric.key,
     label: metric.label,
     kind: 'limit',
+    period: metric.period === 'year' ? 'year' : 'month',
     cells: Object.fromEntries(
-      tiers.map((tier) => [tier, includes(metric.feature, tier) ? metric.limits[tier] ?? null : false]),
+      tiers.map((tier) => {
+        if (!includes(metric.feature, tier)) return [tier, false];
+        const value = metric.limits[tier];
+        // `0` means this tier does not get the allowance.
+        if (value === 0) return [tier, false];
+        return [tier, value ?? null];
+      }),
     ),
   }));
   return [...features, ...limits];
@@ -197,6 +211,7 @@ export const PANEL_STATE = {
   LIMITED: 'limited',
   UNLIMITED: 'unlimited',
   UNAVAILABLE: 'unavailable',
+  ADDON: 'addon',
   UNDEFINED: 'undefined',
 };
 
@@ -207,14 +222,26 @@ const FEATURE_AREAS = [
   { id: 'recruitment', label: 'Recruitment', prefixes: ['recruitment'] },
   { id: 'surplus', label: 'Surplus', prefixes: ['surplus'] },
   { id: 'general', label: 'General', prefixes: ['general'] },
-  { id: 'tools', label: 'Network & tools', prefixes: ['search', 'messaging', 'contacts'] },
+  {
+    id: 'tools',
+    label: 'Network & tools',
+    prefixes: ['search', 'messaging', 'contacts', 'company', 'profile', 'events', 'analytics', 'featured', 'sponsored'],
+  },
 ];
 
 const limitItem = (row, tier) => {
   const value = row.cells[tier];
+  const period = row.period === 'year' ? 'year' : 'month';
   if (value === false) return { key: row.key, label: row.label, state: PANEL_STATE.UNAVAILABLE, detail: 'Not included' };
   if (value === null) return { key: row.key, label: row.label, state: PANEL_STATE.UNLIMITED, detail: 'Unlimited' };
-  return { key: row.key, label: row.label, state: PANEL_STATE.LIMITED, detail: `Up to ${value} / month` };
+  return { key: row.key, label: row.label, state: PANEL_STATE.LIMITED, detail: `Up to ${value} / ${period}` };
+};
+
+const featureItem = (row, tier) => {
+  const value = row.cells[tier];
+  if (value === true) return { key: row.key, label: row.label, state: PANEL_STATE.INCLUDED };
+  if (value === 'addon') return { key: row.key, label: row.label, state: PANEL_STATE.ADDON, detail: 'Paid add-on' };
+  return { key: row.key, label: row.label, state: PANEL_STATE.UNAVAILABLE, detail: 'Not included' };
 };
 
 /**
@@ -233,11 +260,7 @@ export const toTierPanel = (comparison, tier) => {
   const rows = toComparisonRows(comparison, [tier]);
   const features = rows
     .filter((row) => row.kind === 'feature')
-    .map((row) => ({
-      key: row.key,
-      label: row.label,
-      state: row.cells[tier] ? PANEL_STATE.INCLUDED : PANEL_STATE.UNAVAILABLE,
-    }));
+    .map((row) => featureItem(row, tier));
   const areaOf = (item) => item.key.split('.')[0];
   const known = FEATURE_AREAS.flatMap((area) => area.prefixes);
   const areas = [...FEATURE_AREAS, { id: 'other', label: 'Other', prefixes: [] }]

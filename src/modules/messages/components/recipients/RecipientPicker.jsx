@@ -47,6 +47,7 @@ const RecipientPicker = ({
   return (
     <div>
       <SearchInput
+        className="m-2"
         variant="compact"
         value={query}
         onChange={(e) => setQuery(e.target.value)}

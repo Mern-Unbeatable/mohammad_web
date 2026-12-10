@@ -26,14 +26,16 @@ const renderGate = ({ path = '/marketplace', ...access } = {}) =>
 describe('SubscriptionLimitCard', () => {
   it('shows the lock heading, default message and pricing button', () => {
     const html = renderCard();
-    expect(html).toContain('Limit Reached');
-    expect(html).toContain('View Pricing Plans');
-    expect(html).toContain('current plan');
+    expect(html).toContain('You’ve hit your plan’s limit');
+    expect(html).toContain('See upgrade options');
+    expect(html).toContain('Cancel or change plans anytime.');
   });
 
   it('renders usage when a max is provided', () => {
     const html = renderCard({ current: 5, max: 5, unit: 'listings' });
-    expect(html).toContain('5/5 listings used');
+    expect(html).toContain('listings used');
+    expect(html).toContain('>5 <');
+    expect(html).toContain('/ 5');
   });
 
   it('omits usage when no max is provided', () => {
@@ -60,6 +62,9 @@ describe('isPremiumPath', () => {
     '/marketplace/create',
     '/recruitment/5',
     '/chat/messages/1',
+    '/surplus',
+    '/surplus/public-listings',
+    '/surplus/abc-123',
     '/surplus/create',
     '/surplus/my-listings',
     '/surplus/abc-123/edit',
@@ -71,9 +76,6 @@ describe('isPremiumPath', () => {
     '/blogs',
     '/notifications',
     '/dashboard',
-    '/surplus',
-    '/surplus/public-listings',
-    '/surplus/abc-123',
     '/general',
     '/general/42',
   ])('treats %s as non-premium', (path) => expect(isPremiumPath(path)).toBe(false));
@@ -100,6 +102,8 @@ describe('routeFeature', () => {
     ['/surplus/create', 'surplus.publish'],
     ['/surplus/my-listings', 'surplus.publish'],
     ['/surplus/abc/edit', 'surplus.publish'],
+    ['/surplus/public-listings', 'surplus.contact'],
+    ['/surplus/abc-123', 'surplus.contact'],
   ])('maps %s to %s', (path, feature) => expect(routeFeature(path)).toBe(feature));
 
   it('ignores look-alike sections and trailing slashes', () => {
@@ -122,14 +126,14 @@ describe('SubscriptionGate — backend entitlements', () => {
 
   it('shows the trial-ended screen for an expired trial', () => {
     const html = renderGate({ path: '/feed', payload: ENTITLEMENT_PAYLOADS.expiredTrial });
-    expect(html).toContain('Free trial ended');
+    expect(html).toContain('Your free trial has expired.');
     expect(html).toContain('View Pricing Plans');
     expect(html).not.toContain('FEATURE_CONTENT');
   });
 
   it('shows the membership-ended screen for an expired plan', () => {
     const html = renderGate({ path: '/recruitment', payload: ENTITLEMENT_PAYLOADS.expiredPaid });
-    expect(html).toContain('Membership ended');
+    expect(html).toContain('Your membership has expired.');
     expect(html).not.toContain('FEATURE_CONTENT');
   });
 
@@ -165,7 +169,7 @@ describe('SubscriptionGate — backend entitlements', () => {
   });
 
   it('never locks ungated routes', () => {
-    for (const path of ['/subscription', '/profile', '/general', '/general/7', '/surplus', '/surplus/abc']) {
+    for (const path of ['/subscription', '/profile', '/general', '/general/7', '/blogs', '/notifications']) {
       expect(renderGate({ path, payload: ENTITLEMENT_PAYLOADS.noSubscription })).toContain('FEATURE_CONTENT');
     }
   });
@@ -195,13 +199,16 @@ describe('SubscriptionGate — loading and failures', () => {
     expect(html).not.toContain('FEATURE_CONTENT');
   });
 
-  it('does not block an active member while access loads', () => {
+  it('checks access for an active member while entitlements still load', () => {
     const html = renderGate({ path: '/marketplace', loading: true, subscription: { status: 'ACTIVE', isActive: true } });
-    expect(html).toContain('FEATURE_CONTENT');
+    expect(html).toContain('Checking your plan access');
+    expect(html).not.toContain('FEATURE_CONTENT');
   });
 
-  it('does not lock while the subscription is still loading', () => {
-    expect(renderGate({ path: '/marketplace' })).toContain('FEATURE_CONTENT');
+  it('checks access while membership is still unknown', () => {
+    const html = renderGate({ path: '/marketplace' });
+    expect(html).toContain('Checking your plan access');
+    expect(html).not.toContain('FEATURE_CONTENT');
   });
 
   it('falls back to the local subscription when entitlements fail to load', () => {
@@ -218,6 +225,9 @@ describe('SubscriptionGate — loading and failures', () => {
     const active = renderGate({ path: '/marketplace', error, subscription: { status: 'TRIAL', isActive: true } });
     expect(active).toContain('FEATURE_CONTENT');
 
-    expect(renderGate({ path: '/marketplace', error })).toContain('FEATURE_CONTENT');
+    // No membership yet → stay on the access check, do not mount the page.
+    const unknown = renderGate({ path: '/marketplace', error });
+    expect(unknown).toContain('Checking your plan access');
+    expect(unknown).not.toContain('FEATURE_CONTENT');
   });
 });

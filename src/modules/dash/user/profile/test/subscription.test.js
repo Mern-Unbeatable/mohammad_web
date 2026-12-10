@@ -5,6 +5,7 @@ import {
   canResumeSubscription,
   renewActionLabel,
   showsSubscriptionCard,
+  subscriptionPeriodProgress,
   subscriptionRows,
   subscriptionStatusClass,
   subscriptionStatusKey,
@@ -175,5 +176,36 @@ describe("canManageBillingSubscription", () => {
     expect(canManageBillingSubscription({ status: "TRIAL", paymentMethod: null })).toBe(false);
     expect(canManageBillingSubscription({ status: "ACTIVE", paymentMethod: "Manual" })).toBe(false);
     expect(canManageBillingSubscription({ status: "ACTIVE", paymentMethod: "—" })).toBe(false);
+  });
+});
+
+describe("subscriptionPeriodProgress", () => {
+  it("uses trial days for an active trial", () => {
+    expect(
+      subscriptionPeriodProgress({
+        statusKey: "TRIAL",
+        trialDaysLeft: 30,
+        trialDaysTotal: 90,
+      }),
+    ).toMatchObject({ left: 30, total: 90, remainingPercent: 100 / 3, label: "trial" });
+  });
+
+  it("computes days left in a paid billing period", () => {
+    const progress = subscriptionPeriodProgress(
+      {
+        statusKey: "ACTIVE",
+        periodStartAt: "2026-12-07T00:00:00.000Z",
+        periodEndAt: "2027-01-07T00:00:00.000Z",
+      },
+      Date.parse("2026-12-17T00:00:00.000Z"),
+    );
+    expect(progress).toMatchObject({ total: 31, left: 21, label: "period" });
+    expect(progress.remainingPercent).toBeGreaterThan(60);
+    expect(progress.remainingPercent).toBeLessThan(70);
+  });
+
+  it("hides the bar when the membership has ended", () => {
+    expect(subscriptionPeriodProgress({ statusKey: "EXPIRED" })).toBeNull();
+    expect(subscriptionPeriodProgress({ statusKey: "PAST_DUE" })).toBeNull();
   });
 });

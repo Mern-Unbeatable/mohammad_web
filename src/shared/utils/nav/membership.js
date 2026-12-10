@@ -1,4 +1,35 @@
-import { DEFAULT_TRIAL_DAYS } from '@/components/navigation/constant/constants';
+import {
+  DEFAULT_TRIAL_DAYS,
+  EXPIRED_MEMBERSHIP_NAV_IDS,
+} from '@/components/navigation/constant/constants';
+import { planCover } from '@/modules/dash/user/settings/utils/plan';
+
+/** When membership is locked, keep only General and Blogs in the main nav. */
+export const navItemsForMembership = (items, { isLocked } = {}) =>
+  isLocked
+    ? items.filter((item) => EXPIRED_MEMBERSHIP_NAV_IDS.includes(item.id))
+    : items;
+
+/**
+ * Short active-plan summary for the profile dropdown (PlanCover-style banner).
+ * `null` when there is no live paid plan to show (trial / upgrade use other banners).
+ */
+export const dropdownActivePlan = (profile) => {
+  if (!profile?.isActive) return null;
+  if (profile.membershipStatus === 'trial') return null;
+
+  const sub = profile.subscription;
+  if (!sub?.planCode && String(sub?.plan || '').toUpperCase() === 'FREE') return null;
+
+  const cover = planCover(sub);
+  return {
+    title: cover.title,
+    subtitle: cover.subtitle,
+    status: cover.status || 'Active',
+    Icon: cover.Icon,
+    gradient: cover.gradient,
+  };
+};
 
 export const profileSubtitle = (profile) =>
   [profile?.title, profile?.company].filter(Boolean).join(' · ');

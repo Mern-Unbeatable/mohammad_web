@@ -1,7 +1,7 @@
 import Skeleton from '@/components/loader/common/Skeleton';
 import SkeletonText from '@/components/loader/primitives/SkeletonText';
 
-/** Matches BlogDetailView / SupplierBlogDetailView */
+/** Matches BlogArticle: back link → image → title/meta → body (+ popular rail). */
 const BlogDetailSkeleton = () => (
   <div
     className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_280px] lg:gap-10"
@@ -10,13 +10,13 @@ const BlogDetailSkeleton = () => (
   >
     <article className="min-w-0 space-y-4">
       <Skeleton className="h-3.5 w-28" />
+      <Skeleton className="aspect-[16/9] w-full" rounded="xl" />
       <Skeleton className="h-8 w-4/5 sm:h-9" />
       <div className="flex flex-wrap gap-2">
         <Skeleton className="h-3 w-24" />
         <Skeleton className="h-3 w-32" />
         <Skeleton className="h-3 w-16" />
       </div>
-      <Skeleton className="aspect-[16/9] w-full" rounded="xl" />
       <SkeletonText
         className="space-y-3 pt-2"
         widths={['w-full', 'w-full', 'w-full', 'w-5/6', 'w-4/5', 'w-full', 'w-3/4']}

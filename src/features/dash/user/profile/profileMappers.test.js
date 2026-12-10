@@ -51,7 +51,7 @@ describe("profile membership mapping", () => {
     expect(user.subscription).toMatchObject({
       status: "Expired",
       statusKey: "EXPIRED",
-      planName: "Lab Unity Membership (Monthly)",
+      planName: "Basic (Monthly)",
       accessEndsAt: "30 November 2026",
       trialEnded: false,
     });
@@ -67,6 +67,26 @@ describe("profile membership mapping", () => {
     const user = withSubscription({ status: "PAST_DUE", isActive: false, plan: "YEARLY", planCode: "MEMBER_YEARLY" });
     expect(user.membershipStatus).toBe("past_due");
     expect(user.subscription.status).toBe("Past due");
+    expect(user.subscription.planName).toBe("Basic (Yearly)");
+  });
+
+  it("names Standard and Premium from the plan code", () => {
+    expect(
+      withSubscription({
+        status: "ACTIVE",
+        isActive: true,
+        plan: "MONTHLY",
+        planCode: "MEMBER_STANDARD_MONTHLY",
+      }).subscription.planName,
+    ).toBe("Standard (Monthly)");
+    expect(
+      withSubscription({
+        status: "ACTIVE",
+        isActive: true,
+        plan: "YEARLY",
+        planCode: "MEMBER_PREMIUM_YEARLY",
+      }).subscription.planName,
+    ).toBe("Premium (Yearly)");
   });
 
   it("keeps accounts without a subscription as free", () => {

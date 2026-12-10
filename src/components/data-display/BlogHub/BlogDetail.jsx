@@ -5,7 +5,7 @@ import PopularPosts from './PopularPosts';
 /** Narrow article frame shared by the detail page and its loading state. */
 export const BlogDetailFrame = ({ children }) => (
   <div className="py-5 sm:py-8">
-    <Container className="max-w-[960px]">{children}</Container>
+    <Container>{children}</Container>
   </div>
 );
 

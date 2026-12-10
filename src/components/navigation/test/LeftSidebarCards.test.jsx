@@ -4,6 +4,7 @@ import { MemoryRouter } from 'react-router';
 import ProfileCard from '../components/left-sidebar/ProfileCard';
 import TrialCard from '../components/left-sidebar/TrialCard';
 import QuickLinksCard from '../components/left-sidebar/QuickLinksCard';
+import ActivePlanCard from '../components/left-sidebar/ActivePlanCard';
 
 const render = (node) => renderToStaticMarkup(<MemoryRouter>{node}</MemoryRouter>);
 
@@ -49,5 +50,29 @@ describe('left sidebar cards', () => {
     expect(html).toContain('href="/marketplace/create"');
     expect(html).toContain('Post a job');
     expect(html).toContain('Grow your network');
+  });
+
+  it('shows the active plan banner for a live paid membership', () => {
+    const html = render(
+      <ActivePlanCard
+        user={{
+          membershipStatus: 'premium',
+          isActive: true,
+          subscription: {
+            plan: 'MONTHLY',
+            planCode: 'MEMBER_MONTHLY',
+            status: 'Active',
+            statusKey: 'ACTIVE',
+            billingCycle: 'Monthly',
+          },
+        }}
+      />,
+    );
+    expect(html).toContain('Lab Unity Basic');
+    expect(html).toContain('Monthly membership');
+    expect(html).toContain('href="/subscription"');
+    expect(render(<ActivePlanCard user={{ membershipStatus: 'trial', isActive: true }} />)).toBe(
+      '',
+    );
   });
 });

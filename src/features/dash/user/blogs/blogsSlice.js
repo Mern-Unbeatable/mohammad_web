@@ -10,6 +10,11 @@ const initialState = {
   blogsMeta: { page: 1, pageSize: 8, total: 0, totalPages: 1 },
   latestBlogs: [],
   selectedBlog: null,
+  /** Slug last requested for detail — used when the payload omits `slug`. */
+  selectedSlug: null,
+  /** Hub search + page kept in the store so leaving /blogs and coming back restores them. */
+  hubQuery: "",
+  hubPage: 1,
   blogsLoading: false,
   latestLoading: false,
   selectedBlogLoading: false,
@@ -25,19 +30,13 @@ const blogsSlice = createSlice({
     },
     clearSelectedBlog: (state) => {
       state.selectedBlog = null;
+      state.selectedSlug = null;
     },
-    /** Sync: show blog skeletons before paint when search/page changes */
-    invalidateBlogsList: (state) => {
-      state.blogsLoading = true;
-      state.latestLoading = true;
-      state.blogs = [];
-      state.latestBlogs = [];
-      state.blogsMeta = {
-        ...state.blogsMeta,
-        total: 0,
-        totalPages: 1,
-      };
-      state.error = null;
+    setHubQuery: (state, action) => {
+      state.hubQuery = action.payload ?? "";
+    },
+    setHubPage: (state, action) => {
+      state.hubPage = Math.max(1, Number(action.payload) || 1);
     },
   },
   extraReducers: (builder) => {
@@ -45,12 +44,6 @@ const blogsSlice = createSlice({
       .addCase(fetchBlogs.pending, (state) => {
         state.blogsLoading = true;
         state.error = null;
-        state.blogs = [];
-        state.blogsMeta = {
-          ...state.blogsMeta,
-          total: 0,
-          totalPages: 1,
-        };
       })
       .addCase(fetchBlogs.fulfilled, (state, action) => {
         state.blogsLoading = false;
@@ -63,32 +56,44 @@ const blogsSlice = createSlice({
       })
       .addCase(fetchLatestBlogs.pending, (state) => {
         state.latestLoading = true;
-        state.latestBlogs = [];
       })
       .addCase(fetchLatestBlogs.fulfilled, (state, action) => {
         state.latestLoading = false;
         state.latestBlogs = action.payload.data;
       })
-      .addCase(fetchLatestBlogs.rejected, (state, action) => {
+      .addCase(fetchLatestBlogs.rejected, (state) => {
+        // Popular rail is optional — don't block / replace the article error.
         state.latestLoading = false;
-        state.error = action.payload;
       })
-      .addCase(fetchBlogBySlug.pending, (state) => {
+      .addCase(fetchBlogBySlug.pending, (state, action) => {
+        const slug = action.meta.arg;
         state.selectedBlogLoading = true;
-        state.selectedBlog = null;
         state.error = null;
+        // Keep the open article while the same slug reloads; clear only on a switch.
+        if (state.selectedSlug !== slug) {
+          state.selectedBlog = null;
+          state.selectedSlug = slug;
+        }
       })
       .addCase(fetchBlogBySlug.fulfilled, (state, action) => {
         state.selectedBlogLoading = false;
+        state.selectedSlug = action.meta.arg;
         state.selectedBlog = action.payload;
       })
       .addCase(fetchBlogBySlug.rejected, (state, action) => {
         state.selectedBlogLoading = false;
+        if (state.selectedSlug === action.meta.arg) {
+          state.selectedBlog = null;
+        }
         state.error = action.payload;
       });
   },
 });
 
-export const { clearBlogsError, clearSelectedBlog, invalidateBlogsList } =
-  blogsSlice.actions;
+export const {
+  clearBlogsError,
+  clearSelectedBlog,
+  setHubQuery,
+  setHubPage,
+} = blogsSlice.actions;
 export default blogsSlice.reducer;

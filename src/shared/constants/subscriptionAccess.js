@@ -34,10 +34,11 @@ export const ROUTE_FEATURE_RULES = Object.freeze([
   // General posts are publicly readable; only managing your own posts is gated.
   { pattern: exact('/general/my-posts'), feature: FEATURES.GENERAL_PUBLISH },
 
-  // Surplus browse and detail stay open; publishing surfaces are gated.
+  // Surplus publish surfaces first; browse / detail need an active membership too.
   { pattern: exact('/surplus/create'), feature: FEATURES.SURPLUS_PUBLISH },
   { pattern: exact('/surplus/my-listings'), feature: FEATURES.SURPLUS_PUBLISH },
   { pattern: edit('surplus'), feature: FEATURES.SURPLUS_PUBLISH },
+  { pattern: section('surplus'), feature: FEATURES.SURPLUS_CONTACT },
 ]);
 
 /** `pathname` relative to a panel prefix (`/supplier/chat` → `/chat`); unchanged when it does not match. */

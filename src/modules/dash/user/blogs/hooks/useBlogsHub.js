@@ -1,42 +1,47 @@
-import { useEffect, useLayoutEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { toast } from 'react-hot-toast';
 import {
   fetchBlogs,
   fetchLatestBlogs,
   clearBlogsError,
-  invalidateBlogsList,
+  setHubQuery,
+  setHubPage,
 } from '@/features/dash/user/blogs';
 import { buildBlogsQuery, buildLatestBlogsQuery } from '../utils/blogQueries';
 import { toBlogCards } from '../utils/blogCards';
 import { SEARCH_DEBOUNCE_MS } from '../constant/constants';
 
-/** Blogs hub: debounced search shared by the latest strip and the paged archive. */
+/** Blogs hub: Redux-backed list + search so data survives route changes. */
 export const useBlogsHub = () => {
   const dispatch = useDispatch();
-  const { blogs, blogsMeta, latestBlogs, blogsLoading, latestLoading, error } = useSelector(
-    (state) => state.userBlogs,
-  );
+  const {
+    blogs,
+    blogsMeta,
+    latestBlogs,
+    blogsLoading,
+    latestLoading,
+    error,
+    hubQuery,
+    hubPage,
+  } = useSelector((state) => state.userBlogs);
 
-  const [query, setQuery] = useState('');
-  const [debouncedQuery, setDebouncedQuery] = useState('');
-  const [page, setPage] = useState(1);
+  const [debouncedQuery, setDebouncedQuery] = useState(hubQuery);
 
   useEffect(() => {
     const timer = setTimeout(() => {
-      if (query === debouncedQuery) return;
-      dispatch(invalidateBlogsList());
-      setDebouncedQuery(query);
-      setPage(1);
+      if (hubQuery === debouncedQuery) return;
+      setDebouncedQuery(hubQuery);
+      dispatch(setHubPage(1));
     }, SEARCH_DEBOUNCE_MS);
     return () => clearTimeout(timer);
-  }, [query, debouncedQuery, dispatch]);
+  }, [hubQuery, debouncedQuery, dispatch]);
 
-  useLayoutEffect(() => {
+  useEffect(() => {
     dispatch(clearBlogsError());
     dispatch(fetchLatestBlogs(buildLatestBlogsQuery(debouncedQuery)));
-    dispatch(fetchBlogs(buildBlogsQuery({ page, query: debouncedQuery })));
-  }, [dispatch, page, debouncedQuery]);
+    dispatch(fetchBlogs(buildBlogsQuery({ page: hubPage, query: debouncedQuery })));
+  }, [dispatch, hubPage, debouncedQuery]);
 
   useEffect(() => {
     if (error) toast.error(error);
@@ -45,21 +50,18 @@ export const useBlogsHub = () => {
   const latestItems = useMemo(() => toBlogCards(latestBlogs), [latestBlogs]);
   const archiveItems = useMemo(() => toBlogCards(blogs), [blogs]);
 
-  const changePage = (next) => {
-    if (next === page) return;
-    dispatch(invalidateBlogsList());
-    setPage(next);
-  };
-
   return {
-    query,
-    setQuery,
+    query: hubQuery,
+    setQuery: (value) => dispatch(setHubQuery(value)),
     latestItems,
-    latestLoading,
+    latestLoading: latestLoading && !latestItems.length,
     archiveItems,
-    archiveLoading: blogsLoading,
-    page,
+    archiveLoading: blogsLoading && !archiveItems.length,
+    page: hubPage,
     totalPages: Math.max(1, blogsMeta?.totalPages || 1),
-    changePage,
+    changePage: (next) => {
+      if (next === hubPage) return;
+      dispatch(setHubPage(next));
+    },
   };
 };

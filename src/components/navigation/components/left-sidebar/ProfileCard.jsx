@@ -59,12 +59,12 @@ const ProfileCard = ({ user, error = null, onRetry }) => {
             size="lg"
             className="mx-auto border-4 border-white bg-[#E8F3FB]"
           />
-          <h2 className="mt-3 text-[15px] font-bold text-deep-blue transition-colors hover:text-primary">
+          <h2 className="text-[15px] font-bold text-deep-blue transition-colors hover:text-primary">
             {user.name}
           </h2>
 
           {user.title && (
-            <p className="mt-1 text-[13px] text-[#64748B]">{user.title}</p>
+            <p className="text-[13px] text-[#64748B]">{user.title}</p>
           )}
 
           {user.company || user.location ? (
@@ -79,7 +79,7 @@ const ProfileCard = ({ user, error = null, onRetry }) => {
           ) : null}
         </div>
       </Link>
-      <div className="mx-4 mb-4 flex items-center justify-between border-t border-[#E4E7EC] pt-3">
+      <div className="mx-4 flex items-center justify-between border-t border-[#E4E7EC] py-2">
         <p className="inline-flex items-center gap-1.5 text-[12px] text-[#64748B]">
           <Users aria-hidden className="h-4 w-4 text-primary" />
           Connections

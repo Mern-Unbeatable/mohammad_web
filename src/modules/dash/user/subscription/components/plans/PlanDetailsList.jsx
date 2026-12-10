@@ -5,7 +5,10 @@ const SECTION_TITLE = { light: 'text-deep-blue', dark: 'text-white/60' };
 
 const Item = ({ item, tone }) => {
   const style = STATE_STYLE[item.state];
-  const muted = item.state === PANEL_STATE.UNAVAILABLE || item.state === PANEL_STATE.UNDEFINED;
+  const muted =
+    item.state === PANEL_STATE.UNAVAILABLE ||
+    item.state === PANEL_STATE.ADDON ||
+    item.state === PANEL_STATE.UNDEFINED;
   return (
     <li data-state={item.state} className="flex items-start gap-2.5">
       <style.Icon className={`mt-0.5 h-4 w-4 shrink-0 ${style.icon[tone]}`} strokeWidth={2.5} aria-hidden="true" />

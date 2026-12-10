@@ -8,16 +8,25 @@ const Included = ({ included }) =>
     <Minus aria-label="Not included" className="mx-auto h-4 w-4 text-[#98A2B3]" />
   );
 
-const Limit = ({ value }) =>
+/** Feature cell: included, not included, or paid add-on. */
+const FeatureCell = ({ value }) => {
+  if (value === 'addon') {
+    return <span className="text-[13px] font-semibold text-[#667085]">Paid add-on</span>;
+  }
+  return <Included included={value === true} />;
+};
+
+/** Limit cell: not included, unlimited, or N / month|year. */
+const Limit = ({ value, period = 'month' }) =>
   value === false ? (
     <Included included={false} />
   ) : (
     <span className="text-[13px] font-semibold text-[#475467]">
-      {value === null ? 'Unlimited' : `${value} / month`}
+      {value === null ? 'Unlimited' : `${value} / ${period}`}
     </span>
   );
 
-/** Feature-by-tier comparison generated from the backend's feature matrix. */
+/** Feature-by-tier comparison generated from the plan feature matrix. */
 const PlanComparisonTable = ({ tiers, rows }) => {
   if (!rows.length) return null;
   return (
@@ -45,9 +54,9 @@ const PlanComparisonTable = ({ tiers, rows }) => {
               {tiers.map((tier) => (
                 <td key={tier.tier} className="px-5 py-3 text-center">
                   {row.kind === 'limit' ? (
-                    <Limit value={row.cells[tier.tier]} />
+                    <Limit value={row.cells[tier.tier]} period={row.period} />
                   ) : (
-                    <Included included={row.cells[tier.tier]} />
+                    <FeatureCell value={row.cells[tier.tier]} />
                   )}
                 </td>
               ))}

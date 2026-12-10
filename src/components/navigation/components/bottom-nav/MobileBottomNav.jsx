@@ -7,16 +7,19 @@ import { useCreatePostAction } from '@/shared/context/useCreatePostAction';
 import { useLayoutChrome } from '@/shared/context/useLayoutChrome';
 import { BOTTOM_NAV_TABS } from '../../constant/constants';
 import { isBottomTabActive } from '@/shared/utils/nav/navActive';
+import { useSubscriptionAccess } from '@/shared/hooks/useSubscriptionAccess';
 
 const MobileBottomNav = () => {
   const { pathname } = useLocation();
   const { openCreatePost } = useCreatePostAction();
   const { bottomNavHidden } = useLayoutChrome();
+  const { isLocked } = useSubscriptionAccess();
   // Kept fresh by `useNavBadges` in DashboardNavbar.
   const unreadChats = useSelector((state) => state.messages.unread?.conversations ?? 0);
   const pendingRequests = useSelector(selectPendingRequestCount);
 
-  if (bottomNavHidden) return null;
+  // Gated tabs only — hide the bar when membership is inactive.
+  if (bottomNavHidden || isLocked) return null;
 
   const badges = { messages: unreadChats, network: pendingRequests };
 

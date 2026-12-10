@@ -48,6 +48,7 @@ import {
   subscribeLabel,
 } from '../utils/subscriptionStatus';
 import { LAYOUT_CLASSIC, LAYOUT_PARAM, SUBSCRIPTION_STATUS } from '../constant/constants';
+import { plansForDisplay } from '../constant/demoPlans';
 import { useBillingCycle } from './useBillingCycle';
 import { useCheckoutReturn } from './useCheckoutReturn';
 import { runCheckout } from './runCheckout';
@@ -83,7 +84,8 @@ export const useSubscriptionPage = () => {
   } = useSelector((state) => state.userSubscriptions);
   const { user } = useSelector((state) => state.userProfile);
   const profileUser = useMemo(() => toProfilePageUser(user), [user]);
-  const planOptions = useMemo(() => toMemberPlanOptions(plans), [plans]);
+  const displayPlans = useMemo(() => plansForDisplay(plans), [plans]);
+  const planOptions = useMemo(() => toMemberPlanOptions(displayPlans), [displayPlans]);
   const currentSub = useMemo(
     () => toSubscriptionModel(subscription || profileUser?.raw?.subscription),
     [subscription, profileUser],
@@ -105,7 +107,7 @@ export const useSubscriptionPage = () => {
   const linkedKey = planKeyFromParams(planOptions, readPlanParams(searchParams), currentKey);
   const cycle = linkedKey ?? chosenCycle;
   // Several tiers: one card per tier, so the address bar keeps only `billing`.
-  const tierTabs = useMemo(() => toTierTabs(plans, planOptions), [plans, planOptions]);
+  const tierTabs = useMemo(() => toTierTabs(displayPlans, planOptions), [displayPlans, planOptions]);
   const cardLayout = Boolean(tierTabs) && searchParams.get(LAYOUT_PARAM) !== LAYOUT_CLASSIC;
   useEffect(() => {
     const option = planOptions?.[cycle];
@@ -154,13 +156,13 @@ export const useSubscriptionPage = () => {
   useCheckoutReturn();
 
   const plan = planOptions?.[cycle];
-  const comparison = useMemo(() => toPlanComparison(plans), [plans]);
+  const comparison = useMemo(() => toPlanComparison(displayPlans), [displayPlans]);
   const planTier = plan?.tier || null;
   const planPanel = useMemo(() => toTierPanel(comparison, planTier), [comparison, planTier]);
   const currentPlanOption = Object.values(planOptions || {}).find(
     (option) => option.code && option.code === currentSub?.planCode,
   );
-  const paymentConfigured = plans?.paymentConfigured !== false;
+  const paymentConfigured = displayPlans?.paymentConfigured !== false;
   const planAction = planActionFor(currentSub, cycle, plan);
   const cancellable = canCancel(currentSub);
   const billingPortal = useBillingPortal();
@@ -327,7 +329,7 @@ export const useSubscriptionPage = () => {
               ? busyLabel
               : subscribeLabel({ sub: currentSub, cycle: key, plan: option }),
           disabled: !option || action === PLAN_ACTION.CURRENT || !paymentConfigured,
-          vatNote: vatNote(catalogueEntryFor(plans, option?.code), comparison),
+          vatNote: vatNote(catalogueEntryFor(displayPlans, option?.code), comparison),
           panel: toTierPanel(comparison, tab.tier),
         };
       })
@@ -336,7 +338,7 @@ export const useSubscriptionPage = () => {
   return {
     // Cards are the default with several tiers; `?layout=classic` shows the previous tabs-and-panel design.
     cardLayout,
-    sharedFeatures: planFeatures(plans, plan),
+    sharedFeatures: planFeatures(displayPlans, plan),
     planCards,
     periods,
     shownPeriod,
@@ -354,8 +356,8 @@ export const useSubscriptionPage = () => {
     currentTier,
     selectTier,
     plan,
-    planVatNote: vatNote(catalogueEntryFor(plans, plan?.code), comparison),
-    features: [...planFeatures(plans, plan), ...tierLimitLines(comparison, plan?.tier)],
+    planVatNote: vatNote(catalogueEntryFor(displayPlans, plan?.code), comparison),
+    features: [...planFeatures(displayPlans, plan), ...tierLimitLines(comparison, plan?.tier)],
     // Right-hand plan details: depends on the tier only, so the Monthly/Yearly toggle never changes it.
     planPanel,
     cycle,

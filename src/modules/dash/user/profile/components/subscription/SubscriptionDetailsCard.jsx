@@ -5,6 +5,7 @@ import RenewMembershipLink from './RenewMembershipLink';
 import SubscriptionCardHeader from './SubscriptionCardHeader';
 import SubscriptionDetailsList from './SubscriptionDetailsList';
 import SubscriptionManagePanel from './SubscriptionManagePanel';
+import SubscriptionPeriodBar from './SubscriptionPeriodBar';
 import SubscriptionSettingsModal from './SubscriptionSettingsModal';
 
 /**
@@ -51,6 +52,7 @@ const SubscriptionDetailsCard = ({
         onOpenSettings={inline ? undefined : card.settings.show}
       />
       <SubscriptionDetailsList rows={card.rows} statusKey={card.statusKey} />
+      <SubscriptionPeriodBar progress={card.periodProgress} />
 
       {showPanel ? (
         <SubscriptionManagePanel actions={actions} manage={manage} />

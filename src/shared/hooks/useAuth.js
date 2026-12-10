@@ -12,7 +12,12 @@ import {
   resetPassword,
   clearError,
 } from "@/features/auth";
-import { normalizeAppRole, roleHomePath } from "@/shared/constants/roles";
+import { fetchMySubscription } from "@/features/dash/user/subscriptions";
+import {
+  memberHomePath,
+  normalizeAppRole,
+  roleHomePath,
+} from "@/shared/constants/roles";
 
 /**
  * Auth hook — mirrors Postman Auth flow:
@@ -27,6 +32,19 @@ export const useAuth = () => {
   const role = normalizeAppRole(user);
   const homePath = role ? roleHomePath(role) : "/login";
 
+  /** USER: await membership, then feed vs /subscription. Other roles: role home. */
+  const resolveRedirect = async (userPayload) => {
+    const userRole = normalizeAppRole(userPayload);
+    if (!userRole) return "/login";
+    if (userRole !== "USER") return roleHomePath(userRole);
+
+    const subResult = await dispatch(fetchMySubscription());
+    if (fetchMySubscription.fulfilled.match(subResult)) {
+      return memberHomePath(subResult.payload);
+    }
+    return roleHomePath(userRole);
+  };
+
   const login = async (credentials) => {
     const resultAction = await dispatch(loginUser(credentials));
 
@@ -37,7 +55,7 @@ export const useAuth = () => {
         ok: true,
         user: userPayload,
         role: userRole,
-        redirectTo: userRole ? roleHomePath(userRole) : "/login",
+        redirectTo: await resolveRedirect(userPayload),
       };
     }
 
@@ -67,7 +85,7 @@ export const useAuth = () => {
         ok: true,
         user: userPayload,
         role: userRole,
-        redirectTo: userRole ? roleHomePath(userRole) : "/login",
+        redirectTo: await resolveRedirect(userPayload),
       };
     }
 

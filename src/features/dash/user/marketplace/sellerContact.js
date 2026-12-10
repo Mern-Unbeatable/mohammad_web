@@ -16,15 +16,18 @@ export function toWhatsAppNumber(phone) {
 
 /**
  * Email / WhatsApp links for a listing's seller, pre-filled with the listing
- * title. A link is null when the seller didn't share a usable value.
+ * title and optional public listing URL. A link is null when the seller didn't
+ * share a usable value.
  */
-export function sellerContactLinks(seller, listingTitle = "") {
+export function sellerContactLinks(seller, listingTitle = "", listingUrl = "") {
   const subject = listingTitle
     ? `Lab Unity listing: ${listingTitle}`
     : "Your Lab Unity listing";
-  const greeting = listingTitle
+  const url = typeof listingUrl === "string" ? listingUrl.trim() : "";
+  const intro = listingTitle
     ? `Hi, I'm interested in your listing "${listingTitle}" on Lab Unity.`
     : "Hi, I'm interested in your listing on Lab Unity.";
+  const greeting = url ? `${intro}\n\n${url}` : intro;
 
   const email = typeof seller?.email === "string" ? seller.email.trim() : "";
   const whatsApp = toWhatsAppNumber(seller?.phone);

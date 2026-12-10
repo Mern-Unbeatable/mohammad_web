@@ -125,20 +125,19 @@ describe('SubscriptionView plan cards', () => {
     expect(card(html, 'PREMIUM')).toContain('/ month');
   });
 
-  it('shows each card its own features, allowances and undefined limits', () => {
+  it('shows each card the marketing comparison features and allowances', () => {
     const html = render(payload());
-    expect(rowState(card(html, 'BASIC'), 'Post jobs and review applicants')).toBe('unavailable');
-    expect(rowState(card(html, 'STANDARD'), 'Post jobs and review applicants')).toBe('included');
-    expect(card(html, 'BASIC')).toContain('Up to 30 / month');
-    expect(card(html, 'STANDARD')).toContain('Up to 100 / month');
-    expect(rowState(card(html, 'PREMIUM'), 'Feed posts')).toBe('unlimited');
+    expect(rowState(card(html, 'BASIC'), 'Company Page')).toBe('unavailable');
+    expect(rowState(card(html, 'STANDARD'), 'Company Page')).toBe('included');
+    expect(card(html, 'BASIC')).toContain('Up to 3 / month');
+    expect(card(html, 'STANDARD')).toContain('Up to 2 / month');
+    expect(rowState(card(html, 'PREMIUM'), 'Active Marketplace Listings')).toBe('unlimited');
+    expect(rowState(card(html, 'BASIC'), 'Featured Placement')).toBe('addon');
 
+    // Marketing allowances stay even when the API says limits are off.
     const undefinedLimits = render(payload({ usageLimits: { enforced: false, metrics: [] } }));
-    for (const tier of ['BASIC', 'STANDARD', 'PREMIUM']) {
-      expect(card(undefinedLimits, tier)).toContain('Monthly usage limits are not yet defined');
-      expect(card(undefinedLimits, tier)).not.toContain('Up to');
-      expect(card(undefinedLimits, tier)).not.toContain('Unlimited');
-    }
+    expect(card(undefinedLimits, 'PREMIUM')).toContain('Up to 5 / month');
+    expect(card(undefinedLimits, 'PREMIUM')).toContain('Unlimited');
   });
 
   it('keeps the same features when only the interval changes', () => {
@@ -150,9 +149,10 @@ describe('SubscriptionView plan cards', () => {
     }
   });
 
-  it('uses the shared feature list on a card without a published matrix', () => {
+  it('keeps marketing features when the API omits a matrix', () => {
     const html = render(payload({ featureMatrix: [] }));
-    expect(card(html, 'STANDARD')).toContain('Full directory access');
+    expect(card(html, 'STANDARD')).toContain('Professional Feed');
+    expect(card(html, 'STANDARD')).toContain('Company Page');
   });
 
   it("labels each card's button for a new member, a Standard member and an unavailable tier", () => {
@@ -197,13 +197,16 @@ describe('SubscriptionView plan cards', () => {
     expect(html).toContain('lg:grid-cols-3');
   });
 
-  it('keeps the previous design under ?layout=classic and for a single tier', () => {
+  it('keeps the previous design under ?layout=classic', () => {
     const classic = render(payload(), '/subscription?layout=classic');
     expect(classic).toContain('role="tablist"');
     expect(classic).not.toContain('<article');
+  });
 
-    const single = render(payload({ catalogue: CATALOGUE.slice(0, 2) }));
-    expect(single).not.toContain('<article');
-    expect(single).toContain('Lab Unity Membership');
+  it('fills in demo Standard / Premium cards when the API only lists Basic', () => {
+    const single = render(payload({ catalogue: CATALOGUE.slice(0, 2), featureMatrix: undefined, usageLimits: undefined }));
+    expect((single.match(/<article/g) || []).length).toBe(3);
+    expect(single).toContain('Professional Feed');
+    expect(single).toContain('Active Marketplace Listings');
   });
 });

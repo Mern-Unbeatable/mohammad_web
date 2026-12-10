@@ -2,8 +2,13 @@ import { useSelector } from "react-redux";
 import { Clock, Crown, Loader2, LogOut, Settings, Sparkles, User } from "lucide-react";
 import { Link } from "react-router";
 import Avatar from "@/components/ui/Avatar";
+import { ActivePlanBanner } from "@/components/subscription/PlanBanner";
 import { toProfilePageUser } from "@/features/dash/user/profile";
-import { AVATAR_ACCENT_CLASS, PROFILE_PATH, SETTINGS_PATH } from "../../constant/constants";
+import {
+  AVATAR_ACCENT_CLASS,
+  PROFILE_PATH,
+  SETTINGS_PATH,
+} from "../../constant/constants";
 import { useDropdown } from "../../hooks/useDropdown";
 import { useLogout } from "../../hooks/useLogout";
 import {
@@ -82,6 +87,10 @@ const ProfileDropdown = () => {
                 {expiredOrUpgradeText(profile?.membershipStatus)}
               </p>
               <ViewPlansLink onClick={close} />
+            </div>
+          ) : !banner ? (
+            <div className="border-b border-[#E4E7EC] p-3 empty:hidden">
+              <ActivePlanBanner profile={profile} onClick={close} size="compact" />
             </div>
           ) : null}
 

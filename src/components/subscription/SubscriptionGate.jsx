@@ -1,5 +1,4 @@
 import { useLocation } from 'react-router';
-import DashboardPage from '@/components/layout/DashboardPage';
 import { ACCESS_STATUS, DENIAL_CODES } from '@/features/dash/user/subscriptions';
 import { useFeatureAccess } from '@/shared/hooks/useFeatureAccess';
 import { useSubscriptionAccess } from '@/shared/hooks/useSubscriptionAccess';
@@ -8,10 +7,17 @@ import { getDenialCopy } from '@/shared/constants/subscriptionDenials';
 import AccessCheckState from './AccessCheckState';
 import FeatureLockedCard from './FeatureLockedCard';
 
+/** Centers the lock / access-check card in the dashboard main area. */
+const CenteredGate = ({ children }) => (
+  <div className="flex flex-1 flex-col items-center justify-center px-4 py-10">
+    {children}
+  </div>
+);
+
 const Locked = ({ copy }) => (
-  <DashboardPage width="medium" spacing="relaxed">
+  <CenteredGate>
     <FeatureLockedCard copy={copy} />
-  </DashboardPage>
+  </CenteredGate>
 );
 
 /**
@@ -21,9 +27,7 @@ const Locked = ({ copy }) => (
  *
  * - allowed → the page
  * - denied → the subscription-required / upgrade-required screen
- * - decisions still loading → the page, unless `/subscriptions/me` already
- *   reports the subscription inactive (then a short access check instead of a
- *   page whose requests would be refused)
+ * - membership or entitlements still unknown → access check (never the page)
  * - decisions failed to load → falls back to `/subscriptions/me` (`isActive`)
  *
  * Routes without a gated feature (subscription, profile, blogs, …) always pass.
@@ -38,17 +42,21 @@ const SubscriptionGate = ({ children, pathPrefix = '', memberFallback = true }) 
   const feature = routeFeature(stripPathPrefix(location.pathname, pathPrefix));
   const access = useFeatureAccess(feature);
   const subscriptionAccess = useSubscriptionAccess();
-  const legacy = memberFallback ? subscriptionAccess : { isLocked: false };
+  const legacy = memberFallback ? subscriptionAccess : { isLocked: false, loaded: true };
 
   if (!feature) return children;
 
   if (access.status === ACCESS_STATUS.DENIED) return <Locked copy={access.copy} />;
 
-  if (legacy.isLocked && access.status === ACCESS_STATUS.LOADING) {
+  // Entitlements already decided allow — do not wait on `/subscriptions/me`.
+  if (access.status === ACCESS_STATUS.ALLOWED) return children;
+
+  const membershipUnknown = memberFallback && !subscriptionAccess.loaded;
+  if (membershipUnknown || access.status === ACCESS_STATUS.LOADING) {
     return (
-      <DashboardPage width="medium" spacing="relaxed">
+      <CenteredGate>
         <AccessCheckState />
-      </DashboardPage>
+      </CenteredGate>
     );
   }
 

@@ -11,7 +11,8 @@ export { default as userBlogsReducer } from "./blogsSlice";
 export {
   clearBlogsError,
   clearSelectedBlog,
-  invalidateBlogsList,
+  setHubQuery,
+  setHubPage,
 } from "./blogsSlice";
 export {
   fetchBlogs,
