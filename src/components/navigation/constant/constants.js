@@ -84,7 +84,8 @@ export const CONVERSATIONS_PAGE_SIZE = 100;
 export const SIDEBAR_LIMIT = 3;
 /** Fetched before dropping existing connections, so enough suggestions remain. */
 export const PEOPLE_FETCH_SIZE = 12;
-export const DEFAULT_TRIAL_DAYS = 90;
+/** Keep in sync with server `DEFAULT_TRIAL_DAYS` (one year free access). */
+export const DEFAULT_TRIAL_DAYS = 365;
 
 export const AVATAR_ACCENT_CLASS = 'bg-[#FEF3C7] text-[#B45309]';
 

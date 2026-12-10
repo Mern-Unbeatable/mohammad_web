@@ -10,8 +10,8 @@ export const currentUser = {
   email: 'elise.moreau@novalab.eu',
   phone: '+32 471 22 88 04',
   connections: 248,
-  trialDaysLeft: 67,
-  trialDaysTotal: 90,
+  trialDaysLeft: 298,
+  trialDaysTotal: 365,
   membershipStatus: 'trial',
   about:
     'I am a Quality Control Manager at Novalab Diagnostics, responsible for analytical method validation, equipment qualification and GMP compliance across our QC laboratory in Belgium.',

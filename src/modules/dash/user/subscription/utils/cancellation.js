@@ -54,7 +54,7 @@ export const cancellationOutcome = (confirmed) => {
       kind: CANCEL_OUTCOME.ENDED,
       effectiveDate,
       tone: 'success',
-      message: confirmed.planCode ? 'Your subscription has ended.' : 'Your free trial has ended.',
+      message: confirmed.planCode ? 'Your subscription has ended.' : 'Your free year has ended.',
     };
   }
 

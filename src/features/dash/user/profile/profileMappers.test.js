@@ -60,7 +60,7 @@ describe("profile membership mapping", () => {
   it("maps an ended free trial", () => {
     const user = withSubscription({ status: "EXPIRED", isActive: false, plan: "FREE", planCode: null });
     expect(user).toMatchObject({ membershipStatus: "expired", trialEnded: true });
-    expect(user.subscription).toMatchObject({ planName: "Free trial", trialEnded: true });
+    expect(user.subscription).toMatchObject({ planName: "Free for 1 Year", trialEnded: true });
   });
 
   it("maps a past-due membership instead of treating it as free", () => {

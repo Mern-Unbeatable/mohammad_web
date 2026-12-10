@@ -44,7 +44,7 @@ export function toSubscriptionModel(subscription) {
     nextPayment: subscription.nextPayment || null,
     paymentMethod: subscription.paymentMethod || null,
     trialDaysLeft: subscription.trialDaysLeft ?? 0,
-    trialDaysTotal: subscription.trialDaysTotal ?? 90,
+    trialDaysTotal: subscription.trialDaysTotal ?? 365,
     isActive: Boolean(subscription.isActive),
     accessEndsAt: subscription.accessEndsAt || subscription.renewalDate || null,
     cancelAtPeriodEnd: Boolean(subscription.cancelAtPeriodEnd),

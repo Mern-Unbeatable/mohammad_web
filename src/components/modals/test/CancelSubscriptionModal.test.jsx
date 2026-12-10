@@ -26,7 +26,7 @@ describe('CancelSubscriptionModal', () => {
 
   it('keeps the immediate-end warning for a trial', () => {
     const html = render({ isTrial: true });
-    expect(html).toContain('End your free trial?');
+    expect(html).toContain('End your free year?');
     expect(html).toContain('remove access to premium features right away');
   });
 

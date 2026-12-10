@@ -306,12 +306,10 @@ export const useSubscriptionPage = () => {
         : Object.keys(planOptions).find((key) => planOptions[key].period === period);
     if (next && next !== cycle) setCycle(next);
   };
-  const busyLabel = redirecting ? REDIRECTING_LABEL : changing ? CHANGING_LABEL : null;
   const planCards = tierTabs
     ? tierTabs.map((tab) => {
         const key = planKeyForTier(planOptions, tab.tier, shownPeriod, currentKey);
         const option = key ? planOptions[key] : null;
-        const action = option ? planActionFor(currentSub, key, option) : null;
         const selected = tab.tier === selectedTier;
         const acting = Boolean(key) && key === (changing ? changeKey : actingKey);
         return {
@@ -323,12 +321,9 @@ export const useSubscriptionPage = () => {
           selected,
           current: tab.tier === currentTier,
           acting,
-          buttonLabel: !option
-            ? 'Coming soon'
-            : acting && busyLabel
-              ? busyLabel
-              : subscribeLabel({ sub: currentSub, cycle: key, plan: option }),
-          disabled: !option || action === PLAN_ACTION.CURRENT || !paymentConfigured,
+          // Temporary marketing state — re-enable + restore labels when paid plans launch.
+          buttonLabel: !option ? 'Coming soon' : 'Upcoming...',
+          disabled: true,
           vatNote: vatNote(catalogueEntryFor(displayPlans, option?.code), comparison),
           panel: toTierPanel(comparison, tab.tier),
         };

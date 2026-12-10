@@ -34,9 +34,10 @@ describe('left sidebar cards', () => {
 
   it('renders trial and upgrade cards', () => {
     const trial = render(
-      <TrialCard user={{ membershipStatus: 'trial', trialDaysTotal: 90, trialDaysLeft: 30 }} />,
+      <TrialCard user={{ membershipStatus: 'trial', trialDaysTotal: 365, trialDaysLeft: 300 }} />,
     );
-    expect(trial).toContain('30 of 90 days remaining');
+    expect(trial).toContain('Free for 1 Year');
+    expect(trial).toContain('300 days left');
     expect(trial).toContain('href="/subscription"');
 
     const expired = render(<TrialCard user={{ membershipStatus: 'expired' }} />);

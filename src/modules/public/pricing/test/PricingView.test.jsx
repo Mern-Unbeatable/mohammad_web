@@ -29,7 +29,7 @@ const PLANS = {
   featureMatrix: [{ key: 'feed.read', label: 'Read the professional feed', minimumTier: 'BASIC' }],
   usageLimits: { enforced: false, period: 'month', metrics: [] },
   tax: { automatic: true, ratePercent: 21 },
-  trialDays: 90,
+  trialDays: 365,
   paymentConfigured: true,
 };
 
@@ -64,7 +64,7 @@ describe('PricingView', () => {
     expect(html).toContain('data-tier="PREMIUM"');
     for (const price of ['€19.99', '€29.99']) expect(html).toContain(price);
     expect(html).toContain('Excl. VAT · €24.19 incl. 21% VAT');
-    expect(html).toContain('New members start with a 90-day free trial.');
+    expect(html).toContain('New members start with a 1 year free trial.');
     expect(html).toContain('Compare plans');
     expect(html).toContain('Professional Feed');
     expect(html).toContain('Company Page');

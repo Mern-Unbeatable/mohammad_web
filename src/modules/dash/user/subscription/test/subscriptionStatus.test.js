@@ -103,7 +103,7 @@ describe('statusBanner', () => {
   });
 
   it.each([
-    [{ status: 'TRIAL' }, 3, 'warning', 'Free trial ends in 3 days'],
+    [{ status: 'TRIAL' }, 3, 'warning', 'Free for 1 Year ends in 3 days'],
     [{ ...active, plan: 'YEARLY' }, 0, 'success', 'Active · Yearly membership'],
     [cancelling, 0, 'warning', 'Cancels at period end'],
     [{ status: 'EXPIRED' }, 0, 'danger', 'Membership expired'],

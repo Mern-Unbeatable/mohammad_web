@@ -53,7 +53,7 @@ describe("ended and overdue memberships", () => {
       withSubscriptionDefaults({
         statusKey: "EXPIRED",
         status: "Expired",
-        planName: "Free trial",
+        planName: "Free for 1 Year",
         accessEndsAt: "29 December 2026",
         trialEnded: true,
         isActive: false,
@@ -91,7 +91,7 @@ describe("subscription helpers", () => {
   });
 
   it("prefers statusKey over the display status", () => {
-    expect(subscriptionStatusKey({ statusKey: "trial", status: "Free trial" })).toBe("TRIAL");
+    expect(subscriptionStatusKey({ statusKey: "trial", status: "Free for 1 Year" })).toBe("TRIAL");
     expect(subscriptionStatusKey({ status: "Active" })).toBe("ACTIVE");
   });
 
@@ -184,10 +184,15 @@ describe("subscriptionPeriodProgress", () => {
     expect(
       subscriptionPeriodProgress({
         statusKey: "TRIAL",
-        trialDaysLeft: 30,
-        trialDaysTotal: 90,
+        trialDaysLeft: 300,
+        trialDaysTotal: 365,
       }),
-    ).toMatchObject({ left: 30, total: 90, remainingPercent: 100 / 3, label: "trial" });
+    ).toMatchObject({
+      left: 300,
+      total: 365,
+      remainingPercent: (300 / 365) * 100,
+      label: "trial",
+    });
   });
 
   it("computes days left in a paid billing period", () => {

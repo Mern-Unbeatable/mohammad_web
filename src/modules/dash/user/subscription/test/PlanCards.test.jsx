@@ -155,18 +155,18 @@ describe('SubscriptionView plan cards', () => {
     expect(card(html, 'STANDARD')).toContain('Company Page');
   });
 
-  it("labels each card's button for a new member, a Standard member and an unavailable tier", () => {
+  it("labels each card's button Upcoming/Coming soon and keeps every tier disabled", () => {
     const fresh = render(payload());
-    expect(buttonText(card(fresh, 'BASIC'))).toContain('Subscribe — €19.99');
-    expect(buttonText(card(fresh, 'PREMIUM'))).toBe('Subscribe — €39.99 / month');
+    expect(buttonText(card(fresh, 'BASIC'))).toBe('Upcoming');
+    expect(buttonText(card(fresh, 'PREMIUM'))).toBe('Upcoming');
+    expect(card(fresh, 'BASIC')).toMatch(/<button[^>]*disabled=""/);
+    expect(card(fresh, 'PREMIUM')).toMatch(/<button[^>]*disabled=""/);
 
     const member = render(payload(), '/subscription', ACTIVE_STANDARD);
-    expect(buttonText(card(member, 'STANDARD'))).toBe('Current plan');
+    expect(buttonText(card(member, 'STANDARD'))).toBe('Upcoming');
     expect(card(member, 'STANDARD')).toMatch(/<button[^>]*disabled=""/);
-    expect(card(member, 'STANDARD')).not.toContain('>Current</span>');
-    expect(buttonText(card(member, 'BASIC'))).toBe('Switch to Basic Monthly');
-    expect(buttonText(card(member, 'PREMIUM'))).toBe('Switch to Premium Monthly');
-    expect(card(member, 'BASIC')).not.toMatch(/<button[^>]*disabled=""/);
+    expect(card(member, 'BASIC')).toMatch(/<button[^>]*disabled=""/);
+    expect(card(member, 'PREMIUM')).toMatch(/<button[^>]*disabled=""/);
 
     const unavailable = render(
       payload({ catalogue: CATALOGUE.map((plan) => (plan.tier === 'PREMIUM' ? { ...plan, available: false } : plan)) }),

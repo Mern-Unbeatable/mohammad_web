@@ -72,12 +72,12 @@ const membershipBadge = (user) => {
         ? tierBadge(user)
         : { icon: Clock, tone: 'ended', label: 'Membership ended' };
     case 'trial':
-      return { icon: Sparkles, tone: 'trial', label: 'Free trial member' };
+      return { icon: Sparkles, tone: 'trial', label: 'Free for 1 Year member' };
     case 'expired':
       return {
         icon: Clock,
         tone: 'ended',
-        label: user.trialEnded ? 'Free trial ended' : 'Membership expired',
+        label: user.trialEnded ? 'Free year ended' : 'Membership expired',
       };
     case 'past_due':
       return { icon: CreditCard, tone: 'ended', label: 'Payment overdue' };

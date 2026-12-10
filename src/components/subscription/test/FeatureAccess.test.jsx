@@ -38,9 +38,11 @@ describe('getDenialCopy', () => {
       title: 'Payment issue',
       ctaLabel: 'Manage Subscription',
     });
-    expect(getDenialCopy('SUBSCRIPTION_REQUIRED', { status: 'EXPIRED' }).title).toBe('Free trial ended');
+    expect(getDenialCopy('SUBSCRIPTION_REQUIRED', { status: 'EXPIRED' }).title).toBe(
+      'Your free year has expired.',
+    );
     expect(getDenialCopy('SUBSCRIPTION_REQUIRED', { status: 'expired', planCode: 'MEMBER_YEARLY' }).title).toBe(
-      'Membership ended',
+      'Your membership has expired.',
     );
   });
 

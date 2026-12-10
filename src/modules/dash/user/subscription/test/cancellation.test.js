@@ -81,7 +81,7 @@ describe('cancellationOutcome', () => {
     const endedTrial = { ...TRIAL, status: 'EXPIRED', isActive: false, accessEndsAt: '2026-12-06T06:00:00.000Z' };
     expect(cancellationOutcome(endedTrial)).toMatchObject({
       kind: CANCEL_OUTCOME.ENDED,
-      message: 'Your free trial has ended.',
+      message: 'Your free year has ended.',
     });
     expect(cancellationOutcome({ ...MONTHLY, status: 'EXPIRED', isActive: false }).message).toBe(
       'Your subscription has ended.',
