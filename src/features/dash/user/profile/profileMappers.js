@@ -17,7 +17,7 @@ const PAID_PLAN_KEYS = new Set(["MONTHLY", "YEARLY"]);
 /** Display name from tier (Basic / Standard / Premium) plus billing interval. */
 const formatPlanName = (subscription) => {
   const plan = String(subscription?.plan || "").toUpperCase();
-  if (!plan || plan === "FREE") return "Free trial";
+  if (!plan || plan === "FREE") return "Free for 1 Year";
 
   const tierKey = planTier(subscription) ?? "BASIC";
   const label = PLAN_TIERS[tierKey].label;
@@ -159,7 +159,7 @@ export function toProfilePageUser(user) {
     cancelAtPeriodEnd,
     trialEnded,
     trialDaysLeft: subscription.trialDaysLeft ?? 0,
-    trialDaysTotal: subscription.trialDaysTotal ?? 90,
+    trialDaysTotal: subscription.trialDaysTotal ?? 365,
     subscription: {
       plan: subscription.plan || null,
       planCode: subscription.planCode || null,
@@ -183,7 +183,7 @@ export function toProfilePageUser(user) {
       periodEndAt:
         subscription.accessEndsAt || subscription.renewalDate || null,
       trialDaysLeft: subscription.trialDaysLeft ?? 0,
-      trialDaysTotal: subscription.trialDaysTotal ?? 90,
+      trialDaysTotal: subscription.trialDaysTotal ?? 365,
       cancelAtPeriodEnd,
       isActive,
       trialEnded,

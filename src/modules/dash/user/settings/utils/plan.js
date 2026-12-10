@@ -11,7 +11,7 @@ export const planCover = (subscription) => {
   const hasCycle = cycle && cycle !== "—";
   return {
     ...theme,
-    title: trial ? "Free trial" : `Lab Unity ${theme.label}`,
+    title: trial ? "Free for 1 Year" : `Lab Unity ${theme.label}`,
     subtitle: trial
       ? "Choose a plan any time to keep your access."
       : hasCycle

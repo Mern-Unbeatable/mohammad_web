@@ -54,19 +54,19 @@ describe("ProfileHero", () => {
 
     expect(html).toContain(">France<");
     expect(html).toContain("lucide-sparkles");
-    expect(html).toContain("Free trial member");
+    expect(html).toContain("Free for 1 Year member");
   });
 
   it.each([
     [{ membershipStatus: "expired", isActive: false }, "Membership expired"],
-    [{ membershipStatus: "expired", isActive: false, trialEnded: true }, "Free trial ended"],
+    [{ membershipStatus: "expired", isActive: false, trialEnded: true }, "Free year ended"],
     [{ membershipStatus: "past_due", isActive: false }, "Payment overdue"],
     [{ membershipStatus: "cancelled", isActive: true }, "Premium Member"],
     [{ membershipStatus: "cancelled", isActive: false }, "Membership ended"],
   ])("labels the membership badge for %o", (state, label) => {
     const html = render({ user: { ...user, ...state } });
     expect(html).toContain(label);
-    expect(html).not.toContain("Free trial member");
+    expect(html).not.toContain("Free for 1 Year member");
   });
 
   it.each([
@@ -80,7 +80,7 @@ describe("ProfileHero", () => {
     expect(html).toContain(label);
     expect(html).toContain(icon);
     expect(html).toContain(colour);
-    expect(html).not.toContain("Free trial member");
+    expect(html).not.toContain("Free for 1 Year member");
   });
 
   it("keeps the member's own cover colour when the plan is not live", () => {
@@ -99,7 +99,7 @@ describe("ProfileHero", () => {
 
   it("shows no membership badge for an account without a subscription", () => {
     const html = render({ user: { ...user, membershipStatus: "free" } });
-    expect(html).not.toContain("Free trial member");
+    expect(html).not.toContain("Free for 1 Year member");
     expect(html).not.toContain("Premium Member");
   });
 

@@ -115,7 +115,11 @@ export const statusBanner = (sub, trialDaysLeft) => {
         text: 'Your plan will activate once confirmed',
       };
     }
-    return { tone: 'warning', icon: 'clock', text: `Free trial ends in ${trialDaysLeft} days` };
+    return {
+      tone: 'warning',
+      icon: 'clock',
+      text: `Free for 1 Year ends in ${trialDaysLeft} days`,
+    };
   }
   if (status === ACTIVE && !cancelAtPeriodEnd) {
     return {

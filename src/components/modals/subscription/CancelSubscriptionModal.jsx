@@ -31,14 +31,14 @@ const CancelSubscriptionModal = ({
 
   const title = isTrial
     ? onConfirmStep
-      ? 'Confirm ending your trial'
-      : 'End your free trial?'
+      ? 'Confirm ending your free year'
+      : 'End your free year?'
     : 'Cancel your subscription?';
 
   const confirmLabel = isTrial
     ? onConfirmStep
-      ? 'Yes, end my trial'
-      : 'End trial'
+      ? 'Yes, end free access'
+      : 'End free year'
     : 'Cancel subscription';
 
   const handlePrimary = () => {
@@ -100,21 +100,21 @@ const CancelSubscriptionModal = ({
             onConfirmStep ? (
               <>
                 <p className="text-sm leading-relaxed text-slate-600">
-                  Please confirm once more. Ending the trial removes premium access immediately
+                  Please confirm once more. Ending free access removes premium features immediately
                   and cannot be reversed from this screen.
                 </p>
                 <div className="flex gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3">
                   <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-red-600" aria-hidden />
                   <p className="text-[13px] leading-relaxed text-red-900">
-                    Tap <span className="font-semibold">Yes, end my trial</span> only if you’re
-                    sure you want to stop the free trial now.
+                    Tap <span className="font-semibold">Yes, end free access</span> only if you’re
+                    sure you want to stop the free year now.
                   </p>
                 </div>
               </>
             ) : (
               <>
                 <p className="text-sm leading-relaxed text-slate-600">
-                  Ending the trial will remove access to premium features right away,
+                  Ending the free year will remove access to premium features right away,
                   including the feed, messaging, marketplace, and recruitment tools.
                 </p>
                 <div className="flex gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3">

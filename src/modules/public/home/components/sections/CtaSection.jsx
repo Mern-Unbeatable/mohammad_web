@@ -11,7 +11,7 @@ import Container from "@/components/ui/Container";
 import { FadeUp } from "@/shared/motion/LandingMotion.jsx";
 import { useHomeCta } from "../../hooks/useHomeCta";
 import { PRICING_PATH } from "@/modules/public/pricing";
-import { CONNECT_AVATARS, TRIAL_DAYS } from "../../constant/constants";
+import { CONNECT_AVATARS } from "../../constant/constants";
 
 const CTA_LABELS = {
   feed: "Go to feed",
@@ -49,7 +49,7 @@ const CtaSection = () => {
 
           {!cta.isMember && (
             <p className="absolute right-[-60px] top-[46px] z-10 w-[240px] rotate-45 bg-primary py-1.5 text-center text-[11px] font-bold uppercase tracking-[0.12em] text-white shadow-md shadow-primary/30">
-              {TRIAL_DAYS}-day free trial
+              1 Year Free Trial
             </p>
           )}
 

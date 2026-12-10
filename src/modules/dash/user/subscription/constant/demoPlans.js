@@ -75,7 +75,7 @@ export const DEMO_USAGE_LIMITS = {
 
 export const DEMO_MEMBER_PLANS = Object.freeze({
   paymentConfigured: true,
-  trialDays: 90,
+  trialDays: 365,
   plans: [
     { id: 'monthly', code: 'MEMBER_MONTHLY', label: 'Monthly', price: 19.99, period: 'month', available: true },
     { id: 'yearly', code: 'MEMBER_YEARLY', label: 'Yearly', price: 239.88, period: 'year', available: true },

@@ -57,7 +57,7 @@ export function getDenialCopy(code, { status = null, planCode = null } = {}) {
   if (normalized === 'EXPIRED' || normalized === 'CANCELLED') {
     return {
       code: resolved,
-      title: planCode ? 'Your membership has expired.' : 'Your free trial has expired.',
+      title: planCode ? 'Your membership has expired.' : 'Your free year has expired.',
       message: planCode
         ? 'Choose a plan to continue using this feature.'
         : 'Choose a plan to continue using this feature.',

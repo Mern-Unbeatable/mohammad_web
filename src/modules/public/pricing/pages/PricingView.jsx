@@ -43,7 +43,7 @@ const PricingView = () => {
           <>
             {pricing.trialDays ? (
               <p className="mt-3 text-center text-[14px] text-[#64748B]">
-                New members start with a {pricing.trialDays}-day free trial.
+                New members start with a 1 year free trial.
               </p>
             ) : null}
 

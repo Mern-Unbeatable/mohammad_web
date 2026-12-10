@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
-import { useNavigate } from 'react-router';
+import { useCallback, useEffect, useMemo } from 'react';
+import { useNavigate, useSearchParams } from 'react-router';
 import { useDispatch, useSelector } from 'react-redux';
 import { useAuth } from '@/modules/auth';
 import { clearSubscriptionsError, fetchPlans, toPlanComparison } from '@/features/dash/user/subscriptions';
@@ -10,21 +10,26 @@ import {
   plansForDisplay,
 } from '@/modules/dash/user/subscription/constant/demoPlans';
 import {
+  canonicalPlanParams,
   catalogueEntryFor,
   planFeatures,
   planKeyForTier,
+  planKeyFromParams,
+  readPlanParams,
   subscriptionPlanLink,
   toMemberPlanOptions,
   toPricingTiers,
   toTierPanel,
   toTierTabs,
   vatNote,
+  withPlanParams,
 } from '@/modules/dash/user/subscription/utils/plans';
 import { pricingAction } from '../utils/pricingAction';
 
 /**
  * Public plans. With several member tiers: subscription-style cards, Monthly /
  * Yearly tabs, and the marketing comparison table. No checkout here.
+ * `?billing=monthly|yearly` (and optional `?plan=`) drive the interval like /subscription.
  */
 export const usePublicPricing = () => {
   const dispatch = useDispatch();
@@ -33,7 +38,10 @@ export const usePublicPricing = () => {
   const { plans, plansLoading, error } = useSelector((state) => state.userSubscriptions);
   const displayPlans = useMemo(() => plansForDisplay(plans), [plans]);
   const planOptions = useMemo(() => toMemberPlanOptions(displayPlans), [displayPlans]);
-  const [cycle, setCycle] = useBillingCycle({ planOptions, subscriptionPlan: null });
+  const [chosenCycle, chooseCycle] = useBillingCycle({ planOptions, subscriptionPlan: null });
+  const [searchParams, setSearchParams] = useSearchParams();
+  const linkedKey = planKeyFromParams(planOptions, readPlanParams(searchParams), null);
+  const cycle = linkedKey ?? chosenCycle;
   const action = pricingAction(auth);
   const planLink = (tier, period) =>
     action.to === SUBSCRIPTION_PATH ? subscriptionPlanLink(SUBSCRIPTION_PATH, tier, period) : action.to;
@@ -42,11 +50,27 @@ export const usePublicPricing = () => {
   const pricingTiers = useMemo(() => toPricingTiers(displayPlans, comparison), [displayPlans, comparison]);
   const tierTabs = useMemo(() => toTierTabs(displayPlans, planOptions), [displayPlans, planOptions]);
   const multiTier = Boolean(tierTabs) || pricingTiers.length > 1;
+  const cardLayout = Boolean(tierTabs);
+
+  useEffect(() => {
+    const option = planOptions?.[cycle];
+    const canonical = option ? canonicalPlanParams(searchParams, option, { tier: !cardLayout }) : null;
+    if (!canonical) return;
+    if (cardLayout && readPlanParams(searchParams).plan) chooseCycle(cycle);
+    setSearchParams(canonical, { replace: true });
+  }, [planOptions, cycle, cardLayout, searchParams, setSearchParams, chooseCycle]);
+
+  const setCycle = (next) => {
+    if (!next || !planOptions?.[next]) return;
+    chooseCycle(next);
+    setSearchParams((prev) => withPlanParams(prev, planOptions[next], { tier: !cardLayout }), {
+      replace: true,
+    });
+  };
 
   const plan = planOptions?.[cycle];
   const selectedTier = plan?.tier || tierTabs?.[0]?.tier || null;
-  const [chosenPeriod, setChosenPeriod] = useState(null);
-  const shownPeriod = chosenPeriod || plan?.period || 'month';
+  const shownPeriod = plan?.period || 'month';
 
   const periods = useMemo(
     () =>
@@ -58,7 +82,6 @@ export const usePublicPricing = () => {
 
   const setPeriod = (period) => {
     if (!planOptions) return;
-    setChosenPeriod(period);
     const preferred = planKeyForTier(planOptions, selectedTier, period, null);
     const next =
       planOptions[preferred]?.period === period

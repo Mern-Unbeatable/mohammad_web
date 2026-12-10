@@ -126,7 +126,7 @@ describe('SubscriptionGate — backend entitlements', () => {
 
   it('shows the trial-ended screen for an expired trial', () => {
     const html = renderGate({ path: '/feed', payload: ENTITLEMENT_PAYLOADS.expiredTrial });
-    expect(html).toContain('Your free trial has expired.');
+    expect(html).toContain('Your free year has expired.');
     expect(html).toContain('View Pricing Plans');
     expect(html).not.toContain('FEATURE_CONTENT');
   });

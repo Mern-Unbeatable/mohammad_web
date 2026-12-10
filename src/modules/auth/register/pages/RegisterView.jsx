@@ -25,15 +25,13 @@ import {
   PasswordStrength,
 } from "@/modules/auth/components/AuthFormFields";
 import SelectField from "../components/SelectField";
-import { COUNTRIES, PROFILE_OPTIONS } from "../constant/constants";
+import { COUNTRIES, FIELD_LIMITS, PROFILE_OPTIONS } from "../constant/constants";
 import {
   Checkbox,
   FormLabel,
   Input,
   Textarea,
 } from "@/components/form-controls";
-import { DEFAULT_TRIAL_DAYS } from "@/components/navigation/constant/constants";
-
 const FieldIcon = ({ icon: Icon }) => (
   <Icon
     className="mr-1.5 inline h-3.5 w-3.5 text-[#98A2B3]"
@@ -91,6 +89,13 @@ const RegisterView = () => {
       return;
     }
 
+    if (professionalInfo.length > FIELD_LIMITS.professionalInfo) {
+      toast.error(
+        `Professional information must be at most ${FIELD_LIMITS.professionalInfo} characters.`,
+      );
+      return;
+    }
+
     const payload = {
       firstName,
       lastName,
@@ -128,8 +133,8 @@ const RegisterView = () => {
             Join Lab Unity
           </h1>
           <p className="mx-auto mt-2 max-w-[540px] text-[15px] leading-[1.6] text-[#64748B]">
-            Get full access for {DEFAULT_TRIAL_DAYS} days, free. No payment
-            details required to register.
+            Get full access free for 1 year. No payment details required to
+            register.
           </p>
         </div>
 
@@ -157,7 +162,7 @@ const RegisterView = () => {
                 letterSpacing="0.06em"
                 style={{ fontFamily: "inherit" }}
               >
-                {DEFAULT_TRIAL_DAYS}-DAY FREE TRIAL
+                1 YEAR FREE TRIAL
               </text>
             </svg>
           </div>
@@ -198,6 +203,7 @@ const RegisterView = () => {
                     type="text"
                     value={firstName}
                     onChange={(e) => setFirstName(e.target.value)}
+                    maxLength={FIELD_LIMITS.firstName}
                     placeholder="Jane"
                     disabled={loading}
                     required
@@ -214,6 +220,7 @@ const RegisterView = () => {
                     type="text"
                     value={lastName}
                     onChange={(e) => setLastName(e.target.value)}
+                    maxLength={FIELD_LIMITS.lastName}
                     placeholder="Doe"
                     disabled={loading}
                     required
@@ -233,6 +240,7 @@ const RegisterView = () => {
                     type="text"
                     value={jobTitle}
                     onChange={(e) => setJobTitle(e.target.value)}
+                    maxLength={FIELD_LIMITS.jobTitle}
                     placeholder="Lab Manager"
                     disabled={loading}
                     required
@@ -249,6 +257,7 @@ const RegisterView = () => {
                     type="text"
                     value={company}
                     onChange={(e) => setCompany(e.target.value)}
+                    maxLength={FIELD_LIMITS.company}
                     placeholder="Acme Labs"
                     disabled={loading}
                     required
@@ -267,10 +276,22 @@ const RegisterView = () => {
                   rows={4}
                   value={professionalInfo}
                   onChange={(e) => setProfessionalInfo(e.target.value)}
+                  maxLength={FIELD_LIMITS.professionalInfo}
                   placeholder="Write professional information about yourself..."
                   className="resize-none"
                   disabled={loading}
+                  aria-describedby="professionalInfo-count"
                 />
+                <p
+                  id="professionalInfo-count"
+                  className={`mt-1.5 text-right text-[12px] tabular-nums ${
+                    professionalInfo.length >= FIELD_LIMITS.professionalInfo
+                      ? "text-red-500"
+                      : "text-[#98A2B3]"
+                  }`}
+                >
+                  {professionalInfo.length}/{FIELD_LIMITS.professionalInfo}
+                </p>
               </div>
             </FormSection>
 
@@ -303,6 +324,7 @@ const RegisterView = () => {
                     type="tel"
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
+                    maxLength={FIELD_LIMITS.phone}
                     placeholder="+49123456789"
                     disabled={loading}
                     required
@@ -340,7 +362,7 @@ const RegisterView = () => {
                     type="text"
                     value={city}
                     onChange={(e) => setCity(e.target.value)}
-                    maxLength={80}
+                    maxLength={FIELD_LIMITS.city}
                     placeholder="e.g. Brussels"
                     autoComplete="address-level2"
                     disabled={loading}
@@ -425,7 +447,7 @@ const RegisterView = () => {
                     Creating account...
                   </>
                 ) : (
-                  `Start ${DEFAULT_TRIAL_DAYS}-day free trial`
+                  "Start 1 Year Free Trial"
                 )}
               </button>
 
@@ -434,7 +456,7 @@ const RegisterView = () => {
                   className="h-4 w-4 text-[#98A2B3]"
                   strokeWidth={2}
                 />
-                No payment details required during the trial
+                No payment details required during the free year
               </p>
             </div>
           </form>

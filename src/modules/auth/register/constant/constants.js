@@ -1,3 +1,14 @@
+/** Keep in sync with `server/src/modules/auth/auth.validators.ts` registerSchema. */
+export const FIELD_LIMITS = Object.freeze({
+  firstName: 80,
+  lastName: 80,
+  jobTitle: 120,
+  company: 160,
+  phone: 40,
+  city: 80,
+  professionalInfo: 2000,
+});
+
 export const PROFILE_OPTIONS = [
   { value: "", label: "Select One" },
   {

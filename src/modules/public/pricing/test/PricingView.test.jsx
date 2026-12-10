@@ -29,11 +29,11 @@ const PLANS = {
   featureMatrix: [{ key: 'feed.read', label: 'Read the professional feed', minimumTier: 'BASIC' }],
   usageLimits: { enforced: false, period: 'month', metrics: [] },
   tax: { automatic: true, ratePercent: 21 },
-  trialDays: 90,
+  trialDays: 365,
   paymentConfigured: true,
 };
 
-const render = (plans) => {
+const render = (plans, path = '/pricing') => {
   const store = configureStore({
     reducer: {
       userSubscriptions: userSubscriptionsReducer,
@@ -45,7 +45,7 @@ const render = (plans) => {
   });
   return renderToStaticMarkup(
     <Provider store={store}>
-      <MemoryRouter>
+      <MemoryRouter initialEntries={[path]}>
         <PricingView />
       </MemoryRouter>
     </Provider>,
@@ -64,7 +64,7 @@ describe('PricingView', () => {
     expect(html).toContain('data-tier="PREMIUM"');
     for (const price of ['€19.99', '€29.99']) expect(html).toContain(price);
     expect(html).toContain('Excl. VAT · €24.19 incl. 21% VAT');
-    expect(html).toContain('New members start with a 90-day free trial.');
+    expect(html).toContain('New members start with a 1 year free trial.');
     expect(html).toContain('Compare plans');
     expect(html).toContain('Professional Feed');
     expect(html).toContain('Company Page');
@@ -89,5 +89,13 @@ describe('PricingView', () => {
     expect(html).toContain('Compare plans');
     expect(html).toContain('Professional Feed');
     expect(html).toContain('Paid add-on');
+  });
+
+  it('honours ?billing=yearly for card prices and the interval switch', () => {
+    const html = render(PLANS, '/pricing?billing=yearly');
+    expect(html).toMatch(/aria-pressed="true"[^>]*>Yearly</);
+    expect(html).toContain('€239.88');
+    expect(html).toContain('€359.88');
+    expect(html).toContain('/ year');
   });
 });

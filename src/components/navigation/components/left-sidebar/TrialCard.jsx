@@ -11,18 +11,18 @@ const TrialCard = ({ user, onNavigate }) => {
   const card = sidebarMembershipCard(user);
 
   if (card === "trial") {
-    const { total, left, remainingPercent } = trialProgress(user);
+    const { left, remainingPercent } = trialProgress(user);
 
     return (
       <Card className="p-4">
         <div className="flex items-center justify-between gap-2">
           <p className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-deep-blue">
             <Sparkles aria-hidden className="h-4 w-4 text-[#B8860B]" />
-            Free trial
+            Free for 1 Year
           </p>
           <span className="inline-flex items-center gap-1 text-[12px] text-[#64748B]">
             <Clock aria-hidden className="h-3.5 w-3.5" />
-            {left} of {total} days remaining
+            {left} days left
           </span>
         </div>
         <div className="mt-3 h-2 overflow-hidden rounded-full bg-[#E4E7EC]">

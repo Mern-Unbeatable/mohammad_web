@@ -39,7 +39,7 @@ describe("SubscriptionDetailsCard", () => {
 
   it("offers a plan after a free trial ended", () => {
     const html = render({ status: "EXPIRED", isActive: false, plan: "FREE", planCode: null });
-    expect(html).toContain("Free trial");
+    expect(html).toContain("Free for 1 Year");
     expect(html).toContain("Trial Ended");
     expect(html).toContain("Choose a plan");
     expect(html).not.toContain("Billing Cycle");
