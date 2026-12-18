@@ -1,6 +1,7 @@
 import { memo, useCallback, useMemo, useState } from "react";
-import { useSelector } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import Card from "@/components/ui/Card";
+import { fetchPostDetails } from "@/features/dash/user/feed";
 import { toProfilePageUser } from "@/features/dash/user/profile";
 import { COMMENT_PREVIEW_LIMIT } from "../../constants";
 import { usePostCommentActions } from "../../hooks/usePostCommentActions";
@@ -16,6 +17,7 @@ import { PostActions, PostStats } from "./PostActionsBar";
 import ReactionsModal from "./ReactionsModal";
 
 const FeedPost = ({ post, onReport, onEdit, onDelete, authorPresence = "unknown" }) => {
+  const dispatch = useDispatch();
   const { user } = useSelector((state) => state.userProfile);
   const likingCommentId = useSelector((state) => state.userFeed.likingCommentId);
   const viewer = useMemo(() => toProfilePageUser(user), [user]);
@@ -32,6 +34,15 @@ const FeedPost = ({ post, onReport, onEdit, onDelete, authorPresence = "unknown"
   const closeFullComments = useCallback(() => setFullCommentsOpen(false), []);
   const closeReactions = useCallback(() => setReactionsOpen(false), []);
   const openReactions = useCallback(() => setReactionsOpen(true), []);
+
+  // List payload omits comment bodies for speed; load them when the thread opens.
+  const ensureCommentsLoaded = useCallback(() => {
+    const loaded = Array.isArray(post.comments) ? post.comments.length : 0;
+    const total = post.stats?.comments ?? 0;
+    if (loaded === 0 && total > 0) {
+      dispatch(fetchPostDetails(post.id));
+    }
+  }, [dispatch, post.comments, post.id, post.stats?.comments]);
 
   const { stats, reactionId, reactionCounts } = engagement;
   const reactors = useMemo(
@@ -74,14 +85,22 @@ const FeedPost = ({ post, onReport, onEdit, onDelete, authorPresence = "unknown"
           reactionId={reactionId}
           reactionCounts={reactionCounts}
           reactors={reactors}
-          onCommentsClick={() => setCommentsOpen(true)}
+          onCommentsClick={() => {
+            ensureCommentsLoaded();
+            setCommentsOpen(true);
+          }}
           onReactionsClick={openReactions}
         />
         <PostActions
           reactionId={reactionId}
           onReact={engagement.react}
           commentsOpen={commentsOpen}
-          onToggleComments={() => setCommentsOpen((open) => !open)}
+          onToggleComments={() =>
+            setCommentsOpen((open) => {
+              if (!open) ensureCommentsLoaded();
+              return !open;
+            })
+          }
           onShare={() => setShareOpen(true)}
           shared={post.sharedByMe}
         />
@@ -89,7 +108,10 @@ const FeedPost = ({ post, onReport, onEdit, onDelete, authorPresence = "unknown"
           <PostComments
             {...commentProps}
             previewLimit={COMMENT_PREVIEW_LIMIT}
-            onShowAll={() => setFullCommentsOpen(true)}
+            onShowAll={() => {
+              ensureCommentsLoaded();
+              setFullCommentsOpen(true);
+            }}
           />
         )}
       </Card>
