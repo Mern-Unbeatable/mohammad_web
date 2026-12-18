@@ -53,7 +53,7 @@ const MyJobsView = () => {
             className="inline-flex shrink-0 items-center gap-1.5 self-end rounded-md bg-primary px-3 py-2 text-[12px] font-semibold text-white transition-colors hover:bg-[#066BB0] sm:self-auto"
           >
             <Plus className="h-3.5 w-3.5" />
-            Post Job
+            Create Job
           </Link>
         </JobsSectionHeader>
       </div>

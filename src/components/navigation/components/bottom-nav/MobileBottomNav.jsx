@@ -5,7 +5,10 @@ import CountBadge from '@/components/ui/CountBadge';
 import { selectPendingRequestCount } from '@/features/dash/user/contacts';
 import { useCreatePostAction } from '@/shared/context/useCreatePostAction';
 import { useLayoutChrome } from '@/shared/context/useLayoutChrome';
-import { BOTTOM_NAV_TABS } from '../../constant/constants';
+import {
+  BOTTOM_NAV_TABS,
+  EXPIRED_MEMBERSHIP_BOTTOM_NAV_IDS,
+} from '../../constant/constants';
 import { isBottomTabActive } from '@/shared/utils/nav/navActive';
 import { useSubscriptionAccess } from '@/shared/hooks/useSubscriptionAccess';
 
@@ -18,8 +21,11 @@ const MobileBottomNav = () => {
   const unreadChats = useSelector((state) => state.messages.unread?.conversations ?? 0);
   const pendingRequests = useSelector(selectPendingRequestCount);
 
-  // Gated tabs only — hide the bar when membership is inactive.
-  if (bottomNavHidden || isLocked) return null;
+  if (bottomNavHidden) return null;
+
+  const tabs = isLocked
+    ? BOTTOM_NAV_TABS.filter((tab) => EXPIRED_MEMBERSHIP_BOTTOM_NAV_IDS.includes(tab.id))
+    : BOTTOM_NAV_TABS;
 
   const badges = { messages: unreadChats, network: pendingRequests };
 
@@ -29,7 +35,7 @@ const MobileBottomNav = () => {
       aria-label="Mobile navigation"
     >
       <ul className="mx-auto flex h-(--bottom-nav-h) max-w-lg items-stretch">
-        {BOTTOM_NAV_TABS.map((tab) => {
+        {tabs.map((tab) => {
           const { id, label, to, action } = tab;
           const Icon = tab.icon;
           const isActive = isBottomTabActive(tab, pathname);

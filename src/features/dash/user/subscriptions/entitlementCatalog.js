@@ -24,6 +24,20 @@ export const FEATURES = Object.freeze({
 
 export const FEATURE_KEYS = Object.freeze(Object.values(FEATURES));
 
+/**
+ * Features inactive members keep (mirrors server `COMMUNITY_FEATURE_KEYS`).
+ * Used for nav / gate fallbacks — access still comes from the entitlements API.
+ */
+export const COMMUNITY_FEATURE_KEYS = Object.freeze([
+  FEATURES.FEED_READ,
+  FEATURES.FEED_PARTICIPATE,
+  FEATURES.CONTACTS_MANAGE,
+  FEATURES.MESSAGING_USE,
+]);
+
+export const isCommunityFeature = (feature) =>
+  Boolean(feature) && COMMUNITY_FEATURE_KEYS.includes(feature);
+
 /** Why a feature is denied (403 `details.code`, or `features[].code` in entitlements). */
 export const DENIAL_CODES = Object.freeze({
   SUBSCRIPTION_REQUIRED: 'SUBSCRIPTION_REQUIRED',

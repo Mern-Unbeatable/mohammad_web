@@ -18,7 +18,7 @@ export const ROLE_HOME_PATH = {
   supplier: '/supplier',
 };
 
-/** Where inactive / expired members land after sign-in. */
+/** Pricing / renew page — linked from upgrade banners, not post-login home. */
 export const MEMBER_SUBSCRIPTION_PATH = '/subscription';
 
 export const ROLE_LABELS = {
@@ -61,13 +61,12 @@ export function isSubscriptionActive(subscription) {
 }
 
 /**
- * Post-login home for a USER: active membership → feed, otherwise subscription
- * plans. Other roles keep using `roleHomePath`.
+ * Post-login home for a USER: always the Community Wall. Inactive members keep
+ * free community access and see upgrade banners in-app rather than being forced
+ * onto the pricing page.
  */
-export function memberHomePath(subscription) {
-  return isSubscriptionActive(subscription)
-    ? ROLE_HOME_PATH.USER
-    : MEMBER_SUBSCRIPTION_PATH;
+export function memberHomePath(_subscription) {
+  return ROLE_HOME_PATH.USER;
 }
 
 export function roleLabel(role) {

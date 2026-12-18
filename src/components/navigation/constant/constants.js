@@ -34,8 +34,23 @@ export const NAV_ITEMS = [
   { id: 'notifications', label: 'Notifications', icon: Bell, to: NOTIFICATIONS_PATH },
 ];
 
-/** Nav ids still shown when membership is expired / inactive. */
-export const EXPIRED_MEMBERSHIP_NAV_IDS = Object.freeze(['general', 'blogs']);
+/** Nav ids still shown when paid membership is expired / inactive (community free tier). */
+export const EXPIRED_MEMBERSHIP_NAV_IDS = Object.freeze([
+  'home',
+  'general',
+  'blogs',
+  'contacts',
+  'messages',
+  'notifications',
+]);
+
+/** Bottom-nav tabs kept when paid membership is inactive. */
+export const EXPIRED_MEMBERSHIP_BOTTOM_NAV_IDS = Object.freeze([
+  'home',
+  'network',
+  'post',
+  'messages',
+]);
 
 /** Nav items that stay active on nested routes; others match their `to` exactly. */
 export const NAV_ACTIVE_PREFIX = {

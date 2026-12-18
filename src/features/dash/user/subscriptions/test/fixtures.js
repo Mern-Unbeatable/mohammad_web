@@ -1,4 +1,4 @@
-import { FEATURE_KEYS } from '../entitlementCatalog';
+import { COMMUNITY_FEATURE_KEYS, FEATURE_KEYS } from '../entitlementCatalog';
 
 /**
  * Raw `GET /subscriptions/entitlements` payloads as the backend sends them
@@ -12,6 +12,14 @@ const features = (decide) =>
 
 const allowAll = (source) => features(() => ({ allowed: true, source }));
 const denyAll = (code = 'SUBSCRIPTION_REQUIRED') => features(() => ({ allowed: false, code }));
+
+/** Inactive membership: community keys allowed, everything else denied. */
+const communityOnly = () =>
+  features((key) =>
+    COMMUNITY_FEATURE_KEYS.includes(key)
+      ? { allowed: true, source: 'COMMUNITY_BASE' }
+      : { allowed: false, code: 'SUBSCRIPTION_REQUIRED' },
+  );
 
 const subscription = (overrides) => ({
   productFamily: 'MEMBER',
@@ -39,17 +47,32 @@ export const ENTITLEMENT_PAYLOADS = {
   }),
   expiredTrial: base({
     subscription: subscription({ status: 'EXPIRED', isActive: false }),
-    features: denyAll(),
+    features: communityOnly(),
   }),
   expiredPaid: base({
-    subscription: subscription({ status: 'EXPIRED', isActive: false, planCode: 'MEMBER_YEARLY', tier: 'BASIC' }),
-    features: denyAll(),
+    subscription: subscription({
+      status: 'EXPIRED',
+      isActive: false,
+      planCode: 'MEMBER_YEARLY',
+      tier: 'BASIC',
+    }),
+    features: communityOnly(),
   }),
   pastDue: base({
-    subscription: subscription({ status: 'PAST_DUE', isActive: false, planCode: 'MEMBER_MONTHLY', tier: 'BASIC' }),
+    subscription: subscription({
+      status: 'PAST_DUE',
+      isActive: false,
+      planCode: 'MEMBER_MONTHLY',
+      tier: 'BASIC',
+    }),
+    features: communityOnly(),
+  }),
+  noSubscription: base({ subscription: null, features: communityOnly() }),
+  /** Legacy fixture: every feature denied (error / regression cases). */
+  denyAll: base({
+    subscription: subscription({ status: 'EXPIRED', isActive: false }),
     features: denyAll(),
   }),
-  noSubscription: base({ subscription: null, features: denyAll() }),
   supplier: base({
     role: 'SUPPLIER',
     profileType: 'SUPPLIER',

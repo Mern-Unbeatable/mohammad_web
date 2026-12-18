@@ -49,6 +49,13 @@ describe('toEntitlementsModel', () => {
     expect(model.features[FEATURES.FEED_READ]).toEqual({
       key: 'feed.read',
       label: 'feed.read',
+      allowed: true,
+      source: 'COMMUNITY_BASE',
+      code: null,
+    });
+    expect(model.features[FEATURES.MARKETPLACE_BROWSE]).toEqual({
+      key: 'marketplace.browse',
+      label: 'marketplace.browse',
       allowed: false,
       source: null,
       code: 'SUBSCRIPTION_REQUIRED',
@@ -128,8 +135,23 @@ describe('resolveFeatureAccess', () => {
     ['expired plan', ENTITLEMENT_PAYLOADS.expiredPaid],
     ['past-due plan', ENTITLEMENT_PAYLOADS.pastDue],
     ['account without subscription', ENTITLEMENT_PAYLOADS.noSubscription],
-  ])('denies an %s with SUBSCRIPTION_REQUIRED', (_label, payload) => {
-    expect(access(payload)).toMatchObject({
+  ])('keeps community features for an %s', (_label, payload) => {
+    expect(access(payload, FEATURES.FEED_READ)).toMatchObject({
+      status: ACCESS_STATUS.ALLOWED,
+      allowed: true,
+      source: 'COMMUNITY_BASE',
+    });
+    expect(access(payload, FEATURES.MESSAGING_USE).allowed).toBe(true);
+    expect(access(payload, FEATURES.CONTACTS_MANAGE).allowed).toBe(true);
+  });
+
+  it.each([
+    ['expired trial', ENTITLEMENT_PAYLOADS.expiredTrial],
+    ['expired plan', ENTITLEMENT_PAYLOADS.expiredPaid],
+    ['past-due plan', ENTITLEMENT_PAYLOADS.pastDue],
+    ['account without subscription', ENTITLEMENT_PAYLOADS.noSubscription],
+  ])('denies paid features for an %s with SUBSCRIPTION_REQUIRED', (_label, payload) => {
+    expect(access(payload, FEATURES.MARKETPLACE_BROWSE)).toMatchObject({
       status: ACCESS_STATUS.DENIED,
       allowed: false,
       code: 'SUBSCRIPTION_REQUIRED',

@@ -1,5 +1,9 @@
 import { useLocation } from 'react-router';
-import { ACCESS_STATUS, DENIAL_CODES } from '@/features/dash/user/subscriptions';
+import {
+  ACCESS_STATUS,
+  DENIAL_CODES,
+  isCommunityFeature,
+} from '@/features/dash/user/subscriptions';
 import { useFeatureAccess } from '@/shared/hooks/useFeatureAccess';
 import { useSubscriptionAccess } from '@/shared/hooks/useSubscriptionAccess';
 import { routeFeature, stripPathPrefix } from '@/shared/constants/subscriptionAccess';
@@ -61,6 +65,8 @@ const SubscriptionGate = ({ children, pathPrefix = '', memberFallback = true }) 
   }
 
   if (legacy.isLocked && access.status === ACCESS_STATUS.ERROR) {
+    // Community routes stay open if entitlements fail to load; paid routes fall back to lock.
+    if (isCommunityFeature(feature)) return children;
     return (
       <Locked
         copy={getDenialCopy(DENIAL_CODES.SUBSCRIPTION_REQUIRED, {

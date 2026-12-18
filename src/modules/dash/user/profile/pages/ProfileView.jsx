@@ -46,7 +46,7 @@ const ProfileView = () => {
           onReport={posts.openReport}
           onEdit={editor.openEditor}
           onDelete={posts.deleting ? undefined : posts.requestDelete}
-          showEdit={Boolean(profileUser.isActive)}
+          showEdit
           subscriptionSlot={
             profile.showSubscription ? (
               <SubscriptionDetailsCard subscription={profileUser.subscription} />
@@ -58,7 +58,7 @@ const ProfileView = () => {
           postsTitle="My Posts"
         />
 
-        {!profileUser.isActive && !profile.showSubscription && <MembershipPrompt />}
+        {!profileUser.isActive ? <MembershipPrompt /> : null}
       </DashboardPage>
 
       <ReportPostModal

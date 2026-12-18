@@ -15,6 +15,7 @@ import { useCreatePost } from "../hooks/useCreatePost";
 import { useFeedPosts } from "../hooks/useFeedPosts";
 import { usePostDeletion } from "../hooks/usePostDeletion";
 import { AdvertisementDistributionProvider, useAdvertisementDistribution } from "../context/AdvertisementDistributionContext";
+import { MembershipRenewalBanner } from "@/components/subscription";
 
 const FeedView = () => {
   const { user } = useSelector((state) => state.userProfile);
@@ -80,6 +81,7 @@ const FeedViewContent = ({
         <LeftSidebar />
 
         <section className="min-w-0 w-full flex-1 space-y-2 sm:space-y-4">
+          <MembershipRenewalBanner />
           <div className="hidden sm:block">
             <FeedComposer user={user} onCreatePost={create.openCreatePost} />
           </div>
