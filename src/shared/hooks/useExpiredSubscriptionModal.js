@@ -10,6 +10,9 @@ import {
   wasExpiredSubscriptionModalShown,
 } from "@/shared/utils/expiredSubscriptionModalSession";
 
+/** Delay after login before the expired-subscription modal appears. */
+const OPEN_DELAY_MS = 10_000;
+
 /**
  * Opens the expired-subscription modal once after login for USER members
  * whose backend subscription status is EXPIRED. Admin/Supplier never qualify
@@ -30,7 +33,7 @@ export const useExpiredSubscriptionModal = () => {
     if (String(role || "").toUpperCase() !== "USER") return;
     if (String(status || "").toUpperCase() !== "EXPIRED") return;
 
-    // Strict Mode remount: restore open UI without requiring pending again.
+    // Strict Mode remount / already opened this runtime: show immediately.
     if (isExpiredSubscriptionModalOpenInRuntime()) {
       setOpen(true);
       return;
@@ -39,8 +42,12 @@ export const useExpiredSubscriptionModal = () => {
     if (wasExpiredSubscriptionModalShown(userId)) return;
     if (!isExpiredSubscriptionModalPending()) return;
 
-    markExpiredSubscriptionModalShown(userId);
-    setOpen(true);
+    const timer = window.setTimeout(() => {
+      markExpiredSubscriptionModalShown(userId);
+      setOpen(true);
+    }, OPEN_DELAY_MS);
+
+    return () => window.clearTimeout(timer);
   }, [loaded, userId, role, status]);
 
   const close = useCallback(() => setOpen(false), []);
