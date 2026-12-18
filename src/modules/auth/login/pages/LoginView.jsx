@@ -38,7 +38,7 @@ const LoginView = () => {
 
     toast.success('Login successful!');
     const fallback = result.redirectTo || homePath;
-    // Inactive members always land on plans — do not bounce them back into a gated `from` path.
+    // Expired members land on /feed (community); do not bounce them into a gated `from` path.
     const target =
       fallback === MEMBER_SUBSCRIPTION_PATH
         ? MEMBER_SUBSCRIPTION_PATH

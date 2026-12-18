@@ -23,6 +23,8 @@ export { default as WithdrawApplicationModal } from './recruitment/WithdrawAppli
 // subscription
 export { default as BillingHistoryModal } from './subscription/BillingHistoryModal';
 export { default as CancelSubscriptionModal } from './subscription/CancelSubscriptionModal';
+export { default as ExpiredSubscriptionModal } from './subscription/ExpiredSubscriptionModal';
+export { default as ResumeSubscriptionModal } from './subscription/ResumeSubscriptionModal';
 
 // messages
 export { default as AddMembersModal } from './messages/AddMembersModal';

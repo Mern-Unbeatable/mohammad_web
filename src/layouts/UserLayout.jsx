@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect } from "react";
 import { Outlet } from "react-router";
 import { useDispatch, useSelector } from "react-redux";
 import { DashboardNavbar, MobileBottomNav } from "@/components/navigation";
+import { ExpiredSubscriptionModal } from "@/components/modals";
 import { CreatePostActionProvider } from "@/shared/context/CreatePostActionProvider";
 import { LayoutChromeProvider } from "@/shared/context/LayoutChromeContext";
 import { CallProvider } from "@/features/calls";
@@ -10,6 +11,7 @@ import AuthFooter from "@/components/navigation/footer/AuthFooter";
 import { SubscriptionGate } from "@/components/subscription";
 import { fetchUserProfile } from "@/features/dash/user/profile";
 import { fetchMySubscription } from "@/features/dash/user/subscriptions";
+import { useExpiredSubscriptionModal } from "@/shared/hooks/useExpiredSubscriptionModal";
 import { withChunkReload } from "@/shared/router/utils/chunkReload";
 
 const QuickCreatePost = lazy(
@@ -32,6 +34,7 @@ const UserLayout = ({ children }) => {
   const subscriptionReady = useSelector(
     (state) => state.userSubscriptions?.subscriptionReady,
   );
+  const expiredModal = useExpiredSubscriptionModal();
 
   useEffect(() => {
     if (!user) dispatch(fetchUserProfile());
@@ -55,6 +58,12 @@ const UserLayout = ({ children }) => {
                 <AuthFooter />
               </div>
               <MobileBottomNav />
+              <ExpiredSubscriptionModal
+                open={expiredModal.open}
+                onClose={expiredModal.onClose}
+                onExploreCommunity={expiredModal.onExploreCommunity}
+                onRenewSubscription={expiredModal.onRenewSubscription}
+              />
             </div>
           </FloatingChatProvider>
         </CallProvider>
