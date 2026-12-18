@@ -8,8 +8,10 @@ import { getSafeRedirectPath } from '@/shared/router/utils/safeRedirect';
 import { CONTACT_PATH } from '@/modules/public/contact';
 import SuspensionNotice from '../components/SuspensionNotice';
 import { Checkbox, FormLabel, Input, PasswordInput } from '@/components/form-controls';
+import { useT } from '@/i18n';
 
 const LoginView = () => {
+  const t = useT();
   const navigate = useNavigate();
   const location = useLocation();
   const { login, loading, homePath } = useAuth();
@@ -31,12 +33,12 @@ const LoginView = () => {
     });
 
     if (!result.ok) {
-      toast.error(result.error || 'Invalid email or password');
+      toast.error(result.error || t('auth.login.errorFallback'));
       if (result.suspension) setSuspension({ ...result.suspension, email: email.trim() });
       return;
     }
 
-    toast.success('Login successful!');
+    toast.success(t('auth.login.success'));
     const fallback = result.redirectTo || homePath;
     // Expired members land on /feed (community); do not bounce them into a gated `from` path.
     const target =
@@ -55,10 +57,10 @@ const LoginView = () => {
 
         <div className="mb-8 text-center">
           <h1 className="text-[32px] font-bold tracking-[-0.02em] text-deep-blue sm:text-[36px]">
-            Welcome back
+            {t('auth.login.title')}
           </h1>
           <p className="mt-1 text-base text-[#64748B]">
-            Sign in to continue to your professional network.
+            {t('auth.login.subtitle')}
           </p>
         </div>
 
@@ -66,7 +68,7 @@ const LoginView = () => {
           <form className="space-y-5" onSubmit={handleSubmit}>
             <div>
               <FormLabel variant="auth" htmlFor="email">
-                Email Address
+                {t('auth.login.emailLabel')}
               </FormLabel>
               <Input
                 variant="auth"
@@ -77,7 +79,7 @@ const LoginView = () => {
                   setEmail(e.target.value);
                   setSuspension(null);
                 }}
-                placeholder="Enter Your email"
+                placeholder={t('auth.login.emailPlaceholder')}
                 disabled={loading}
                 required
               />
@@ -85,7 +87,7 @@ const LoginView = () => {
 
             <div>
               <FormLabel variant="auth" htmlFor="password">
-                Password
+                {t('auth.login.passwordLabel')}
               </FormLabel>
               <PasswordInput
                 variant="auth"
@@ -94,7 +96,9 @@ const LoginView = () => {
                 onChange={(e) => setPassword(e.target.value)}
                 visible={showPassword}
                 onToggleVisible={() => setShowPassword((prev) => !prev)}
-                placeholder="Enter your password"
+                placeholder={t('auth.login.passwordPlaceholder')}
+                showLabel={t('auth.shared.showPassword')}
+                hideLabel={t('auth.shared.hidePassword')}
                 disabled={loading}
                 required
               />
@@ -107,14 +111,14 @@ const LoginView = () => {
                   onChange={(e) => setKeepSignedIn(e.target.checked)}
                   disabled={loading}
                 />
-                <span className="text-[14px] text-[#475467]">Keep me signed in</span>
+                <span className="text-[14px] text-[#475467]">{t('auth.login.keepSignedIn')}</span>
               </label>
               <Link
                 to="/forgot-password"
                 state={email ? { email } : undefined}
                 className="text-[14px] font-medium text-primary hover:underline"
               >
-                Forgot password?
+                {t('auth.login.forgotPassword')}
               </Link>
             </div>
 
@@ -126,10 +130,10 @@ const LoginView = () => {
               {loading ? (
                 <>
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  Signing In...
+                  {t('auth.login.submitting')}
                 </>
               ) : (
-                'Sign In'
+                t('auth.login.submit')
               )}
             </button>
           </form>
@@ -137,9 +141,9 @@ const LoginView = () => {
 
         <p className="mt-6 flex items-center justify-center gap-1.5 text-[14px] text-[#64748B]">
           <Mail className="h-4 w-4 text-[#98A2B3]" strokeWidth={2.2} aria-hidden="true" />
-          Questions?
+          {t('auth.login.questions')}
           <Link to={CONTACT_PATH} className="font-medium text-primary hover:underline">
-            Contact us
+            {t('auth.shared.contactUs')}
           </Link>
         </p>
       </div>

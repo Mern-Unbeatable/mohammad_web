@@ -1,9 +1,12 @@
 import { Link } from "react-router";
 import { ArrowRight, LockKeyhole } from "lucide-react";
+import { useT } from "@/i18n";
 import { JOIN_PATH, LOGIN_PATH } from "../constant/constants";
 
 /** Static “Load more” CTA for guests. Sign-in card stays below. */
-const GuestLoadMore = () => (
+const GuestLoadMore = () => {
+  const t = useT();
+  return (
   <div className="relative mt-8 sm:mt-12">
     <div
       aria-hidden="true"
@@ -27,11 +30,10 @@ const GuestLoadMore = () => (
           </span>
           <div className="min-w-0">
             <p className="text-[14px] font-semibold text-white sm:text-[15px]">
-              Free preview ends here
+              {t("general.guest.previewEndsTitle")}
             </p>
             <p className="mt-1 text-[13px] leading-relaxed text-slate-400 sm:max-w-sm sm:text-[13.5px]">
-              Join Lab Unity to keep browsing the full library of posts and
-              documents.
+              {t("general.guest.previewEndsMessage")}
             </p>
           </div>
         </div>
@@ -41,7 +43,7 @@ const GuestLoadMore = () => (
             to={LOGIN_PATH}
             className="inline-flex h-11 w-full items-center justify-center rounded-lg border border-white/15 text-[13.5px] font-medium text-slate-300 transition-colors hover:bg-white/5 hover:text-white sm:h-auto sm:w-auto sm:border-0 sm:px-0 sm:py-0"
           >
-            Log in
+            {t("general.guest.logIn")}
           </Link>
           <span
             aria-hidden="true"
@@ -51,7 +53,7 @@ const GuestLoadMore = () => (
             to={JOIN_PATH}
             className="group inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-white px-5 text-[13.5px] font-semibold text-slate-900 transition-colors hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50 sm:h-auto sm:w-auto sm:py-2.5"
           >
-            Load more
+            {t("general.guest.loadMore")}
             <ArrowRight
               className="h-4 w-4 transition-transform group-hover:translate-x-0.5"
               strokeWidth={2.25}
@@ -62,6 +64,7 @@ const GuestLoadMore = () => (
       </div>
     </div>
   </div>
-);
+  );
+};
 
 export default GuestLoadMore;

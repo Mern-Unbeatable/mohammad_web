@@ -8,6 +8,7 @@ import {
   Users,
 } from "lucide-react";
 import Container from "@/components/ui/Container";
+import { useT } from "@/i18n";
 import { FadeUp } from "@/shared/motion/LandingMotion.jsx";
 import ConnectNetwork from "../ConnectNetwork";
 import DiscoverTag from "../DiscoverTag";
@@ -40,6 +41,8 @@ const CardIcon = ({ icon, color, ring }) => {
 };
 
 const FeaturesSection = () => {
+  const t = useT();
+
   return (
     <section
       id={HOME_SECTIONS.COMMUNITY}
@@ -51,18 +54,16 @@ const FeaturesSection = () => {
           <div>
             <p className="inline-flex items-center gap-2 rounded-full bg-primary/5 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-primary xl:text-[12px]">
               <span className="h-1.5 w-1.5 rounded-full bg-primary" />
-              Built for the laboratory industry
+              {t("home.features.eyebrow")}
             </p>
             <h2 className="mt-4 text-[28px] font-bold leading-[1.15] tracking-[-0.02em] text-deep-blue sm:text-[32px] lg:mt-5 lg:text-[34px] xl:text-[42px] xl:leading-[1.12]">
-              Everything Your Professional Network Needs.
+              {t("home.features.titleLead")}
               <br />
-              <span className="text-primary/80">Nothing You Don&apos;t.</span>
+              <span className="text-primary/80">{t("home.features.titleAccent")}</span>
             </h2>
           </div>
           <p className="text-[15px] leading-[1.7] text-[#64748B] lg:pt-7 xl:pt-8 xl:text-[16px] xl:leading-[1.75]">
-            Lab Unity is designed around the real needs of laboratory
-            professionals — from finding the right contact to discovering
-            equipment, talent, knowledge, and new business opportunities.
+            {t("home.features.intro")}
           </p>
         </FadeUp>
 
@@ -83,12 +84,10 @@ const FeaturesSection = () => {
                 />
                 <div className="min-w-0">
                   <h3 className={cardTitle}>
-                    Connect With The Right Professionals
+                    {t("home.features.connect.title")}
                   </h3>
                   <p className={cardBody}>
-                    Build meaningful connections with researchers, lab managers,
-                    suppliers, and industry experts who share your field of
-                    work.
+                    {t("home.features.connect.body")}
                   </p>
                 </div>
               </div>
@@ -99,7 +98,7 @@ const FeaturesSection = () => {
                 </div>
                 <p className="mx-auto mt-8 inline-flex items-center gap-1.5 rounded-full bg-[#ECEEF2] px-4 py-1.5 text-[12px] font-medium text-[#64748B] xl:mt-8 xl:px-5 xl:py-2 xl:text-[13px]">
                   <span className="h-1.5 w-1.5 rounded-full bg-pink-light" />
-                  14 shared fields of expertise
+                  {t("home.features.connect.sharedFields")}
                 </p>
               </div>
 
@@ -110,11 +109,11 @@ const FeaturesSection = () => {
                     color="text-pink-light"
                     ring="ring-pink-light/10"
                   />
-                  <h3 className={cardTitle}>Discover More Than Connections</h3>
+                  <h3 className={cardTitle}>{t("home.features.discover.title")}</h3>
                 </div>
                 <div className="mt-4 flex flex-wrap gap-2 xl:mt-5 xl:gap-2.5">
                   {DISCOVER_TAGS.map((tag) => (
-                    <DiscoverTag key={tag.label} {...tag} />
+                    <DiscoverTag key={tag.labelKey} {...tag} />
                   ))}
                 </div>
               </div>
@@ -136,10 +135,9 @@ const FeaturesSection = () => {
                   ring="ring-primary/10"
                 />
                 <div className="min-w-0">
-                  <h3 className={cardTitle}>Share Knowledge &amp; Resources</h3>
+                  <h3 className={cardTitle}>{t("home.features.knowledge.title")}</h3>
                   <p className={cardBody}>
-                    Share protocols, documents, and resources with trusted
-                    professional groups and communities.
+                    {t("home.features.knowledge.body")}
                   </p>
                 </div>
               </div>
@@ -153,10 +151,10 @@ const FeaturesSection = () => {
                 </div>
                 <div className="min-w-0">
                   <p className="truncate text-[14px] font-semibold leading-snug text-deep-blue xl:text-[15px]">
-                    Validation protocol — ISO 17025.pdf
+                    {t("home.features.knowledge.fileName")}
                   </p>
                   <p className="mt-1 text-[12px] text-[#64748B] xl:text-[13px]">
-                    Shared with Analytical Chemistry group
+                    {t("home.features.knowledge.sharedWith")}
                   </p>
                 </div>
               </div>
@@ -175,10 +173,9 @@ const FeaturesSection = () => {
                   ring="ring-green-primary/10"
                 />
                 <div className="min-w-0">
-                  <h3 className={cardTitle}>Collaborate With Your Community</h3>
+                  <h3 className={cardTitle}>{t("home.features.collaborate.title")}</h3>
                   <p className={cardBody}>
-                    Ask questions, share insights, and learn from experienced
-                    professionals across the laboratory industry.
+                    {t("home.features.collaborate.body")}
                   </p>
                 </div>
               </div>
@@ -186,10 +183,10 @@ const FeaturesSection = () => {
               <div className="mt-5 rounded-xl bg-white/90 px-4 py-4 shadow-sm ring-1 ring-black/[0.03] xl:mt-6 xl:px-5 xl:py-5">
                 <div className="flex items-start gap-2.5">
                   <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-green-primary/10 text-[10px] font-bold text-green-primary">
-                    Q
+                    {t("home.features.collaborate.questionMark")}
                   </span>
                   <p className="text-[14px] font-medium leading-snug text-deep-blue xl:text-[15px]">
-                    Which HPLC column suits peptide separation?
+                    {t("home.features.collaborate.question")}
                   </p>
                 </div>
               </div>
@@ -199,7 +196,7 @@ const FeaturesSection = () => {
                   strokeWidth={2.25}
                 />
                 <span className="text-[12px] font-medium text-white xl:text-[13px]">
-                  6 lab specialists replied
+                  {t("home.features.collaborate.replies")}
                 </span>
               </div>
             </FadeUp>
@@ -218,15 +215,14 @@ const FeaturesSection = () => {
                   />
                 </div>
                 <span className="rounded-full bg-[#F59E0B]/10 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-[#F59E0B]">
-                  Verified
+                  {t("home.features.verified.badge")}
                 </span>
               </div>
               <h3 className="mt-4 text-[18px] font-bold leading-[1.3] text-white lg:text-[17px] xl:mt-5 xl:text-[20px]">
-                Built For Professionals
+                {t("home.features.verified.title")}
               </h3>
               <p className="mt-2 text-[14px] leading-[1.65] text-[#94A3B8] lg:text-[13px] xl:mt-2.5 xl:text-[15px] xl:leading-[1.7]">
-                A focused environment designed specifically for the laboratory
-                industry.
+                {t("home.features.verified.body")}
               </p>
             </FadeUp>
           </div>

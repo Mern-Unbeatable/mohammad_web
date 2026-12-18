@@ -22,18 +22,12 @@ export const HOME_SECTIONS = {
 /** "Explore Network" in the hero scrolls here. */
 export const EXPLORE_SECTION_ID = HOME_SECTIONS.COMMUNITY;
 
-export const HERO_FEATURES = [
-  'Research-focused',
-  'Professional community',
-  'Built for the laboratory industry',
-];
-
 export const DISCOVER_TAGS = [
-  { label: 'Research', icon: FlaskConical },
-  { label: 'Jobs', icon: Briefcase },
-  { label: 'Events', icon: CalendarDays },
-  { label: 'Training', icon: GraduationCap },
-  { label: 'Industry News', icon: Newspaper },
+  { labelKey: 'home.features.discover.tags.research', icon: FlaskConical },
+  { labelKey: 'home.features.discover.tags.jobs', icon: Briefcase },
+  { labelKey: 'home.features.discover.tags.events', icon: CalendarDays },
+  { labelKey: 'home.features.discover.tags.training', icon: GraduationCap },
+  { labelKey: 'home.features.discover.tags.industryNews', icon: Newspaper },
 ];
 
 export const CONNECT_AVATARS = [
@@ -44,22 +38,25 @@ export const CONNECT_AVATARS = [
 
 export const NETWORK_NODES = [
   {
-    role: 'Researcher',
-    label: 'Biochemistry',
+    id: 'researcher',
+    roleKey: 'home.ecosystem.network.nodes.researcher.role',
+    labelKey: 'home.ecosystem.network.nodes.researcher.label',
     avatar:
       'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=80&h=80&fit=crop&crop=face',
     className: 'left-0 top-[6%] sm:left-[4%]',
   },
   {
-    role: 'Laboratory',
-    label: 'Nordic Analytics',
+    id: 'laboratory',
+    roleKey: 'home.ecosystem.network.nodes.laboratory.role',
+    labelKey: 'home.ecosystem.network.nodes.laboratory.label',
     avatar:
       'https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?w=80&h=80&fit=crop&crop=face',
     className: 'right-0 top-[6%] sm:right-[4%]',
   },
   {
-    role: 'Supplier',
-    label: 'Chromatography',
+    id: 'supplier',
+    roleKey: 'home.ecosystem.network.nodes.supplier.role',
+    labelKey: 'home.ecosystem.network.nodes.supplier.label',
     avatar:
       'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSqy5ShEFSxwHTFMoD48GNhTteRdlLb51azWU0ibObL5g&s=10',
     className: 'bottom-[4%] left-1/2 -translate-x-1/2',
@@ -67,14 +64,18 @@ export const NETWORK_NODES = [
 ];
 
 export const NETWORK_STATS = [
-  { value: '2,500+', label: 'LABORATORIES' },
-  { value: '12K+', label: 'PROFESSIONALS' },
-  { value: '120+', label: 'COUNTRIES' },
+  { value: '2,500+', labelKey: 'home.ecosystem.network.stats.laboratories' },
+  { value: '12K+', labelKey: 'home.ecosystem.network.stats.professionals' },
+  { value: '120+', labelKey: 'home.ecosystem.network.stats.countries' },
 ];
 
 export const MARKETPLACE_ITEMS = [
-  { title: 'Agilent 1260 HPLC System', price: 'Refurbished · €14,500' },
-  { title: 'Benchtop Centrifuge 5810R', price: 'Used · €3,200' },
+  {
+    titleKey: 'home.ecosystem.marketplace.items.hplc.title',
+    priceKey: 'home.ecosystem.marketplace.items.hplc.meta',
+  },
+  {
+    titleKey: 'home.ecosystem.marketplace.items.centrifuge.title',
+    priceKey: 'home.ecosystem.marketplace.items.centrifuge.meta',
+  },
 ];
-
-export const KNOWLEDGE_TAGS = ['Analytica 2026 · Munich', 'GMP Training · Online'];

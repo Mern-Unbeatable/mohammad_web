@@ -1,0 +1,218 @@
+export default {
+  layout: {
+    newHere: "Nieuw hier?",
+    join: "Word lid van Lab Unity",
+    haveAccount: "Hebt u al een account?",
+    signIn: "Aanmelden",
+  },
+  shared: {
+    backToSignIn: "Terug naar aanmelden",
+    showPassword: "Wachtwoord tonen",
+    hidePassword: "Wachtwoord verbergen",
+    passwordRules: "Gebruik minstens 8 tekens, met een hoofdletter, een cijfer en een symbool.",
+    contactUs: "Neem contact met ons op",
+  },
+  login: {
+    title: "Welkom terug",
+    subtitle: "Meld u aan om verder te gaan naar uw professionele netwerk.",
+    emailLabel: "E-mailadres",
+    emailPlaceholder: "Voer uw e-mailadres in",
+    passwordLabel: "Wachtwoord",
+    passwordPlaceholder: "Voer uw wachtwoord in",
+    keepSignedIn: "Aangemeld blijven",
+    forgotPassword: "Wachtwoord vergeten?",
+    submit: "Aanmelden",
+    submitting: "Bezig met aanmelden…",
+    questions: "Vragen?",
+    errorFallback: "Ongeldig e-mailadres of wachtwoord",
+    success: "U bent aangemeld!",
+  },
+  suspension: {
+    title: "Account opgeschort",
+    withReason: "Uw account is opgeschort om de volgende reden: {{reason}}",
+    noReason: "Uw account is opgeschort.",
+    mistake: "Denkt u dat dit een vergissing is? Neem dan contact op met support.",
+    contactSupport: "Contact opnemen met support",
+  },
+  register: {
+    title: "Word lid van Lab Unity",
+    subtitle:
+      "Krijg 1 jaar lang gratis volledige toegang. U hoeft geen betaalgegevens op te geven om te registreren.",
+    ribbon: "1 JAAR GRATIS",
+    sections: {
+      about: "Over u",
+      contact: "Contactgegevens",
+      security: "Beveilig uw account",
+    },
+    fields: {
+      profileType: "Wat past het best bij u?",
+      firstName: "Voornaam",
+      firstNamePlaceholder: "Anna",
+      lastName: "Achternaam",
+      lastNamePlaceholder: "Peeters",
+      jobTitle: "Functie",
+      jobTitlePlaceholder: "Laboratoriummanager",
+      company: "Naam van bedrijf of laboratorium",
+      professionalInfo: "Professionele informatie",
+      professionalInfoPlaceholder: "Vertel kort iets over uw professionele achtergrond...",
+      email: "E-mailadres",
+      emailPlaceholder: "u@laboratorium.com",
+      phone: "Telefoonnummer",
+      country: "Land",
+      city: "Stad",
+      cityPlaceholder: "bv. Brussel",
+      password: "Wachtwoord",
+      confirmPassword: "Bevestig wachtwoord",
+    },
+    profileOptions: {
+      select: "Maak een keuze",
+      laboratory: "Laboratorium — Voor laboratoria en laboratoriumprofessionals",
+      hospital: "Ziekenhuis — Voor ziekenhuizen en zorgorganisaties",
+      clinic: "Kliniek — Voor klinieken en zorgprofessionals",
+      supplier: "Leverancier — Voor leveranciers van laboratoriumapparatuur, -producten en -diensten",
+      professional: "Professional — Voor individuele professionals in de laboratoriumsector",
+      other: "Andere — Als geen van de bovenstaande opties bij u past",
+    },
+    countries: {
+      belgium: "België",
+      france: "Frankrijk",
+      germany: "Duitsland",
+      netherlands: "Nederland",
+      unitedKingdom: "Verenigd Koninkrijk",
+      unitedStates: "Verenigde Staten",
+    },
+    terms: {
+      prefix: "Ik aanvaard de",
+      termsLink: "Algemene gebruiks- en verkoopsvoorwaarden",
+      and: "en het",
+      privacyLink: "Privacybeleid",
+      suffix:
+        " van Lab Unity en ga ermee akkoord dat ik word opgenomen in de gids met professionele contacten.",
+    },
+    submit: "Start uw gratis proefjaar",
+    submitting: "Account wordt aangemaakt…",
+    noPayment: "Geen betaalgegevens nodig tijdens het gratis jaar",
+    questions: "Vragen voordat u lid wordt?",
+    success: "Uw account is aangemaakt!",
+    errors: {
+      profileType: "Geef aan wat het best bij u past.",
+      passwordMismatch: "De wachtwoorden komen niet overeen.",
+      terms:
+        "U moet de Algemene gebruiks- en verkoopsvoorwaarden en het Privacybeleid aanvaarden.",
+      professionalInfoTooLong: "De professionele informatie mag maximaal {{max}} tekens bevatten.",
+      fallback: "Registratie mislukt",
+    },
+  },
+  forgotPassword: {
+    headings: {
+      form: {
+        title: "Wachtwoord vergeten?",
+        subtitle:
+          "Voer het e-mailadres van uw account in, dan sturen we u een link om uw wachtwoord opnieuw in te stellen.",
+      },
+      sent: {
+        title: "Controleer uw mailbox",
+        subtitle: "Volg de link in de e-mail om een nieuw wachtwoord te kiezen.",
+      },
+    },
+    emailLabel: "E-mailadres",
+    emailPlaceholder: "Voer uw e-mailadres in",
+    submit: "Resetlink versturen",
+    submitting: "Link wordt verstuurd…",
+    sentSuccess: "Resetlink verstuurd",
+    sent: {
+      prefix: "Als er een account bestaat voor",
+      suffix:
+        ", is er een link onderweg om uw wachtwoord opnieuw in te stellen. Om veiligheidsredenen is die link maar korte tijd geldig.",
+      notReceived: "Niet ontvangen? Controleer uw spammap of",
+      differentEmail: "Een ander e-mailadres gebruiken",
+    },
+    resend: {
+      sending: "Verzenden…",
+      cooldown: "verstuur de link opnieuw over {{seconds}} s",
+      idle: "verstuur de link opnieuw",
+    },
+  },
+  resetPassword: {
+    headings: {
+      checking: {
+        title: "Nieuw wachtwoord instellen",
+        subtitle: "Uw resetlink wordt gecontroleerd…",
+      },
+      valid: {
+        title: "Nieuw wachtwoord instellen",
+        subtitle: "Kies een sterk wachtwoord dat u nog niet eerder hebt gebruikt.",
+      },
+      invalid: {
+        title: "Link ongeldig of verlopen",
+        subtitle: "Resetlinks verlopen na korte tijd en kunnen maar één keer worden gebruikt.",
+      },
+      error: {
+        title: "Nieuw wachtwoord instellen",
+        subtitle: "We konden uw resetlink niet controleren.",
+      },
+      done: {
+        title: "Wachtwoord gewijzigd",
+        subtitle: "U kunt zich nu aanmelden met uw nieuwe wachtwoord.",
+      },
+    },
+    newPassword: "Nieuw wachtwoord",
+    confirmNewPassword: "Bevestig nieuw wachtwoord",
+    submit: "Wachtwoord opnieuw instellen",
+    submitting: "Wachtwoord wordt opnieuw ingesteld…",
+    validUntil: "Deze link is geldig tot {{time}}.",
+    verifying: "Link wordt gecontroleerd…",
+    requestNewLink: "Nieuwe resetlink aanvragen",
+    tryAgain: "Opnieuw proberen",
+    doneMessage: "Uw wachtwoord is gewijzigd en u bent afgemeld op uw andere apparaten.",
+    continueToSignIn: "Verder naar aanmelden",
+    success: "Wachtwoord opnieuw ingesteld",
+    errors: {
+      passwordRules:
+        "Het wachtwoord moet minstens 8 tekens bevatten, met een hoofdletter, een cijfer en een symbool.",
+      passwordMismatch: "De wachtwoorden komen niet overeen.",
+      invalidLink: "Deze resetlink is ongeldig of verlopen.",
+      missingLink:
+        "Deze resetlink is ongeldig of onvolledig. Open de link opnieuw vanuit uw e-mail.",
+      checkFailed: "Er is iets misgegaan. Probeer het opnieuw.",
+    },
+  },
+  contactSupport: {
+    title: "Contact opnemen met support",
+    subtitles: {
+      suspension: "Neem contact op met ons team over de opschorting van uw account.",
+      general: "We helpen u graag verder met uw Lab Unity-account.",
+    },
+    details: {
+      title: "Account opgeschort",
+      account: "Account: {{email}}",
+      reason: "Reden: {{reason}}",
+    },
+    emailCard: {
+      label: "E-mail",
+      copy: "E-mailadres van support kopiëren",
+    },
+    checklist: {
+      title: "Vermeld in uw bericht",
+      common: "Het e-mailadres van uw Lab Unity-account",
+      suspension: [
+        "De reden van de opschorting die werd getoond toen u zich probeerde aan te melden",
+        "Waarom u vindt dat de opschorting opnieuw moet worden bekeken",
+      ],
+      general: ["Een korte beschrijving van waarmee we u kunnen helpen"],
+    },
+    emailSupport: "E-mail sturen naar support",
+    copySuccess: "E-mailadres van support gekopieerd",
+    copyFailed: "Kan het e-mailadres niet kopiëren",
+    mail: {
+      subjects: {
+        suspension: "Bezwaar tegen opschorting van mijn account",
+        general: "Supportaanvraag",
+      },
+      greeting: "Beste Lab Unity-support,",
+      suspended: "Mijn account ({{email}}) is opgeschort.",
+      reason: "Getoonde reden: {{reason}}",
+      appeal: "Waarom ik vind dat dit opnieuw moet worden bekeken:",
+    },
+  },
+};

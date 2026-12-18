@@ -1,15 +1,7 @@
 import { Link } from 'react-router';
 import { PRIVACY_PATH } from '../constant/constants';
 import { CONTACT_SUPPORT_PATH } from '@/shared/constants/support';
-import { CONTACT_EMAIL } from '@/modules/public/contact/constant/constants';
-
-const COMPANY = {
-  name: 'Global Medical Transport SRL',
-  address: 'Chaussée de Bruxelles 176, 6040 Jumet, Belgium',
-  enterpriseNumber: '1021.030.215',
-  vat: 'BE 1021.030.215',
-  email: CONTACT_EMAIL,
-};
+import { COMPANY } from './company';
 
 export const TERMS_OF_SERVICE = {
   badge: 'Terms',

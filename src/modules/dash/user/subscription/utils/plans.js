@@ -126,10 +126,14 @@ export const toTierTabs = (plans, planOptions) => {
  * at checkout to a price that excludes it; otherwise the listed price is what
  * Checkout charges and a VAT-inclusive figure would be wrong.
  */
-export const vatNote = (entry, comparison) => {
+export const vatNote = (
+  entry,
+  comparison,
+  format = (price, rate) => `Excl. VAT · ${price} incl. ${rate}% VAT`,
+) => {
   if (!comparison?.taxCollected || entry?.vat !== 'EXCLUSIVE' || entry.priceInclVat == null) return null;
   const rate = entry.vatRatePercent ?? comparison.vatRatePercent;
-  return `Excl. VAT · ${formatPrice(entry.priceInclVat)} incl. ${rate}% VAT`;
+  return format(formatPrice(entry.priceInclVat), rate);
 };
 
 /** Catalogue entry for a plan option, by its backend code. */

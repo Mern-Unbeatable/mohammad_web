@@ -8,12 +8,15 @@ const typeStyles = {
   document: 'bg-pink-secondary text-pink-light',
 };
 
+const DEFAULT_TYPE_LABELS = { news: 'News', document: 'Document' };
+
 const GeneralPostCard = ({
   post,
   variant = 'browse',
   detailHref,
   onEdit,
   onDelete,
+  typeLabels = DEFAULT_TYPE_LABELS,
 }) => {
   const href = detailHref || `/general/${post.id}`;
 
@@ -26,7 +29,7 @@ const GeneralPostCard = ({
           typeStyles[post.type]
         }`}
       >
-        {post.type === 'news' ? 'News' : 'Document'}
+        {post.type === 'news' ? typeLabels.news : typeLabels.document}
       </span>
     </Link>
 

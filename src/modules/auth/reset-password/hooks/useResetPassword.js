@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router';
 import { toast } from 'react-hot-toast';
 import { useAuth } from '@/shared/hooks/useAuth';
+import { useLocale, useT } from '@/i18n';
 import {
   clearPersistedResetToken,
   formatExpiry,
@@ -26,6 +27,8 @@ const INITIAL_CHECK = { token: null, status: RESET_STATUS.CHECKING, message: '',
  * then validates and submits the new password.
  */
 export const useResetPassword = () => {
+  const t = useT();
+  const { dateLocale } = useLocale();
   const navigate = useNavigate();
   const location = useLocation();
   const { token: pathToken } = useParams();
@@ -73,8 +76,9 @@ export const useResetPassword = () => {
 
     const validationError = validatePasswords(password, confirmPassword);
     if (validationError) {
-      setFormError(validationError);
-      toast.error(validationError);
+      const message = t(validationError);
+      setFormError(message);
+      toast.error(message);
       return;
     }
 
@@ -86,7 +90,7 @@ export const useResetPassword = () => {
       setConfirmPassword('');
       clearPersistedResetToken();
       navigate(RESET_PASSWORD_PATH, { replace: true, state: null });
-      toast.success(result.message || RESET_SUCCESS_MESSAGE);
+      toast.success(result.message || t(RESET_SUCCESS_MESSAGE));
       return;
     }
 
@@ -102,8 +106,8 @@ export const useResetPassword = () => {
 
   return {
     status,
-    heading,
-    subheading,
+    heading: t(heading),
+    subheading: t(subheading),
     hasToken: Boolean(token),
     checkMessage: check.message,
     retryCheck,
@@ -114,7 +118,7 @@ export const useResetPassword = () => {
       showConfirmPassword,
       formError,
       loading,
-      expiry: formatExpiry(check.expiresAt),
+      expiry: formatExpiry(check.expiresAt, dateLocale),
       onPasswordChange: (e) => setPassword(e.target.value),
       onConfirmPasswordChange: (e) => setConfirmPassword(e.target.value),
       togglePassword: () => setShowPassword((prev) => !prev),

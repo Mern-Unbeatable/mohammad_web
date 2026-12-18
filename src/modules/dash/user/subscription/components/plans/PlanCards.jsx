@@ -3,6 +3,16 @@ import PlanDetailsList from './PlanDetailsList';
 
 const PERIOD_LABEL = { month: 'Monthly', year: 'Yearly' };
 
+const DEFAULT_LABELS = {
+  billingInterval: 'Billing interval',
+  periods: PERIOD_LABEL,
+  cardLabel: (name) => `${name} plan`,
+  billed: (name, period) => `Lab Unity ${name}, billed ${period === 'year' ? 'yearly' : 'monthly'}`,
+  notOnSale: 'Not on sale yet',
+  per: (period) => period,
+  noCommitment: 'No long-term commitment. Cancel anytime.',
+};
+
 /**
  * Header gradient and icon per tier, in the logo's colours: blue, magenta and
  * orange (the logo's green is used for the check marks). The card body is the
@@ -15,11 +25,11 @@ const TIER_THEME = {
 };
 
 /** Monthly / Yearly switch above the cards; applies to every card. */
-const PeriodSwitch = ({ periods, active, onChange, disabled }) =>
+const PeriodSwitch = ({ periods, active, onChange, disabled, text }) =>
   periods.length > 1 ? (
     <div
       role="group"
-      aria-label="Billing interval"
+      aria-label={text.billingInterval}
       className="mx-auto mt-6 flex w-full max-w-[320px] rounded-full border border-gray-300 p-1"
     >
       {periods.map((period) => (
@@ -33,20 +43,20 @@ const PeriodSwitch = ({ periods, active, onChange, disabled }) =>
             active === period ? 'bg-primary text-white shadow-sm' : 'text-gray-500 hover:text-gray-700'
           }`}
         >
-          {PERIOD_LABEL[period]}
+          {text.periods[period]}
         </button>
       ))}
     </div>
   ) : null;
 
-  const PlanCard = ({ card, fallbackFeatures, busy, onAction }) => {
+  const PlanCard = ({ card, fallbackFeatures, busy, onAction, text }) => {
     const theme = TIER_THEME[card.tier] || TIER_THEME.BASIC;
     const price = card.plan;
     const working = busy && card.acting;
     const hasDetails = Boolean(card.panel) || (fallbackFeatures?.length > 0);
     return (
       <article
-        aria-label={`${card.label} plan`}
+        aria-label={text.cardLabel(card.label)}
         data-tier={card.tier}
         data-selected={card.selected}
         className={`flex min-w-0 flex-col rounded-[28px] bg-white p-2 shadow ${
@@ -62,18 +72,18 @@ const PeriodSwitch = ({ periods, active, onChange, disabled }) =>
           <h2 className="mt-3 text-[22px] font-bold leading-tight">{card.label}</h2>
           <p className="mt-1 text-[13px] leading-snug text-white/95">
             {price
-              ? `Lab Unity ${card.label}, billed ${price.period === 'year' ? 'yearly' : 'monthly'}`
-              : 'Not on sale yet'}
+              ? text.billed(card.label, price.period)
+              : text.notOnSale}
           </p>
 
           <p className="mt-5 text-[36px] font-bold leading-none">
             {price ? price.price : '—'}
             {price ? (
-              <span className="text-[16px] font-semibold text-white/85"> / {price.period}</span>
+              <span className="text-[16px] font-semibold text-white/85"> / {text.per(price.period)}</span>
             ) : null}
           </p>
           <p className="mt-2 min-h-[2.25rem] text-[12px] leading-snug text-white/90">
-            {card.vatNote || (price ? 'No long-term commitment. Cancel anytime.' : '')}
+            {card.vatNote || (price ? text.noCommitment : '')}
           </p>
 
           <button
@@ -118,15 +128,18 @@ const PeriodSwitch = ({ periods, active, onChange, disabled }) =>
  * One card per tier with its price at the chosen interval, action button and
  * feature list. Every card acts on its own plan.
  */
-const PlanCards = ({ cards, periods, activePeriod, onPeriod, fallbackFeatures, busy, onAction }) => (
+const PlanCards = ({ cards, periods, activePeriod, onPeriod, fallbackFeatures, busy, onAction, labels }) => {
+  const text = { ...DEFAULT_LABELS, ...labels };
+  return (
   <>
-    <PeriodSwitch periods={periods} active={activePeriod} onChange={onPeriod} disabled={busy} />
+    <PeriodSwitch periods={periods} active={activePeriod} onChange={onPeriod} disabled={busy} text={text} />
     <div className="mt-8 grid grid-cols-1 gap-5 lg:grid-cols-3">
       {cards.map((card) => (
-        <PlanCard key={card.tier} card={card} fallbackFeatures={fallbackFeatures} busy={busy} onAction={onAction} />
+        <PlanCard key={card.tier} card={card} fallbackFeatures={fallbackFeatures} busy={busy} onAction={onAction} text={text} />
       ))}
     </div>
   </>
-);
+  );
+};
 
 export default PlanCards;

@@ -1,0 +1,152 @@
+export default {
+  hero: {
+    badge: "The professional network for laboratories",
+    titleLead: "Where Laboratory Professionals",
+    titleConnect: "Connect,",
+    titleMiddle: "Collaborate &",
+    titleAccent: "Move Science Forward.",
+    body: "Lab Unity brings laboratories, researchers, suppliers, and industry professionals together in one trusted professional environment to exchange knowledge, discover opportunities, and build meaningful connections.",
+    cta: {
+      feed: "Go to feed",
+      dashboard: "Dashboard",
+      join: "Join Lab Unity",
+    },
+    explore: "Explore Network",
+    features: [
+      "Research-focused",
+      "Professional community",
+      "Built for the laboratory industry",
+    ],
+    imageAlt: "Laboratory professionals collaborating around a tablet",
+  },
+  features: {
+    eyebrow: "Built for the laboratory industry",
+    titleLead: "Everything Your Professional Network Needs.",
+    titleAccent: "Nothing You Don't.",
+    intro:
+      "Lab Unity is designed around the real needs of laboratory professionals — from finding the right contact to discovering equipment, talent, knowledge, and new business opportunities.",
+    connect: {
+      title: "Connect With The Right Professionals",
+      body: "Build meaningful connections with researchers, lab managers, suppliers, and industry experts who share your field of work.",
+      sharedFields: "14 shared fields of expertise",
+      nodes: {
+        suppliers: "Suppliers",
+        labManagers: "Lab managers",
+        professionals: "Professionals",
+      },
+    },
+    discover: {
+      title: "Discover More Than Connections",
+      tags: {
+        research: "Research",
+        jobs: "Jobs",
+        events: "Events",
+        training: "Training",
+        industryNews: "Industry News",
+      },
+    },
+    knowledge: {
+      title: "Share Knowledge & Resources",
+      body: "Share protocols, documents, and resources with trusted professional groups and communities.",
+      fileName: "Validation protocol — ISO 17025.pdf",
+      sharedWith: "Shared with Analytical Chemistry group",
+    },
+    collaborate: {
+      title: "Collaborate With Your Community",
+      body: "Ask questions, share insights, and learn from experienced professionals across the laboratory industry.",
+      questionMark: "Q",
+      question: "Which HPLC column suits peptide separation?",
+      replies: "6 lab specialists replied",
+    },
+    verified: {
+      badge: "Verified",
+      title: "Built For Professionals",
+      body: "A focused environment designed specifically for the laboratory industry.",
+    },
+  },
+  ecosystem: {
+    eyebrow: "One professional ecosystem",
+    titleLead: "From Research To Opportunity,",
+    titleAccent: "All In One Place.",
+    network: {
+      label: "Core",
+      title: "Professional Network",
+      body: "Researchers, laboratories and suppliers linked in one verified professional graph.",
+      center: "Lab Unity Network",
+      nodes: {
+        researcher: { role: "Researcher", label: "Biochemistry" },
+        laboratory: { role: "Laboratory", label: "Nordic Analytics" },
+        supplier: { role: "Supplier", label: "Chromatography" },
+      },
+      stats: {
+        laboratories: "LABORATORIES",
+        professionals: "PROFESSIONALS",
+        countries: "COUNTRIES",
+      },
+    },
+    marketplace: {
+      label: "Marketplace",
+      heading: "Laboratory Marketplace",
+      text: "Buy, sell, or exchange second-hand laboratory equipment and products.",
+      items: {
+        hplc: { title: "Agilent 1260 HPLC System", meta: "Refurbished · €14,500" },
+        centrifuge: { title: "Benchtop Centrifuge 5810R", meta: "Used · €3,200" },
+      },
+    },
+    recruitment: {
+      label: "Recruitment",
+      heading: "Find The Right Talent",
+      text: "Discover laboratory-industry jobs and connect companies with qualified professionals.",
+      jobTitle: "QC Laboratory Manager",
+      jobMeta: "Basel · Full-time",
+      matched: "18 matched profiles",
+    },
+    knowledge: {
+      label: "Knowledge",
+      heading: "Industry Knowledge",
+      text: "Discover events, training, news, documentation, and useful professional resources.",
+      tags: ["Analytica 2026 · Munich", "GMP Training · Online"],
+    },
+    messaging: {
+      label: "Messaging",
+      heading: "Professional Conversations",
+      text: "Connect one-to-one or join focused professional groups.",
+      incoming: "Can you share the SOP template?",
+      outgoing: "Sent — see attachment",
+      composer: [
+        "Thanks! Reviewing it now…",
+        "Can we schedule a call tomorrow?",
+        "Sharing the validation data…",
+      ],
+    },
+  },
+  cta: {
+    ribbon: "1 Year Free Trial",
+    eyebrowMember: "Welcome back",
+    eyebrowGuest: "Free to join",
+    titleMemberLead: "Continue With Your",
+    titleMemberAccent: "Professional Network",
+    titleGuestLead: "Join the Laboratory",
+    titleGuestAccent: "Professional Network",
+    bodyMember:
+      "Pick up where you left off — your connections, conversations and opportunities are waiting.",
+    bodyGuest:
+      "Connect with laboratories, researchers and suppliers in one trusted professional environment.",
+    buttons: {
+      feed: "Go to feed",
+      dashboard: "Go to Dashboard",
+      join: "Join Lab Unity",
+    },
+    pricing: "Pricing",
+    trustPoints: ["Free registration", "Ready in 2 minutes", "No payment details"],
+    joinedCount: "+2,400 professionals",
+    joinedPeriod: "joined this month",
+    everything: "Everything in one place",
+    benefits: {
+      network: "Verified professional network",
+      marketplace: "Laboratory marketplace",
+      jobs: "Jobs & recruitment",
+      events: "Events & industry knowledge",
+    },
+  },
+};

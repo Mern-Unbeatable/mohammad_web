@@ -7,6 +7,7 @@ import {
   Newspaper,
   UserPlus,
 } from "lucide-react";
+import { useT } from "@/i18n";
 import { usePublicAuthActions } from "../../hooks/usePublicAuthActions";
 import {
   FEED_PATH,
@@ -29,6 +30,8 @@ const MobileAuthActions = ({
   onNavigate,
   className,
 }) => {
+  const t = useT();
+
   if (isAuthenticated) {
     const HomeIcon = isSupplierOrAdmin ? LayoutDashboard : Newspaper;
     return (
@@ -39,7 +42,7 @@ const MobileAuthActions = ({
           className={MOBILE_PRIMARY_CLASS}
         >
           <HomeIcon className="h-5 w-5" />
-          {isSupplierOrAdmin ? "Go to dashboard" : "Go to feed"}
+          {isSupplierOrAdmin ? t("common.nav.goToDashboard") : t("common.nav.goToFeed")}
         </Link>
         <button
           type="button"
@@ -53,7 +56,7 @@ const MobileAuthActions = ({
           ) : (
             <LogOut className="h-5 w-5" />
           )}
-          {loggingOut ? "Logging out…" : "Logout"}
+          {loggingOut ? t("common.nav.loggingOut") : t("common.nav.logout")}
         </button>
       </div>
     );
@@ -63,7 +66,7 @@ const MobileAuthActions = ({
     <div className={className}>
       <Link to="/join" onClick={onNavigate} className={MOBILE_PRIMARY_CLASS}>
         <UserPlus className="h-5 w-5" />
-        Join Lab Unity
+        {t("common.nav.join")}
       </Link>
       <Link
         to={LOGIN_PATH}
@@ -71,7 +74,7 @@ const MobileAuthActions = ({
         className={`${MOBILE_SECONDARY_CLASS} text-deep-blue hover:bg-[#F9FAFB]`}
       >
         <LogIn className="h-5 w-5" />
-        Log in
+        {t("common.nav.logIn")}
       </Link>
     </div>
   );
@@ -83,6 +86,7 @@ const PublicAuthActions = ({
   className = "",
   variant = "desktop",
 }) => {
+  const t = useT();
   const auth = usePublicAuthActions({ onNavigate });
   const {
     isAuthenticated,
@@ -117,7 +121,7 @@ const PublicAuthActions = ({
           ) : (
             <LogOut className="h-4 w-4" />
           )}
-          {loggingOut ? "Logging out…" : "Logout"}
+          {loggingOut ? t("common.nav.loggingOut") : t("common.nav.logout")}
         </button>
         <Link
           to={isSupplierOrAdmin ? homePath : FEED_PATH}
@@ -129,7 +133,7 @@ const PublicAuthActions = ({
           ) : (
             <Newspaper className="h-4 w-4" />
           )}
-          {isSupplierOrAdmin ? "Dashboard" : "Feed"}
+          {isSupplierOrAdmin ? t("common.nav.dashboard") : t("common.nav.feed")}
         </Link>
       </div>
     );
@@ -142,14 +146,14 @@ const PublicAuthActions = ({
         onClick={onNavigate}
         className="px-3 text-[15px] font-normal leading-none text-deep-blue transition-colors hover:text-primary xl:text-[16px]"
       >
-        Log in
+        {t("common.nav.logIn")}
       </Link>
       <Link
         to="/join"
         onClick={onNavigate}
         className={PUBLIC_PRIMARY_LINK_CLASS}
       >
-        Join Lab Unity
+        {t("common.nav.join")}
       </Link>
     </div>
   );

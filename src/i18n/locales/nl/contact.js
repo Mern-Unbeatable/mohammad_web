@@ -1,0 +1,47 @@
+export default {
+  hero: {
+    badge: "Contact met Lab Unity",
+    title: "Neem contact op met ons team",
+    body: "Vragen over Lab Unity, het lidmaatschap of een samenwerking? Stuur ons een bericht en we nemen zo snel mogelijk contact met u op.",
+    channels: {
+      email: "E-mail",
+      office: "Kantoor",
+      hours: "Openingsuren",
+      hoursValue: "Ma–vr · 9.00–17.00 uur CET",
+    },
+  },
+  form: {
+    title: "Stuur een bericht",
+    subtitle: "We antwoorden doorgaans binnen 1 à 2 werkdagen.",
+    optional: "optioneel",
+    fullName: "Volledige naam",
+    fullNamePlaceholder: "Jan Peeters",
+    email: "E-mailadres",
+    emailPlaceholder: "u@laboratorium.be",
+    phone: "Telefoonnummer",
+    company: "Bedrijf",
+    companyPlaceholder: "Acme Labs",
+    inquiryType: "Soort vraag",
+    message: "Bericht",
+    messagePlaceholder: "Waarmee kunnen we u helpen?",
+    sending: "Bezig met versturen...",
+    submit: "Bericht versturen",
+  },
+  inquiry: {
+    general: "Algemene vraag",
+    membership: "Lidmaatschap",
+    partnership: "Samenwerking",
+    technical: "Technische vraag",
+  },
+  sent: {
+    title: "Bericht verstuurd",
+    body: "Bedankt voor uw bericht. We antwoorden u zo snel mogelijk per e-mail.",
+    sendAnother: "Nog een bericht versturen",
+  },
+  errors: {
+    fullName: "Vul uw volledige naam in.",
+    email: "Vul een geldig e-mailadres in.",
+    messageTooShort: "Uw bericht moet minstens {{min}} tekens bevatten.",
+    sendFailed: "Uw bericht kon niet worden verstuurd. Probeer het opnieuw.",
+  },
+};

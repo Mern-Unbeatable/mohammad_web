@@ -1,6 +1,9 @@
+import { translate } from '@/i18n';
 import { MESSAGE_MIN_LENGTH } from '../constant/constants';
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+const englishT = (key, vars) => translate('en', key, vars);
 
 /** Trimmed request body; empty optional fields are left out. */
 export const toContactPayload = (values) => {
@@ -17,13 +20,13 @@ export const toContactPayload = (values) => {
   return payload;
 };
 
-/** First problem with the form, or '' when it can be sent. */
-export const validateContactForm = (values) => {
+/** First problem with the form (translated with `t`), or '' when it can be sent. */
+export const validateContactForm = (values, t = englishT) => {
   const payload = toContactPayload(values);
-  if (!payload.fullName) return 'Please enter your full name.';
-  if (!EMAIL_PATTERN.test(payload.email)) return 'Please enter a valid email address.';
+  if (!payload.fullName) return t('contact.errors.fullName');
+  if (!EMAIL_PATTERN.test(payload.email)) return t('contact.errors.email');
   if (payload.message.length < MESSAGE_MIN_LENGTH) {
-    return `Your message must be at least ${MESSAGE_MIN_LENGTH} characters.`;
+    return t('contact.errors.messageTooShort', { min: MESSAGE_MIN_LENGTH });
   }
   return '';
 };

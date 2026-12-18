@@ -1,10 +1,12 @@
 import { useEffect, useRef } from 'react';
+import { useT } from '@/i18n';
 
 /**
  * "On this page" list; highlights `activeId`. On large screens the panel sticks below the
  * public navbar and only the list scrolls, keeping the active item in view.
  */
 const LegalToc = ({ title, sections, activeId, onSelect }) => {
+  const t = useT();
   const listRef = useRef(null);
 
   useEffect(() => {
@@ -36,14 +38,16 @@ const LegalToc = ({ title, sections, activeId, onSelect }) => {
 
   return (
     <nav
-      aria-label={`${title} sections`}
+      aria-label={t('legal.toc.ariaLabel', { title })}
       className="z-0 rounded-xl bg-white p-4 sm:p-5 lg:sticky lg:top-[100px] lg:flex lg:max-h-[calc(100vh-124px)] lg:flex-col lg:self-start xl:top-[108px] xl:max-h-[calc(100vh-132px)]"
     >
       <div className="flex shrink-0 items-center justify-between px-3 pb-3">
         <p className="text-[12px] font-semibold uppercase tracking-[0.12em] text-deep-blue">
-          On this page
+          {t('legal.toc.heading')}
         </p>
-        <span className="text-[12px] text-[#98A2B3]">{sections.length} sections</span>
+        <span className="text-[12px] text-[#98A2B3]">
+          {t('legal.toc.count', { count: sections.length })}
+        </span>
       </div>
       <ol
         ref={listRef}

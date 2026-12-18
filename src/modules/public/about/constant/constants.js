@@ -10,15 +10,15 @@ export const COMPANY = {
 
 export const ABOUT_PILLARS = [
   {
-    title: 'Built for laboratories',
-    body: 'Lab Unity connects laboratory professionals, hospitals, clinics, and suppliers in one trusted network — not a generic social feed.',
+    titleKey: 'about.pillars.laboratories.title',
+    bodyKey: 'about.pillars.laboratories.body',
   },
   {
-    title: 'Transparent company',
-    body: 'LabUnity.be is operated by Global Medical Transport SRL, a registered Belgian company. Our legal identity and contact details are published clearly.',
+    titleKey: 'about.pillars.transparent.title',
+    bodyKey: 'about.pillars.transparent.body',
   },
   {
-    title: 'Practical tools',
-    body: 'Members use Lab Unity for professional profiles, community posts, messaging, marketplace listings, recruitment, and industry news.',
+    titleKey: 'about.pillars.tools.title',
+    bodyKey: 'about.pillars.tools.body',
   },
 ];

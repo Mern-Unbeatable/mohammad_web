@@ -1,0 +1,73 @@
+export default {
+  meta: {
+    title: "General Posts",
+    description: "Browse the latest laboratory news and documents shared on Lab Unity.",
+    fallbackDescription: "General post on Lab Unity",
+    guestBlockedTitle: "Sign in to keep reading",
+    guestBlockedDescription:
+      "Create a Lab Unity account or log in to continue browsing General posts.",
+  },
+  hero: {
+    eyebrow: "Community",
+    title: "General posts",
+    memberIntro: "Browse the latest news and documents shared by the Lab Unity community.",
+    guestIntro: "Preview the latest news and documents from the Lab Unity community.",
+    guestSignUp: "Sign up",
+    guestIntroEnd: "free to unlock the full library.",
+    filter: "Filter",
+  },
+  categories: {
+    all: "All",
+    news: "News",
+    document: "Document",
+  },
+  types: {
+    news: "News",
+    document: "Document",
+  },
+  list: {
+    errorTitle: "We couldn’t load posts right now",
+    loadFailed: "Failed to load posts",
+    tryAgain: "Try again",
+    emptyTitle: "No posts in this filter",
+    emptyHint: "Try All, or switch between News and Document.",
+  },
+  guest: {
+    limitTitle: "You've reached the guest preview limit",
+    limitMessage: "Sign up or log in to keep reading General posts and join the conversation.",
+    continueTitle: "Continue reading on Lab Unity",
+    continueMessage:
+      "Create a free account or log in to keep browsing General posts and join the conversation.",
+    signUp: "Sign up",
+    logIn: "Log in",
+    previewEndsTitle: "Free preview ends here",
+    previewEndsMessage: "Join Lab Unity to keep browsing the full library of posts and documents.",
+    loadMore: "Load more",
+    conversationTitle: "Log in to join the conversation",
+    conversationMessage: "Members can comment, reply, and react after signing in.",
+    signInTitle: "Sign in",
+    signInMessage:
+      "Log in or create an account to keep reading, comment, and join the Lab Unity community.",
+  },
+  detail: {
+    back: "Back to General",
+    postedBy: "Posted by",
+    linkCopied: "Link copied",
+    relatedPosts: "Related posts",
+    download: "Download",
+    share: "Share",
+    you: "(You)",
+    member: "Member",
+    viewProfile: "View profile",
+    viewProfileOf: "View {{name}}'s profile",
+  },
+  pagination: {
+    label: "Pagination",
+    first: "First page",
+    previous: "Previous page",
+    next: "Next page",
+    last: "Last page",
+    more: "More pages",
+    page: "Page {{page}}",
+  },
+};

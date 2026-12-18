@@ -1,8 +1,10 @@
 import { Calendar, MapPin } from 'lucide-react';
 import { POST_TYPE, POST_TYPE_STYLES } from '../../constant/constants';
 
+const DEFAULT_TYPE_LABELS = { news: 'News', document: 'Document' };
+
 /** Cover image, type badge, title, date and category. */
-const GeneralPostHeader = ({ post }) => (
+const GeneralPostHeader = ({ post, typeLabels = DEFAULT_TYPE_LABELS }) => (
   <>
     <img
       src={post.image}
@@ -15,7 +17,7 @@ const GeneralPostHeader = ({ post }) => (
         POST_TYPE_STYLES[post.type] || POST_TYPE_STYLES[POST_TYPE.NEWS]
       }`}
     >
-      {post.type === POST_TYPE.DOCUMENT ? 'Document' : 'News'}
+      {post.type === POST_TYPE.DOCUMENT ? typeLabels.document : typeLabels.news}
     </span>
 
     <h1 className="mt-3 text-[24px] font-bold leading-tight text-deep-blue sm:text-[28px] lg:text-[32px]">

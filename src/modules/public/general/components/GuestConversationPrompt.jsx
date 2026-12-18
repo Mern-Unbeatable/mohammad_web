@@ -1,30 +1,34 @@
 import { Link } from 'react-router';
+import { useT } from '@/i18n';
 import { JOIN_PATH, LOGIN_PATH } from '../constant/constants';
 
 /** Replaces comment / interaction inputs for guests on public General posts. */
-const GuestConversationPrompt = () => (
+const GuestConversationPrompt = () => {
+  const t = useT();
+  return (
   <div className="mt-8 rounded-xl border border-dashed border-[#D0D5DD] bg-[#F9FAFB] px-5 py-6 text-center">
     <p className="text-[15px] font-semibold text-deep-blue">
-      Log in to join the conversation
+      {t('general.guest.conversationTitle')}
     </p>
     <p className="mt-1 text-[13px] text-[#667085]">
-      Members can comment, reply, and react after signing in.
+      {t('general.guest.conversationMessage')}
     </p>
     <div className="mt-4 flex flex-wrap items-center justify-center gap-3">
       <Link
         to={LOGIN_PATH}
         className="inline-flex items-center justify-center rounded-full bg-primary px-5 py-2 text-[13px] font-semibold text-white hover:opacity-90"
       >
-        Log in
+        {t('general.guest.logIn')}
       </Link>
       <Link
         to={JOIN_PATH}
         className="inline-flex items-center justify-center rounded-full border border-[#E4E7EC] bg-white px-5 py-2 text-[13px] font-semibold text-deep-blue hover:bg-white"
       >
-        Sign up
+        {t('general.guest.signUp')}
       </Link>
     </div>
   </div>
-);
+  );
+};
 
 export default GuestConversationPrompt;

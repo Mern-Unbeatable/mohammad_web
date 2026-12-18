@@ -1,5 +1,8 @@
 import { SUPPORT_CONTACT } from '@/shared/constants/support';
+import { translate } from '@/i18n';
 import { MAIL_SUBJECTS } from '../constant/constants';
+
+const english = (key, vars) => translate('en', key, vars);
 
 /** Suspension details passed in history state by the login page. */
 export const readSupportState = (state) => ({
@@ -9,19 +12,20 @@ export const readSupportState = (state) => ({
 });
 
 /** Prefilled mailto link; with an `email` it is a suspension appeal. */
-export const buildMailto = ({ email, reason }) => {
-  const subject = email ? MAIL_SUBJECTS.suspension : MAIL_SUBJECTS.general;
+export const buildMailto = ({ email, reason }, t = english) => {
+  const subject = t(email ? MAIL_SUBJECTS.suspension : MAIL_SUBJECTS.general);
+  const greeting = t('auth.contactSupport.mail.greeting');
   const lines = email
     ? [
-        'Hello Lab Unity support,',
+        greeting,
         '',
-        `My account (${email}) has been suspended.`,
-        ...(reason ? [`Reason shown: ${reason}`] : []),
+        t('auth.contactSupport.mail.suspended', { email }),
+        ...(reason ? [t('auth.contactSupport.mail.reason', { reason })] : []),
         '',
-        'Why I believe this should be reviewed:',
+        t('auth.contactSupport.mail.appeal'),
         '',
       ]
-    : ['Hello Lab Unity support,', ''];
+    : [greeting, ''];
   const params = new URLSearchParams({ subject, body: lines.join('\n') });
   return `mailto:${SUPPORT_CONTACT.email}?${params.toString().replace(/\+/g, '%20')}`;
 };

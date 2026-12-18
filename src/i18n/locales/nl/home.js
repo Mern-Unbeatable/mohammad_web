@@ -1,0 +1,152 @@
+export default {
+  hero: {
+    badge: "Het professionele netwerk voor laboratoria",
+    titleLead: "Waar laboratoriumprofessionals",
+    titleConnect: "elkaar vinden,",
+    titleMiddle: "samenwerken en",
+    titleAccent: "de wetenschap vooruithelpen.",
+    body: "Lab Unity brengt laboratoria, onderzoekers, leveranciers en professionals uit de sector samen in één betrouwbare professionele omgeving om kennis te delen, kansen te ontdekken en waardevolle contacten te leggen.",
+    cta: {
+      feed: "Naar de feed",
+      dashboard: "Dashboard",
+      join: "Word lid van Lab Unity",
+    },
+    explore: "Ontdek het netwerk",
+    features: [
+      "Gericht op onderzoek",
+      "Professionele community",
+      "Gemaakt voor de laboratoriumsector",
+    ],
+    imageAlt: "Laboratoriumprofessionals werken samen rond een tablet",
+  },
+  features: {
+    eyebrow: "Gemaakt voor de laboratoriumsector",
+    titleLead: "Alles wat uw professionele netwerk nodig heeft.",
+    titleAccent: "En niets meer.",
+    intro:
+      "Lab Unity is afgestemd op de echte noden van laboratoriumprofessionals: van de juiste contactpersoon vinden tot apparatuur, talent, kennis en nieuwe zakelijke kansen ontdekken.",
+    connect: {
+      title: "Kom in contact met de juiste professionals",
+      body: "Leg waardevolle contacten met onderzoekers, labmanagers, leveranciers en experts die in hetzelfde vakgebied werken als u.",
+      sharedFields: "14 gedeelde expertisedomeinen",
+      nodes: {
+        suppliers: "Leveranciers",
+        labManagers: "Labmanagers",
+        professionals: "Professionals",
+      },
+    },
+    discover: {
+      title: "Meer dan alleen contacten",
+      tags: {
+        research: "Onderzoek",
+        jobs: "Vacatures",
+        events: "Evenementen",
+        training: "Opleidingen",
+        industryNews: "Sectornieuws",
+      },
+    },
+    knowledge: {
+      title: "Deel kennis en informatie",
+      body: "Deel protocollen, documenten en informatie met betrouwbare professionele groepen en community's.",
+      fileName: "Validatieprotocol — ISO 17025.pdf",
+      sharedWith: "Gedeeld met de groep Analytische chemie",
+    },
+    collaborate: {
+      title: "Werk samen met uw community",
+      body: "Stel vragen, deel inzichten en leer van ervaren professionals uit de hele laboratoriumsector.",
+      questionMark: "V",
+      question: "Welke HPLC-kolom is geschikt voor peptidescheiding?",
+      replies: "6 labspecialisten hebben gereageerd",
+    },
+    verified: {
+      badge: "Geverifieerd",
+      title: "Gemaakt voor professionals",
+      body: "Een gerichte omgeving, specifiek ontworpen voor de laboratoriumsector.",
+    },
+  },
+  ecosystem: {
+    eyebrow: "Eén professioneel ecosysteem",
+    titleLead: "Van onderzoek tot nieuwe kansen,",
+    titleAccent: "alles op één plek.",
+    network: {
+      label: "Kern",
+      title: "Professioneel netwerk",
+      body: "Onderzoekers, laboratoria en leveranciers verbonden in één geverifieerd professioneel netwerk.",
+      center: "Lab Unity-netwerk",
+      nodes: {
+        researcher: { role: "Onderzoeker", label: "Biochemie" },
+        laboratory: { role: "Laboratorium", label: "Nordic Analytics" },
+        supplier: { role: "Leverancier", label: "Chromatografie" },
+      },
+      stats: {
+        laboratories: "LABORATORIA",
+        professionals: "PROFESSIONALS",
+        countries: "LANDEN",
+      },
+    },
+    marketplace: {
+      label: "Marketplace",
+      heading: "Laboratoriummarketplace",
+      text: "Koop, verkoop of ruil tweedehands laboratoriumapparatuur en -producten.",
+      items: {
+        hplc: { title: "Agilent 1260 HPLC-systeem", meta: "Gereviseerd · € 14.500" },
+        centrifuge: { title: "Tafelcentrifuge 5810R", meta: "Tweedehands · € 3.200" },
+      },
+    },
+    recruitment: {
+      label: "Rekrutering",
+      heading: "Vind het juiste talent",
+      text: "Ontdek vacatures in de laboratoriumsector en breng bedrijven in contact met gekwalificeerde professionals.",
+      jobTitle: "QC-laboratoriummanager",
+      jobMeta: "Bazel · Voltijds",
+      matched: "18 passende profielen",
+    },
+    knowledge: {
+      label: "Kennis",
+      heading: "Sectorkennis",
+      text: "Ontdek evenementen, opleidingen, nieuws, documentatie en nuttige professionele informatie.",
+      tags: ["Analytica 2026 · München", "GMP-opleiding · Online"],
+    },
+    messaging: {
+      label: "Berichten",
+      heading: "Professionele gesprekken",
+      text: "Praat één-op-één of sluit u aan bij gerichte professionele groepen.",
+      incoming: "Kunt u het SOP-sjabloon delen?",
+      outgoing: "Verstuurd — zie bijlage",
+      composer: [
+        "Bedankt! Ik bekijk het nu…",
+        "Kunnen we morgen even bellen?",
+        "Ik deel de validatiegegevens…",
+      ],
+    },
+  },
+  cta: {
+    ribbon: "1 jaar gratis proberen",
+    eyebrowMember: "Welkom terug",
+    eyebrowGuest: "Gratis lid worden",
+    titleMemberLead: "Ga verder met uw",
+    titleMemberAccent: "professionele netwerk",
+    titleGuestLead: "Word lid van het",
+    titleGuestAccent: "professionele laboratoriumnetwerk",
+    bodyMember:
+      "Ga verder waar u gebleven was — uw contacten, gesprekken en kansen wachten op u.",
+    bodyGuest:
+      "Kom in contact met laboratoria, onderzoekers en leveranciers in één betrouwbare professionele omgeving.",
+    buttons: {
+      feed: "Naar de feed",
+      dashboard: "Naar het dashboard",
+      join: "Word lid van Lab Unity",
+    },
+    pricing: "Prijzen",
+    trustPoints: ["Gratis registratie", "Klaar in 2 minuten", "Geen betaalgegevens nodig"],
+    joinedCount: "+2.400 professionals",
+    joinedPeriod: "sloten zich deze maand aan",
+    everything: "Alles op één plek",
+    benefits: {
+      network: "Geverifieerd professioneel netwerk",
+      marketplace: "Laboratoriummarketplace",
+      jobs: "Vacatures en rekrutering",
+      events: "Evenementen en sectorkennis",
+    },
+  },
+};

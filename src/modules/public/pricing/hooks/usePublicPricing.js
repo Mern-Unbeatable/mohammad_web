@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
 import { useDispatch, useSelector } from 'react-redux';
+import { useT } from '@/i18n';
 import { useAuth } from '@/modules/auth';
 import { clearSubscriptionsError, fetchPlans, toPlanComparison } from '@/features/dash/user/subscriptions';
 import { useBillingCycle } from '@/modules/dash/user/subscription/hooks/useBillingCycle';
@@ -35,6 +36,7 @@ export const usePublicPricing = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const auth = useAuth();
+  const t = useT();
   const { plans, plansLoading, error } = useSelector((state) => state.userSubscriptions);
   const displayPlans = useMemo(() => plansForDisplay(plans), [plans]);
   const planOptions = useMemo(() => toMemberPlanOptions(displayPlans), [displayPlans]);
@@ -42,7 +44,7 @@ export const usePublicPricing = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const linkedKey = planKeyFromParams(planOptions, readPlanParams(searchParams), null);
   const cycle = linkedKey ?? chosenCycle;
-  const action = pricingAction(auth);
+  const action = pricingAction(auth, t);
   const planLink = (tier, period) =>
     action.to === SUBSCRIPTION_PATH ? subscriptionPlanLink(SUBSCRIPTION_PATH, tier, period) : action.to;
 
@@ -110,13 +112,15 @@ export const usePublicPricing = () => {
         selected: tab.tier === selectedTier,
         current: false,
         acting: false,
-        buttonLabel: !option ? 'Coming soon' : action.label,
+        buttonLabel: !option ? t('pricing.actions.comingSoon') : action.label,
         disabled: !option,
-        vatNote: vatNote(catalogueEntryFor(displayPlans, option?.code), comparison),
+        vatNote: vatNote(catalogueEntryFor(displayPlans, option?.code), comparison, (price, rate) =>
+          t('pricing.vatNote', { price, rate }),
+        ),
         panel: toTierPanel(comparison, tab.tier),
       };
     });
-  }, [tierTabs, planOptions, shownPeriod, selectedTier, action.label, displayPlans, comparison]);
+  }, [tierTabs, planOptions, shownPeriod, selectedTier, action.label, displayPlans, comparison, t]);
 
   const rows = useMemo(
     () => (multiTier ? marketingComparisonRows((tierTabs || pricingTiers).map((tier) => tier.tier)) : []),

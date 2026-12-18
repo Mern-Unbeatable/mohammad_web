@@ -13,26 +13,27 @@ export const RESET_STATUS = {
   DONE: 'done',
 };
 
-export const PASSWORD_RULES_MESSAGE =
-  'Password must have 8+ characters with an uppercase letter, a number and a symbol.';
-export const PASSWORD_MISMATCH_MESSAGE = 'Passwords do not match.';
-export const RESET_SUCCESS_MESSAGE = 'Password reset successfully';
+/** Message constants are i18n keys; render them with `t()`. */
+export const PASSWORD_RULES_MESSAGE = 'auth.resetPassword.errors.passwordRules';
+export const PASSWORD_MISMATCH_MESSAGE = 'auth.resetPassword.errors.passwordMismatch';
+export const RESET_SUCCESS_MESSAGE = 'auth.resetPassword.success';
 
-export const INVALID_LINK_MESSAGE = 'This password reset link is invalid or has expired.';
-export const MISSING_LINK_MESSAGE =
-  'This password reset link is invalid or incomplete. Open the link from your email again.';
-export const CHECK_FAILED_MESSAGE = 'Something went wrong. Please try again.';
+export const INVALID_LINK_MESSAGE = 'auth.resetPassword.errors.invalidLink';
+export const MISSING_LINK_MESSAGE = 'auth.resetPassword.errors.missingLink';
+export const CHECK_FAILED_MESSAGE = 'auth.resetPassword.errors.checkFailed';
 
-/** Status → [heading, subheading]. */
+const heading = (status) => [
+  `auth.resetPassword.headings.${status}.title`,
+  `auth.resetPassword.headings.${status}.subtitle`,
+];
+
+/** Status → [heading, subheading] keys. */
 export const HEADINGS = {
-  checking: ['Set a new password', 'Checking your reset link...'],
-  valid: ['Set a new password', "Choose a strong password you haven't used before."],
-  invalid: [
-    'Link invalid or expired',
-    'Reset links expire after a short time and can only be used once.',
-  ],
-  error: ['Set a new password', "We couldn't check your reset link."],
-  done: ['Password updated', 'You can now sign in with your new password.'],
+  checking: heading('checking'),
+  valid: heading('valid'),
+  invalid: heading('invalid'),
+  error: heading('error'),
+  done: heading('done'),
 };
 
 export const PRIMARY_BUTTON_CLASS =

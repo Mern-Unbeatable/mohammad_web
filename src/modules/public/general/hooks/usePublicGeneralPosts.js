@@ -1,12 +1,14 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { toGeneralPostModel, categoryToApi } from '@/features/dash/user/general';
+import { categoryToApi } from '@/features/dash/user/general';
 import * as publicGeneralApi from '@/features/public/general/generalApi';
+import { useT } from '@/i18n';
 import {
   DEFAULT_CATEGORY,
   PUBLIC_POSTS_PAGE_SIZE,
 } from '../constant/constants';
 import { hasReachedGuestViewLimit } from '../utils/guestViews';
 import { loadGuestBaseList } from '../utils/guestBaseList';
+import { toPublicPostModel } from '../utils/postDates';
 import {
   getCachedPostsList,
   postsListCacheKey,
@@ -22,6 +24,8 @@ const filterByCategory = (items, category) => {
 
 export const usePublicGeneralPosts = () => {
   const { isAuthenticated, sessionReady } = useAuth();
+  const t = useT();
+  const loadFailed = t('general.list.loadFailed');
   const [category, setCategory] = useState(DEFAULT_CATEGORY);
   const [page, setPage] = useState(1);
   const [baseItems, setBaseItems] = useState([]);
@@ -38,12 +42,12 @@ export const usePublicGeneralPosts = () => {
       setBaseItems(items);
       setGuestLimited(hasReachedGuestViewLimit());
     } catch (err) {
-      setError(publicGeneralApi.getApiErrorMessage(err, 'Failed to load posts'));
+      setError(publicGeneralApi.getApiErrorMessage(err, loadFailed));
       setBaseItems([]);
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [loadFailed]);
 
   const loadAuthenticatedList = useCallback(
     async ({ force = false } = {}) => {
@@ -77,7 +81,7 @@ export const usePublicGeneralPosts = () => {
           ...(type ? { type } : {}),
         });
         const next = {
-          items: (response.data || []).map(toGeneralPostModel).filter(Boolean),
+          items: (response.data || []).map(toPublicPostModel).filter(Boolean),
           meta: response.meta || { page: 1, totalPages: 1, total: 0 },
         };
         setCachedPostsList(key, next);
@@ -85,13 +89,13 @@ export const usePublicGeneralPosts = () => {
         setMeta(next.meta);
         setGuestLimited(false);
       } catch (err) {
-        setError(publicGeneralApi.getApiErrorMessage(err, 'Failed to load posts'));
+        setError(publicGeneralApi.getApiErrorMessage(err, loadFailed));
         setBaseItems([]);
       } finally {
         setLoading(false);
       }
     },
-    [category, page],
+    [category, page, loadFailed],
   );
 
   useEffect(() => {

@@ -1,4 +1,5 @@
 import { motion, useReducedMotion } from "framer-motion";
+import { useT } from "@/i18n";
 import { landingEase, landingViewport } from "@/shared/motion/landingMotionConfig";
 
 const MotionLine = motion.line;
@@ -9,9 +10,9 @@ const VIEW_W = 320;
 const VIEW_H = 220;
 
 const NODES = [
-  { id: "suppliers", label: "Suppliers", x: 60, y: 55, avatar: 0 },
-  { id: "lab-managers", label: "Lab managers", x: 260, y: 55, avatar: 2 },
-  { id: "professionals", label: "Professionals", x: 160, y: 150, avatar: 1 },
+  { id: "suppliers", labelKey: "home.features.connect.nodes.suppliers", x: 60, y: 55, avatar: 0 },
+  { id: "lab-managers", labelKey: "home.features.connect.nodes.labManagers", x: 260, y: 55, avatar: 2 },
+  { id: "professionals", labelKey: "home.features.connect.nodes.professionals", x: 160, y: 150, avatar: 1 },
 ];
 
 const nodeById = Object.fromEntries(NODES.map((node) => [node.id, node]));
@@ -25,6 +26,7 @@ const EDGES = [
 /** Triangle of member types joined by animated connection lines. */
 const ConnectNetwork = ({ avatars }) => {
   const reduceMotion = useReducedMotion();
+  const t = useT();
 
   return (
     <div className="relative mx-auto aspect-[32/22] w-full max-w-[420px] text-primary">
@@ -113,7 +115,7 @@ const ConnectNetwork = ({ avatars }) => {
             />
           </MotionDiv>
           <span className="absolute left-1/2 top-full mt-2 -translate-x-1/2 whitespace-nowrap rounded-full bg-white px-2.5 py-1 text-[11px] font-semibold text-deep-blue shadow-sm ring-1 ring-black/5 xl:text-[12px]">
-            {node.label}
+            {t(node.labelKey)}
           </span>
         </div>
       ))}

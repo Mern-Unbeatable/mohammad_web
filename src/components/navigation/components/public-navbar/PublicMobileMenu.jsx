@@ -1,5 +1,6 @@
 import { Link, useLocation } from 'react-router';
 import Container from '@/components/ui/Container';
+import { useT } from '@/i18n';
 import PublicAuthActions from './PublicAuthActions';
 import { PUBLIC_NAV_LINKS } from '../../constant/constants';
 
@@ -12,6 +13,7 @@ const PublicMobileMenu = ({
   links = PUBLIC_NAV_LINKS,
 }) => {
   const location = useLocation();
+  const t = useT();
 
   return (
     <>
@@ -40,7 +42,7 @@ const PublicMobileMenu = ({
                   location.pathname === link.to ||
                   location.pathname.startsWith(`${link.to}/`);
                 return (
-                  <li key={link.label}>
+                  <li key={link.labelKey}>
                     <Link
                       to={link.to}
                       onClick={onClose}
@@ -51,14 +53,14 @@ const PublicMobileMenu = ({
                           : 'font-normal text-[#6B7280] hover:text-primary'
                       }`}
                     >
-                      {link.label}
+                      {t(link.labelKey)}
                     </Link>
                   </li>
                 );
               }
 
               return (
-                <li key={link.label}>
+                <li key={link.labelKey}>
                   <a
                     href={`/#${link.sectionId}`}
                     onClick={onSectionNav(link.sectionId)}
@@ -69,7 +71,7 @@ const PublicMobileMenu = ({
                         : 'font-normal text-[#6B7280] hover:text-primary'
                     }`}
                   >
-                    {link.label}
+                    {t(link.labelKey)}
                   </a>
                 </li>
               );

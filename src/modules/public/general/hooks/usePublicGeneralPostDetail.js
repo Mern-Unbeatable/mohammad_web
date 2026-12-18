@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
 import { useParams } from 'react-router';
 import { toast } from 'react-hot-toast';
-import { toGeneralPostModel } from '@/features/dash/user/general';
 import * as publicGeneralApi from '@/features/public/general/generalApi';
+import { useT } from '@/i18n';
 import { useAuth } from '@/modules/auth';
 import {
   canGuestViewPost,
@@ -14,12 +14,13 @@ import {
   isInGuestBaseList,
   loadGuestBaseList,
 } from '../utils/guestBaseList';
+import { toPublicPostModel } from '../utils/postDates';
 import { pickRelatedPosts } from '../utils/relatedPosts';
 
-const copyPageLink = async () => {
+const copyPageLink = async (copiedMessage) => {
   try {
     await navigator.clipboard.writeText(window.location.href);
-    toast.success('Link copied');
+    toast.success(copiedMessage);
   } catch {
     toast(window.location.href);
   }
@@ -28,6 +29,7 @@ const copyPageLink = async () => {
 export const usePublicGeneralPostDetail = () => {
   const { postId } = useParams();
   const { isAuthenticated, sessionReady, user } = useAuth();
+  const t = useT();
   const [post, setPost] = useState(null);
   const [related, setRelated] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -67,7 +69,7 @@ export const usePublicGeneralPostDetail = () => {
           let detail = model;
           try {
             const raw = await publicGeneralApi.getPublicPostById(postId);
-            if (!cancelled) detail = toGeneralPostModel(raw) || model;
+            if (!cancelled) detail = toPublicPostModel(raw) || model;
           } catch (error) {
             if (isGuestViewLimitError(error)) {
               markGuestViewLimitReached();
@@ -85,7 +87,7 @@ export const usePublicGeneralPostDetail = () => {
 
         const raw = await publicGeneralApi.getPublicPostById(postId);
         if (cancelled) return;
-        const model = toGeneralPostModel(raw);
+        const model = toPublicPostModel(raw);
         setPost(model);
 
         try {
@@ -98,7 +100,7 @@ export const usePublicGeneralPostDetail = () => {
           if (!cancelled) {
             setRelated(
               pickRelatedPosts(list.data, postId)
-                .map(toGeneralPostModel)
+                .map(toPublicPostModel)
                 .filter(Boolean),
             );
           }
@@ -131,7 +133,7 @@ export const usePublicGeneralPostDetail = () => {
     guestBlocked,
     post,
     related,
-    share: copyPageLink,
+    share: () => copyPageLink(t('general.detail.linkCopied')),
     isAuthenticated,
     user,
   };

@@ -3,6 +3,7 @@ import { Link, useLocation } from 'react-router';
 import { Menu, X } from 'lucide-react';
 import logo from '@/assets/logo.png';
 import Container from '@/components/ui/Container';
+import { useT } from '@/i18n';
 import { useAuth } from '@/modules/auth';
 import PublicAuthActions from './PublicAuthActions';
 import PublicMobileMenu from './PublicMobileMenu';
@@ -14,6 +15,7 @@ const PublicNavbar = () => {
   const { menuOpen, closeMenu, toggleMenu, handleSectionNav, handleLogoClick, activeSection } =
     usePublicNavbar();
   const location = useLocation();
+  const t = useT();
   const { isAuthenticated } = useAuth();
   const navLinks = useMemo(
     () =>
@@ -41,7 +43,7 @@ const PublicNavbar = () => {
                     location.pathname === link.to ||
                     location.pathname.startsWith(`${link.to}/`);
                   return (
-                    <li key={link.label} className="h-full">
+                    <li key={link.labelKey} className="h-full">
                       <Link
                         to={link.to}
                         aria-current={active ? 'page' : undefined}
@@ -51,7 +53,7 @@ const PublicNavbar = () => {
                             : 'font-normal text-[#6B7280] after:bg-transparent hover:text-primary'
                         }`}
                       >
-                        {link.label}
+                        {t(link.labelKey)}
                       </Link>
                     </li>
                   );
@@ -59,7 +61,7 @@ const PublicNavbar = () => {
 
                 const active = activeSection === link.sectionId;
                 return (
-                  <li key={link.label} className="h-full">
+                  <li key={link.labelKey} className="h-full">
                     <a
                       href={`/#${link.sectionId}`}
                       onClick={handleSectionNav(link.sectionId)}
@@ -70,7 +72,7 @@ const PublicNavbar = () => {
                           : 'font-normal text-[#6B7280] after:bg-transparent hover:text-primary'
                       }`}
                     >
-                      {link.label}
+                      {t(link.labelKey)}
                     </a>
                   </li>
                 );
@@ -85,7 +87,7 @@ const PublicNavbar = () => {
 
           <button
             type="button"
-            aria-label={menuOpen ? 'Close menu' : 'Open menu'}
+            aria-label={menuOpen ? t('common.nav.closeMenu') : t('common.nav.openMenu')}
             aria-expanded={menuOpen}
             onClick={toggleMenu}
             className="inline-flex h-10 w-10 items-center justify-center rounded-lg text-deep-blue transition-colors lg:hidden"

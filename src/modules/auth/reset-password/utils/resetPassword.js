@@ -72,12 +72,12 @@ export const resolveStatus = ({ done, hasValidFormat, check, token }) => {
   return RESET_STATUS.CHECKING;
 };
 
-/** First form error, or "" when the passwords are acceptable. */
+/** First form error key, or "" when the passwords are acceptable. */
 export const validatePasswords = (password, confirmPassword) => {
   if (!isStrongPassword(password)) return PASSWORD_RULES_MESSAGE;
   if (password !== confirmPassword) return PASSWORD_MISMATCH_MESSAGE;
   return '';
 };
 
-export const formatExpiry = (value) =>
-  formatTime(value, { format: { hour: '2-digit', minute: '2-digit' }, locale: [] });
+export const formatExpiry = (value, locale = []) =>
+  formatTime(value, { format: { hour: '2-digit', minute: '2-digit' }, locale });

@@ -2,6 +2,13 @@ import { Link } from "react-router";
 import { MapPin } from "lucide-react";
 import Avatar from "@/components/ui/Avatar";
 
+const DEFAULT_LABELS = {
+  member: "Member",
+  you: "(You)",
+  viewProfile: "View profile",
+  viewProfileOf: (name) => `View ${name}'s profile`,
+};
+
 /**
  * "Posted by" card for the member who created a job (also used for General posts
  * and marketplace sellers). Pass `profileHref={null}` to show the card without links.
@@ -12,13 +19,15 @@ const JobPosterCard = ({
   profilePath,
   profileHref: hrefOverride,
   title = "Posted by",
+  labels,
 }) => {
   if (!owner?.id) return null;
 
+  const text = { ...DEFAULT_LABELS, ...labels };
   const name =
     owner.name ||
     [owner.firstName, owner.lastName].filter(Boolean).join(" ") ||
-    "Member";
+    text.member;
   const headline = [owner.title, owner.company].filter(Boolean).join(" · ");
   const location = owner.location || owner.country;
   const profileHref =
@@ -35,7 +44,7 @@ const JobPosterCard = ({
     <>
       {name}
       {isSelf ? (
-        <span className="ml-1.5 text-[12px] font-medium text-[#98A2B3]">(You)</span>
+        <span className="ml-1.5 text-[12px] font-medium text-[#98A2B3]">{text.you}</span>
       ) : null}
     </>
   );
@@ -46,7 +55,7 @@ const JobPosterCard = ({
 
       <div className="mt-3 flex items-start gap-3">
         {profileHref ? (
-          <Link to={profileHref} aria-label={`View ${name}'s profile`}>
+          <Link to={profileHref} aria-label={text.viewProfileOf(name)}>
             {avatar}
           </Link>
         ) : (
@@ -82,7 +91,7 @@ const JobPosterCard = ({
           to={profileHref}
           className="mt-4 flex w-full items-center justify-center rounded-lg border border-primary/30 bg-[#E8F3FB] px-4 py-2 text-[13px] font-semibold text-primary transition-colors hover:bg-[#D3E8F7]"
         >
-          View profile
+          {text.viewProfile}
         </Link>
       ) : null}
     </section>

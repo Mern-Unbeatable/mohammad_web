@@ -1,0 +1,47 @@
+export default {
+  hero: {
+    badge: "Contact Lab Unity",
+    title: "Get in touch with our team",
+    body: "Questions about Lab Unity, membership, or partnerships? Send us a message and we'll get back to you.",
+    channels: {
+      email: "Email",
+      office: "Office",
+      hours: "Hours",
+      hoursValue: "Mon–Fri · 9:00–17:00 CET",
+    },
+  },
+  form: {
+    title: "Send a message",
+    subtitle: "We typically reply within 1–2 business days.",
+    optional: "optional",
+    fullName: "Full Name",
+    fullNamePlaceholder: "Jane Doe",
+    email: "Email Address",
+    emailPlaceholder: "you@laboratory.com",
+    phone: "Phone Number",
+    company: "Company",
+    companyPlaceholder: "Acme Labs",
+    inquiryType: "Inquiry Type",
+    message: "Message",
+    messagePlaceholder: "How can we help you?",
+    sending: "Sending...",
+    submit: "Send message",
+  },
+  inquiry: {
+    general: "General",
+    membership: "Membership",
+    partnership: "Partnership",
+    technical: "Technical",
+  },
+  sent: {
+    title: "Message sent",
+    body: "Thank you for reaching out. We'll get back to you by email as soon as possible.",
+    sendAnother: "Send another message",
+  },
+  errors: {
+    fullName: "Please enter your full name.",
+    email: "Please enter a valid email address.",
+    messageTooShort: "Your message must be at least {{min}} characters.",
+    sendFailed: "Your message could not be sent. Please try again.",
+  },
+};

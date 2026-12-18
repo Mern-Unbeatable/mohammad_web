@@ -1,14 +1,16 @@
 import { Link } from 'react-router';
+import { useT } from '@/i18n';
 import { publicGeneralPostPath } from '@/modules/public/general';
 import { useFooterPopularPosts } from './useFooterPopularPosts';
 
 const FooterPopularPosts = () => {
   const { posts, loading } = useFooterPopularPosts();
+  const t = useT();
 
   return (
     <div className="min-w-0 lg:min-h-[11.5rem]">
       <p className="text-[11.5px] font-semibold uppercase tracking-[0.14em] text-slate-400 sm:text-[12px]">
-        Popular posts
+        {t('common.footer.popularPosts')}
       </p>
 
       {loading ? (
@@ -25,7 +27,7 @@ const FooterPopularPosts = () => {
           ))}
         </ul>
       ) : posts.length === 0 ? (
-        <p className="mt-3 text-[14px] text-slate-400 sm:mt-5">No posts yet.</p>
+        <p className="mt-3 text-[14px] text-slate-400 sm:mt-5">{t('common.footer.noPosts')}</p>
       ) : (
         <ul className="mt-3 grid grid-cols-1 gap-4 sm:mt-5 sm:grid-cols-2 sm:gap-5 lg:grid-cols-1 lg:gap-5">
           {posts.map((post) => (

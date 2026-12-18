@@ -1,6 +1,6 @@
-import { toGeneralPostModel } from '@/features/dash/user/general';
 import * as publicGeneralApi from '@/features/public/general/generalApi';
 import { PUBLIC_POSTS_PAGE_SIZE } from '../constant/constants';
+import { toPublicPostModel } from './postDates';
 import {
   getCachedPostsList,
   postsListCacheKey,
@@ -27,7 +27,7 @@ export async function loadGuestBaseList({ force = false } = {}) {
     sort: 'desc',
   });
   const items = (response.data || [])
-    .map(toGeneralPostModel)
+    .map(toPublicPostModel)
     .filter(Boolean)
     .slice(0, PUBLIC_POSTS_PAGE_SIZE);
 

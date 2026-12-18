@@ -6,6 +6,7 @@ import GeneralPostBody from "@/modules/dash/user/general/components/detail/Gener
 import PostActions from "@/modules/dash/user/general/components/detail/PostActions";
 import RelatedPosts from "@/modules/dash/user/general/components/detail/RelatedPosts";
 import { JobPosterCard } from "@/modules/dash/user/recruitment";
+import { useLocale, useT } from "@/i18n";
 import DocumentMeta from "../components/DocumentMeta";
 import GuestAuthPrompt from "../components/GuestAuthPrompt";
 import GuestConversationPrompt from "../components/GuestConversationPrompt";
@@ -16,28 +17,40 @@ import {
   publicGeneralPostPath,
 } from "../constant/constants";
 import { usePublicGeneralPostDetail } from "../hooks/usePublicGeneralPostDetail";
+import { localizePostDates } from "../utils/postDates";
 
 const PublicGeneralPostDetailView = () => {
+  const t = useT();
+  const { dateLocale } = useLocale();
   const detail = usePublicGeneralPostDetail();
+  const typeLabels = { news: t("general.types.news"), document: t("general.types.document") };
+  const notFound = (
+    <NotFound
+      eyebrow={t("common.notFound.eyebrow")}
+      title={t("common.notFound.title")}
+      message={t("common.notFound.message")}
+      backLabel={t("common.notFound.backHome")}
+    />
+  );
 
-  if (detail.notFound) return <NotFound />;
+  if (detail.notFound) return notFound;
 
   if (detail.guestBlocked) {
     return (
       <section className="flex-1 bg-[#F7F8FA] py-10 lg:py-14">
         <DocumentMeta
-          title="Sign in to keep reading"
-          description="Create a Lab Unity account or log in to continue browsing General posts."
+          title={t("general.meta.guestBlockedTitle")}
+          description={t("general.meta.guestBlockedDescription")}
           canonicalPath={publicGeneralPostPath(detail.postId)}
           noindex
         />
         <Container className="max-w-3xl">
           <BackLink to={PUBLIC_GENERAL_PATH} className="mb-5">
-            Back to General
+            {t("general.detail.back")}
           </BackLink>
           <GuestAuthPrompt
-            title="You've reached the guest preview limit"
-            message="Sign up or log in to keep reading General posts and join the conversation."
+            title={t("general.guest.limitTitle")}
+            message={t("general.guest.limitMessage")}
           />
         </Container>
       </section>
@@ -56,12 +69,14 @@ const PublicGeneralPostDetailView = () => {
     );
   }
 
-  if (!detail.post) return <NotFound />;
+  if (!detail.post) return notFound;
 
+  const post = localizePostDates(detail.post, dateLocale);
+  const related = detail.related.map((item) => localizePostDates(item, dateLocale));
   const description =
-    detail.post.summary ||
-    (Array.isArray(detail.post.body) ? detail.post.body[0] : "") ||
-    "General post on Lab Unity";
+    post.summary ||
+    (Array.isArray(post.body) ? post.body[0] : "") ||
+    t("general.meta.fallbackDescription");
 
   return (
     <section className="flex-1 bg-[#F7F8FA] py-6 lg:py-8">
@@ -75,17 +90,22 @@ const PublicGeneralPostDetailView = () => {
 
       <Container>
         <BackLink to={PUBLIC_GENERAL_PATH} className="mb-5">
-          Back to General
+          {t("general.detail.back")}
         </BackLink>
 
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_300px] xl:grid-cols-[minmax(0,1fr)_340px] xl:gap-10">
           <article className="min-w-0 rounded-2xl border border-[#E4E7EC] bg-white p-5 sm:p-7">
-            <GeneralPostHeader post={detail.post} />
+            <GeneralPostHeader post={post} typeLabels={typeLabels} />
             <GeneralPostBody
               body={detail.post.body}
               summary={detail.post.summary}
             />
-            <PostActions post={detail.post} onShare={detail.share} />
+            <PostActions
+              post={detail.post}
+              onShare={detail.share}
+              downloadLabel={t("general.detail.download")}
+              shareLabel={t("general.detail.share")}
+            />
             {detail.isAuthenticated ? null : <GuestConversationPrompt />}
           </article>
 
@@ -97,12 +117,21 @@ const PublicGeneralPostDetailView = () => {
                 detail.post.author?.id === detail.user.id
               }
               profileHref={detail.isAuthenticated ? undefined : null}
+              title={t("general.detail.postedBy")}
+              labels={{
+                member: t("general.detail.member"),
+                you: t("general.detail.you"),
+                viewProfile: t("general.detail.viewProfile"),
+                viewProfileOf: (name) => t("general.detail.viewProfileOf", { name }),
+              }}
             />
             {detail.isAuthenticated ? null : <GuestSignInCard />}
             <RelatedPosts
               loading={false}
-              items={detail.related}
+              items={related}
               getPostPath={publicGeneralPostPath}
+              title={t("general.detail.relatedPosts")}
+              typeLabels={typeLabels}
             />
           </aside>
         </div>

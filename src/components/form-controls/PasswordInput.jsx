@@ -17,6 +17,8 @@ const PasswordInput = ({
   onToggleVisible,
   className,
   disabled,
+  showLabel = 'Show password',
+  hideLabel = 'Hide password',
   ...props
 }) => {
   const [visibleState, setVisibleState] = useState(false);
@@ -42,7 +44,7 @@ const PasswordInput = ({
         className={`absolute right-3 top-1/2 -translate-y-1/2 text-[#98A2B3] ${
           TOGGLE_HOVER[variant] ?? TOGGLE_HOVER.default
         }`}
-        aria-label={visible ? 'Hide password' : 'Show password'}
+        aria-label={visible ? hideLabel : showLabel}
       >
         {visible ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
       </button>

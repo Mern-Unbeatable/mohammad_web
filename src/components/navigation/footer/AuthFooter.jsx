@@ -1,8 +1,8 @@
 import { Fragment } from 'react';
 import { Link } from 'react-router';
-import { Globe } from 'lucide-react';
 import logo from '@/assets/logo.png';
 import Container from '@/components/ui/Container';
+import LanguageSelector from '@/components/i18n/LanguageSelector';
 import { AUTH_FOOTER_LINKS } from './constants';
 
 const linkClass =
@@ -37,10 +37,7 @@ const AuthFooter = () => {
               </Link>
             </Fragment>
           ))}
-          <span className="ml-2 inline-flex items-center gap-1.5 rounded-full border border-[#E4E7EC] bg-white px-3 py-1.5 text-[13px] font-medium text-[#475467] lg:text-[14px]">
-            <Globe className="h-3.5 w-3.5 text-[#98A2B3]" strokeWidth={2.25} />
-            English
-          </span>
+          <LanguageSelector variant="pill" className="ml-2" />
         </nav>
       </Container>
     </footer>
