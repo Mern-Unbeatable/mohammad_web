@@ -64,7 +64,7 @@ describe("PostComments preview", () => {
     );
   const shown = (html) => [...html.matchAll(/Comment (c\d+|reply-of-c1)/g)].map((m) => m[1]);
   const preview = (count, props = {}) =>
-    render({ comments: roots(count), previewLimit: 4, onShowAll: noop, ...props });
+    render({ comments: roots(count), previewLimit: 5, onShowAll: noop, ...props });
 
   it("shows nothing extra for a post with no comments", () => {
     const html = preview(0);
@@ -73,16 +73,16 @@ describe("PostComments preview", () => {
     expect(html).toContain("Add a professional comment");
   });
 
-  it("shows 1-4 comments in full without a See more comments button", () => {
+  it("shows 1-5 comments in full without a See more comments button", () => {
     expect(shown(preview(1))).toEqual(["c1", "reply-of-c1"]);
-    const html = preview(4);
-    expect(shown(html)).toEqual(["c1", "reply-of-c1", "c2", "c3", "c4"]);
+    const html = preview(5);
+    expect(shown(html)).toEqual(["c1", "reply-of-c1", "c2", "c3", "c4", "c5"]);
     expect(html).not.toContain("See more comments");
   });
 
-  it("limits longer threads to the 4 oldest comments, keeping their replies, and offers the rest", () => {
+  it("limits longer threads to the 5 oldest comments, keeping their replies, and offers the rest", () => {
     const html = preview(7);
-    expect(shown(html)).toEqual(["c1", "reply-of-c1", "c2", "c3", "c4"]);
+    expect(shown(html)).toEqual(["c1", "reply-of-c1", "c2", "c3", "c4", "c5"]);
     expect(html).toContain("See more comments");
   });
 
@@ -98,5 +98,25 @@ describe("PostComments preview", () => {
     expect(render({ comments: roots(2), emptyText: "No comments yet." })).not.toContain(
       "No comments yet.",
     );
+  });
+
+  it("shows comment skeletons while the thread is loading", () => {
+    const html = render({
+      comments: [],
+      loading: true,
+      commentCount: 1,
+      emptyText: "No comments yet.",
+      previewLimit: 5,
+    });
+    expect(html).toContain("Loading comments");
+    expect(html).toContain("Add a professional comment");
+    expect(html).not.toContain("No comments yet.");
+    expect(html).not.toContain("See more comments");
+  });
+
+  it("shows loaded comments instead of skeletons", () => {
+    const html = render({ comments: roots(1), loading: true, commentCount: 1, previewLimit: 5 });
+    expect(html).not.toContain("Loading comments");
+    expect(shown(html)).toEqual(["c1", "reply-of-c1"]);
   });
 });

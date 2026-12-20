@@ -20,6 +20,7 @@ import PresenceDot from '@/components/ui/PresenceDot';
 import { useUserPresence } from '@/features/messages/useUserPresence';
 import { currentUser } from '@/modules/dash/user/data/dashboard';
 import { PLAN_TIERS, memberCoverClass, planTier } from '@/shared/utils/plan/planTier';
+import { knownLabel, useT } from '@/i18n';
 
 export const InfoTile = ({ icon, label, value }) => {
   const Icon = icon;
@@ -57,37 +58,42 @@ const BADGE_TONES = {
  * "Basic / Standard / Premium Member" in the tier's colour. The tier comes from the plan code;
  * without subscription details (no `planCode`) it stays "Premium Member".
  */
-const tierBadge = (user) => {
+const tierBadge = (user, t) => {
   const tier = PLAN_TIERS[planTier(user.subscription) ?? 'PREMIUM'];
-  return { icon: tier.Icon, className: tier.badge, label: `${tier.label} Member` };
+  return {
+    icon: tier.Icon,
+    className: tier.badge,
+    label: t('dash.profile.tierMember', { tier: knownLabel(t, 'dash.profile.tiers', tier.label) }),
+  };
 };
 
 /** Badge for the member's own membership state; none for accounts without one. */
-const membershipBadge = (user) => {
+const membershipBadge = (user, t) => {
   switch (user.membershipStatus) {
     case 'premium':
-      return tierBadge(user);
+      return tierBadge(user, t);
     case 'cancelled':
       return user.isActive
-        ? tierBadge(user)
-        : { icon: Clock, tone: 'ended', label: 'Membership ended' };
+        ? tierBadge(user, t)
+        : { icon: Clock, tone: 'ended', label: t('dash.profile.membershipEnded') };
     case 'trial':
-      return { icon: Sparkles, tone: 'trial', label: 'Free for 1 Year member' };
+      return { icon: Sparkles, tone: 'trial', label: t('dash.profile.freeYearMember') };
     case 'expired':
       return {
         icon: Clock,
         tone: 'ended',
-        label: user.trialEnded ? 'Free year ended' : 'Membership expired',
+        label: user.trialEnded ? t('dash.profile.freeYearEnded') : t('dash.profile.membershipExpired'),
       };
     case 'past_due':
-      return { icon: CreditCard, tone: 'ended', label: 'Payment overdue' };
+      return { icon: CreditCard, tone: 'ended', label: t('dash.profile.paymentOverdue') };
     default:
       return null;
   }
 };
 
 const MembershipBadge = ({ user }) => {
-  const badge = membershipBadge(user);
+  const t = useT();
+  const badge = membershipBadge(user, t);
   if (!badge) return null;
   const Icon = badge.icon;
   return (
@@ -108,6 +114,7 @@ const ProfileHero = ({
   showMessage = false,
   showEdit = true,
 }) => {
+  const t = useT();
   const [failedCover, setFailedCover] = useState(null);
   const showCover = hasText(user.coverPhoto) && failedCover !== user.coverPhoto;
   const location = hasText(user.location) ? user.location : user.country;
@@ -155,7 +162,11 @@ const ProfileHero = ({
                     <span className="relative inline-flex h-2.5 w-2.5 shrink-0">
                       <PresenceDot online={isOnline} />
                     </span>
-                    {presence === 'online' ? 'Online' : presence === 'loading' ? 'Checking status' : 'Offline'}
+                    {presence === 'online'
+                      ? t('dash.common.online')
+                      : presence === 'loading'
+                        ? t('dash.profile.checkingStatus')
+                        : t('dash.common.offline')}
                   </span>
                 ) : null}
                 <MembershipBadge user={user} />
@@ -177,7 +188,7 @@ const ProfileHero = ({
                   <span className="font-semibold text-deep-blue">
                     {connections.toLocaleString()}
                   </span>{' '}
-                  {connections === 1 ? 'connection' : 'connections'}
+                  {connections === 1 ? t('dash.profile.connection_one') : t('dash.profile.connection_other')}
                 </MetaItem>
               </ul>
             </div>
@@ -192,7 +203,7 @@ const ProfileHero = ({
                 className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-md border border-primary px-3.5 py-2 text-[12px] font-semibold text-primary hover:bg-secondary sm:flex-none"
               >
                 <MessageCircle className="h-3.5 w-3.5" />
-                Message
+                {t('dash.common.message')}
               </button>
             ) : showMessage && messageHref ? (
               <Link
@@ -200,7 +211,7 @@ const ProfileHero = ({
                 className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-md border border-primary px-3.5 py-2 text-[12px] font-semibold text-primary hover:bg-secondary sm:flex-none"
               >
                 <MessageCircle className="h-3.5 w-3.5" />
-                Message
+                {t('dash.common.message')}
               </Link>
             ) : null}
             {showEdit && editHref ? (
@@ -209,7 +220,7 @@ const ProfileHero = ({
                 className="inline-flex w-full items-center justify-center gap-1.5 rounded-md bg-primary px-3.5 py-2 text-[12px] font-semibold text-white transition-colors hover:bg-[#066BB0] sm:w-auto"
               >
                 <Pencil className="h-3.5 w-3.5" />
-                Edit profile
+                {t('dash.profile.edit')}
               </Link>
             ) : null}
           </div>
@@ -225,32 +236,34 @@ export const ContactInfoCard = ({
   showProfessional = false,
   narrow = false,
   accent = false,
-}) => (
+}) => {
+  const t = useT();
+  return (
   <Card className="h-full overflow-hidden">
     <div
       className={`border-b px-5 py-4 sm:px-6 ${accent ? "border-primary bg-primary" : "border-[#E4E7EC]"}`}
     >
       <h2 className={`text-[16px] font-bold ${accent ? "text-white" : "text-deep-blue"}`}>
-        Contact information
+        {t("dash.profile.contactInfo")}
       </h2>
     </div>
     <div className="p-4 sm:p-5">
       <div
         className={`grid grid-cols-1 gap-3 sm:grid-cols-2 ${narrow ? "xl:grid-cols-1" : ""}`}
       >
-        <InfoTile icon={Building2} label="Laboratory / Company" value={user.company} />
+        <InfoTile icon={Building2} label={t("dash.profile.laboratory")} value={user.company} />
         <InfoTile
           icon={MapPin}
-          label="Location"
+          label={t("dash.common.location")}
           value={hasText(user.location) ? user.location : user.country}
         />
-        <InfoTile icon={Mail} label="Email" value={user.email} />
-        <InfoTile icon={Phone} label="Phone" value={user.phone} />
+        <InfoTile icon={Mail} label={t("dash.common.email")} value={user.email} />
+        <InfoTile icon={Phone} label={t("dash.common.phone")} value={user.phone} />
       </div>
 
       {showProfessional ? (
         <div className="mt-5 border-t border-[#E4E7EC] pt-5">
-          <h3 className="mb-3 text-[16px] font-bold text-deep-blue">Professional information</h3>
+          <h3 className="mb-3 text-[16px] font-bold text-deep-blue">{t("dash.profile.professional")}</h3>
           <ExpandableRichText
             text={[user.about, user.aboutExtended].filter(hasText).join("\n\n")}
             className="text-[14px] leading-[1.7] text-[#475467]"
@@ -259,6 +272,7 @@ export const ContactInfoCard = ({
       ) : null}
     </div>
   </Card>
-);
+  );
+};
 
 export default ProfileHero;

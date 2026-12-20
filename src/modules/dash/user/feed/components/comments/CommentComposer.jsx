@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import { Loader2, SendHorizontal } from "lucide-react";
 import Avatar from "@/components/ui/Avatar";
+import { useT } from "@/i18n";
 import { MAX_COMMENT_LENGTH } from "../../constants";
 
 /** Tallest the box grows before it scrolls. */
@@ -19,6 +20,7 @@ const fitHeight = (el) => {
  * Shift+Enter adds a line. `onSubmit` resolves `false` to keep the draft.
  */
 const CommentComposer = ({ currentUser, onSubmit }) => {
+  const t = useT();
   const [draft, setDraft] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const inputRef = useRef(null);
@@ -55,7 +57,7 @@ const CommentComposer = ({ currentUser, onSubmit }) => {
     <div className="mb-6 flex items-start gap-2.5 sm:gap-3">
       <Avatar
         src={currentUser?.avatar}
-        alt={currentUser?.name || "Member"}
+        alt={currentUser?.name || t("dash.common.member")}
         initials={currentUser?.initials || "MB"}
         size="md"
         className="shrink-0"
@@ -69,8 +71,8 @@ const CommentComposer = ({ currentUser, onSubmit }) => {
             onKeyDown={handleKeyDown}
             rows={1}
             maxLength={MAX_COMMENT_LENGTH}
-            placeholder="Add a professional comment..."
-            aria-label="Write a comment"
+            placeholder={t("dash.feed.commentPlaceholder")}
+            aria-label={t("dash.feed.writeComment")}
             disabled={submitting}
             className="max-h-40 min-h-[36px] flex-1 resize-none bg-transparent py-2 text-[16px] leading-5 text-deep-blue outline-none placeholder:text-[13px] placeholder:text-[#98A2B3] disabled:opacity-60 sm:text-[14px]"
           />
@@ -78,8 +80,8 @@ const CommentComposer = ({ currentUser, onSubmit }) => {
             type="button"
             onClick={handleSubmit}
             disabled={!canSubmit}
-            aria-label={submitting ? "Posting comment" : "Post comment"}
-            title="Post comment"
+            aria-label={submitting ? t("dash.feed.postingComment") : t("dash.feed.postComment")}
+            title={t("dash.feed.postComment")}
             className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full transition-all ${
               canSubmit || submitting
                 ? "bg-primary text-white hover:opacity-90"
@@ -95,7 +97,7 @@ const CommentComposer = ({ currentUser, onSubmit }) => {
         </div>
         {draft ? (
           <div className="mt-1 flex justify-between gap-2 px-4 text-[11px] text-[#98A2B3]">
-            <span className="hidden sm:inline">Enter to post · Shift+Enter for a new line</span>
+            <span className="hidden sm:inline">{t("dash.feed.commentHint")}</span>
             {draft.length >= COUNTER_THRESHOLD ? (
               <span className="ml-auto tabular-nums">
                 {draft.length}/{MAX_COMMENT_LENGTH}

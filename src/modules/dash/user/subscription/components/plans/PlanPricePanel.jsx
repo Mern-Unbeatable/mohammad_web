@@ -1,6 +1,15 @@
 import { Loader2 } from 'lucide-react';
 import { BANNER_TONE_CLASSES, PLAN_PERKS } from '../../constant/constants';
 
+const DEFAULT_LABELS = {
+  tierBadge: (tierLabel) => `Lab Unity ${tierLabel}`,
+  membershipBadge: 'Lab Unity Membership',
+  per: (period) => period,
+  noCommitment: 'No long-term commitment. Cancel anytime.',
+  perks: [],
+  footer: 'No commitment — Cancel anytime from settings',
+};
+
 /** Left half of the plan card: price, perks, subscribe and cancel. */
 const PlanPricePanel = ({
   plan,
@@ -15,27 +24,30 @@ const PlanPricePanel = ({
   showBilling = false,
   billingOpening = false,
   onManageBilling,
-}) => (
+  labels,
+}) => {
+  const text = { ...DEFAULT_LABELS, ...labels };
+  return (
   <div className="min-w-0 border-b border-[#E4E7EC] p-6 sm:p-8 md:border-b-0 md:border-r">
     <span className="inline-flex rounded-md bg-[#E67E22] px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-white">
-      {plan.tierLabel ? `Lab Unity ${plan.tierLabel}` : 'Lab Unity Membership'}
+      {plan.tierLabel ? text.tierBadge(plan.tierLabel) : text.membershipBadge}
     </span>
 
     <p className="mt-5 text-[36px] font-bold leading-none text-deep-blue sm:text-[42px]">
       {plan.price}
       <span className="text-[18px] font-semibold text-[#64748B]">
         {' '}
-        / {plan.period}
+        / {text.per(plan.period)}
       </span>
     </p>
     {vatNote ? <p className="mt-2 text-[12px] text-[#64748B]">{vatNote}</p> : null}
-    <p className="mt-3 text-[14px] text-[#64748B]">No long-term commitment. Cancel anytime.</p>
+    <p className="mt-3 text-[14px] text-[#64748B]">{text.noCommitment}</p>
 
     <ul className="mt-5 space-y-2.5">
-      {PLAN_PERKS.map((perk) => (
+      {PLAN_PERKS.map((perk, index) => (
         <li key={perk.label} className="flex items-center gap-2 text-[12px] text-[#64748B]">
           <perk.Icon className="h-4 w-4 shrink-0 text-primary" />
-          {perk.label}
+          {text.perks[index] ?? perk.label}
         </li>
       ))}
     </ul>
@@ -97,9 +109,10 @@ const PlanPricePanel = ({
     ) : null}
 
     <p className="mt-3 text-center text-[12px] text-primary">
-      No commitment — Cancel anytime from settings
+      {text.footer}
     </p>
   </div>
-);
+  );
+};
 
 export default PlanPricePanel;

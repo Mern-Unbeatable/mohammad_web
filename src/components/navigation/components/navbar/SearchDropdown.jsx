@@ -1,5 +1,6 @@
 import { Search } from "lucide-react";
 import { SearchResultsList, SearchTabs } from "@/modules/dash/user/search";
+import { useT } from "@/i18n";
 import { ALL_TAB_GROUP_LIMIT } from "../../constant/constants";
 
 const SearchDropdown = ({
@@ -11,6 +12,7 @@ const SearchDropdown = ({
   onSelect,
   onSeeAll,
 }) => {
+  const t = useT();
   if (!open) return null;
 
   return (
@@ -41,7 +43,7 @@ const SearchDropdown = ({
         className="flex shrink-0 items-center justify-center gap-2 border-t border-gray-200 px-4 py-2.5 text-[13px] font-semibold text-blue-600 hover:bg-[#F9FAFB]"
       >
         <Search aria-hidden="true" className="h-4 w-4" />
-        See all results
+        {t("dash.nav.seeAllResults")}
       </button>
     </div>
   );

@@ -2,22 +2,17 @@ import { Link } from "react-router";
 import { Check } from "lucide-react";
 import heroImage from "@/assets/hero.png";
 import Container from "@/components/ui/Container";
+import { useT } from "@/i18n";
 import { FadeUp, Pulse } from "@/shared/motion/LandingMotion.jsx";
 import { useHomeCta } from "../../hooks/useHomeCta";
 import { scrollToSection } from "../../utils/scrollToSection";
 import {
   EXPLORE_SECTION_ID,
-  HERO_FEATURES,
   HOME_SECTIONS,
 } from "../../constant/constants";
 
-const HERO_CTA_LABELS = {
-  feed: "Go to feed",
-  dashboard: "Dashboard",
-  join: "Join Lab Unity",
-};
-
 const HeroSection = () => {
+  const t = useT();
   const cta = useHomeCta();
 
   return (
@@ -46,24 +41,22 @@ const HeroSection = () => {
               scale={0.85}
             />
             <span className="text-[13px] font-normal leading-none text-[#4B5563] xl:text-[14px]">
-              The professional network for laboratories
+              {t("home.hero.badge")}
             </span>
           </FadeUp>
 
           <FadeUp inView={false} delay={0.1}>
             <h1 className="text-[36px] font-bold leading-[1.15] tracking-[-0.02em] text-deep-blue sm:text-[42px] lg:text-[38px] lg:leading-[1.2] xl:text-[56px] xl:leading-[1.15]">
-              Where Laboratory Professionals{" "}
-              <span className="text-pink-light">Connect,</span> Collaborate &{" "}
-              <span className="text-primary">Move Science Forward.</span>
+              {t("home.hero.titleLead")}{" "}
+              <span className="text-pink-light">{t("home.hero.titleConnect")}</span>{" "}
+              {t("home.hero.titleMiddle")}{" "}
+              <span className="text-primary">{t("home.hero.titleAccent")}</span>
             </h1>
           </FadeUp>
 
           <FadeUp inView={false} delay={0.2}>
             <p className="mt-5 max-w-[500px] text-[16px] leading-[1.65] text-[#6B7280] lg:mt-4 lg:max-w-none lg:text-[15px] lg:leading-[1.6] xl:mt-6 xl:max-w-[620px] xl:text-[18px] xl:leading-[1.7]">
-              Lab Unity brings laboratories, researchers, suppliers, and
-              industry professionals together in one trusted professional
-              environment to exchange knowledge, discover opportunities, and
-              build meaningful connections.
+              {t("home.hero.body")}
             </p>
           </FadeUp>
 
@@ -73,21 +66,21 @@ const HeroSection = () => {
                 to={cta.to}
                 className="rounded-full bg-primary px-7 py-3 text-[15px] font-medium leading-none text-white transition-opacity hover:opacity-90 lg:px-6 lg:py-2.5 lg:text-[14px] xl:px-9 xl:py-3.5 xl:text-[16px]"
               >
-                {HERO_CTA_LABELS[cta.kind]}
+                {t(`home.hero.cta.${cta.kind}`)}
               </Link>
               <Link
                 to={`/#${EXPLORE_SECTION_ID}`}
                 onClick={scrollToSection(EXPLORE_SECTION_ID)}
                 className="rounded-full bg-secondary px-7 py-3 text-[15px] font-medium leading-none text-deep-blue transition-colors hover:bg-[#E3EEF8] lg:px-6 lg:py-2.5 lg:text-[14px] xl:px-9 xl:py-3.5 xl:text-[16px]"
               >
-                Explore Network
+                {t("home.hero.explore")}
               </Link>
             </div>
           </FadeUp>
 
           <FadeUp inView={false} delay={0.44}>
             <ul className="mt-8 flex flex-col gap-y-2.5 lg:mt-6 xl:mt-10 xl:flex-row xl:flex-wrap xl:gap-x-10 xl:gap-y-4">
-              {HERO_FEATURES.map((feature) => (
+              {t("home.hero.features").map((feature) => (
                 <li
                   key={feature}
                   className="flex items-center gap-2 text-[14px] font-normal text-green-primary lg:text-[13px] xl:text-[15px]"
@@ -103,7 +96,7 @@ const HeroSection = () => {
         <div className="relative w-full lg:pt-2 xl:pt-0">
           <img
             src={heroImage}
-            alt="Laboratory professionals collaborating around a tablet"
+            alt={t("home.hero.imageAlt")}
             className="w-full rounded-2xl object-cover shadow-[0_20px_50px_rgba(10,26,68,0.08)] lg:aspect-[5/4] lg:max-h-[360px] lg:rounded-2xl xl:max-h-none xl:min-h-[520px] xl:rounded-3xl xl:aspect-[5/4]"
           />
         </div>

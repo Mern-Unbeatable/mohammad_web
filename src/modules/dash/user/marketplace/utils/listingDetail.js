@@ -9,14 +9,14 @@ export const sellerProfileHref = (sellerId, userId) =>
   !sellerId || !userId ? null : sellerId === userId ? '/profile' : `/contacts/${sellerId}`;
 
 /** Viewer-relative facts about a detail listing model. */
-export const listingViewerState = (listing, userId) => {
+export const listingViewerState = (listing, userId, contactCopy) => {
   const sellerId = listing.seller.id;
   const isOwnListing = Boolean(sellerId && sellerId === userId);
   const listingUrl =
     typeof window !== 'undefined' ? `${window.location.origin}${listingDetailPath(listing.id)}` : '';
   const { emailHref, whatsAppHref } = isOwnListing
     ? { emailHref: null, whatsAppHref: null }
-    : sellerContactLinks(listing.seller, listing.title, listingUrl);
+    : sellerContactLinks(listing.seller, listing.title, listingUrl, contactCopy);
   return {
     sellerId,
     isOwnListing,

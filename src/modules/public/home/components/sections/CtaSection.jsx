@@ -8,34 +8,24 @@ import {
   Users,
 } from "lucide-react";
 import Container from "@/components/ui/Container";
+import { useT } from "@/i18n";
 import { FadeUp } from "@/shared/motion/LandingMotion.jsx";
 import { useHomeCta } from "../../hooks/useHomeCta";
 import { PRICING_PATH } from "@/modules/public/pricing";
 import { CONNECT_AVATARS } from "../../constant/constants";
 
-const CTA_LABELS = {
-  feed: "Go to feed",
-  dashboard: "Go to Dashboard",
-  join: "Join Lab Unity",
-};
-
-const TRUST_POINTS = [
-  "Free registration",
-  "Ready in 2 minutes",
-  "No payment details",
-];
-
 const BENEFITS = [
-  { icon: Users, label: "Verified professional network" },
-  { icon: ShoppingBag, label: "Laboratory marketplace" },
-  { icon: Briefcase, label: "Jobs & recruitment" },
-  { icon: CalendarDays, label: "Events & industry knowledge" },
+  { icon: Users, labelKey: "home.cta.benefits.network" },
+  { icon: ShoppingBag, labelKey: "home.cta.benefits.marketplace" },
+  { icon: Briefcase, labelKey: "home.cta.benefits.jobs" },
+  { icon: CalendarDays, labelKey: "home.cta.benefits.events" },
 ];
 
 const buttonBase =
   "inline-flex items-center justify-center gap-2 rounded-full px-7 py-3 text-[15px] font-medium leading-none transition-colors xl:px-8 xl:py-3.5 xl:text-[16px]";
 
 const CtaSection = () => {
+  const t = useT();
   const cta = useHomeCta();
 
   return (
@@ -49,7 +39,7 @@ const CtaSection = () => {
 
           {!cta.isMember && (
             <p className="absolute right-[-60px] top-[46px] z-10 w-[240px] rotate-45 bg-primary py-1.5 text-center text-[11px] font-bold uppercase tracking-[0.12em] text-white shadow-md shadow-primary/30">
-              1 Year Free Trial
+              {t("home.cta.ribbon")}
             </p>
           )}
 
@@ -57,18 +47,18 @@ const CtaSection = () => {
             <FadeUp className="text-center lg:text-left">
               <p className="inline-flex items-center gap-2 rounded-full bg-primary/5 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-primary xl:text-[12px]">
                 <span className="h-1.5 w-1.5 rounded-full bg-primary" />
-                {cta.isMember ? "Welcome back" : "Free to join"}
+                {cta.isMember ? t("home.cta.eyebrowMember") : t("home.cta.eyebrowGuest")}
               </p>
 
               <h2 className="mt-4 text-[28px] font-bold leading-[1.15] tracking-[-0.02em] text-deep-blue sm:text-[32px] lg:mt-5 lg:text-[34px] xl:text-[42px] xl:leading-[1.12]">
-                {cta.isMember ? "Continue With Your" : "Join the Laboratory"}{" "}
-                <span className="text-primary">Professional Network</span>
+                {cta.isMember ? t("home.cta.titleMemberLead") : t("home.cta.titleGuestLead")}{" "}
+                <span className="text-primary">
+                  {cta.isMember ? t("home.cta.titleMemberAccent") : t("home.cta.titleGuestAccent")}
+                </span>
               </h2>
 
               <p className="mx-auto mt-4 max-w-[520px] text-[15px] leading-[1.7] text-[#64748B] lg:mx-0 lg:mt-5 xl:text-[16px]">
-                {cta.isMember
-                  ? "Pick up where you left off — your connections, conversations and opportunities are waiting."
-                  : "Connect with laboratories, researchers and suppliers in one trusted professional environment."}
+                {cta.isMember ? t("home.cta.bodyMember") : t("home.cta.bodyGuest")}
               </p>
 
               <div className="mt-7 flex flex-col items-center justify-center gap-3 sm:flex-row lg:mt-8 lg:justify-start">
@@ -76,7 +66,7 @@ const CtaSection = () => {
                   to={cta.to}
                   className={`${buttonBase} group w-full bg-primary text-white shadow-lg shadow-primary/20 hover:bg-[#0767AD] sm:w-auto`}
                 >
-                  {CTA_LABELS[cta.kind]}
+                  {t(`home.cta.buttons.${cta.kind}`)}
                   <ArrowRight
                     className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5"
                     strokeWidth={2.5}
@@ -87,14 +77,14 @@ const CtaSection = () => {
                     to={PRICING_PATH}
                     className={`${buttonBase} w-full border border-[#E4E7EC] bg-white text-deep-blue hover:bg-[#F8FAFC] sm:w-auto`}
                   >
-                    Pricing
+                    {t("home.cta.pricing")}
                   </Link>
                 )}
               </div>
 
               {!cta.isMember && (
                 <ul className="mt-6 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 lg:justify-start">
-                  {TRUST_POINTS.map((point) => (
+                  {t("home.cta.trustPoints").map((point) => (
                     <li
                       key={point}
                       className="flex items-center gap-2 text-[13px] text-[#475467] xl:text-[14px]"
@@ -128,10 +118,10 @@ const CtaSection = () => {
                   </div>
                   <div className="leading-tight">
                     <p className="text-[14px] font-semibold text-white xl:text-[15px]">
-                      +2,400 professionals
+                      {t("home.cta.joinedCount")}
                     </p>
                     <p className="mt-0.5 text-[12px] text-white/60 xl:text-[13px]">
-                      joined this month
+                      {t("home.cta.joinedPeriod")}
                     </p>
                   </div>
                 </div>
@@ -139,13 +129,13 @@ const CtaSection = () => {
                 <div className="my-5 border-t border-white/10" />
 
                 <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-white/50">
-                  Everything in one place
+                  {t("home.cta.everything")}
                 </p>
                 <ul className="mt-3 space-y-3">
-                  {BENEFITS.map(({ icon, label }) => {
+                  {BENEFITS.map(({ icon, labelKey }) => {
                     const BenefitIcon = icon;
                     return (
-                      <li key={label} className="flex items-center gap-3">
+                      <li key={labelKey} className="flex items-center gap-3">
                         <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white/10">
                           <BenefitIcon
                             className="h-4 w-4 text-[#4FA9EC]"
@@ -153,7 +143,7 @@ const CtaSection = () => {
                           />
                         </span>
                         <span className="text-[13px] font-medium text-white/90 xl:text-[14px]">
-                          {label}
+                          {t(labelKey)}
                         </span>
                       </li>
                     );

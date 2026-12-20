@@ -9,7 +9,7 @@ export const editJobPath = (id) => `${JOB_BASE}/${id}/edit`;
 /* ---------- Public job posts ---------- */
 
 /** Divisible by the 2- and 3-column grid so pages have no gaps. */
-export const PUBLIC_JOBS_PAGE_SIZE = 6;
+export const PUBLIC_JOBS_PAGE_SIZE = 12;
 
 export const VIEW_MODE = { LIST: "list", GRID: "grid" };
 export const VIEW_MODE_STORAGE_KEY = "recruitment.publicJobs.viewMode";

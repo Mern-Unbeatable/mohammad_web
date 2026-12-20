@@ -3,11 +3,14 @@ import { ShoppingBag } from "lucide-react";
 import Card from "@/components/ui/Card";
 import { CardSkeleton } from "@/components/loader";
 import { SIDEBAR_LIMIT } from "../../constant/constants";
+import { knownLabel, useT } from "@/i18n";
 import { EmptyRow, SectionTitle } from "./SidebarSection";
 
-const MarketplaceList = ({ items, loading }) => (
+const MarketplaceList = ({ items, loading }) => {
+  const t = useT();
+  return (
   <Card>
-    <SectionTitle icon={ShoppingBag}>Latest in the marketplace</SectionTitle>
+    <SectionTitle icon={ShoppingBag}>{t("dash.sidebar.marketplace")}</SectionTitle>
     {loading && !items.length ? (
       <CardSkeleton
         variant="sidebarListing"
@@ -17,7 +20,14 @@ const MarketplaceList = ({ items, loading }) => (
       />
     ) : items.length ? (
       <ul className="divide-y divide-[#E4E7EC]">
-        {items.map(({ id, title, meta, price, image, to }) => (
+        {items.map(({ id, title, condition, location, meta, price, image, to }) => {
+          const detail =
+            condition || location
+              ? [condition && knownLabel(t, "dash.marketplace.conditions", condition), location]
+                  .filter(Boolean)
+                  .join(" · ")
+              : meta;
+          return (
           <li key={id}>
             <Link
               to={to}
@@ -46,18 +56,20 @@ const MarketplaceList = ({ items, loading }) => (
                     {price}
                   </p>
                 </div>
-                <p className="mt-0.5 truncate text-[12px] text-[#64748B]" title={meta}>
-                  {meta}
+                <p className="mt-0.5 truncate text-[12px] text-[#64748B]" title={detail}>
+                  {detail}
                 </p>
               </div>
             </Link>
           </li>
-        ))}
+          );
+        })}
       </ul>
     ) : (
-      <EmptyRow message="No listings yet." />
+      <EmptyRow message={t("dash.sidebar.noListings")} />
     )}
   </Card>
-);
+  );
+};
 
 export default MarketplaceList;

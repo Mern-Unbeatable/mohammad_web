@@ -3,6 +3,7 @@ import { Megaphone } from "lucide-react";
 import Card from "@/components/ui/Card";
 import ExpandableText from "@/components/common/ExpandableText/ExpandableText";
 import { formatAdFee } from "@/features/dash/supplier/advertisements/adsMappers";
+import { useLocale, useT } from "@/i18n";
 import "./FeedSponsoredPost.css";
 
 /**
@@ -22,6 +23,8 @@ const FeedSponsoredPost = memo(({
   onTrackImpression,
   onTrackClick,
 }) => {
+  const t = useT();
+  const { dateLocale } = useLocale();
   const cardRef = useRef(null);
   const impressionTrackedRef = useRef(false);
   const [redirecting, setRedirecting] = useState(false);
@@ -59,15 +62,15 @@ const FeedSponsoredPost = memo(({
   const getCTAText = () => {
     switch (ad.category) {
       case "PRODUCT":
-        return "View Product";
+        return t("dash.ads.viewProduct");
       case "SERVICE":
-        return "View Service";
+        return t("dash.ads.viewService");
       case "PROMO":
-        return "View Offer";
+        return t("dash.ads.viewOffer");
       case "WEBINAR":
-        return "Register Now";
+        return t("dash.ads.register");
       default:
-        return "Learn More";
+        return t("dash.ads.learnMore");
     }
   };
 
@@ -75,7 +78,7 @@ const FeedSponsoredPost = memo(({
     const { firstName, lastName, company } = ad.supplier;
     if (company) return company;
     const name = [firstName, lastName].filter(Boolean).join(" ");
-    return name || "Supplier";
+    return name || t("dash.ads.supplier");
   };
 
   return (
@@ -97,16 +100,16 @@ const FeedSponsoredPost = memo(({
           <div className="feed-sponsored-post-supplier-info">
             <p className="feed-sponsored-post-supplier-name">{getSupplierName()}</p>
             <p className="feed-sponsored-post-category">
-              {ad.category === "PRODUCT" && "Product"}
-              {ad.category === "SERVICE" && "Service"}
-              {ad.category === "PROMO" && "Promotion"}
-              {ad.category === "WEBINAR" && "Webinar"}
+              {ad.category === "PRODUCT" && t("dash.ads.product")}
+              {ad.category === "SERVICE" && t("dash.ads.service")}
+              {ad.category === "PROMO" && t("dash.ads.promotion")}
+              {ad.category === "WEBINAR" && t("dash.ads.webinar")}
             </p>
           </div>
         </div>
-        <div className="feed-sponsored-badge" aria-label="Sponsored">
+        <div className="feed-sponsored-badge" aria-label={t("dash.ads.sponsored")}>
           <Megaphone size={12} strokeWidth={2.25} aria-hidden="true" />
-          <span>Sponsored</span>
+          <span>{t("dash.ads.sponsored")}</span>
         </div>
       </div>
 
@@ -157,7 +160,7 @@ const FeedSponsoredPost = memo(({
             )}
             {ad.eventDate && (
               <span className="feed-sponsored-post-metadata-item">
-                📅 {new Date(ad.eventDate).toLocaleDateString()}
+                📅 {new Date(ad.eventDate).toLocaleDateString(dateLocale)}
               </span>
             )}
           </div>

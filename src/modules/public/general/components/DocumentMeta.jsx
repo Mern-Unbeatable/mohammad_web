@@ -1,4 +1,6 @@
 import { useEffect } from 'react';
+import { useLocale } from '@/i18n';
+import { ogLocaleFor } from '../utils/ogLocale';
 
 const upsertMeta = (attr, key, content) => {
   if (!content) return;
@@ -34,6 +36,9 @@ const DocumentMeta = ({
   type = 'website',
   noindex = false,
 }) => {
+  const { locale } = useLocale();
+  const ogLocale = ogLocaleFor(locale);
+
   useEffect(() => {
     const previousTitle = document.title;
     const absoluteUrl = canonicalPath
@@ -48,6 +53,7 @@ const DocumentMeta = ({
     upsertMeta('property', 'og:description', description);
     upsertMeta('property', 'og:type', type);
     upsertMeta('property', 'og:url', absoluteUrl);
+    upsertMeta('property', 'og:locale', ogLocale);
     if (image) upsertMeta('property', 'og:image', image);
     upsertMeta('name', 'twitter:card', image ? 'summary_large_image' : 'summary');
     upsertMeta('name', 'twitter:title', fullTitle);
@@ -57,7 +63,7 @@ const DocumentMeta = ({
     return () => {
       document.title = previousTitle || 'Lab Unity';
     };
-  }, [title, description, canonicalPath, image, type, noindex]);
+  }, [title, description, canonicalPath, image, type, noindex, ogLocale]);
 
   return null;
 };

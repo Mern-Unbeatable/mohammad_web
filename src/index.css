@@ -73,7 +73,8 @@
  * padding, mobile menu, full-viewport messenger) read these variables.
  */
 .dashboard-shell {
-  --dashboard-header-h: 3.5rem;
+  /* Mobile header row is 50px, plus the 1px bottom border. */
+  --dashboard-header-h: calc(50px + 1px);
   --bottom-nav-h: 3.5rem;
 }
 

@@ -13,6 +13,7 @@ import {
 } from '@/features/dash/user/contacts';
 import { usePageParam } from '@/shared/hooks/usePageParam';
 import { SEARCH_PARAM } from '@/shared/utils/urlFilters';
+import { uiText } from '@/i18n';
 import {
   applyFilterChanges,
   buildContactsQuery,
@@ -142,7 +143,7 @@ export const useContactsDirectory = () => {
 
     const result = await dispatch(requestContactConnection(id));
     if (requestContactConnection.fulfilled.match(result)) {
-      toast.success('Connection request sent');
+      toast.success(uiText('dash.contacts.requestSent'));
       refreshInBackground();
     }
   };
@@ -152,7 +153,7 @@ export const useContactsDirectory = () => {
 
     const result = await dispatch(acceptConnection(connectionId));
     if (acceptConnection.fulfilled.match(result)) {
-      toast.success('Connection confirmed');
+      toast.success(uiText('dash.contacts.confirmed'));
       refreshInBackground();
     }
   };

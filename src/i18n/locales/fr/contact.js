@@ -1,0 +1,47 @@
+export default {
+  hero: {
+    badge: "Contacter Lab Unity",
+    title: "Prenez contact avec notre équipe",
+    body: "Une question sur Lab Unity, l'adhésion ou un partenariat ? Envoyez-nous un message et nous vous répondrons rapidement.",
+    channels: {
+      email: "E-mail",
+      office: "Bureau",
+      hours: "Horaires",
+      hoursValue: "Lun–ven · 9 h–17 h CET",
+    },
+  },
+  form: {
+    title: "Envoyer un message",
+    subtitle: "Nous répondons généralement sous 1 à 2 jours ouvrables.",
+    optional: "facultatif",
+    fullName: "Nom complet",
+    fullNamePlaceholder: "Marie Dupont",
+    email: "Adresse e-mail",
+    emailPlaceholder: "vous@laboratoire.be",
+    phone: "Numéro de téléphone",
+    company: "Entreprise",
+    companyPlaceholder: "Acme Labs",
+    inquiryType: "Type de demande",
+    message: "Message",
+    messagePlaceholder: "Comment pouvons-nous vous aider ?",
+    sending: "Envoi en cours...",
+    submit: "Envoyer le message",
+  },
+  inquiry: {
+    general: "Demande générale",
+    membership: "Adhésion",
+    partnership: "Partenariat",
+    technical: "Assistance technique",
+  },
+  sent: {
+    title: "Message envoyé",
+    body: "Merci de nous avoir contactés. Nous vous répondrons par e-mail dans les meilleurs délais.",
+    sendAnother: "Envoyer un autre message",
+  },
+  errors: {
+    fullName: "Veuillez indiquer votre nom complet.",
+    email: "Veuillez indiquer une adresse e-mail valide.",
+    messageTooShort: "Votre message doit contenir au moins {{min}} caractères.",
+    sendFailed: "Votre message n'a pas pu être envoyé. Veuillez réessayer.",
+  },
+};

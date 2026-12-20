@@ -167,17 +167,21 @@ export function toProfilePageUser(user) {
       status: formatStatusLabel(subscription.status),
       statusKey: status,
       startDate: formatDisplayDate(subscription.startDate),
+      startAt: subscription.startDate || null,
       renewalDate: formatDisplayDate(subscription.renewalDate),
+      renewalAt: subscription.renewalDate || null,
       amount:
         subscription.amount != null
           ? `€${Number(subscription.amount).toFixed(2)}`
           : null,
       billingCycle: subscription.billingCycle || null,
       nextPayment: formatDisplayDate(subscription.nextPayment),
+      nextPaymentAt: subscription.nextPayment || null,
       paymentMethod: subscription.paymentMethod || null,
       accessEndsAt: formatDisplayDate(
         subscription.accessEndsAt || subscription.renewalDate,
       ),
+      accessAt: subscription.accessEndsAt || subscription.renewalDate || null,
       // ISO originals for the period progress bar (display fields are formatted).
       periodStartAt: subscription.startDate || null,
       periodEndAt:

@@ -6,6 +6,7 @@ import { buildPostsQuery } from '../utils/generalQueries';
 import { buildPostPayload } from '../utils/postForm';
 import { DEFAULT_CATEGORY } from '../constant/constants';
 import { useGeneralPostsState } from './useGeneralPostsState';
+import { uiText } from '@/i18n';
 
 /** Browse page: category filter, paging, and the create-post modal. */
 export const useGeneralPosts = () => {
@@ -29,18 +30,24 @@ export const useGeneralPosts = () => {
   const createPost = async (form) => {
     const { error, payload } = buildPostPayload(form);
     if (error) {
-      toast.error(error);
+      toast.error(
+        error === 'Title is required'
+          ? uiText('dash.general.modal.titleRequired')
+          : error === 'Document URL is required'
+            ? uiText('dash.general.modal.urlRequired')
+            : error,
+      );
       return false;
     }
 
     const result = await dispatch(createGeneralPost(payload));
     if (createGeneralPost.fulfilled.match(result)) {
-      toast.success('Post published');
+      toast.success(uiText('dash.general.published'));
       dispatch(fetchGeneralPosts(buildPostsQuery({ page: 1, category })));
       setPage(1);
       return true;
     }
-    toast.error(result.payload || 'Failed to create post');
+    toast.error(result.payload || uiText('dash.general.createFailed'));
     return false;
   };
 

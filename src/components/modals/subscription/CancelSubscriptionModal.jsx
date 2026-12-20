@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { AlertTriangle, Loader2, X } from 'lucide-react';
 import { useBodyScrollLock } from '@/shared/hooks/useBodyScrollLock';
+import { useT } from '@/i18n';
 
 /**
  * Cancellation confirmation. A trial ends immediately (two-step confirm); a
@@ -17,6 +18,7 @@ const CancelSubscriptionModal = ({
   onClose,
   onConfirm,
 }) => {
+  const t = useT();
   const [step, setStep] = useState('review');
   useBodyScrollLock(open);
 
@@ -31,15 +33,15 @@ const CancelSubscriptionModal = ({
 
   const title = isTrial
     ? onConfirmStep
-      ? 'Confirm ending your free year'
-      : 'End your free year?'
-    : 'Cancel your subscription?';
+      ? t('dash.profile.confirmEndTitle')
+      : t('dash.profile.endFreeTitle')
+    : t('dash.profile.cancelTitle');
 
   const confirmLabel = isTrial
     ? onConfirmStep
-      ? 'Yes, end free access'
-      : 'End free year'
-    : 'Cancel subscription';
+      ? t('dash.profile.confirmEnd')
+      : t('dash.profile.endFree')
+    : t('dash.profile.cancel');
 
   const handlePrimary = () => {
     if (needsDoubleConfirm && step === 'review') {
@@ -81,7 +83,7 @@ const CancelSubscriptionModal = ({
               {title}
             </h2>
             <p className="mt-1 text-sm text-slate-500">
-              {isTrial ? 'This cannot be undone.' : 'You can subscribe again anytime.'}
+              {isTrial ? t('dash.profile.cannotUndo') : t('dash.profile.cancelAnytime')}
             </p>
           </div>
           <button
@@ -89,7 +91,7 @@ const CancelSubscriptionModal = ({
             onClick={handleClose}
             disabled={saving}
             className="absolute right-4 top-4 rounded-full p-1.5 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-600 disabled:opacity-40"
-            aria-label="Close"
+            aria-label={t('dash.common.close')}
           >
             <X className="h-5 w-5" />
           </button>
@@ -100,27 +102,24 @@ const CancelSubscriptionModal = ({
             onConfirmStep ? (
               <>
                 <p className="text-sm leading-relaxed text-slate-600">
-                  Please confirm once more. Ending free access removes premium features immediately
-                  and cannot be reversed from this screen.
+                  {t('dash.profile.confirmEndBody')}
                 </p>
                 <div className="flex gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3">
                   <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-red-600" aria-hidden />
                   <p className="text-[13px] leading-relaxed text-red-900">
-                    Tap <span className="font-semibold">Yes, end free access</span> only if you’re
-                    sure you want to stop the free year now.
+                    {t('dash.profile.confirmEndHint')}
                   </p>
                 </div>
               </>
             ) : (
               <>
                 <p className="text-sm leading-relaxed text-slate-600">
-                  Ending the free year will remove access to premium features right away,
-                  including the feed, messaging, marketplace, and recruitment tools.
+                  {t('dash.profile.endFreeBody')}
                 </p>
                 <div className="flex gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3">
                   <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" aria-hidden />
                   <p className="text-[13px] leading-relaxed text-amber-900">
-                    You can start a paid plan from the Subscription page whenever you’re ready.
+                    {t('dash.profile.endFreeHint')}
                   </p>
                 </div>
               </>
@@ -128,32 +127,26 @@ const CancelSubscriptionModal = ({
           ) : pastDue ? (
             <>
               <p className="text-sm leading-relaxed text-slate-600">
-                Your last payment is still outstanding, so premium access is paused. Cancelling
-                stops your subscription from renewing.
+                {t('dash.profile.pastDueBody')}
               </p>
               <div className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3">
                 <p className="text-[13px] leading-relaxed text-slate-600">
-                  You can subscribe again from the Subscription page whenever you’re ready.
+                  {t('dash.profile.pastDueHint')}
                 </p>
               </div>
             </>
           ) : (
             <>
               <p className="text-sm leading-relaxed text-slate-600">
-                {accessUntil ? (
-                  <>
-                    Your membership stays active until{' '}
-                    <span className="font-semibold text-slate-900">{accessUntil}</span>.
-                  </>
-                ) : (
-                  'Your membership stays active until the end of the current billing period.'
-                )}{' '}
-                You won’t be charged again after that.
+                {accessUntil
+                  ? t('dash.profile.cancelUntil', { date: accessUntil })
+                  : t('dash.profile.cancelUntilPeriod')}
               </p>
               <div className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3">
                 <p className="text-[13px] leading-relaxed text-slate-600">
-                  You’ll keep full access until {accessUntil || 'your renewal date'}, then the plan
-                  ends automatically.
+                  {t('dash.profile.cancelKeepUntil', {
+                    date: accessUntil || t('dash.profile.renewalDateFallback'),
+                  })}
                 </p>
               </div>
             </>
@@ -167,7 +160,7 @@ const CancelSubscriptionModal = ({
             disabled={saving}
             className="inline-flex min-h-11 items-center justify-center rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 shadow-sm transition-colors hover:bg-slate-50 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-400 focus-visible:ring-offset-2 disabled:opacity-50"
           >
-            Keep my plan
+            {t('dash.profile.keepPlan')}
           </button>
           <button
             type="button"
@@ -176,7 +169,7 @@ const CancelSubscriptionModal = ({
             className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-red-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-red-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 focus-visible:ring-offset-2 disabled:opacity-60"
           >
             {saving ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : null}
-            {saving ? 'Cancelling…' : confirmLabel}
+            {saving ? t('dash.profile.cancelling') : confirmLabel}
           </button>
         </div>
       </div>

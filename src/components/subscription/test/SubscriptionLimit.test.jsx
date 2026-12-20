@@ -124,27 +124,35 @@ describe('SubscriptionGate — backend entitlements', () => {
     expect(html).not.toContain('View Pricing Plans');
   });
 
-  it('shows the trial-ended screen for an expired trial', () => {
+  it('keeps the community wall open for an expired trial', () => {
     const html = renderGate({ path: '/feed', payload: ENTITLEMENT_PAYLOADS.expiredTrial });
-    expect(html).toContain('Your free year has expired.');
-    expect(html).toContain('View Pricing Plans');
-    expect(html).not.toContain('FEATURE_CONTENT');
+    expect(html).toContain('FEATURE_CONTENT');
+    expect(html).not.toContain('View Pricing Plans');
   });
 
-  it('shows the membership-ended screen for an expired plan', () => {
+  it('keeps contacts and messaging open when membership is inactive', () => {
+    expect(
+      renderGate({ path: '/contacts', payload: ENTITLEMENT_PAYLOADS.expiredPaid }),
+    ).toContain('FEATURE_CONTENT');
+    expect(renderGate({ path: '/chat', payload: ENTITLEMENT_PAYLOADS.pastDue })).toContain(
+      'FEATURE_CONTENT',
+    );
+  });
+
+  it('shows the membership-ended screen for paid modules when expired', () => {
     const html = renderGate({ path: '/recruitment', payload: ENTITLEMENT_PAYLOADS.expiredPaid });
     expect(html).toContain('Your membership has expired.');
     expect(html).not.toContain('FEATURE_CONTENT');
   });
 
-  it('shows the payment-issue screen for a past-due plan', () => {
-    const html = renderGate({ path: '/chat', payload: ENTITLEMENT_PAYLOADS.pastDue });
+  it('shows the payment-issue screen for paid modules when past due', () => {
+    const html = renderGate({ path: '/marketplace', payload: ENTITLEMENT_PAYLOADS.pastDue });
     expect(html).toContain('Payment issue');
     expect(html).toContain('Manage Subscription');
     expect(html).not.toContain('FEATURE_CONTENT');
   });
 
-  it('shows subscription-required for an account without a subscription', () => {
+  it('shows subscription-required for paid search without a subscription', () => {
     const html = renderGate({ path: '/search', payload: ENTITLEMENT_PAYLOADS.noSubscription });
     expect(html).toContain('Subscription required');
     expect(html).not.toContain('FEATURE_CONTENT');
@@ -222,6 +230,11 @@ describe('SubscriptionGate — loading and failures', () => {
     expect(expired).toContain('View Pricing Plans');
     expect(expired).not.toContain('FEATURE_CONTENT');
 
+    // Community routes stay open even if entitlements fail while membership is inactive.
+    expect(
+      renderGate({ path: '/feed', error, subscription: { status: 'EXPIRED', isActive: false } }),
+    ).toContain('FEATURE_CONTENT');
+
     const active = renderGate({ path: '/marketplace', error, subscription: { status: 'TRIAL', isActive: true } });
     expect(active).toContain('FEATURE_CONTENT');
 
@@ -231,3 +244,4 @@ describe('SubscriptionGate — loading and failures', () => {
     expect(unknown).not.toContain('FEATURE_CONTENT');
   });
 });
+

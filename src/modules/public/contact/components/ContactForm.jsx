@@ -9,36 +9,44 @@ import {
   User,
 } from 'lucide-react';
 import { FormLabel, Input, Textarea } from '@/components/form-controls';
+import { useT } from '@/i18n';
 import SelectField from '@/modules/auth/register/components/SelectField';
 import { useContactForm } from '../hooks/useContactForm';
 import { INQUIRY_OPTIONS, MESSAGE_MAX_LENGTH } from '../constant/constants';
 
-const OptionalTag = () => <span className="font-normal text-[#98A2B3]"> (optional)</span>;
+const OptionalTag = () => {
+  const t = useT();
+  return <span className="font-normal text-[#98A2B3]"> ({t('contact.form.optional')})</span>;
+};
 
 const FieldIcon = ({ icon: Icon }) => (
   <Icon className="mr-1.5 inline h-3.5 w-3.5 text-slate-400" strokeWidth={2.25} aria-hidden="true" />
 );
 
-const SentState = ({ onSendAnother }) => (
-  <div className="flex flex-col items-center py-10 text-center">
-    <span className="flex h-12 w-12 items-center justify-center rounded-full bg-green-50">
-      <CheckCircle2 className="h-6 w-6 text-green-600" strokeWidth={2.2} />
-    </span>
-    <h2 className="mt-4 text-[20px] font-bold text-deep-blue">Message sent</h2>
-    <p className="mt-2 max-w-[360px] text-[15px] leading-[1.6] text-[#64748B]">
-      Thank you for reaching out. We&apos;ll get back to you by email as soon as possible.
-    </p>
-    <button
-      type="button"
-      onClick={onSendAnother}
-      className="mt-6 text-[14px] font-semibold text-primary hover:underline"
-    >
-      Send another message
-    </button>
-  </div>
-);
+const SentState = ({ onSendAnother }) => {
+  const t = useT();
+  return (
+    <div className="flex flex-col items-center py-10 text-center">
+      <span className="flex h-12 w-12 items-center justify-center rounded-full bg-green-50">
+        <CheckCircle2 className="h-6 w-6 text-green-600" strokeWidth={2.2} />
+      </span>
+      <h2 className="mt-4 text-[20px] font-bold text-deep-blue">{t('contact.sent.title')}</h2>
+      <p className="mt-2 max-w-[360px] text-[15px] leading-[1.6] text-[#64748B]">
+        {t('contact.sent.body')}
+      </p>
+      <button
+        type="button"
+        onClick={onSendAnother}
+        className="mt-6 text-[14px] font-semibold text-primary hover:underline"
+      >
+        {t('contact.sent.sendAnother')}
+      </button>
+    </div>
+  );
+};
 
 const ContactForm = () => {
+  const t = useT();
   const { values, sending, sent, onChange, onSubmit, onSendAnother } = useContactForm();
 
   if (sent) return <SentState onSendAnother={onSendAnother} />;
@@ -50,8 +58,8 @@ const ContactForm = () => {
           <MessageSquare className="h-[18px] w-[18px]" strokeWidth={2.25} aria-hidden="true" />
         </span>
         <div>
-          <h2 className="text-[16px] font-semibold text-deep-blue">Send a message</h2>
-          <p className="text-[13px] text-slate-500">We typically reply within 1–2 business days.</p>
+          <h2 className="text-[16px] font-semibold text-deep-blue">{t('contact.form.title')}</h2>
+          <p className="text-[13px] text-slate-500">{t('contact.form.subtitle')}</p>
         </div>
       </div>
 
@@ -59,14 +67,14 @@ const ContactForm = () => {
         <div>
           <FormLabel variant="auth" htmlFor="contact-fullName">
             <FieldIcon icon={User} />
-            Full Name
+            {t('contact.form.fullName')}
           </FormLabel>
           <Input
             variant="auth"
             id="contact-fullName"
             value={values.fullName}
             onChange={onChange('fullName')}
-            placeholder="Jane Doe"
+            placeholder={t('contact.form.fullNamePlaceholder')}
             maxLength={120}
             autoComplete="name"
             disabled={sending}
@@ -76,7 +84,7 @@ const ContactForm = () => {
         <div>
           <FormLabel variant="auth" htmlFor="contact-email">
             <FieldIcon icon={Mail} />
-            Email Address
+            {t('contact.form.email')}
           </FormLabel>
           <Input
             variant="auth"
@@ -84,7 +92,7 @@ const ContactForm = () => {
             type="email"
             value={values.email}
             onChange={onChange('email')}
-            placeholder="you@laboratory.com"
+            placeholder={t('contact.form.emailPlaceholder')}
             maxLength={254}
             autoComplete="email"
             disabled={sending}
@@ -97,7 +105,7 @@ const ContactForm = () => {
         <div>
           <FormLabel variant="auth" htmlFor="contact-phone">
             <FieldIcon icon={Phone} />
-            Phone Number
+            {t('contact.form.phone')}
             <OptionalTag />
           </FormLabel>
           <Input
@@ -115,7 +123,7 @@ const ContactForm = () => {
         <div>
           <FormLabel variant="auth" htmlFor="contact-company">
             <FieldIcon icon={Building2} />
-            Company
+            {t('contact.form.company')}
             <OptionalTag />
           </FormLabel>
           <Input
@@ -123,7 +131,7 @@ const ContactForm = () => {
             id="contact-company"
             value={values.company}
             onChange={onChange('company')}
-            placeholder="Acme Labs"
+            placeholder={t('contact.form.companyPlaceholder')}
             maxLength={160}
             autoComplete="organization"
             disabled={sending}
@@ -133,14 +141,14 @@ const ContactForm = () => {
 
       <SelectField
         id="contact-inquiryType"
-        label="Inquiry Type"
+        label={t('contact.form.inquiryType')}
         value={values.inquiryType}
         onChange={onChange('inquiryType')}
         disabled={sending}
       >
-        {INQUIRY_OPTIONS.map(({ value, label }) => (
+        {INQUIRY_OPTIONS.map(({ value, labelKey }) => (
           <option key={value} value={value}>
-            {label}
+            {t(labelKey)}
           </option>
         ))}
       </SelectField>
@@ -148,7 +156,7 @@ const ContactForm = () => {
       <div>
         <FormLabel variant="auth" htmlFor="contact-message">
           <FieldIcon icon={MessageSquare} />
-          Message
+          {t('contact.form.message')}
         </FormLabel>
         <Textarea
           variant="auth"
@@ -156,7 +164,7 @@ const ContactForm = () => {
           rows={6}
           value={values.message}
           onChange={onChange('message')}
-          placeholder="How can we help you?"
+          placeholder={t('contact.form.messagePlaceholder')}
           maxLength={MESSAGE_MAX_LENGTH}
           className="resize-none"
           disabled={sending}
@@ -172,12 +180,12 @@ const ContactForm = () => {
         {sending ? (
           <>
             <Loader2 className="h-4 w-4 animate-spin" />
-            Sending...
+            {t('contact.form.sending')}
           </>
         ) : (
           <>
             <Send className="h-4 w-4" strokeWidth={2.25} />
-            Send message
+            {t('contact.form.submit')}
           </>
         )}
       </button>

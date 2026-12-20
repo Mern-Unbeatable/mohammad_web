@@ -11,8 +11,10 @@ import RelatedPosts from '../components/detail/RelatedPosts';
 import { useGeneralPostDetail } from '../hooks/useGeneralPostDetail';
 import { useRelatedGeneralPosts } from '../hooks/useRelatedGeneralPosts';
 import { GENERAL_PATH } from '../constant/constants';
+import { useT } from '@/i18n';
 
 const GeneralPostDetailView = () => {
+  const t = useT();
   const { notFound, loading, post, share } = useGeneralPostDetail();
   const related = useRelatedGeneralPosts(post);
   const { user } = useAuth();
@@ -32,7 +34,7 @@ const GeneralPostDetailView = () => {
   return (
     <DashboardPage>
       <BackLink to={GENERAL_PATH} className="mb-5">
-        Back to General
+        {t('dash.general.back')}
       </BackLink>
 
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_300px] xl:grid-cols-[minmax(0,1fr)_340px] xl:gap-10">

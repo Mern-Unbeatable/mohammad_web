@@ -1,5 +1,6 @@
 import { Link } from 'react-router';
 import Container from '@/components/ui/Container';
+import { useT } from '@/i18n';
 import { JOIN_PATH } from '../constant/constants';
 import CategoryPills from './CategoryPills';
 
@@ -8,7 +9,9 @@ const PublicGeneralHero = ({
   isAuthenticated = false,
   category,
   onCategoryChange,
-}) => (
+}) => {
+  const t = useT();
+  return (
   <section className="relative isolate overflow-hidden border-b border-slate-200/70 bg-slate-50">
     <div
       aria-hidden="true"
@@ -24,26 +27,26 @@ const PublicGeneralHero = ({
         <div className="max-w-2xl">
           <span className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white/80 px-3 py-1 text-[12px] font-semibold uppercase tracking-wider text-primary shadow-sm backdrop-blur">
             <span className="h-1.5 w-1.5 rounded-full bg-primary" />
-            Community
+            {t('general.hero.eyebrow')}
           </span>
 
           <h1 className="mt-5 text-4xl font-bold tracking-[-0.025em] text-deep-blue sm:text-5xl">
-            General posts
+            {t('general.hero.title')}
           </h1>
 
           <p className="mt-4 max-w-xl text-[15px] leading-relaxed text-slate-500 sm:text-[16px]">
             {isAuthenticated ? (
-              'Browse the latest news and documents shared by the Lab Unity community.'
+              t('general.hero.memberIntro')
             ) : (
               <>
-                Preview the latest news and documents from the Lab Unity community.{' '}
+                {t('general.hero.guestIntro')}{' '}
                 <Link
                   to={JOIN_PATH}
                   className="font-semibold text-primary underline-offset-2 hover:underline"
                 >
-                  Sign up
+                  {t('general.hero.guestSignUp')}
                 </Link>{' '}
-                free to unlock the full library.
+                {t('general.hero.guestIntroEnd')}
               </>
             )}
           </p>
@@ -51,13 +54,14 @@ const PublicGeneralHero = ({
 
         <div className="w-full sm:w-auto">
           <p className="mb-2 text-[12px] font-medium uppercase tracking-wide text-slate-400">
-            Filter
+            {t('general.hero.filter')}
           </p>
           <CategoryPills value={category} onChange={onCategoryChange} />
         </div>
       </div>
     </Container>
   </section>
-);
+  );
+};
 
 export default PublicGeneralHero;

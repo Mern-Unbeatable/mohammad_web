@@ -7,6 +7,7 @@ import {
   removeComment as removeCommentThunk,
 } from "@/features/dash/user/feed";
 import { findComment, removeComment, updateComment } from "../utils/commentTree";
+import { uiText } from "@/i18n";
 
 /**
  * Comment add / like / edit / delete for one post. Each handler resolves to
@@ -20,7 +21,7 @@ export function usePostCommentActions(postId, { comments, setComments, setStats 
       addComment({ postId, body: text, parentCommentId: parentCommentId || undefined }),
     );
     if (addComment.fulfilled.match(result)) return true;
-    toast.error(result.payload || "Failed to add comment");
+    toast.error(result.payload || uiText("dash.feed.commentFailed"));
     return false;
   };
 
@@ -40,7 +41,7 @@ export function usePostCommentActions(postId, { comments, setComments, setStats 
     const result = await dispatch(likeComment({ postId, commentId }));
     if (likeComment.rejected.match(result)) {
       setComments((list) => updateComment(list, commentId, () => previous));
-      toast.error(result.payload || "Failed to like comment");
+      toast.error(result.payload || uiText("dash.feed.likeFailed"));
       return;
     }
 
@@ -58,7 +59,7 @@ export function usePostCommentActions(postId, { comments, setComments, setStats 
   const edit = async (commentId, text) => {
     const result = await dispatch(editComment({ postId, commentId, body: text }));
     if (editComment.rejected.match(result)) {
-      toast.error(result.payload || "Failed to update comment");
+      toast.error(result.payload || uiText("dash.feed.commentUpdateFailed"));
       return false;
     }
     const content = result.payload?.comment?.content ?? text.trim();
@@ -71,7 +72,7 @@ export function usePostCommentActions(postId, { comments, setComments, setStats 
   const remove = async (commentId) => {
     const result = await dispatch(removeCommentThunk({ postId, commentId }));
     if (removeCommentThunk.rejected.match(result)) {
-      toast.error(result.payload || "Failed to delete comment");
+      toast.error(result.payload || uiText("dash.feed.commentDeleteFailed"));
       return false;
     }
 
@@ -85,7 +86,7 @@ export function usePostCommentActions(postId, { comments, setComments, setStats 
           ? serverCount
           : Math.max(0, (stats?.comments ?? 0) - removedCount),
     }));
-    toast.success("Comment deleted");
+    toast.success(uiText("dash.feed.commentDeleted"));
     return true;
   };
 

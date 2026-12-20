@@ -5,23 +5,25 @@ import Card from "@/components/ui/Card";
 import Avatar from "@/components/ui/Avatar";
 import { memberCoverClass } from "@/shared/utils/plan/planTier";
 import { PROFILE_PATH } from "../../constant/constants";
+import { useT } from "@/i18n";
 import MetaLine from "./MetaLine";
 
 const ProfileCard = ({ user, error = null, onRetry }) => {
+  const t = useT();
   const [failedCover, setFailedCover] = useState(null);
 
   if (!user) {
     if (error) {
       return (
         <Card className="flex flex-col items-center gap-3 px-4 py-8 text-center text-[13px] text-[#64748B]">
-          <p>Couldn&apos;t load your profile.</p>
+          <p>{t("dash.sidebar.profileError")}</p>
           {onRetry ? (
             <button
               type="button"
               onClick={onRetry}
               className="rounded-lg border border-primary px-3 py-1.5 text-[12px] font-semibold text-primary hover:bg-secondary"
             >
-              Try again
+              {t("dash.sidebar.tryAgain")}
             </button>
           ) : null}
         </Card>
@@ -29,7 +31,7 @@ const ProfileCard = ({ user, error = null, onRetry }) => {
     }
     return (
       <Card className="px-4 py-8 text-center text-[13px] text-[#64748B]">
-        Loading profile…
+        {t("dash.sidebar.profileLoading")}
       </Card>
     );
   }
@@ -82,7 +84,7 @@ const ProfileCard = ({ user, error = null, onRetry }) => {
       <div className="mx-4 flex items-center justify-between border-t border-[#E4E7EC] py-2">
         <p className="inline-flex items-center gap-1.5 text-[12px] text-[#64748B]">
           <Users aria-hidden className="h-4 w-4 text-primary" />
-          Connections
+          {t("dash.sidebar.connections")}
         </p>
         <p className="text-[15px] font-bold text-primary">{user.connections}</p>
       </div>

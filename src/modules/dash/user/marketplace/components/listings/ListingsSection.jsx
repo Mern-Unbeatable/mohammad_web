@@ -1,4 +1,5 @@
 import { CardSkeleton } from '@/components/loader';
+import { useT } from '@/i18n';
 import { LISTINGS_GRID_CLASS, LISTINGS_PAGE_SIZE } from '../../constant/constants';
 import ListingsMessage from './ListingsMessage';
 
@@ -16,20 +17,22 @@ const ListingsSection = ({
   emptyTitle,
   emptyText,
   children,
-}) => (
+}) => {
+  const t = useT();
+  return (
   <section className="mt-6">
     <h2 className="mb-4 text-[16px] font-bold text-deep-blue">{title}</h2>
 
     {loading ? (
       <CardSkeleton variant="listing" count={LISTINGS_PAGE_SIZE} className={LISTINGS_GRID_CLASS} />
     ) : error ? (
-      <ListingsMessage title="Couldn't load listings">
+      <ListingsMessage title={t('dash.marketplace.loadError')}>
         <button
           type="button"
           onClick={onRetry}
           className="mt-2 text-[14px] font-semibold text-primary hover:underline"
         >
-          Try again
+          {t('dash.common.tryAgain')}
         </button>
       </ListingsMessage>
     ) : cards.length > 0 ? (
@@ -42,6 +45,7 @@ const ListingsSection = ({
 
     {children}
   </section>
-);
+  );
+};
 
 export default ListingsSection;

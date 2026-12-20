@@ -1,4 +1,5 @@
 import ExpandableText from "@/components/common/ExpandableText/ExpandableText";
+import { useT } from "@/i18n";
 import AttachmentCard from "./AttachmentCard";
 import PostImageGallery from "./PostImageGallery";
 import RepostedPostCard from "./RepostedPostCard";
@@ -7,7 +8,9 @@ const TEXT_CLASS = "text-[15px] leading-relaxed text-[#344054] sm:text-base";
 const PROMO_TAG_CLASS =
   "absolute left-3 rounded-md bg-[#E67E22] px-2 py-1 text-[11px] font-bold text-white";
 
-const PromoImage = ({ post }) => (
+const PromoImage = ({ post }) => {
+  const t = useT();
+  return (
   <div className="relative mt-3 overflow-hidden rounded-lg">
     <img
       src={post.image}
@@ -18,11 +21,12 @@ const PromoImage = ({ post }) => (
     {post.discount && (
       <>
         <span className={`${PROMO_TAG_CLASS} top-3`}>{post.discount}</span>
-        <span className={`${PROMO_TAG_CLASS} bottom-3`}>Ends in 29 days</span>
+        <span className={`${PROMO_TAG_CLASS} bottom-3`}>{t("dash.feed.endsIn")}</span>
       </>
     )}
   </div>
-);
+  );
+};
 
 const PromoPricing = ({ post }) => (
   <div className="mt-3 flex flex-wrap items-end justify-between gap-3">

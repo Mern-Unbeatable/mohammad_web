@@ -8,12 +8,15 @@ import {
 } from "@/features/messages/composerFormat";
 import FormatToolbar from "@/components/data-display/Messenger/FormatToolbar";
 import { useBodyScrollLock } from "@/shared/hooks/useBodyScrollLock";
+import { useLocale, useT } from "@/i18n";
 
 /**
  * `onSave(body)` resolves true when saved; `canBeEmpty` allows clearing the text
  * when an attachment or listing remains on the message.
  */
 const EditMessageDialog = ({ initialText = "", canBeEmpty = false, onSave, onClose }) => {
+  const t = useT();
+  const { dateLocale } = useLocale();
   const [value, setValue] = useState(initialText);
   const [saving, setSaving] = useState(false);
   const ref = useRef(null);
@@ -114,13 +117,13 @@ const EditMessageDialog = ({ initialText = "", canBeEmpty = false, onSave, onClo
               <Pencil className="h-4 w-4" />
             </span>
             <h2 id="edit-message-title" className="text-[16px] font-bold text-deep-blue">
-              Edit message
+              {t("dash.messages.editMessage")}
             </h2>
           </div>
           <button
             type="button"
             onClick={close}
-            aria-label="Close"
+            aria-label={t("dash.common.close")}
             className="rounded-md p-1.5 text-[#64748B] hover:bg-[#F9FAFB]"
           >
             <X className="h-5 w-5" />
@@ -136,26 +139,26 @@ const EditMessageDialog = ({ initialText = "", canBeEmpty = false, onSave, onClo
               onKeyDown={handleKeyDown}
               maxLength={MAX_MESSAGE_LENGTH}
               disabled={saving}
-              aria-label="Edit message"
-              placeholder="Write a message..."
+              aria-label={t("dash.messages.editMessage")}
+              placeholder={t("dash.messages.writeMessage")}
               className="block max-h-[50dvh] min-h-[160px] w-full resize-none overflow-y-auto rounded-t-xl bg-transparent px-4 py-3 text-[14px] leading-6 text-deep-blue outline-none [scrollbar-width:thin] placeholder:text-[#98A2B3] disabled:opacity-70"
             />
             <div className="flex items-center gap-2 border-t border-[#F2F4F7] px-2 py-1.5">
               <FormatToolbar onFormat={applyFormat} disabled={saving} />
               <span className="ml-auto shrink-0 pr-2 text-[11px] tabular-nums text-[#98A2B3]">
-                {value.length.toLocaleString()} / {MAX_MESSAGE_LENGTH.toLocaleString()}
+                {value.length.toLocaleString(dateLocale)} / {MAX_MESSAGE_LENGTH.toLocaleString(dateLocale)}
               </span>
             </div>
           </div>
           {!canBeEmpty && !body ? (
-            <p className="mt-2 text-[12px] text-[#CC1016]">A message can't be empty.</p>
+            <p className="mt-2 text-[12px] text-[#CC1016]">{t("dash.messages.emptyMessage")}</p>
           ) : null}
         </div>
 
         <div className="flex shrink-0 items-center gap-2 border-t border-[#E4E7EC] px-5 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
           <span className="hidden text-[11px] text-[#98A2B3] sm:inline">
-            <kbd className="font-sans font-semibold">Ctrl + Enter</kbd> to save ·{" "}
-            <kbd className="font-sans font-semibold">Esc</kbd> to cancel
+            <kbd className="font-sans font-semibold">Ctrl + Enter</kbd> {t("dash.messages.saveShortcut")} ·{" "}
+            <kbd className="font-sans font-semibold">Esc</kbd> {t("dash.messages.cancelShortcut")}
           </span>
           <div className="ml-auto flex items-center gap-2">
             <button
@@ -164,7 +167,7 @@ const EditMessageDialog = ({ initialText = "", canBeEmpty = false, onSave, onClo
               disabled={saving}
               className="rounded-lg border border-[#E4E7EC] px-4 py-2 text-[13px] font-semibold text-[#475467] hover:bg-[#F9FAFB] disabled:opacity-60"
             >
-              Cancel
+              {t("dash.common.cancel")}
             </button>
             <button
               type="button"
@@ -174,7 +177,7 @@ const EditMessageDialog = ({ initialText = "", canBeEmpty = false, onSave, onClo
               className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-[13px] font-semibold text-white hover:bg-[#066BB0] disabled:opacity-60"
             >
               {saving ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : null}
-              {saving ? "Saving…" : "Save changes"}
+              {saving ? t("dash.messages.saving") : t("dash.messages.saveChanges")}
             </button>
           </div>
         </div>

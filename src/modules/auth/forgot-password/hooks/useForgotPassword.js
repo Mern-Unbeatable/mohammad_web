@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useLocation } from 'react-router';
 import { toast } from 'react-hot-toast';
 import { useAuth } from '@/shared/hooks/useAuth';
+import { useT } from '@/i18n';
 import { cooldownEnd, secondsUntil } from '../utils/cooldown';
 import { HEADINGS, SENT_SUCCESS_MESSAGE } from '../constant/constants';
 
@@ -10,6 +11,7 @@ import { HEADINGS, SENT_SUCCESS_MESSAGE } from '../constant/constants';
  * state with a resend button held back by a cooldown.
  */
 export const useForgotPassword = () => {
+  const t = useT();
   const location = useLocation();
   const { forgotPassword, loading } = useAuth();
 
@@ -38,14 +40,14 @@ export const useForgotPassword = () => {
     setNow(sentAt);
     setCooldownUntil(cooldownEnd(sentAt));
     setSentTo(address);
-    toast.success(result.message || SENT_SUCCESS_MESSAGE);
+    toast.success(result.message || t(SENT_SUCCESS_MESSAGE));
   };
 
   const [heading, subheading] = sentTo ? HEADINGS.sent : HEADINGS.form;
 
   return {
-    heading,
-    subheading,
+    heading: t(heading),
+    subheading: t(subheading),
     sentTo,
     form: {
       email,

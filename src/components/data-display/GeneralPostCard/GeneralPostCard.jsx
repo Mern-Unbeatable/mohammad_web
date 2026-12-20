@@ -2,6 +2,8 @@ import { Link } from 'react-router';
 import { Calendar } from 'lucide-react';
 import Card from '@/components/ui/Card';
 import { blogCardTheme } from '@/components/data-display/BlogCard/blogCardTheme';
+import { useLocale, useT } from '@/i18n';
+import { formatDate } from '@/shared/utils/dates/date';
 
 const typeStyles = {
   news: 'bg-[#FEF3E8] text-[#E67E22]',
@@ -14,8 +16,15 @@ const GeneralPostCard = ({
   detailHref,
   onEdit,
   onDelete,
+  typeLabels,
 }) => {
+  const t = useT();
+  const { dateLocale } = useLocale();
+  const labels = typeLabels || { news: t('dash.general.news'), document: t('dash.general.document') };
   const href = detailHref || `/general/${post.id}`;
+  const date = post.createdAt
+    ? formatDate(post.createdAt, { format: 'long', locale: dateLocale })
+    : post.date;
 
   return (
   <Card className="flex h-full flex-col overflow-hidden">
@@ -26,7 +35,7 @@ const GeneralPostCard = ({
           typeStyles[post.type]
         }`}
       >
-        {post.type === 'news' ? 'News' : 'Document'}
+        {post.type === 'news' ? labels.news : labels.document}
       </span>
     </Link>
 
@@ -37,7 +46,7 @@ const GeneralPostCard = ({
       <p className={`mt-2 flex-1 ${blogCardTheme.excerpt}`}>{post.summary}</p>
       <p className={`mt-3 flex items-center gap-1.5 ${blogCardTheme.meta}`}>
         <Calendar className="h-3.5 w-3.5 shrink-0" />
-        {post.date}
+        {date}
       </p>
 
       {variant === 'mine' ? (
@@ -47,14 +56,14 @@ const GeneralPostCard = ({
             onClick={() => onEdit?.(post.id)}
             className={`rounded-md bg-primary px-3 py-2 text-white hover:bg-[#066BB0] ${blogCardTheme.action}`}
           >
-            Edit
+            {t('dash.common.edit')}
           </button>
           <button
             type="button"
             onClick={() => onDelete?.(post.id)}
             className={`rounded-md bg-[#CC1016] px-3 py-2 text-white hover:bg-[#B30E13] ${blogCardTheme.action}`}
           >
-            Delete
+            {t('dash.common.delete')}
           </button>
         </div>
       ) : null}
@@ -66,13 +75,13 @@ const GeneralPostCard = ({
             onClick={() => onDelete?.(post.id)}
             className={`rounded-md bg-pink-light px-3 py-2 text-white hover:opacity-90 ${blogCardTheme.action}`}
           >
-            Delete
+            {t('dash.common.delete')}
           </button>
           <Link
             to={href}
             className={`inline-flex items-center justify-center rounded-md bg-primary px-3 py-2 text-white hover:bg-[#066BB0] ${blogCardTheme.action}`}
           >
-            View Details
+            {t('dash.common.viewDetailsCap')}
           </Link>
         </div>
       ) : null}

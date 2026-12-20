@@ -10,6 +10,7 @@ import {
 } from '@/features/messages';
 import { CHAT_SECTIONS, chatPath } from '@/features/messages/chatPaths';
 import { CONVERSATION_UNAVAILABLE_MESSAGE } from '../constant/constants';
+import { messagesErrorText } from '../utils/messagesText';
 
 /**
  * URL → open conversation. Runs on direct navigation, refresh and in-app
@@ -48,7 +49,7 @@ export function useOpenConversationFromUrl({
     };
     const unavailable = () => {
       if (cancelled) return;
-      toast.error(CONVERSATION_UNAVAILABLE_MESSAGE);
+      toast.error(messagesErrorText(CONVERSATION_UNAVAILABLE_MESSAGE));
       navigate(chatPath(basePath, { section }), { replace: true });
     };
 

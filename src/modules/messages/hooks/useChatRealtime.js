@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useDispatch } from 'react-redux';
 import { toast } from 'react-hot-toast';
+import { messagesErrorText } from '../utils/messagesText';
 import {
   conversationReadByOther,
   conversationRemoved,
@@ -99,7 +100,7 @@ export function useChatRealtime({
     },
     'conversation:removed': ({ conversationId }) => {
       if (conversationId === activeConversationId) {
-        toast('This conversation is no longer available');
+        toast(messagesErrorText('This conversation is no longer available'));
         onActiveRemoved();
       }
       dispatch(conversationRemoved(conversationId));

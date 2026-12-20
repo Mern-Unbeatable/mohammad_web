@@ -1,3 +1,4 @@
+import { Settings } from "lucide-react";
 import DashboardPage from "@/components/layout/DashboardPage";
 import SegmentedTabs from "@/components/common/SegmentedTabs/SegmentedTabs";
 import { SETTINGS_TAB } from "../constant/constants";
@@ -15,7 +16,10 @@ const SettingsView = () => {
 
   return (
     <DashboardPage width="narrow">
-      <h1 className="text-[28px] font-bold leading-tight text-deep-blue sm:text-[32px]">Settings</h1>
+      <h1 className="flex items-center gap-2 text-[28px] font-bold leading-tight text-deep-blue sm:text-[32px]">
+        <Settings className="h-6 w-6 shrink-0 text-primary sm:h-7 sm:w-7" aria-hidden="true" />
+        Settings
+      </h1>
       <p className="mt-2 text-[15px] text-[#64748B]">
         Manage your account, password and subscription.
       </p>

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef } from "react";
 import { Eye, FileText, Trash2, Upload } from "lucide-react";
 import { CV_ACCEPT, formatFileSize } from "@/features/recruitment/cvFile";
+import { useT } from "@/i18n";
 
 /**
  * CV/résumé picker for the apply form. Shows the chosen file with preview,
@@ -8,6 +9,7 @@ import { CV_ACCEPT, formatFileSize } from "@/features/recruitment/cvFile";
  * owns the selected `File`; this component only reports selection/removal.
  */
 const CvUploadField = ({ file, onSelect, onRemove, error, disabled }) => {
+  const t = useT();
   const inputRef = useRef(null);
 
   // Local object URL so the applicant can preview the file before submitting;
@@ -32,9 +34,9 @@ const CvUploadField = ({ file, onSelect, onRemove, error, disabled }) => {
   return (
     <div>
       <label className="block text-[13px] font-semibold text-deep-blue">
-        CV / Résumé <span className="text-[#CC1016]">*</span>
+        {t("dash.recruitment.cv")} <span className="text-[#CC1016]">*</span>
       </label>
-      <p className="mt-0.5 text-[12px] text-[#64748B]">PDF, DOC or DOCX · up to 10 MB</p>
+      <p className="mt-0.5 text-[12px] text-[#64748B]">{t("dash.recruitment.cvHint")}</p>
 
       <input
         ref={inputRef}
@@ -67,8 +69,8 @@ const CvUploadField = ({ file, onSelect, onRemove, error, disabled }) => {
                 href={previewUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                aria-label="Preview CV"
-                title="Preview"
+                aria-label={t("dash.recruitment.previewCv")}
+                title={t("dash.common.preview")}
                 className="rounded-md p-2 text-[#64748B] transition-colors hover:bg-[#F9FAFB] hover:text-primary"
               >
                 <Eye className="h-4 w-4" />
@@ -80,14 +82,14 @@ const CvUploadField = ({ file, onSelect, onRemove, error, disabled }) => {
               disabled={disabled}
               className="rounded-md px-2.5 py-1.5 text-[12px] font-semibold text-primary transition-colors hover:bg-[#E8F3FB] disabled:opacity-60"
             >
-              Replace
+              {t("dash.common.replace")}
             </button>
             <button
               type="button"
               onClick={onRemove}
               disabled={disabled}
-              aria-label="Remove CV"
-              title="Remove"
+              aria-label={t("dash.recruitment.removeCv")}
+              title={t("dash.common.remove")}
               className="rounded-md p-2 text-[#64748B] transition-colors hover:bg-[#FEF3F2] hover:text-[#D92D20] disabled:opacity-60"
             >
               <Trash2 className="h-4 w-4" />
@@ -107,7 +109,7 @@ const CvUploadField = ({ file, onSelect, onRemove, error, disabled }) => {
           }`}
         >
           <Upload className="h-4 w-4" />
-          Upload your CV
+          {t("dash.recruitment.uploadCv")}
         </button>
       )}
 

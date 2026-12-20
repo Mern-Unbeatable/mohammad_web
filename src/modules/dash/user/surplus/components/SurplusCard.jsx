@@ -4,6 +4,7 @@ import Avatar from '@/components/ui/Avatar';
 import Card from '@/components/ui/Card';
 import SurplusExpiryBadge from './SurplusExpiryBadge';
 import SurplusKindBadge from './SurplusKindBadge';
+import { knownLabel, useT } from '@/i18n';
 import { surplusDetailPath } from '../constant/constants';
 
 /**
@@ -15,6 +16,7 @@ const SurplusCard = ({
   saved = false,
   onToggleSave,
 }) => {
+  const t = useT();
   const href = detailHref || surplusDetailPath(listing.id);
   const owner = listing.owner || listing.seller || {};
   const isSaved = saved || listing.isSaved;
@@ -27,7 +29,7 @@ const SurplusCard = ({
           <button
             type="button"
             onClick={() => onToggleSave?.(listing.id)}
-            aria-label={isSaved ? 'Remove from saved' : 'Save listing'}
+            aria-label={isSaved ? t('dash.common.removeSaved') : t('dash.common.saveListing')}
             className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#E4E7EC] bg-white text-pink-light transition-colors hover:bg-pink-secondary"
           >
             <Heart className={`h-4 w-4 ${isSaved ? 'fill-current' : ''}`} />
@@ -50,12 +52,12 @@ const SurplusCard = ({
         </p>
 
         <p className="mt-2 text-[12px] text-[#64748B]">
-          Qty{' '}
+          {t('dash.surplus.qty')}{' '}
           <span className="font-semibold text-deep-blue">{listing.quantity}</span>
         </p>
 
         <p className="mt-2 text-[18px] font-bold text-green-primary">
-          {listing.priceLabel}
+          {listing.priceLabel === 'Free' ? t('dash.surplus.free') : listing.priceLabel}
         </p>
 
         {listing.expiryLabel ? (
@@ -74,7 +76,7 @@ const SurplusCard = ({
           className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-md bg-primary px-3 py-2 text-[12px] font-semibold text-white hover:bg-[#066BB0]"
         >
           <Eye className="h-3.5 w-3.5" aria-hidden />
-          View details
+          {t('dash.common.viewDetails')}
         </Link>
 
         <div className="mt-auto flex items-center gap-2.5 border-t border-[#EEF2F6] pt-3 mt-4">

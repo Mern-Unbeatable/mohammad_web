@@ -1,12 +1,14 @@
 import ConfirmModal from '@/components/modals/common/ConfirmModal';
+import { useT } from '@/i18n';
 
-const PostTitleDescription = ({ post }) => (
+const PostTitleDescription = ({ post }) => {
+  const t = useT();
+  return (
   <p className="text-[14px] leading-relaxed text-[#64748B]">
-    This will permanently remove{' '}
-    <span className="font-semibold text-deep-blue">{post.title || 'this post'}</span>. This
-    action cannot be undone.
+    {t('dash.profile.deleteNamed', { title: post.title || t('dash.profile.thisPost') })}
   </p>
-);
+  );
+};
 
 /**
  * Confirms permanently deleting a post. Opens while `post` is set unless
@@ -19,17 +21,21 @@ const DeletePostModal = ({
   deleting,
   onClose,
   onConfirm,
-}) => (
+}) => {
+  const t = useT();
+  return (
   <ConfirmModal
     open={open}
-    title="Delete post?"
+    title={t('dash.feed.deleteTitle')}
     description={description ?? (post ? <PostTitleDescription post={post} /> : null)}
-    confirmLabel="Delete"
-    cancelLabel="Cancel"
+    confirmLabel={t('dash.common.delete')}
+    cancelLabel={t('dash.common.cancel')}
+    confirmingLabel={t('dash.profile.deleting')}
     confirming={deleting}
     onClose={onClose}
     onConfirm={onConfirm}
   />
-);
+  );
+};
 
 export default DeletePostModal;

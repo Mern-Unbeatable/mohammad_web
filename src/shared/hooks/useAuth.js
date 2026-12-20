@@ -18,6 +18,10 @@ import {
   normalizeAppRole,
   roleHomePath,
 } from "@/shared/constants/roles";
+import {
+  clearExpiredSubscriptionModalSession,
+  markExpiredSubscriptionModalPending,
+} from "@/shared/utils/expiredSubscriptionModalSession";
 
 /**
  * Auth hook — mirrors Postman Auth flow:
@@ -51,6 +55,7 @@ export const useAuth = () => {
     if (loginUser.fulfilled.match(resultAction)) {
       const userPayload = resultAction.payload?.user;
       const userRole = normalizeAppRole(userPayload);
+      markExpiredSubscriptionModalPending();
       return {
         ok: true,
         user: userPayload,
@@ -81,6 +86,7 @@ export const useAuth = () => {
     if (registerUser.fulfilled.match(resultAction)) {
       const userPayload = resultAction.payload?.user;
       const userRole = normalizeAppRole(userPayload);
+      markExpiredSubscriptionModalPending();
       return {
         ok: true,
         user: userPayload,
@@ -99,6 +105,7 @@ export const useAuth = () => {
   const logout = async () => {
     const resultAction = await dispatch(logoutUser());
     if (resultAction.meta?.condition) return false;
+    clearExpiredSubscriptionModalSession();
     toast("Logged out successfully");
     return true;
   };

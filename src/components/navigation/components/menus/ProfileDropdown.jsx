@@ -16,15 +16,17 @@ import {
   expiredOrUpgradeText,
   profileSubtitle,
 } from "@/shared/utils/nav/membership";
+import { useT } from "@/i18n";
 import ViewPlansLink from "../membership/ViewPlansLink";
 
 const ProfileDropdown = () => {
+  const t = useT();
   const { handleLogout, loggingOut } = useLogout();
   const { open, rootRef, toggle, close } = useDropdown({ locked: loggingOut });
   const { user } = useSelector((state) => state.userProfile);
   const profile = toProfilePageUser(user);
 
-  const displayName = profile?.name || "Member";
+  const displayName = profile?.name || t("dash.common.member");
   const subtitle = profileSubtitle(profile);
   const banner = dropdownMembershipBanner(profile);
 
@@ -33,7 +35,7 @@ const ProfileDropdown = () => {
       <button
         type="button"
         onClick={toggle}
-        aria-label="Open profile menu"
+        aria-label={t("dash.nav.openProfile")}
         aria-expanded={open}
         aria-haspopup="true"
         className="rounded-full outline-none focus-visible:ring-2 focus-visible:ring-primary/30"
@@ -68,11 +70,11 @@ const ProfileDropdown = () => {
               <div className="flex items-center justify-between gap-2">
                 <p className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-deep-blue">
                   <Sparkles aria-hidden className="h-4 w-4 text-[#B8860B]" />
-                  Free for 1 Year
+                  {t("dash.sidebar.trial")}
                 </p>
                 <span className="inline-flex items-center gap-1 text-[12px] text-[#64748B]">
                   <Clock aria-hidden className="h-3.5 w-3.5" />
-                  {profile.trialDaysLeft} days left
+                  {t("dash.sidebar.daysLeft", { count: profile.trialDaysLeft })}
                 </span>
               </div>
               <ViewPlansLink onClick={close} />
@@ -81,7 +83,7 @@ const ProfileDropdown = () => {
             <div className="border-b border-[#E4E7EC] px-4 py-3">
               <p className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-deep-blue">
                 <Crown aria-hidden className="h-4 w-4 text-[#E67E22]" />
-                Membership
+                {t("dash.sidebar.membership")}
               </p>
               <p className="mt-1 text-[12px] text-red-500">
                 {expiredOrUpgradeText(profile?.membershipStatus)}
@@ -106,7 +108,7 @@ const ProfileDropdown = () => {
                   className="h-[18px] w-[18px] text-[#64748B]"
                   strokeWidth={1.8}
                 />
-                Profile
+                {t("dash.nav.profile")}
               </Link>
             </li>
             <li>
@@ -120,7 +122,7 @@ const ProfileDropdown = () => {
                   className="h-[18px] w-[18px] text-[#64748B]"
                   strokeWidth={1.8}
                 />
-                Settings
+                {t("dash.nav.settings")}
               </Link>
             </li>
           </ul>
@@ -142,7 +144,7 @@ const ProfileDropdown = () => {
               ) : (
                 <LogOut className="h-[18px] w-[18px]" strokeWidth={1.8} />
               )}
-              {loggingOut ? "Logging out…" : "Logout"}
+              {loggingOut ? t("common.nav.loggingOut") : t("common.nav.logout")}
             </button>
           </div>
         </div>

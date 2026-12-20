@@ -16,6 +16,7 @@ import ZoomableAvatar from "@/components/data-display/ZoomableAvatar/ZoomableAva
 import { MetaItem } from "@/components/data-display/ProfileHero/ProfileHero";
 import { useUserPresence } from "@/features/messages/useUserPresence";
 import { coverGradientClass } from "@/shared/utils/gradient/coverGradient";
+import { useT } from "@/i18n";
 
 /** The contact model fills missing fields with "—"; those rows are hidden. */
 const isShown = (value) =>
@@ -31,6 +32,7 @@ const ContactProfileHero = ({
   coverPhoto,
   showConnect = true,
 }) => {
+  const t = useT();
   const [failedCover, setFailedCover] = useState(null);
   const cover = coverPhoto || contact.coverPhoto;
   const showCover = Boolean(cover) && failedCover !== cover;
@@ -79,10 +81,10 @@ const ContactProfileHero = ({
                       <PresenceDot online={isOnline} />
                     </span>
                     {presence === "online"
-                      ? "Online"
+                      ? t("dash.common.online")
                       : presence === "loading"
-                        ? "Checking status"
-                        : "Offline"}
+                        ? t("dash.contacts.checkingStatus")
+                        : t("dash.common.offline")}
                   </span>
                 ) : null}
               </div>
@@ -94,7 +96,9 @@ const ContactProfileHero = ({
                     className="h-4 w-4 shrink-0 text-primary"
                     strokeWidth={2}
                   />
-                  {contact.title}
+                  {contact.title === "Lab professional"
+                    ? t("dash.contacts.labProfessional")
+                    : contact.title}
                 </p>
               ) : null}
 
@@ -109,7 +113,9 @@ const ContactProfileHero = ({
                   <span className="font-semibold text-deep-blue">
                     {connections.toLocaleString()}
                   </span>{" "}
-                  {connections === 1 ? "connection" : "connections"}
+                  {connections === 1
+                    ? t("dash.contacts.connection_one")
+                    : t("dash.contacts.connection_other")}
                 </MetaItem>
               </ul>
             </div>
@@ -130,17 +136,17 @@ const ContactProfileHero = ({
                 {connected ? (
                   <>
                     <Check className="h-3.5 w-3.5" />
-                    Connected
+                    {t("dash.contacts.connected")}
                   </>
                 ) : pending ? (
                   <>
                     <Clock className="h-3.5 w-3.5" />
-                    Pending
+                    {t("dash.contacts.pending")}
                   </>
                 ) : (
                   <>
                     <UserPlus className="h-3.5 w-3.5" />
-                    Connect
+                    {t("dash.contacts.connect")}
                   </>
                 )}
               </button>
@@ -151,7 +157,7 @@ const ContactProfileHero = ({
                 className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-md border border-green-primary bg-white px-3.5 py-2 text-[12px] font-semibold text-green-primary transition-colors hover:bg-green-secondary sm:flex-none"
               >
                 <MessageCircle className="h-3.5 w-3.5" />
-                Message
+                {t("dash.common.message")}
               </Link>
             ) : (
               <button
@@ -161,7 +167,7 @@ const ContactProfileHero = ({
                 className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-md border border-green-primary bg-white px-3.5 py-2 text-[12px] font-semibold text-green-primary transition-colors hover:bg-green-secondary sm:flex-none"
               >
                 <MessageCircle className="h-3.5 w-3.5" />
-                Message
+                {t("dash.common.message")}
               </button>
             )}
           </div>

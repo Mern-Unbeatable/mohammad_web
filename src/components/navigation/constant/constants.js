@@ -34,8 +34,23 @@ export const NAV_ITEMS = [
   { id: 'notifications', label: 'Notifications', icon: Bell, to: NOTIFICATIONS_PATH },
 ];
 
-/** Nav ids still shown when membership is expired / inactive. */
-export const EXPIRED_MEMBERSHIP_NAV_IDS = Object.freeze(['general', 'blogs']);
+/** Nav ids still shown when paid membership is expired / inactive (community free tier). */
+export const EXPIRED_MEMBERSHIP_NAV_IDS = Object.freeze([
+  'home',
+  'general',
+  'blogs',
+  'contacts',
+  'messages',
+  'notifications',
+]);
+
+/** Bottom-nav tabs kept when paid membership is inactive. */
+export const EXPIRED_MEMBERSHIP_BOTTOM_NAV_IDS = Object.freeze([
+  'home',
+  'network',
+  'post',
+  'messages',
+]);
 
 /** Nav items that stay active on nested routes; others match their `to` exactly. */
 export const NAV_ACTIVE_PREFIX = {
@@ -91,10 +106,10 @@ export const AVATAR_ACCENT_CLASS = 'bg-[#FEF3C7] text-[#B45309]';
 
 /** Public (marketing) navbar: home section anchors and public route links. */
 export const PUBLIC_NAV_LINKS = [
-  { label: 'Platform', sectionId: 'platform' },
-  { label: 'Community', sectionId: 'community' },
-  { label: 'Marketplace', sectionId: 'marketplace' },
-  { label: 'General', to: PUBLIC_GENERAL_PATH, guestOnly: true },
+  { labelKey: 'common.nav.platform', sectionId: 'platform' },
+  { labelKey: 'common.nav.community', sectionId: 'community' },
+  { labelKey: 'common.nav.marketplace', sectionId: 'marketplace' },
+  { labelKey: 'common.nav.general', to: PUBLIC_GENERAL_PATH, guestOnly: true },
 ];
 
 /** Section the logo scrolls to when already on the home page. */

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Loader2, X } from "lucide-react";
 import RecipientPicker from "@/modules/messages/components/recipients/RecipientPicker";
+import { useT } from "@/i18n";
 
 /** Stacked above the group info modal; closing it returns to the member list. */
 const AddMembersDialog = ({
@@ -13,6 +14,7 @@ const AddMembersDialog = ({
   onClose,
   busy,
 }) => {
+  const t = useT();
   const [selected, setSelected] = useState([]);
 
   const submit = async () => {
@@ -43,11 +45,11 @@ const AddMembersDialog = ({
               id="add-members-title"
               className="text-[17px] font-bold text-deep-blue"
             >
-              Add members
+              {t("dash.messages.addMembers")}
             </h2>
             {groupName ? (
               <p className="mt-0.5 truncate text-[13px] text-[#64748B]">
-                to {groupName}
+                {t("dash.messages.addMembersTo", { name: groupName })}
               </p>
             ) : null}
           </div>
@@ -55,7 +57,7 @@ const AddMembersDialog = ({
             type="button"
             onClick={onClose}
             className="rounded-md p-1.5 text-[#64748B] hover:bg-[#F9FAFB]"
-            aria-label="Close"
+            aria-label={t("dash.common.close")}
           >
             <X className="h-5 w-5" />
           </button>
@@ -79,7 +81,7 @@ const AddMembersDialog = ({
             onClick={onClose}
             className="rounded-lg border border-[#E4E7EC] px-4 py-2 text-[13px] font-semibold text-[#475467] hover:bg-[#F9FAFB]"
           >
-            Cancel
+            {t("dash.common.cancel")}
           </button>
           <button
             type="button"
@@ -88,7 +90,7 @@ const AddMembersDialog = ({
             className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-[13px] font-semibold text-white disabled:opacity-60"
           >
             {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : null}
-            {selected.length ? `Add ${selected.length}` : "Add"}
+            {selected.length ? t("dash.messages.addCount", { count: selected.length }) : t("dash.messages.add")}
           </button>
         </div>
       </div>

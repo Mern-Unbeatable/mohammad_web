@@ -14,6 +14,8 @@ import {
   profileSubtitle,
 } from "@/shared/utils/nav/membership";
 import { useSubscriptionAccess } from "@/shared/hooks/useSubscriptionAccess";
+import { useT } from "@/i18n";
+import LanguageSelector from "@/components/i18n/LanguageSelector";
 import TrialCard from "../left-sidebar/TrialCard";
 
 /** Mobile slide-in menu; mount only while open so closed layers never cover the header. */
@@ -26,6 +28,7 @@ const MobileMenuDrawer = ({
   onLogout,
   loggingOut,
 }) => {
+  const t = useT();
   const { isLocked } = useSubscriptionAccess();
   const navItems = navItemsForMembership(NAV_ITEMS, { isLocked });
   const profileActive =
@@ -49,14 +52,14 @@ const MobileMenuDrawer = ({
         >
           <Avatar
             src={profileUser?.avatar}
-            alt={profileUser?.name || "Member"}
+            alt={profileUser?.name || t("dash.common.member")}
             initials={profileUser?.initials || "MB"}
             size="md"
             className={AVATAR_ACCENT_CLASS}
           />
           <div className="min-w-0">
             <p className="truncate text-[14px] font-semibold text-deep-blue">
-              {profileUser?.name || "Member"}
+              {profileUser?.name || t("dash.common.member")}
             </p>
             <p className="truncate text-[12px] text-[#64748B]">
               {profileSubtitle(profileUser)}
@@ -89,7 +92,7 @@ const MobileMenuDrawer = ({
                     }`}
                   >
                     <item.icon className="h-5 w-5 shrink-0" />
-                    {label}
+                    {t(`dash.nav.${id}`)}
                     <CountBadge
                       count={badgeFor(id)}
                       label={badgeLabelFor(id)}
@@ -114,7 +117,7 @@ const MobileMenuDrawer = ({
                 }`}
               >
                 <UserRound className="h-5 w-5 shrink-0" />
-                My profile
+                {t("dash.nav.myProfile")}
               </Link>
             </li>
             <li
@@ -132,10 +135,14 @@ const MobileMenuDrawer = ({
                 }`}
               >
                 <Settings className="h-5 w-5 shrink-0" />
-                Settings
+                {t("dash.nav.settings")}
               </Link>
             </li>
           </ul>
+        </div>
+
+        <div className="shrink-0 border-t border-[#E4E7EC] px-4 py-3">
+          <LanguageSelector variant="pill" className="w-full [&_select]:w-full" />
         </div>
 
         <div
@@ -154,7 +161,7 @@ const MobileMenuDrawer = ({
             ) : (
               <LogOut className="h-5 w-5" />
             )}
-            {loggingOut ? "Logging out…" : "Logout"}
+            {loggingOut ? t("common.nav.loggingOut") : t("common.nav.logout")}
           </button>
         </div>
       </div>

@@ -3,6 +3,8 @@ import reducer from "./feedSlice";
 import {
   fetchFeed,
   fetchMyPosts,
+  fetchPostDetails,
+  recordPostShare,
   removePost,
   repostPost,
   undoRepost,
@@ -116,6 +118,23 @@ describe("feed repost state", () => {
       sharedByMe: false,
       stats: { shares: 0 },
     });
+  });
+
+  it("updates the share count after a copy or message share", () => {
+    const state = reducer(
+      loaded(),
+      recordPostShare.fulfilled({ postId: "orig", shares: 1 }, "s1", "orig"),
+    );
+    expect(byId(state.posts, "orig").stats.shares).toBe(1);
+  });
+
+  it("prepends a fetched post that is not on the current feed page", () => {
+    const shared = originalPost({ id: "shared" });
+    const state = reducer(
+      loaded(),
+      fetchPostDetails.fulfilled(shared, "d1", "shared"),
+    );
+    expect(state.posts.map((post) => post.id)).toEqual(["shared", "orig"]);
   });
 
   it("keeps reposts as unavailable when their original is deleted", () => {

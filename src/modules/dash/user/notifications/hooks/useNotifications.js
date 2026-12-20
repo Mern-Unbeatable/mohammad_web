@@ -12,6 +12,7 @@ import {
 import { resolveNotificationLink } from '@/features/messages';
 import { CHAT_BASE_PATHS } from '@/features/messages/chatPaths';
 import { NOTIFICATIONS_QUERY } from '../constant/constants';
+import { uiText } from '@/i18n';
 
 /** Notification list, open (mark read + follow link) and mark-all-read. */
 export const useNotifications = () => {
@@ -39,7 +40,7 @@ export const useNotifications = () => {
     if (item.unread) await dispatch(markUserNotificationRead(item.id));
     if (!item.link) return;
     const { to, failed } = await resolveNotificationLink(item.link, CHAT_BASE_PATHS.USER);
-    if (failed) toast.error('That conversation is no longer available');
+    if (failed) toast.error(uiText('dash.notifications.chatGone'));
     navigate(to);
   };
 
@@ -47,7 +48,7 @@ export const useNotifications = () => {
     if (actionLoading) return;
     const result = await dispatch(markAllUserNotificationsRead());
     if (markAllUserNotificationsRead.fulfilled.match(result)) {
-      toast.success('All notifications marked as read');
+      toast.success(uiText('dash.notifications.marked'));
     }
   };
 

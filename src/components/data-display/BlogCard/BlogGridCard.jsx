@@ -1,9 +1,20 @@
 import { Link } from 'react-router';
 import { ArrowRight, Clock, UserRound } from 'lucide-react';
+import { useLocale, useT } from '@/i18n';
+import { formatDate } from '@/shared/utils/dates/date';
 import BlogCategoryBadge from './BlogCategoryBadge';
 import { blogCardTheme } from './blogCardTheme';
 
-const BlogGridCard = ({ article, blogBasePath = '/blogs' }) => (
+const BlogGridCard = ({ article, blogBasePath = '/blogs' }) => {
+  const t = useT();
+  const { dateLocale } = useLocale();
+  const rawDate = article.raw?.date || article.raw?.publishedAt;
+  const date = rawDate ? formatDate(rawDate, { format: 'long', locale: dateLocale }) : article.date;
+  const readMinutes = String(article.raw?.readTime ?? article.readTime ?? '').match(/\d+/);
+  const readTime = readMinutes
+    ? t('dash.blogs.readTime', { count: Number(readMinutes[0]) })
+    : article.readTime;
+  return (
   <article className="flex h-full flex-col overflow-hidden rounded-xl border border-[#E4E7EC] bg-white">
     <Link to={`${blogBasePath}/${article.slug}`} className="block overflow-hidden">
       <img
@@ -33,11 +44,11 @@ const BlogGridCard = ({ article, blogBasePath = '/blogs' }) => (
           <div className="min-w-0">
             <p className={`truncate ${blogCardTheme.author}`}>{article.author}</p>
             <p className={`flex flex-wrap items-center gap-x-1 gap-y-0.5 ${blogCardTheme.meta}`}>
-              <span>{article.date}</span>
+              <span>{date}</span>
               <span className="text-[#D0D5DD]">·</span>
               <span className="inline-flex items-center gap-1">
                 <Clock className="h-3 w-3" />
-                {article.readTime}
+                {readTime}
               </span>
             </p>
           </div>
@@ -46,12 +57,13 @@ const BlogGridCard = ({ article, blogBasePath = '/blogs' }) => (
           to={`${blogBasePath}/${article.slug}`}
           className={`inline-flex shrink-0 items-center gap-1 self-start text-primary hover:underline sm:self-auto ${blogCardTheme.action}`}
         >
-          Read
+          {t('dash.blogs.read')}
           <ArrowRight className="h-3.5 w-3.5" />
         </Link>
       </div>
     </div>
   </article>
-);
+  );
+};
 
 export default BlogGridCard;

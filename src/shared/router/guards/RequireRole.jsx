@@ -19,7 +19,13 @@ const RequireRole = ({ allowedRoles = [] }) => {
 
   // Missing or unknown role is treated as unauthenticated
   if (!isAuthenticated || !user || !role) {
-    return <Navigate to="/login" replace state={{ from: location.pathname }} />;
+    return (
+      <Navigate
+        to="/login"
+        replace
+        state={{ from: `${location.pathname}${location.search}` }}
+      />
+    );
   }
 
   const userRole = role.toUpperCase();

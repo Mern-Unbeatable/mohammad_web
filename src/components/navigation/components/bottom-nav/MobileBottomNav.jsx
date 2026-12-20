@@ -5,11 +5,16 @@ import CountBadge from '@/components/ui/CountBadge';
 import { selectPendingRequestCount } from '@/features/dash/user/contacts';
 import { useCreatePostAction } from '@/shared/context/useCreatePostAction';
 import { useLayoutChrome } from '@/shared/context/useLayoutChrome';
-import { BOTTOM_NAV_TABS } from '../../constant/constants';
+import {
+  BOTTOM_NAV_TABS,
+  EXPIRED_MEMBERSHIP_BOTTOM_NAV_IDS,
+} from '../../constant/constants';
 import { isBottomTabActive } from '@/shared/utils/nav/navActive';
 import { useSubscriptionAccess } from '@/shared/hooks/useSubscriptionAccess';
+import { useT } from '@/i18n';
 
 const MobileBottomNav = () => {
+  const t = useT();
   const { pathname } = useLocation();
   const { openCreatePost } = useCreatePostAction();
   const { bottomNavHidden } = useLayoutChrome();
@@ -18,18 +23,21 @@ const MobileBottomNav = () => {
   const unreadChats = useSelector((state) => state.messages.unread?.conversations ?? 0);
   const pendingRequests = useSelector(selectPendingRequestCount);
 
-  // Gated tabs only — hide the bar when membership is inactive.
-  if (bottomNavHidden || isLocked) return null;
+  if (bottomNavHidden) return null;
+
+  const tabs = isLocked
+    ? BOTTOM_NAV_TABS.filter((tab) => EXPIRED_MEMBERSHIP_BOTTOM_NAV_IDS.includes(tab.id))
+    : BOTTOM_NAV_TABS;
 
   const badges = { messages: unreadChats, network: pendingRequests };
 
   return (
     <nav
       className="fixed inset-x-0 bottom-0 z-50 border-t border-[#E4E7EC] bg-white pb-[env(safe-area-inset-bottom)] sm:hidden"
-      aria-label="Mobile navigation"
+      aria-label={t('dash.nav.mobileNav')}
     >
       <ul className="mx-auto flex h-(--bottom-nav-h) max-w-lg items-stretch">
-        {BOTTOM_NAV_TABS.map((tab) => {
+        {tabs.map((tab) => {
           const { id, label, to, action } = tab;
           const Icon = tab.icon;
           const isActive = isBottomTabActive(tab, pathname);
@@ -53,7 +61,7 @@ const MobileBottomNav = () => {
                   isActive ? 'font-semibold text-primary' : 'font-medium text-[#64748B]'
                 }`}
               >
-                {label}
+                {t(`dash.nav.${id}`)}
               </span>
             </>
           );
@@ -77,7 +85,7 @@ const MobileBottomNav = () => {
                     <Plus className="h-5 w-5" strokeWidth={2.5} />
                   </span>
                   <span className="text-[10px] font-semibold leading-none text-primary">
-                    {label}
+                    {t(`dash.nav.${id}`)}
                   </span>
                 </button>
               ) : (

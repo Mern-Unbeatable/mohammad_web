@@ -1,41 +1,72 @@
 import { useState } from 'react';
 import { Check, Minus, Sparkles, Info, ChevronDown } from 'lucide-react';
 import Card from '@/components/ui/Card';
+import { useT } from '@/i18n';
+
+const PERIODS = ['month', 'year'];
+
+/** Comparison row keys (marketing table) → `pricing.comparison.rows.*`; unknown rows keep their label. */
+const ROW_LABEL_KEYS = {
+  'feed.professional': 'professionalFeed',
+  'feed.participate': 'postsComments',
+  'messaging.connections': 'connectionsMessaging',
+  'surplus.use': 'surplus',
+  'recruitment.browse': 'jobsBrowse',
+  'events.training': 'eventsTraining',
+  'marketplace.browse': 'marketplaceBrowse',
+  'company.page': 'companyPage',
+  'profile.verified': 'verifiedBadge',
+  'recruitment.jobs': 'activeJobPosts',
+  'marketplace.listings': 'activeListings',
+  'sponsored.posts': 'sponsoredPosts',
+  'featured.placement': 'featuredPlacement',
+  'analytics.use': 'analytics',
+  'sponsored.blog': 'sponsoredBlog',
+};
+
+const rowLabel = (row, t) =>
+  ROW_LABEL_KEYS[row.key] ? t(`pricing.comparison.rows.${ROW_LABEL_KEYS[row.key]}`) : row.label;
 
 /* ------------------------------------------------------------------ */
 /* Small reusable pieces                                               */
 /* ------------------------------------------------------------------ */
 
 /** Rounded status badge with tooltip-friendly labeling */
-const StatusIcon = ({ included, label }) => (
-  <span
-    className={`inline-flex h-7 w-7 items-center justify-center rounded-full ring-1 ring-inset ${
-      included
-        ? 'bg-emerald-50 text-emerald-600 ring-emerald-200'
-        : 'bg-slate-50 text-slate-300 ring-slate-200'
-    }`}
-    role="img"
-    aria-label={label ?? (included ? 'Included' : 'Not included')}
-    title={label ?? (included ? 'Included' : 'Not included')}
-  >
-    {included ? (
-      <Check className="h-4 w-4" strokeWidth={3} aria-hidden="true" />
-    ) : (
-      <Minus className="h-3.5 w-3.5" strokeWidth={2.5} aria-hidden="true" />
-    )}
-  </span>
-);
+const StatusIcon = ({ included, label }) => {
+  const t = useT();
+  const text =
+    label ?? (included ? t('pricing.comparison.included') : t('pricing.comparison.notIncluded'));
+  return (
+    <span
+      className={`inline-flex h-7 w-7 items-center justify-center rounded-full ring-1 ring-inset ${
+        included
+          ? 'bg-emerald-50 text-emerald-600 ring-emerald-200'
+          : 'bg-slate-50 text-slate-300 ring-slate-200'
+      }`}
+      role="img"
+      aria-label={text}
+      title={text}
+    >
+      {included ? (
+        <Check className="h-4 w-4" strokeWidth={3} aria-hidden="true" />
+      ) : (
+        <Minus className="h-3.5 w-3.5" strokeWidth={2.5} aria-hidden="true" />
+      )}
+    </span>
+  );
+};
 
 /** Feature cell — included / not included / paid add-on */
 const FeatureCell = ({ value, label }) => {
+  const t = useT();
   if (value === 'addon') {
     return (
       <span
         className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2.5 py-1 text-[11px] font-semibold text-amber-700 ring-1 ring-inset ring-amber-200"
-        title="Available as a paid add-on"
+        title={t('pricing.comparison.addonTitle')}
       >
         <Sparkles className="h-3 w-3" aria-hidden="true" />
-        Add-on
+        {t('pricing.comparison.addon')}
       </span>
     );
   }
@@ -43,21 +74,25 @@ const FeatureCell = ({ value, label }) => {
 };
 
 /** Limit cell — not included / unlimited / N per period */
-const Limit = ({ value, period = 'month', label }) =>
-  value === false ? (
+const Limit = ({ value, period = 'month', label }) => {
+  const t = useT();
+  return value === false ? (
     <StatusIcon included={false} label={label} />
   ) : (
     <span className="inline-flex items-baseline gap-0.5 text-[13px] font-semibold text-slate-700">
       {value === null ? (
-        <span className="text-emerald-600">Unlimited</span>
+        <span className="text-emerald-600">{t('pricing.comparison.unlimited')}</span>
       ) : (
         <>
           <span className="tabular-nums">{value}</span>
-          <span className="text-[11px] font-normal text-slate-400">/{period}</span>
+          <span className="text-[11px] font-normal text-slate-400">
+            {PERIODS.includes(period) ? t(`pricing.comparison.per.${period}`) : `/${period}`}
+          </span>
         </>
       )}
     </span>
   );
+};
 
 /** Tooltip-style info bubble for feature descriptions */
 const FeatureLabel = ({ label, description }) => (
@@ -84,10 +119,12 @@ const FeatureLabel = ({ label, description }) => (
 /* Desktop table                                                       */
 /* ------------------------------------------------------------------ */
 
-const DesktopTable = ({ tiers, groupedRows }) => (
+const DesktopTable = ({ tiers, groupedRows }) => {
+  const t = useT();
+  return (
   <div className="hidden md:block overflow-x-auto">
     <table className="w-full min-w-[640px] border-collapse text-left">
-      <caption className="sr-only">Plan feature comparison</caption>
+      <caption className="sr-only">{t('pricing.comparison.caption')}</caption>
 
       <thead>
         <tr className="border-b border-slate-200 bg-slate-50/80">
@@ -95,7 +132,7 @@ const DesktopTable = ({ tiers, groupedRows }) => (
             scope="col"
             className="sticky left-0 z-20 bg-slate-50/80 px-5 py-4 text-[11px] font-bold uppercase tracking-wider text-slate-500 backdrop-blur-sm"
           >
-            Compare plans
+            {t('pricing.comparison.title')}
           </th>
           {tiers.map((tier) => (
             <th
@@ -107,7 +144,7 @@ const DesktopTable = ({ tiers, groupedRows }) => (
             >
               {tier.recommended && (
                 <span className="absolute -top-2.5 left-1/2 -translate-x-1/2 rounded-full bg-emerald-600 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white shadow-sm">
-                  Popular
+                  {t('pricing.comparison.popular')}
                 </span>
               )}
               <span className="text-[13px] font-bold text-slate-900">{tier.label}</span>
@@ -141,7 +178,7 @@ const DesktopTable = ({ tiers, groupedRows }) => (
                   scope="row"
                   className="sticky left-0 z-10 bg-white px-5 py-3.5 text-[13px] font-medium text-slate-600 group-hover:bg-slate-50/50"
                 >
-                  <FeatureLabel label={row.label} description={row.description} />
+                  <FeatureLabel label={rowLabel(row, t)} description={row.description} />
                 </th>
                 {tiers.map((tier) => (
                   <td
@@ -164,13 +201,15 @@ const DesktopTable = ({ tiers, groupedRows }) => (
       </tbody>
     </table>
   </div>
-);
+  );
+};
 
 /* ------------------------------------------------------------------ */
 /* Mobile card view                                                    */
 /* ------------------------------------------------------------------ */
 
 const MobileCard = ({ tier, groupedRows }) => {
+  const t = useT();
   const [open, setOpen] = useState(false);
 
   return (
@@ -189,7 +228,7 @@ const MobileCard = ({ tier, groupedRows }) => {
           <span className="text-[14px] font-bold text-slate-900">{tier.label}</span>
           {tier.recommended && (
             <span className="rounded-full bg-emerald-600 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white">
-              Popular
+              {t('pricing.comparison.popular')}
             </span>
           )}
         </div>
@@ -214,7 +253,7 @@ const MobileCard = ({ tier, groupedRows }) => {
                   className="flex items-center justify-between gap-3 px-4 py-2.5"
                 >
                   <span className="text-[12.5px] text-slate-600">
-                    <FeatureLabel label={row.label} description={row.description} />
+                    <FeatureLabel label={rowLabel(row, t)} description={row.description} />
                   </span>
                   <span className="shrink-0">
                     {row.kind === 'limit' ? (
@@ -244,6 +283,7 @@ const MobileCard = ({ tier, groupedRows }) => {
  *   [{ title: 'Core', rows: [...] }, { title: 'Advanced', rows: [...] }]
  */
 const PlanComparisonTable = ({ tiers, rows }) => {
+  const t = useT();
   if (!rows?.length) return null;
 
   // Normalize flat rows -> grouped
@@ -256,9 +296,9 @@ const PlanComparisonTable = ({ tiers, rows }) => {
       {/* Header */}
       <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4">
         <div>
-          <h2 className="text-[15px] font-bold text-slate-900">Compare plans</h2>
+          <h2 className="text-[15px] font-bold text-slate-900">{t('pricing.comparison.title')}</h2>
           <p className="mt-0.5 text-[12px] text-slate-500">
-            Hover any row for details. All plans include core features.
+            {t('pricing.comparison.subtitle')}
           </p>
         </div>
       </div>

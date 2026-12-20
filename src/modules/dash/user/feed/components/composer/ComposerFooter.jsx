@@ -1,5 +1,6 @@
 import { useRef } from "react";
 import { FileText, Image, Loader2 } from "lucide-react";
+import { useT } from "@/i18n";
 import { DOCUMENT_ACCEPT, IMAGE_ACCEPT, MAX_POST_IMAGES } from "../../constants";
 
 const attachButtonClass = (active) =>
@@ -16,6 +17,7 @@ const takeFiles = (event) => {
 
 /** Attach buttons (with their hidden file inputs) and Cancel / Publish. */
 const ComposerFooter = ({ draft, onClose }) => {
+  const t = useT();
   const imageInputRef = useRef(null);
   const documentInputRef = useRef(null);
   const { busy, canAddImages } = draft;
@@ -51,12 +53,12 @@ const ComposerFooter = ({ draft, onClose }) => {
         <button
           type="button"
           disabled={busy || !canAddImages}
-          title={canAddImages ? undefined : `Up to ${MAX_POST_IMAGES} images`}
+          title={canAddImages ? undefined : t("dash.feed.upToImages", { count: MAX_POST_IMAGES })}
           onClick={() => imageInputRef.current?.click()}
           className={`${attachButtonClass(draft.hasImage)} disabled:cursor-not-allowed disabled:opacity-50`}
         >
           <Image className="h-4 w-4" />
-          Image
+          {t("dash.feed.image")}
         </button>
         <button
           type="button"
@@ -65,7 +67,7 @@ const ComposerFooter = ({ draft, onClose }) => {
           className={attachButtonClass(draft.hasDocument)}
         >
           <FileText className="h-4 w-4" />
-          Document
+          {t("dash.feed.document")}
         </button>
       </div>
 
@@ -76,7 +78,7 @@ const ComposerFooter = ({ draft, onClose }) => {
           onClick={onClose}
           className="inline-flex flex-1 items-center justify-center rounded-md border border-[#E4E7EC] py-2.5 text-[14px] font-semibold text-[#475467] hover:bg-[#F9FAFB] disabled:cursor-not-allowed disabled:opacity-50 sm:flex-none sm:px-5"
         >
-          Cancel
+          {t("dash.common.cancel")}
         </button>
         <button
           type="button"
@@ -85,7 +87,13 @@ const ComposerFooter = ({ draft, onClose }) => {
           className="inline-flex flex-1 items-center justify-center gap-2 rounded-md bg-primary py-2.5 text-[14px] font-semibold text-white hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60 sm:flex-none sm:px-6"
         >
           {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
-          {draft.submitLabel}
+          {draft.uploading && (!draft.isEdit || draft.hasUploads)
+            ? t("dash.feed.uploading")
+            : draft.isEdit
+              ? draft.busy
+                ? t("dash.feed.savingPost")
+                : t("dash.common.save")
+              : t("dash.feed.publish")}
         </button>
       </div>
     </div>

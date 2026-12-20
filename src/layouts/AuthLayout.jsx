@@ -1,8 +1,12 @@
 import { Link, Outlet, useLocation } from 'react-router';
 import logo from '@/assets/logo.png';
 import Container from '@/components/ui/Container';
+import LanguageSelector from '@/components/i18n/LanguageSelector';
+import { useDocumentLang, useT } from '@/i18n';
 
 const AuthLayout = () => {
+  const t = useT();
+  useDocumentLang();
   const { pathname } = useLocation();
   const isLogin = pathname === '/login';
 
@@ -18,23 +22,26 @@ const AuthLayout = () => {
             />
           </Link>
 
+          <div className="flex items-center gap-3 sm:gap-4">
+          <LanguageSelector variant="pill" />
           <p className="text-[13px] text-[#64748B] sm:text-[14px]">
             {isLogin ? (
               <>
-                New here?{' '}
+                {t('auth.layout.newHere')}{' '}
                 <Link to="/join" className="font-medium text-primary hover:underline">
-                  Join Lab Unity
+                  {t('auth.layout.join')}
                 </Link>
               </>
             ) : (
               <>
-                Already have an account?{' '}
+                {t('auth.layout.haveAccount')}{' '}
                 <Link to="/login" className="font-medium text-primary hover:underline">
-                  Sign In
+                  {t('auth.layout.signIn')}
                 </Link>
               </>
             )}
           </p>
+          </div>
         </Container>
       </header>
 

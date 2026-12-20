@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { paymentsApi, toPaymentModel } from '@/features/payments';
+import { uiText } from '@/i18n';
 
 /**
  * Paged payment history. `fetcher` is `paymentsApi.getMyPayments` (own
@@ -46,7 +47,7 @@ export function usePaymentHistory({
           ...prev,
           key: requestKey,
           summaryKey,
-          error: paymentsApi.getApiErrorMessage(err, 'Failed to load payment history'),
+          error: paymentsApi.getApiErrorMessage(err, uiText('dash.profile.paymentLoadFailed')),
         }));
       });
     return () => {

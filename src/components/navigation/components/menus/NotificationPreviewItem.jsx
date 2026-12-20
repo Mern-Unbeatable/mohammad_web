@@ -1,5 +1,22 @@
+import { useLocale, useT } from "@/i18n";
+import { formatRelativeTime } from "@/shared/utils/dates/date";
+
 const NotificationPreviewItem = ({ item, onOpen }) => {
+  const t = useT();
+  const { dateLocale } = useLocale();
   const Icon = item.icon;
+  const time = item.raw?.createdAt
+    ? formatRelativeTime(item.raw.createdAt, {
+        locale: dateLocale,
+        labels: {
+          justNow: t("dash.time.justNow"),
+          minAgo: (count) => t("dash.time.minAgo", { count }),
+          hoursAgo: (count) => t(count === 1 ? "dash.time.hourOne" : "dash.time.hourOther", { count }),
+          yesterday: t("dash.time.yesterday"),
+          daysAgo: (count) => t("dash.time.daysAgo", { count }),
+        },
+      })
+    : item.time;
   return (
     <button
       type="button"
@@ -20,12 +37,12 @@ const NotificationPreviewItem = ({ item, onOpen }) => {
             {item.subtitle}
           </p>
         ) : null}
-        <p className="mt-1 text-[11px] text-[#98A2B3]">{item.time}</p>
+        <p className="mt-1 text-[11px] text-[#98A2B3]">{time}</p>
       </div>
       {item.unread ? (
         <span
           className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-primary"
-          aria-label="Unread"
+          aria-label={t("dash.notifications.unread")}
         />
       ) : null}
     </button>

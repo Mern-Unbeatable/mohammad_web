@@ -4,6 +4,12 @@ export const PRIVACY_PATH = '/privacy';
 
 export const LEGAL_LAST_UPDATED = 'November 26, 2026';
 
+/** Non-English legal texts are convenience translations; English prevails until reviewed. */
+export const LEGAL_TRANSLATION_STATUS = {
+  fr: 'pending-legal-review',
+  nl: 'pending-legal-review',
+};
+
 /** Section counts as "current" once its top passes 24px and until it leaves the top 35%. */
 /** Top inset clears the sticky public navbar (up to 84px) plus breathing room. */
 export const ACTIVE_SECTION_ROOT_MARGIN = '-112px 0px -60% 0px';

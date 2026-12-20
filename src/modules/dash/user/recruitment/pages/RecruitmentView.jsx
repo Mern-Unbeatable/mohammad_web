@@ -2,6 +2,7 @@ import { useSelector } from "react-redux";
 import Pagination from "@/components/common/Pagination/Pagination";
 import DashboardPage from "@/components/layout/DashboardPage";
 import { selectNewApplicationTotal } from "@/features/dash/user/recruitment";
+import { useT } from "@/i18n";
 import RecruitmentToolbar from "../components/toolbar/RecruitmentToolbar";
 import ViewModeToggle from "../components/toolbar/ViewModeToggle";
 import JobsSectionHeader from "../components/jobs/JobsSectionHeader";
@@ -16,6 +17,7 @@ import {
 } from "../utils/recruitmentUrlFilters";
 
 const RecruitmentView = () => {
+  const t = useT();
   const newApplications = useSelector(selectNewApplicationTotal);
   const jobs = usePublicJobs();
   const [viewMode, setViewMode] = useViewMode();
@@ -40,8 +42,8 @@ const RecruitmentView = () => {
 
       <div className="mt-6">
         <JobsSectionHeader
-          title="Public Job Posts"
-          description="Open roles posted by other members of the network."
+          title={t("dash.recruitment.public")}
+          description={t("dash.recruitment.description")}
           count={jobs.error ? null : jobCount(jobs.loading, jobs.total)}
         >
           <ViewModeToggle value={viewMode} onChange={setViewMode} />

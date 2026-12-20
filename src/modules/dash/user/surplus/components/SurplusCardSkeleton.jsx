@@ -1,10 +1,13 @@
 import Skeleton from '@/components/loader/common/Skeleton';
 import Card from '@/components/ui/Card';
+import { useT } from '@/i18n';
 import { LISTINGS_GRID_CLASS, LISTINGS_PAGE_SIZE } from '../constant/constants';
 
 /** Matches SurplusCard: kind/heart → meta → expiry → View details → owner. */
-const SurplusCardSkeleton = ({ count = LISTINGS_PAGE_SIZE }) => (
-  <div className={LISTINGS_GRID_CLASS} aria-busy="true" aria-label="Loading surplus listings">
+const SurplusCardSkeleton = ({ count = LISTINGS_PAGE_SIZE }) => {
+  const t = useT();
+  return (
+  <div className={LISTINGS_GRID_CLASS} aria-busy="true" aria-label={t('dash.surplus.loading')}>
     {Array.from({ length: count }, (_, i) => (
       <Card key={i} className="flex h-full flex-col">
         <div className="flex flex-1 flex-col p-4">
@@ -30,6 +33,7 @@ const SurplusCardSkeleton = ({ count = LISTINGS_PAGE_SIZE }) => (
       </Card>
     ))}
   </div>
-);
+  );
+};
 
 export default SurplusCardSkeleton;

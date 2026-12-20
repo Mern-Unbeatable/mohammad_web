@@ -5,12 +5,15 @@ import { parseLegacyChatLink, resolveLegacyChatLink } from '@/features/messages'
 import { chatPath } from '@/features/messages/chatPaths';
 import PageLoadingFallback from '@/components/loader/fallbacks/PageLoadingFallback';
 import { useChatRoute } from './useChatRoute';
+import { messagesErrorText } from '../utils/messagesText';
+import { useT } from '@/i18n';
 
 /**
  * Chat index / unknown-path fallback. Also upgrades legacy query links
  * (`?user=<id>`, `?conversation=<id>`) still stored in older notifications.
  */
 const ChatRedirect = () => {
+  const t = useT();
   const { basePath } = useChatRoute();
   const { search } = useLocation();
   const link = search ? `${basePath}${search}` : null;
@@ -22,7 +25,7 @@ const ChatRedirect = () => {
     let cancelled = false;
     resolveLegacyChatLink(link, basePath)
       .catch(() => {
-        toast.error('That conversation is no longer available');
+        toast.error(messagesErrorText('That conversation is no longer available'));
         return chatPath(basePath);
       })
       .then((to) => {
@@ -34,7 +37,7 @@ const ChatRedirect = () => {
   }, [isLegacy, link, basePath]);
 
   if (isLegacy) {
-    if (resolved?.link !== link) return <PageLoadingFallback label="Opening conversation" />;
+    if (resolved?.link !== link) return <PageLoadingFallback label={t('dash.messages.opening')} />;
     return <Navigate to={resolved.to} replace />;
   }
   return <Navigate to={chatPath(basePath)} replace />;

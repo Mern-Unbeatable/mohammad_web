@@ -7,6 +7,7 @@ import { buildMineQuery } from '../utils/listingQueries';
 import { editListingPath } from '../constant/constants';
 import { useListingsState } from './useListingsState';
 import { useLocalListingFilters } from './useLocalListingFilters';
+import { uiText } from '@/i18n';
 
 export const useMyListings = () => {
   const navigate = useNavigate();
@@ -43,11 +44,11 @@ export const useMyListings = () => {
 
     const result = await dispatch(removeListing(pendingDelete.id));
     if (removeListing.fulfilled.match(result)) {
-      toast.success('Listing removed');
+      toast.success(uiText('dash.marketplace.removed'));
       setPendingDelete(null);
       return;
     }
-    toast.error(result.payload || 'Failed to delete listing');
+    toast.error(result.payload || uiText('dash.marketplace.deleteFailed'));
   };
 
   return {

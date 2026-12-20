@@ -6,20 +6,17 @@ import Avatar from "@/components/ui/Avatar";
 import { generalApi } from "@/features/dash/user/general";
 import { useAuth } from "@/modules/auth";
 import { FormLabel, Input, Textarea } from "@/components/form-controls";
+import { useT } from "@/i18n";
 
 const postTypes = [
   {
     id: "news",
-    label: "News",
-    sublabel: "Industry article",
     icon: Newspaper,
     activeBorder: "border-[#E67E22] bg-[#FEF3E8]/40",
     activeText: "text-[#E67E22]",
   },
   {
     id: "document",
-    label: "Document",
-    sublabel: "SOP, protocol, paper",
     icon: FileText,
     activeBorder: "border-[#E67E22] bg-[#FEF3E8]/40",
     activeText: "text-[#E67E22]",
@@ -54,6 +51,7 @@ const UploadZone = ({
   onPick,
   onClear,
 }) => {
+  const t = useT();
   const inputRef = useRef(null);
 
   return (
@@ -88,7 +86,7 @@ const UploadZone = ({
             <div className="flex items-center gap-3 px-4 py-4">
               <Paperclip className="h-5 w-5 shrink-0 text-[#98A2B3]" />
               <p className="min-w-0 flex-1 truncate text-[13px] font-medium text-deep-blue">
-                {fileName || "Selected file"}
+                {fileName || t("dash.general.modal.selectedFile")}
               </p>
             </div>
           )}
@@ -99,14 +97,14 @@ const UploadZone = ({
               onClick={() => inputRef.current?.click()}
               className="flex-1 rounded-md border border-[#E4E7EC] px-3 py-2 text-[12px] font-semibold text-[#475467] hover:bg-white disabled:opacity-50"
             >
-              Replace
+              {t("dash.general.modal.replace")}
             </button>
             <button
               type="button"
               disabled={disabled}
               onClick={onClear}
               className="inline-flex items-center justify-center rounded-md border border-[#E4E7EC] px-3 py-2 text-[#CC1016] hover:bg-white disabled:opacity-50"
-              aria-label={`Remove ${label}`}
+              aria-label={t("dash.general.modal.remove", { label })}
             >
               <X className="h-4 w-4" />
             </button>
@@ -125,7 +123,7 @@ const UploadZone = ({
             <Paperclip className="h-5 w-5 text-[#98A2B3]" />
           )}
           <span className="text-[13px] font-medium text-primary">
-            Click to upload a file
+            {t("dash.general.modal.clickUpload")}
           </span>
           <span className="text-[11px] text-[#98A2B3]">{hint}</span>
         </button>
@@ -142,6 +140,7 @@ const CreateGeneralPostModal = ({
   initialValues = null,
   mode = "create",
 }) => {
+  const t = useT();
   const { user } = useAuth();
   const isEdit = mode === "edit";
   const [postType, setPostType] = useState("news");
@@ -166,7 +165,7 @@ const CreateGeneralPostModal = ({
       .filter(Boolean)
       .join(" ") ||
     user?.email ||
-    "Member";
+    t("dash.common.member");
   const authorCompany = user?.profile?.company || "";
   const authorInitials =
     user?.profile?.initials ||
@@ -216,7 +215,7 @@ const CreateGeneralPostModal = ({
       setDocumentFile(null);
       setDocumentName(
         initialValues.documentUrl
-          ? initialValues.documentUrl.split("/").pop() || "Document"
+          ? initialValues.documentUrl.split("/").pop() || t("dash.general.document")
           : "",
       );
       const existingImage = initialValues.imageUrl || "";
@@ -240,11 +239,11 @@ const CreateGeneralPostModal = ({
   const validateFile = (file, { imagesOnly = false } = {}) => {
     if (!file) return false;
     if (file.size > MAX_FILE_BYTES) {
-      toast.error(`File must be ${MAX_FILE_MB}MB or less`);
+      toast.error(t("dash.general.modal.fileTooBig", { count: MAX_FILE_MB }));
       return false;
     }
     if (imagesOnly && !IMAGE_MIME.has(file.type)) {
-      toast.error("Use JPG, PNG, WebP, or GIF");
+      toast.error(t("dash.general.modal.imageType"));
       return false;
     }
     return true;
@@ -288,7 +287,7 @@ const CreateGeneralPostModal = ({
       !documentFile &&
       !String(documentUrl || "").trim()
     ) {
-      toast.error("Upload a document or paste a document URL");
+      toast.error(t("dash.general.modal.needDoc"));
       return;
     }
 
@@ -325,7 +324,7 @@ const CreateGeneralPostModal = ({
       onClose();
     } catch (err) {
       toast.error(
-        generalApi.getApiErrorMessage(err, "Failed to upload file"),
+        generalApi.getApiErrorMessage(err, t("dash.general.modal.uploadFailed")),
       );
     } finally {
       setUploading(false);
@@ -369,7 +368,7 @@ const CreateGeneralPostModal = ({
             onClick={handleBackdropClose}
             disabled={busy}
             className="rounded-md p-1.5 text-[#64748B] hover:bg-[#F9FAFB] disabled:opacity-50"
-            aria-label="Close"
+            aria-label={t("dash.common.close")}
           >
             <X className="h-5 w-5" />
           </button>
@@ -381,18 +380,18 @@ const CreateGeneralPostModal = ({
         >
           <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 py-4">
             <p className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-[#98A2B3]">
-              Post type
+              {t("dash.general.modal.postType")}
             </p>
             <div className="mb-5 grid grid-cols-2 gap-3">
               {postTypes.map(
                 ({
                   id,
-                  label,
-                  sublabel,
                   icon,
                   activeBorder,
                   activeText,
                 }) => {
+                  const label = t(`dash.general.modal.${id}`);
+                  const sublabel = t(`dash.general.modal.${id}Hint`);
                   const Icon = icon;
                   const active = postType === id;
                   return (
@@ -426,21 +425,21 @@ const CreateGeneralPostModal = ({
               <div className="space-y-4">
                 <div>
                   <FormLabel htmlFor="headline">
-                    Headline<span className="text-pink-light"> *</span>
+                    {t("dash.general.modal.headline")}<span className="text-pink-light"> *</span>
                   </FormLabel>
                   <Input
                     id="headline"
                     type="text"
                     value={headline}
                     onChange={(e) => setHeadline(e.target.value)}
-                    placeholder="e.g. FDA Issues New Draft Guidance on Analytical Procedures"
+                    placeholder={t("dash.general.modal.newsTitlePh")}
                     required
                     disabled={busy}
                   />
                 </div>
                 <div>
                   <FormLabel htmlFor="summary">
-                    Summary / Description
+                    {t("dash.general.modal.summary")}
                     <span className="text-pink-light"> *</span>
                   </FormLabel>
                   <Textarea
@@ -448,7 +447,7 @@ const CreateGeneralPostModal = ({
                     value={summary}
                     onChange={(e) => setSummary(e.target.value)}
                     rows={3}
-                    placeholder="Write a brief summary of the news article..."
+                    placeholder={t("dash.general.modal.newsSummaryPh")}
                     className="resize-y"
                     required
                     disabled={busy}
@@ -456,9 +455,9 @@ const CreateGeneralPostModal = ({
                 </div>
                 <div>
                   <FormLabel htmlFor="source">
-                    Source / Publisher{" "}
+                    {t("dash.general.modal.source")}{" "}
                     <span className="font-normal text-[#98A2B3]">
-                      (optional)
+                      {t("dash.general.modal.optional")}
                     </span>
                   </FormLabel>
                   <Input
@@ -466,13 +465,13 @@ const CreateGeneralPostModal = ({
                     type="text"
                     value={source}
                     onChange={(e) => setSource(e.target.value)}
-                    placeholder="e.g. EMA, FDA, Nature, LabManager"
+                    placeholder={t("dash.general.modal.sourcePh")}
                     disabled={busy}
                   />
                 </div>
                 <UploadZone
-                  label="Upload Image"
-                  hint="JPEG, PNG, WebP, GIF — up to 50 MB"
+                  label={t("dash.general.modal.uploadImage")}
+                  hint={t("dash.general.modal.imageHint")}
                   accept={IMAGE_ACCEPT}
                   previewUrl={imagePreview}
                   previewIsImage
@@ -485,23 +484,23 @@ const CreateGeneralPostModal = ({
               <div className="space-y-4">
                 <div>
                   <FormLabel htmlFor="docTitle">
-                    Document Title<span className="text-pink-light"> *</span>
+                    {t("dash.general.modal.docTitle")}<span className="text-pink-light"> *</span>
                   </FormLabel>
                   <Input
                     id="docTitle"
                     type="text"
                     value={docTitle}
                     onChange={(e) => setDocTitle(e.target.value)}
-                    placeholder="e.g. HPLC Method Validation SOP v2.1"
+                    placeholder={t("dash.general.modal.docTitlePh")}
                     required
                     disabled={busy}
                   />
                 </div>
                 <div>
                   <FormLabel htmlFor="description">
-                    Description{" "}
+                    {t("dash.general.modal.description")}{" "}
                     <span className="font-normal text-[#98A2B3]">
-                      (optional)
+                      {t("dash.general.modal.optional")}
                     </span>
                   </FormLabel>
                   <Textarea
@@ -509,14 +508,14 @@ const CreateGeneralPostModal = ({
                     value={description}
                     onChange={(e) => setDescription(e.target.value)}
                     rows={3}
-                    placeholder="Briefly describe what this document covers..."
+                    placeholder={t("dash.general.modal.docSummaryPh")}
                     className="resize-y"
                     disabled={busy}
                   />
                 </div>
                 <UploadZone
-                  label="Upload Document"
-                  hint="PDF, DOC, XLS, PPT — up to 50 MB"
+                  label={t("dash.general.modal.uploadDoc")}
+                  hint={t("dash.general.modal.docHint")}
                   required
                   accept={DOCUMENT_ACCEPT}
                   previewUrl={documentUrl || (documentFile ? "file" : "")}
@@ -528,7 +527,7 @@ const CreateGeneralPostModal = ({
                 {!documentFile && !documentUrl ? (
                   <div>
                     <FormLabel htmlFor="documentUrl">
-                      Or paste Document URL
+                      {t("dash.general.modal.orUrl")}
                       <span className="text-pink-light"> *</span>
                     </FormLabel>
                     <Input
@@ -540,15 +539,15 @@ const CreateGeneralPostModal = ({
                         setDocumentName("");
                         setDocumentFile(null);
                       }}
-                      placeholder="https://example.com/document.pdf"
+                      placeholder={t("dash.general.modal.urlPh")}
                       required={!documentFile}
                       disabled={busy}
                     />
                   </div>
                 ) : null}
                 <UploadZone
-                  label="Upload Image"
-                  hint="JPEG, PNG, WebP, GIF — up to 50 MB"
+                  label={t("dash.general.modal.uploadImage")}
+                  hint={t("dash.general.modal.imageHint")}
                   accept={IMAGE_ACCEPT}
                   previewUrl={imagePreview}
                   previewIsImage
@@ -567,7 +566,7 @@ const CreateGeneralPostModal = ({
               disabled={busy}
               className="rounded-md border border-[#E4E7EC] px-4 py-2 text-[12px] font-semibold text-[#475467] hover:bg-[#F9FAFB] disabled:opacity-50"
             >
-              Cancel
+              {t("dash.common.cancel")}
             </button>
             <button
               type="submit"
@@ -575,16 +574,16 @@ const CreateGeneralPostModal = ({
               className="rounded-md bg-primary px-4 py-2 text-[12px] font-semibold text-white hover:bg-[#066BB0] disabled:opacity-60"
             >
               {uploading
-                ? "Uploading…"
+                ? t("dash.general.modal.uploading")
                 : saving
                   ? isEdit
-                    ? "Saving…"
-                    : "Publishing…"
+                    ? t("dash.general.modal.saving")
+                    : t("dash.general.modal.publishing")
                   : isEdit
-                    ? "Save changes"
+                    ? t("dash.general.modal.saveChanges")
                     : postType === "news"
-                      ? "Publish News"
-                      : "Share Document"}
+                      ? t("dash.general.modal.publishNews")
+                      : t("dash.general.modal.shareDoc")}
             </button>
           </div>
         </form>

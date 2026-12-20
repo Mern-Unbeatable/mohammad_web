@@ -8,9 +8,6 @@ import {
   PRICING_PATH,
 } from "@/modules/public/pricing/constant/constants";
 
-export const FOOTER_TAGLINE =
-  "Lab Unity connects laboratory professionals, organisations, and suppliers so the industry can collaborate with clarity and confidence.";
-
 /** Social destinations shown under the brand column. */
 export const FOOTER_SOCIAL_LINKS = [
   { label: "Twitter", href: "https://twitter.com", icon: Twitter },
@@ -21,27 +18,31 @@ export const FOOTER_SOCIAL_LINKS = [
 
 /** Company column links. */
 export const FOOTER_COMPANY_LINKS = [
-  { to: ABOUT_PATH, label: "About" },
-  { to: PUBLIC_GENERAL_PATH, label: "General posts" },
-  { to: JOIN_PATH, label: "Join free" },
+  { to: ABOUT_PATH, labelKey: "common.footer.about" },
+  { to: PUBLIC_GENERAL_PATH, labelKey: "common.footer.generalPosts" },
+  { to: JOIN_PATH, labelKey: "common.footer.joinFree" },
 ];
 
 /** Help column links. */
 export const FOOTER_HELP_LINKS = [
-  { to: CONTACT_PATH, label: "Contact & support" },
+  { to: CONTACT_PATH, labelKey: "common.footer.contactSupport" },
   {
     to: TERMS_PATH,
-    label: "Terms & conditions",
-    fullLabel: "Terms of Use and Sale",
+    labelKey: "common.footer.terms",
+    fullLabelKey: "common.footer.termsFull",
   },
-  { to: PRIVACY_PATH, label: "Privacy policy", fullLabel: "Privacy Policy" },
+  {
+    to: PRIVACY_PATH,
+    labelKey: "common.footer.privacy",
+    fullLabelKey: "common.footer.privacyFull",
+  },
 ];
 
 /** Compact authenticated-dashboard footer links. */
 export const AUTH_FOOTER_LINKS = [
-  { to: ABOUT_PATH, label: "About" },
-  { to: PUBLIC_GENERAL_PATH, label: "General" },
-  { to: TERMS_PATH, label: "Terms of Use and Sale" },
-  { to: PRIVACY_PATH, label: "Privacy Policy" },
-  { to: CONTACT_PATH, label: "Contact Us" },
+  { to: ABOUT_PATH, labelKey: "dash.footer.about" },
+  { to: PUBLIC_GENERAL_PATH, labelKey: "dash.footer.general" },
+  { to: TERMS_PATH, labelKey: "dash.footer.terms" },
+  { to: PRIVACY_PATH, labelKey: "dash.footer.privacy" },
+  { to: CONTACT_PATH, labelKey: "dash.footer.contact" },
 ];

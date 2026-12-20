@@ -2,6 +2,8 @@ import { MdThumbUpAlt, MdThumbUpOffAlt } from "react-icons/md";
 import ExpandableText from "@/components/common/ExpandableText/ExpandableText";
 import { COMMENT_LINES } from "../../constants";
 import { MENTION_HIGHLIGHT } from "../../utils/mentions";
+import { useLocale, useT } from "@/i18n";
+import { formatRelativeTime } from "@/shared/utils/dates/date";
 import OwnerActionsMenu from "../post/OwnerActionsMenu";
 import CommentEditForm from "./CommentEditForm";
 import InlineReplyBox from "./InlineReplyBox";
@@ -9,7 +11,9 @@ import InlineReplyBox from "./InlineReplyBox";
 const Count = ({ value }) =>
   value > 0 ? <span className="tabular-nums font-normal">({value})</span> : null;
 
-const CommentBubble = ({ comment, canEdit, canDelete, manage }) => (
+const CommentBubble = ({ comment, canEdit, canDelete, manage }) => {
+  const t = useT();
+  return (
   <div className="rounded-lg bg-[#F3F4F6] px-3 py-2.5">
     <div className="flex items-start gap-2">
       <div className="min-w-0 flex-1">
@@ -23,9 +27,9 @@ const CommentBubble = ({ comment, canEdit, canDelete, manage }) => (
       {canEdit || canDelete ? (
         <OwnerActionsMenu
           size="sm"
-          label="Comment options"
-          editLabel="Edit comment"
-          deleteLabel="Delete comment"
+          label={t("dash.feed.commentOptions")}
+          editLabel={t("dash.feed.editComment")}
+          deleteLabel={t("dash.feed.deleteComment")}
           className="-mr-1.5 -mt-1"
           onEdit={canEdit ? () => manage.onStartEdit(comment) : undefined}
           onDelete={canDelete ? () => manage.onRequestDelete(comment) : undefined}
@@ -39,11 +43,18 @@ const CommentBubble = ({ comment, canEdit, canDelete, manage }) => (
       className="mt-1.5 text-[13px] leading-relaxed text-[#475467]"
     />
   </div>
-);
+  );
+};
 
-const CommentFooter = ({ comment, liking, onLike, onReply }) => (
+const CommentFooter = ({ comment, liking, onLike, onReply }) => {
+  const t = useT();
+  const { dateLocale } = useLocale();
+  const time = comment.raw?.createdAt
+    ? formatRelativeTime(comment.raw.createdAt, { style: "short", locale: dateLocale })
+    : comment.time;
+  return (
   <div className="mt-1 flex flex-wrap items-center gap-2 px-1 text-[12px] font-semibold text-[#64748B]">
-    <span className="font-normal text-[#98A2B3]">{comment.time}</span>•
+    <span className="font-normal text-[#98A2B3]">{time}</span>•
     <button
       type="button"
       onClick={() => onLike(comment.id)}
@@ -69,11 +80,12 @@ const CommentFooter = ({ comment, liking, onLike, onReply }) => (
       onClick={() => onReply(comment)}
       className="flex items-center gap-1 hover:text-primary"
     >
-      Reply
+      {t("dash.feed.reply")}
       <Count value={comment.replies?.length} />
     </button>
   </div>
-);
+  );
+};
 
 /**
  * A comment's bubble, actions and (when targeted) inline reply box.

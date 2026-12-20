@@ -1,7 +1,16 @@
 import { FormLabel, Select } from '@/components/form-controls';
 
 /** Labelled select; `extraOption` renders first (e.g. a stored value missing from `options`). */
-const SelectField = ({ id, label, value, onChange, options, disabled, extraOption = null }) => (
+const SelectField = ({
+  id,
+  label,
+  value,
+  onChange,
+  options,
+  disabled,
+  extraOption = null,
+  formatOption,
+}) => (
   <div>
     <FormLabel htmlFor={id}>
       {label}
@@ -16,7 +25,7 @@ const SelectField = ({ id, label, value, onChange, options, disabled, extraOptio
       {extraOption}
       {options.map((item) => (
         <option key={item} value={item}>
-          {item}
+          {formatOption ? formatOption(item) : item}
         </option>
       ))}
     </Select>

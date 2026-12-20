@@ -24,6 +24,8 @@ export const toSidebarListings = (rows = []) =>
     .map((item) => ({
       id: item.id,
       title: item.title,
+      condition: item.condition,
+      location: item.location,
       meta: [item.condition, item.location].filter(Boolean).join(' · '),
       price: formatPrice(item.price),
       image: item.image || null,

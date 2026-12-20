@@ -1,4 +1,5 @@
 import { Fragment, useEffect, useRef, useState } from 'react';
+import { useT } from '@/i18n';
 import { splitHighlights } from './splitHighlights';
 
 const ELLIPSIS = '\u2026';
@@ -29,10 +30,13 @@ const ExpandableText = ({
   text,
   lines = 2,
   className = '',
-  moreLabel = 'See more',
-  lessLabel = 'See less',
+  moreLabel,
+  lessLabel,
   highlight,
 }) => {
+  const t = useT();
+  moreLabel = moreLabel ?? t('dash.common.seeMore');
+  lessLabel = lessLabel ?? t('dash.common.seeLess');
   const textRef = useRef(null);
   const measureRef = useRef(null);
   const [expanded, setExpanded] = useState(false);

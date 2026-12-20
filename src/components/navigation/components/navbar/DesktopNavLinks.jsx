@@ -1,5 +1,6 @@
 import { Link } from "react-router";
 import CountBadge from "@/components/ui/CountBadge";
+import { useT } from "@/i18n";
 import { NAV_ITEMS } from "../../constant/constants";
 import { isNavItemActive } from "@/shared/utils/nav/navActive";
 import { navItemsForMembership } from "@/shared/utils/nav/membership";
@@ -9,6 +10,7 @@ import MessagesHoverMenu from "../menus/MessagesHoverMenu";
 
 /** Icon + label links; Notifications and Messages open a preview on hover. */
 const DesktopNavLinks = ({ pathname, badgeFor, badgeLabelFor }) => {
+  const t = useT();
   const { isLocked } = useSubscriptionAccess();
   const items = navItemsForMembership(NAV_ITEMS, { isLocked });
 
@@ -36,7 +38,7 @@ const DesktopNavLinks = ({ pathname, badgeFor, badgeLabelFor }) => {
                 className="absolute -right-2.5 -top-1.5"
               />
             </span>
-            <span>{label}</span>
+            <span>{t(`dash.nav.${id}`)}</span>
           </Link>
         );
         if (id === "notifications") {

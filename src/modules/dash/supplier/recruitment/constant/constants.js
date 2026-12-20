@@ -12,7 +12,7 @@ export const editJobPath = (id) => `${JOB_BASE}/${id}/edit`;
 export const RECRUITMENT_VIEW = { BROWSE: "browse", MINE: "mine" };
 
 /** Divisible by the 2- and 3-column grid so pages have no gaps. */
-export const PUBLIC_JOBS_PAGE_SIZE = 6;
+export const PUBLIC_JOBS_PAGE_SIZE = 12;
 
 export const VIEW_MODE_STORAGE_KEY = "supplier.recruitment.publicJobs.viewMode";
 

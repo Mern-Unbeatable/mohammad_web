@@ -12,6 +12,7 @@ import {
   pickImageFiles,
 } from "../utils/postDraft";
 import { getPostTypeOption } from "../utils/postTypeOptions";
+import { uiText } from "@/i18n";
 
 const toExistingImage = (url) => ({ id: url, url });
 
@@ -72,8 +73,8 @@ export function usePostDraft({ post, isEdit, isRepostEdit, initialOption, submit
 
   const addImages = (files) => {
     const { accepted, invalidType, overLimit } = pickImageFiles(files, images.length);
-    if (invalidType) toast.error("Only JPEG, PNG, WebP, or GIF images can be added");
-    if (overLimit) toast.error(`A post can have up to ${MAX_POST_IMAGES} images`);
+    if (invalidType) toast.error(uiText("dash.feed.imageType"));
+    if (overLimit) toast.error(uiText("dash.feed.imageLimit", { count: MAX_POST_IMAGES }));
     if (accepted.length) setImages((prev) => [...prev, ...accepted.map(toNewImage)]);
   };
 
@@ -85,7 +86,7 @@ export function usePostDraft({ post, isEdit, isRepostEdit, initialOption, submit
 
   const setDocument = (file) => {
     if (IMAGE_MIME_TYPES.has(file.type)) {
-      toast.error("Use the Image button for photos");
+      toast.error(uiText("dash.feed.useImageButton"));
       return;
     }
     setDocumentFile(file);
@@ -112,7 +113,7 @@ export function usePostDraft({ post, isEdit, isRepostEdit, initialOption, submit
         ...documentFields,
       });
     } catch (error) {
-      toast.error(getApiErrorMessage(error, "Failed to upload file"));
+      toast.error(getApiErrorMessage(error, uiText("dash.feed.uploadFailed")));
     } finally {
       setUploading(false);
     }
@@ -130,6 +131,9 @@ export function usePostDraft({ post, isEdit, isRepostEdit, initialOption, submit
     setDocument,
     removeDocument,
     busy,
+    isEdit,
+    uploading,
+    hasUploads: images.some((image) => image.file) || Boolean(documentFile),
     hasImage,
     hasDocument,
     canAddImages: images.length < MAX_POST_IMAGES,

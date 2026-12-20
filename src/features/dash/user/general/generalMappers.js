@@ -39,12 +39,15 @@ export function toGeneralPostModel(post) {
       ? [post.summary]
       : [];
 
+  const rawDate = post.date || post.createdAt || post.publishedAt;
+
   return {
     ...post,
     type,
+    publishedAt: post.publishedAt || rawDate || null,
     image: post.imageUrl || post.image || PLACEHOLDER_IMAGE,
-    date: formatPostDate(post.date || post.createdAt),
-    displayDate: formatDisplayDate(post.date || post.createdAt),
+    date: formatPostDate(rawDate),
+    displayDate: formatDisplayDate(rawDate),
     category: post.category || post.source || "General",
     summary: post.summary || "",
     body,

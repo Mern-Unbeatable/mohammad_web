@@ -7,6 +7,7 @@ import {
   removePost,
   toFeedPostModel,
 } from "@/features/dash/user/feed";
+import { uiText } from "@/i18n";
 
 /** The caller's posts for the activity tab: load, load more, report target and delete flow. */
 export function useMyPosts() {
@@ -44,11 +45,11 @@ export function useMyPosts() {
     if (!pendingDelete?.id || deleting) return;
     const result = await dispatch(removePost(pendingDelete.id));
     if (removePost.fulfilled.match(result)) {
-      toast.success("Post deleted");
+      toast.success(uiText("dash.feed.deleted"));
       setPendingDelete(null);
       return;
     }
-    toast.error(result.payload || "Failed to delete post");
+    toast.error(result.payload || uiText("dash.feed.deleteFailed"));
   };
 
   return {

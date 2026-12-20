@@ -1,12 +1,12 @@
 import { Camera } from 'lucide-react';
 import Avatar from '@/components/ui/Avatar';
-import { PROFILE_IMAGE_HINTS } from '../../constant/constants';
 import { toInitials } from '../../utils/profileSetup';
 import ImagePickButton from './ImagePickButton';
+import { useT } from '@/i18n';
 
-const coverLabel = (uploading, hasCover) => {
-  if (uploading) return 'Uploading…';
-  return hasCover ? 'Change cover' : 'Add cover';
+const coverLabel = (t, uploading, hasCover) => {
+  if (uploading) return t('dash.profile.uploading');
+  return hasCover ? t('dash.profile.changeCover') : t('dash.profile.addCover');
 };
 
 /** Cover banner and avatar, each clickable to upload, plus the form title. */
@@ -17,7 +17,9 @@ const ProfileMediaHeader = ({
   onUploadAvatar,
   onUploadCover,
   uploading,
-}) => (
+}) => {
+  const t = useT();
+  return (
   <>
     <div className="relative h-32 overflow-hidden bg-deep-blue sm:h-36 ">
       {values.coverUrl ? (
@@ -27,11 +29,11 @@ const ProfileMediaHeader = ({
       <ImagePickButton
         onPick={onUploadCover}
         disabled={uploading || !onUploadCover}
-        title={PROFILE_IMAGE_HINTS.cover}
+        title={t('dash.profile.coverHint')}
         className="absolute right-3 top-3 inline-flex items-center gap-1.5 rounded-md bg-white/90 px-3 py-1.5 text-[12px] font-semibold text-deep-blue shadow-sm transition-colors hover:bg-white disabled:cursor-not-allowed disabled:opacity-60 sm:right-4 sm:top-4"
       >
         <Camera className="h-3.5 w-3.5" />
-        {coverLabel(uploading, Boolean(values.coverUrl))}
+        {coverLabel(t, uploading, Boolean(values.coverUrl))}
       </ImagePickButton>
     </div>
 
@@ -40,8 +42,8 @@ const ProfileMediaHeader = ({
         <ImagePickButton
           onPick={onUploadAvatar}
           disabled={uploading || !onUploadAvatar}
-          label="Change profile photo"
-          title={PROFILE_IMAGE_HINTS.avatar}
+          label={t('dash.profile.changePhoto')}
+          title={t('dash.profile.avatarHint')}
           className="group relative -mt-[4.25rem] self-start rounded-full outline-none focus-visible:ring-2 focus-visible:ring-primary/40 disabled:cursor-not-allowed disabled:opacity-60 sm:-mt-[4.75rem]"
         >
           <Avatar
@@ -64,11 +66,12 @@ const ProfileMediaHeader = ({
             {title}
           </h1>
           <p className="mt-1 text-[14px] text-[#64748B]">{subtitle}</p>
-          <p className="mt-1 text-[12px] text-[#98A2B3]">{PROFILE_IMAGE_HINTS.summary}</p>
+          <p className="mt-1 text-[12px] text-[#98A2B3]">{t('dash.profile.imageSummary')}</p>
         </div>
       </div>
     </div>
   </>
-);
+  );
+};
 
 export default ProfileMediaHeader;

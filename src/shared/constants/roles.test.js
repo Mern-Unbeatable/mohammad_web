@@ -25,13 +25,11 @@ describe('isSubscriptionActive', () => {
 });
 
 describe('memberHomePath', () => {
-  it('sends active members to the feed', () => {
+  it('sends every member to the community wall', () => {
     expect(memberHomePath({ status: 'ACTIVE', isActive: true })).toBe(ROLE_HOME_PATH.USER);
     expect(memberHomePath({ status: 'TRIAL', isActive: true })).toBe('/feed');
-  });
-
-  it('sends inactive members to the subscription page', () => {
-    expect(memberHomePath({ status: 'EXPIRED', isActive: false })).toBe(MEMBER_SUBSCRIPTION_PATH);
-    expect(memberHomePath(null)).toBe('/subscription');
+    expect(memberHomePath({ status: 'EXPIRED', isActive: false })).toBe('/feed');
+    expect(memberHomePath(null)).toBe('/feed');
+    expect(MEMBER_SUBSCRIPTION_PATH).toBe('/subscription');
   });
 });

@@ -2,6 +2,7 @@ import { Link } from 'react-router';
 import { Heart, MapPin } from 'lucide-react';
 import Avatar from '@/components/ui/Avatar';
 import Card from '@/components/ui/Card';
+import { knownLabel, useT } from '@/i18n';
 import { formatPrice } from '@/modules/dash/user/data/marketplace';
 
 const ListingCard = ({
@@ -13,6 +14,7 @@ const ListingCard = ({
   onDelete,
   onEdit,
 }) => {
+  const t = useT();
   const href = detailHref || `/marketplace/${listing.id}`;
   const seller = listing.seller || {};
   const sellerMeta = [seller.company, listing.location]
@@ -31,7 +33,7 @@ const ListingCard = ({
             />
           ) : (
             <div className="flex h-full w-full items-center justify-center text-[12px] font-medium text-[#98A2B3]">
-              No photo
+              {t('dash.common.noPhoto')}
             </div>
           )}
         </Link>
@@ -39,7 +41,7 @@ const ListingCard = ({
           <button
             type="button"
             onClick={() => onToggleSave?.(listing.id)}
-            aria-label={saved ? 'Remove from saved' : 'Save listing'}
+            aria-label={saved ? t('dash.common.removeSaved') : t('dash.common.saveListing')}
             className="absolute right-2.5 top-2.5 flex h-8 w-8 items-center justify-center rounded-full border border-[#E4E7EC] bg-white text-pink-light transition-colors hover:bg-pink-secondary"
           >
             <Heart className={`h-4 w-4 ${saved ? 'fill-current' : ''}`} />
@@ -55,7 +57,7 @@ const ListingCard = ({
           {listing.title}
         </Link>
         <p className="mt-1.5 text-[12px] text-[#64748B]">
-          {listing.condition} · {listing.year}
+          {knownLabel(t, 'dash.marketplace.conditions', listing.condition)} · {listing.year}
         </p>
         <p className="mb-3 mt-2 text-[18px] font-bold text-green-primary">
           {formatPrice(listing.price)}
@@ -87,13 +89,13 @@ const ListingCard = ({
                 onClick={() => onDelete?.(listing.id)}
                 className="rounded-md bg-pink-light px-3 py-2 text-[12px] font-semibold text-white hover:opacity-90"
               >
-                Delete
+                {t('dash.common.delete')}
               </button>
               <Link
                 to={href}
                 className="inline-flex items-center justify-center rounded-md bg-primary px-3 py-2 text-[12px] font-semibold text-white hover:bg-[#066BB0]"
               >
-                View Details
+                {t('dash.common.viewDetailsCap')}
               </Link>
             </div>
           ) : variant === 'mine' ? (
@@ -103,14 +105,14 @@ const ListingCard = ({
                 onClick={() => onEdit?.(listing.id)}
                 className="rounded-md bg-primary px-3 py-2 text-[12px] font-semibold text-white hover:bg-[#066BB0]"
               >
-                Edit
+                {t('dash.common.edit')}
               </button>
               <button
                 type="button"
                 onClick={() => onDelete?.(listing.id)}
                 className="rounded-md bg-[#CC1016] px-3 py-2 text-[12px] font-semibold text-white hover:bg-[#B30E13]"
               >
-                Delete
+                {t('dash.common.delete')}
               </button>
             </div>
           ) : (
@@ -118,7 +120,7 @@ const ListingCard = ({
               to={href}
               className="inline-flex w-full items-center justify-center rounded-md bg-primary px-3 py-2 text-[12px] font-semibold text-white hover:bg-[#066BB0]"
             >
-              View details
+              {t('dash.common.viewDetails')}
             </Link>
           )}
         </div>

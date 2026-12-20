@@ -10,37 +10,23 @@ export const FIELD_LIMITS = Object.freeze({
 });
 
 export const PROFILE_OPTIONS = [
-  { value: "", label: "Select One" },
-  {
-    value: "laboratory",
-    label: "Laboratory — For laboratories and laboratory professionals",
-  },
-  {
-    value: "hospital",
-    label: "Hospital — For hospitals and healthcare organizations",
-  },
-  {
-    value: "clinic",
-    label: "Clinic — For clinics and healthcare professionals",
-  },
-  {
-    value: "supplier",
-    label:
-      "Supplier — For laboratory equipment, products, and services suppliers",
-  },
-  {
-    value: "professional",
-    label:
-      "Professional — For individual professionals in the laboratory industry",
-  },
-  { value: "other", label: "Other — If none of the above describes you" },
+  { value: "", labelKey: "auth.register.profileOptions.select" },
+  { value: "laboratory", labelKey: "auth.register.profileOptions.laboratory" },
+  { value: "hospital", labelKey: "auth.register.profileOptions.hospital" },
+  { value: "clinic", labelKey: "auth.register.profileOptions.clinic" },
+  { value: "supplier", labelKey: "auth.register.profileOptions.supplier" },
+  { value: "professional", labelKey: "auth.register.profileOptions.professional" },
+  { value: "other", labelKey: "auth.register.profileOptions.other" },
 ];
 
-export const COUNTRIES = [
-  "Belgium",
-  "France",
-  "Germany",
-  "Netherlands",
-  "United Kingdom",
-  "United States",
+/** `value` is the English name the API stores; only the label is localized. */
+export const COUNTRY_OPTIONS = [
+  { value: "Belgium", labelKey: "auth.register.countries.belgium" },
+  { value: "France", labelKey: "auth.register.countries.france" },
+  { value: "Germany", labelKey: "auth.register.countries.germany" },
+  { value: "Netherlands", labelKey: "auth.register.countries.netherlands" },
+  { value: "United Kingdom", labelKey: "auth.register.countries.unitedKingdom" },
+  { value: "United States", labelKey: "auth.register.countries.unitedStates" },
 ];
+
+export const COUNTRIES = COUNTRY_OPTIONS.map(({ value }) => value);

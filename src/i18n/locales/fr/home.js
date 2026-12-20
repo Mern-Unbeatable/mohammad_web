@@ -1,0 +1,152 @@
+export default {
+  hero: {
+    badge: "Le réseau professionnel des laboratoires",
+    titleLead: "Là où les professionnels de laboratoire",
+    titleConnect: "se rencontrent,",
+    titleMiddle: "collaborent et",
+    titleAccent: "font avancer la science.",
+    body: "Lab Unity réunit laboratoires, chercheurs, fournisseurs et professionnels du secteur dans un environnement professionnel de confiance pour échanger des connaissances, saisir de nouvelles opportunités et nouer des relations utiles.",
+    cta: {
+      feed: "Accéder au fil d'actualité",
+      dashboard: "Tableau de bord",
+      join: "Rejoindre Lab Unity",
+    },
+    explore: "Explorer le réseau",
+    features: [
+      "Orienté recherche",
+      "Communauté professionnelle",
+      "Conçu pour le secteur des laboratoires",
+    ],
+    imageAlt: "Des professionnels de laboratoire collaborent autour d'une tablette",
+  },
+  features: {
+    eyebrow: "Conçu pour le secteur des laboratoires",
+    titleLead: "Tout ce dont votre réseau professionnel a besoin.",
+    titleAccent: "Rien de superflu.",
+    intro:
+      "Lab Unity est pensé pour les besoins concrets des professionnels de laboratoire : trouver le bon interlocuteur, mais aussi du matériel, des talents, des connaissances et de nouvelles opportunités commerciales.",
+    connect: {
+      title: "Rencontrez les bons professionnels",
+      body: "Tissez des liens utiles avec des chercheurs, des responsables de laboratoire, des fournisseurs et des experts qui partagent votre domaine d'activité.",
+      sharedFields: "14 domaines d'expertise en commun",
+      nodes: {
+        suppliers: "Fournisseurs",
+        labManagers: "Responsables de labo",
+        professionals: "Professionnels",
+      },
+    },
+    discover: {
+      title: "Bien plus que des contacts",
+      tags: {
+        research: "Recherche",
+        jobs: "Emplois",
+        events: "Événements",
+        training: "Formations",
+        industryNews: "Actualités du secteur",
+      },
+    },
+    knowledge: {
+      title: "Partagez connaissances et ressources",
+      body: "Partagez protocoles, documents et ressources avec des groupes et des communautés professionnelles de confiance.",
+      fileName: "Protocole de validation — ISO 17025.pdf",
+      sharedWith: "Partagé avec le groupe Chimie analytique",
+    },
+    collaborate: {
+      title: "Collaborez avec votre communauté",
+      body: "Posez vos questions, partagez vos analyses et apprenez de professionnels expérimentés de tout le secteur des laboratoires.",
+      questionMark: "Q",
+      question: "Quelle colonne HPLC convient à la séparation de peptides ?",
+      replies: "6 spécialistes de laboratoire ont répondu",
+    },
+    verified: {
+      badge: "Vérifié",
+      title: "Conçu pour les professionnels",
+      body: "Un environnement ciblé, pensé spécifiquement pour le secteur des laboratoires.",
+    },
+  },
+  ecosystem: {
+    eyebrow: "Un seul écosystème professionnel",
+    titleLead: "De la recherche aux opportunités,",
+    titleAccent: "tout au même endroit.",
+    network: {
+      label: "Cœur",
+      title: "Réseau professionnel",
+      body: "Chercheurs, laboratoires et fournisseurs réunis dans un réseau professionnel vérifié.",
+      center: "Réseau Lab Unity",
+      nodes: {
+        researcher: { role: "Chercheur", label: "Biochimie" },
+        laboratory: { role: "Laboratoire", label: "Nordic Analytics" },
+        supplier: { role: "Fournisseur", label: "Chromatographie" },
+      },
+      stats: {
+        laboratories: "LABORATOIRES",
+        professionals: "PROFESSIONNELS",
+        countries: "PAYS",
+      },
+    },
+    marketplace: {
+      label: "Marketplace",
+      heading: "Marketplace de laboratoire",
+      text: "Achetez, vendez ou échangez du matériel et des produits de laboratoire d'occasion.",
+      items: {
+        hplc: { title: "Système HPLC Agilent 1260", meta: "Reconditionné · 14 500 €" },
+        centrifuge: { title: "Centrifugeuse de paillasse 5810R", meta: "Occasion · 3 200 €" },
+      },
+    },
+    recruitment: {
+      label: "Recrutement",
+      heading: "Trouvez les bons talents",
+      text: "Découvrez les offres d'emploi du secteur des laboratoires et mettez les entreprises en relation avec des professionnels qualifiés.",
+      jobTitle: "Responsable de laboratoire CQ",
+      jobMeta: "Bâle · Temps plein",
+      matched: "18 profils correspondants",
+    },
+    knowledge: {
+      label: "Savoir",
+      heading: "Connaissances du secteur",
+      text: "Découvrez événements, formations, actualités, documentation et ressources professionnelles utiles.",
+      tags: ["Analytica 2026 · Munich", "Formation BPF · En ligne"],
+    },
+    messaging: {
+      label: "Messagerie",
+      heading: "Échanges professionnels",
+      text: "Échangez en tête-à-tête ou rejoignez des groupes professionnels ciblés.",
+      incoming: "Pouvez-vous partager le modèle de SOP ?",
+      outgoing: "C'est envoyé — voir la pièce jointe",
+      composer: [
+        "Merci ! Je regarde ça tout de suite…",
+        "Pouvons-nous prévoir un appel demain ?",
+        "Je partage les données de validation…",
+      ],
+    },
+  },
+  cta: {
+    ribbon: "1 an d'essai gratuit",
+    eyebrowMember: "Bon retour parmi nous",
+    eyebrowGuest: "Inscription gratuite",
+    titleMemberLead: "Retrouvez votre",
+    titleMemberAccent: "réseau professionnel",
+    titleGuestLead: "Rejoignez le réseau",
+    titleGuestAccent: "professionnel des laboratoires",
+    bodyMember:
+      "Reprenez là où vous vous étiez arrêté : vos contacts, vos conversations et vos opportunités vous attendent.",
+    bodyGuest:
+      "Échangez avec des laboratoires, des chercheurs et des fournisseurs dans un environnement professionnel de confiance.",
+    buttons: {
+      feed: "Accéder au fil d'actualité",
+      dashboard: "Accéder au tableau de bord",
+      join: "Rejoindre Lab Unity",
+    },
+    pricing: "Tarifs",
+    trustPoints: ["Inscription gratuite", "Prêt en 2 minutes", "Aucune donnée de paiement"],
+    joinedCount: "+2 400 professionnels",
+    joinedPeriod: "inscrits ce mois-ci",
+    everything: "Tout au même endroit",
+    benefits: {
+      network: "Réseau professionnel vérifié",
+      marketplace: "Marketplace de laboratoire",
+      jobs: "Emplois et recrutement",
+      events: "Événements et connaissances du secteur",
+    },
+  },
+};

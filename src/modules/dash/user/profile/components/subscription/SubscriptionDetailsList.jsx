@@ -9,6 +9,9 @@ import {
   Wallet,
 } from 'lucide-react';
 import { subscriptionStatusClass } from '../../utils/subscription';
+import { profileSubscriptionValue } from '../../utils/profileDisplay';
+import { knownLabel, useLocale, useT } from '@/i18n';
+import { formatDate } from '@/shared/utils/dates/date';
 
 /** Row `icon` keys from `subscriptionRows` → Lucide icons. */
 const ROW_ICONS = {
@@ -33,23 +36,30 @@ const StatusPill = ({ statusKey, children }) => (
 );
 
 /** Label / value rows for the subscription card. */
-const SubscriptionDetailsList = ({ rows, statusKey }) => (
+const SubscriptionDetailsList = ({ rows, statusKey }) => {
+  const t = useT();
+  const { dateLocale } = useLocale();
+  return (
   <dl className="divide-y divide-[#E4E7EC] px-5 sm:px-6">
-    {rows.map(({ icon, label, value, isStatus }) => {
+    {rows.map(({ icon, label, value, isStatus, at }) => {
       const Icon = ROW_ICONS[icon] || Tag;
+      const shown = at
+        ? formatDate(at, { format: 'long', locale: dateLocale, fallback: value })
+        : profileSubscriptionValue(t, label, value);
       return (
         <div key={label} className="flex items-center justify-between gap-4 py-3.5">
           <dt className="flex min-w-0 items-center gap-2 text-[13px] text-[#64748B]">
             <Icon className="h-3.5 w-3.5 shrink-0 text-[#98A2B3]" aria-hidden />
-            <span>{label}</span>
+            <span>{knownLabel(t, 'dash.profile.rows', label)}</span>
           </dt>
           <dd className="text-right text-[13px] font-semibold text-deep-blue">
-            {isStatus ? <StatusPill statusKey={statusKey}>{value}</StatusPill> : value || '—'}
+            {isStatus ? <StatusPill statusKey={statusKey}>{shown}</StatusPill> : shown || '—'}
           </dd>
         </div>
       );
     })}
   </dl>
-);
+  );
+};
 
 export default SubscriptionDetailsList;

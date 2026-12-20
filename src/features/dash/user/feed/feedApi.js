@@ -58,7 +58,11 @@ export async function getFeed(params = {}) {
   if (query.mine === undefined || query.mine === null) delete query.mine;
   if (!query.authorId) delete query.authorId;
 
-  const response = await crudService.get(API_ENDPOINTS.USER.FEED.LIST, query);
+  const response = await crudService.get(API_ENDPOINTS.USER.FEED.LIST, query, {
+    // Remote DB list can exceed the default 15s under load; body is lighter now
+    // but keep headroom so a slow hop does not surface as a false client timeout.
+    timeout: 30000,
+  });
   return parseListResponse(response, query);
 }
 
@@ -207,6 +211,11 @@ export async function repostPost(postId, content = "") {
     API_ENDPOINTS.USER.FEED.REPOST(postId),
     { content: String(content).trim() },
   );
+  return unwrapApiData(response) || response;
+}
+
+export async function recordShare(postId) {
+  const response = await crudService.post(API_ENDPOINTS.USER.FEED.SHARE(postId));
   return unwrapApiData(response) || response;
 }
 

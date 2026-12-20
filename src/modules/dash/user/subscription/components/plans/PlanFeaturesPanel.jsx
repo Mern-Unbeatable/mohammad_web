@@ -8,10 +8,17 @@ import PlanDetailsList from './PlanDetailsList';
  * feature matrix) it shows the selected tier's features, allowances and offers;
  * otherwise the single shared feature list. Also the membership-ended note and help link.
  */
-const PlanFeaturesPanel = ({ features, details = null, tierLabel = null, membershipEnded, showHelp = true }) => (
+const PlanFeaturesPanel = ({
+  features,
+  details = null,
+  tierLabel = null,
+  membershipEnded,
+  showHelp = true,
+  everythingIncludedLabel = 'Everything Included',
+}) => (
   <div className="min-w-0 bg-secondary p-6 sm:p-8">
     <h2 className="text-[11px] font-bold uppercase tracking-wider text-[#64748B]">
-      {details && tierLabel ? `${tierLabel} plan details` : 'Everything Included'}
+      {details && tierLabel ? `${tierLabel} plan details` : everythingIncludedLabel}
     </h2>
     {details ? (
       <div className="mt-4">

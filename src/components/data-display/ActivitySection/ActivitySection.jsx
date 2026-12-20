@@ -2,21 +2,24 @@ import { Activity } from 'lucide-react';
 import Card from '@/components/ui/Card';
 import { CardSkeleton } from '@/components/loader';
 import { FeedPost, LoadMorePosts } from '@/modules/dash/user/feed';
+import { useT } from '@/i18n';
 
-const EmptyActivity = ({ name }) => (
+const EmptyActivity = ({ name }) => {
+  const t = useT();
+  return (
   <Card>
     <div className="flex flex-col items-center px-6 py-14 text-center">
       <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-secondary text-primary">
         <Activity className="h-6 w-6" />
       </div>
-      <h3 className="text-[16px] font-semibold text-deep-blue">No activity yet</h3>
+      <h3 className="text-[16px] font-semibold text-deep-blue">{t('dash.contacts.noActivity')}</h3>
       <p className="mt-2 max-w-sm text-[14px] leading-relaxed text-[#64748B]">
-        {name} hasn&apos;t shared any posts on Lab Unity. Connect to stay updated when they
-        publish questions, insights or updates.
+        {t('dash.contacts.noActivityBody', { name })}
       </p>
     </div>
   </Card>
-);
+  );
+};
 
 const ActivitySection = ({
   posts = [],
@@ -24,16 +27,20 @@ const ActivitySection = ({
   onReport,
   onEdit,
   onDelete,
-  emptyName = 'This member',
+  emptyName,
   title = 'Activity',
   className = '',
   hasMore = false,
   loadingMore = false,
   onLoadMore,
-}) => (
+}) => {
+  const t = useT();
+  const heading = title === 'Activity' ? t('dash.contacts.activity') : title;
+  const name = emptyName ?? t('dash.contacts.thisMember');
+  return (
   <section className={className}>
-    {title ? (
-      <h2 className="mb-4 px-1 text-[18px] font-bold text-deep-blue">{title}</h2>
+    {heading ? (
+      <h2 className="mb-4 px-1 text-[18px] font-bold text-deep-blue">{heading}</h2>
     ) : null}
     <div className="space-y-4">
       {loading && !posts.length ? (
@@ -54,11 +61,12 @@ const ActivitySection = ({
           ) : null}
         </>
       ) : (
-        <EmptyActivity name={emptyName} />
+        <EmptyActivity name={name} />
       )}
     </div>
   </section>
-);
+  );
+};
 
 export default ActivitySection;
 export { EmptyActivity };

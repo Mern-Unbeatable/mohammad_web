@@ -19,8 +19,10 @@ import {
   SUBSCRIPTION_PATH,
   SUBSCRIPTION_REQUIRED_CODE,
 } from '../constant/constants';
+import { knownLabel, uiText, useT } from '@/i18n';
 
 const MySurplusView = () => {
+  const t = useT();
   const mine = useMySurplus();
   const navigate = useNavigate();
   const [importOpen, setImportOpen] = useState(false);
@@ -41,25 +43,32 @@ const MySurplusView = () => {
       const invalid = report?.invalid ?? 0;
       if (created > 0 && dups === 0 && invalid === 0) {
         toast.success(
-          created === 1 ? '1 listing imported' : `${created} listings imported`,
+          created === 1
+            ? uiText('dash.surplus.importedOne')
+            : uiText('dash.surplus.importedOther', { count: created }),
         );
       } else if (created > 0) {
         toast.success(
-          `${created} imported · ${dups} duplicate${dups === 1 ? '' : 's'} skipped · ${invalid} invalid`,
+          uiText('dash.surplus.importedMixed', {
+            created,
+            dups,
+            dupWord: uiText(dups === 1 ? 'dash.surplus.duplicateOne' : 'dash.surplus.duplicateOther'),
+            invalid,
+          }),
         );
       } else {
-        toast.error('No listings imported — see the report below');
+        toast.error(uiText('dash.surplus.importNone'));
       }
       mine.retry?.();
       setImportOpen(false);
     } catch (err) {
       if (err?.code === SUBSCRIPTION_REQUIRED_CODE || err?.status === 403) {
-        toast.error('An active subscription is required to import surplus listings.');
+        toast.error(uiText('dash.surplus.importNeedPlan'));
         setImportOpen(false);
         navigate(SUBSCRIPTION_PATH);
         return;
       }
-      toast.error(surplusApi.getApiErrorMessage(err, 'Import failed'));
+      toast.error(surplusApi.getApiErrorMessage(err, uiText('dash.surplus.importFailed')));
     } finally {
       setImporting(false);
     }
@@ -74,16 +83,18 @@ const MySurplusView = () => {
           <SearchInput
             value={mine.query}
             onChange={(e) => mine.setQuery(e.target.value)}
-            placeholder="Search your listings…"
+            placeholder={t('dash.surplus.searchMine')}
           />
           <Select
             value={mine.status}
             onChange={(e) => mine.setStatus(e.target.value)}
-            aria-label="Filter by status"
+            aria-label={t('dash.surplus.filterStatus')}
           >
             {SURPLUS_STATUS_OPTIONS.map((option) => (
               <option key={option.value || 'all'} value={option.value}>
-                {option.label}
+                {option.value
+                  ? knownLabel(t, 'dash.surplus.statuses', option.label)
+                  : knownLabel(t, 'dash.surplus.kinds', option.label)}
               </option>
             ))}
           </Select>
@@ -95,7 +106,7 @@ const MySurplusView = () => {
             className="inline-flex items-center gap-1.5 rounded-md border border-[#E4E7EC] px-3 py-2 text-[12px] font-semibold text-[#475467] hover:bg-[#F9FAFB]"
           >
             <Trash2 className="h-3.5 w-3.5" aria-hidden />
-            Trash
+            {t('dash.surplus.trash')}
           </button>
           <button
             type="button"
@@ -103,7 +114,7 @@ const MySurplusView = () => {
             className="inline-flex items-center gap-1.5 rounded-md border border-primary/30 bg-secondary px-3 py-2 text-[12px] font-semibold text-primary hover:bg-secondary/80"
           >
             <Upload className="h-3.5 w-3.5" aria-hidden />
-            Import Excel/CSV
+            {t('dash.surplus.importFile')}
           </button>
         </div>
       </div>
@@ -114,7 +125,7 @@ const MySurplusView = () => {
       />
 
       <ListingsSection
-        title="My surplus listings"
+        title={t('dash.surplus.mySurplus')}
         loading={mine.loading}
         error={null}
         items={mine.cards}
@@ -128,8 +139,8 @@ const MySurplusView = () => {
             onFulfill={mine.markFulfilled}
           />
         )}
-        emptyTitle="No listings yet"
-        emptyText="Post surplus products or import from Excel/CSV."
+        emptyTitle={t('dash.surplus.mineEmptyTitle')}
+        emptyText={t('dash.surplus.mineEmptyText')}
       >
         <Pagination
           page={mine.page}
@@ -142,10 +153,9 @@ const MySurplusView = () => {
       {mine.pendingDelete ? (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
           <div className="w-full max-w-md rounded-xl bg-white p-5 shadow-lg">
-            <h3 className="text-[16px] font-bold text-deep-blue">Move to trash?</h3>
+            <h3 className="text-[16px] font-bold text-deep-blue">{t('dash.surplus.trashTitle')}</h3>
             <p className="mt-2 text-[14px] text-[#64748B]">
-              “{mine.pendingDelete.title}” will be hidden from My listings and the
-              marketplace. You can restore it later from Trash.
+              {t('dash.surplus.trashBody', { title: mine.pendingDelete.title })}
             </p>
             <div className="mt-4 flex justify-end gap-2">
               <button
@@ -154,7 +164,7 @@ const MySurplusView = () => {
                 disabled={mine.deleting}
                 className="rounded-md border border-[#E4E7EC] px-3 py-2 text-[13px] font-semibold text-[#475467]"
               >
-                Cancel
+                {t('dash.common.cancel')}
               </button>
               <button
                 type="button"
@@ -162,7 +172,7 @@ const MySurplusView = () => {
                 disabled={mine.deleting}
                 className="rounded-md bg-red-600 px-3 py-2 text-[13px] font-semibold text-white disabled:opacity-60"
               >
-                {mine.deleting ? 'Moving…' : 'Move to trash'}
+                {mine.deleting ? t('dash.surplus.moving') : t('dash.surplus.moveTrash')}
               </button>
             </div>
           </div>

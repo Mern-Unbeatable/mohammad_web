@@ -8,9 +8,11 @@ import ComposerFooter from "@/modules/dash/user/feed/components/composer/Compose
 import DraftDocumentCard from "@/modules/dash/user/feed/components/composer/DraftDocumentCard";
 import DraftImageGrid from "@/modules/dash/user/feed/components/composer/DraftImageGrid";
 import PostTypeChips from "@/modules/dash/user/feed/components/composer/PostTypeChips";
+import { useT } from "@/i18n";
 
 const ComposerHeader = ({ user, title, busy, onClose }) => {
-  const displayName = user?.name || "You";
+  const t = useT();
+  const displayName = user?.name || t("dash.common.you");
 
   return (
     <div className="sticky top-0 z-10 flex shrink-0 items-center justify-between gap-3 border-b border-[#E4E7EC] bg-white px-4 py-3 sm:px-5">
@@ -31,7 +33,7 @@ const ComposerHeader = ({ user, title, busy, onClose }) => {
         onClick={onClose}
         disabled={busy}
         className="shrink-0 rounded-md p-1.5 text-[#64748B] hover:bg-[#F9FAFB] disabled:opacity-50"
-        aria-label="Close"
+        aria-label={t("dash.common.close")}
       >
         <X className="h-5 w-5" />
       </button>
@@ -48,6 +50,7 @@ const PostComposerDialog = ({
   mode,
   post,
 }) => {
+  const t = useT();
   const isEdit = mode === "edit" && Boolean(post);
   const isRepostEdit = isEdit && Boolean(post.isRepost);
   const draft = usePostDraft({
@@ -74,7 +77,7 @@ const PostComposerDialog = ({
       >
         <ComposerHeader
           user={user}
-          title={isEdit ? "Edit Post" : "Create Post"}
+          title={isEdit ? t("dash.feed.editTitle") : t("dash.feed.createTitle")}
           busy={draft.busy}
           onClose={onClose}
         />
@@ -94,11 +97,11 @@ const PostComposerDialog = ({
             rows={5}
             maxLength={MAX_POST_LENGTH}
             disabled={draft.busy}
-            aria-label={isRepostEdit ? "Caption" : "Post content"}
+            aria-label={isRepostEdit ? t("dash.feed.caption") : t("dash.feed.postContent")}
             placeholder={
               isRepostEdit
-                ? "Add a caption (optional)"
-                : "Write something useful for the laboratory community..."
+                ? t("dash.feed.captionPlaceholder")
+                : t("dash.feed.postPlaceholder")
             }
             className="w-full resize-none rounded-lg border border-[#E4E7EC] px-3 py-2.5 text-[14px] text-deep-blue outline-none placeholder:text-[#98A2B3] focus:border-primary focus:ring-2 focus:ring-primary/10 sm:px-4 sm:py-3"
           />

@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import SegmentedTabs from '@/components/common/SegmentedTabs/SegmentedTabs';
 import CountBadge from '@/components/ui/CountBadge';
 import { COUNTRY_OPTIONS } from '@/features/dash/user/contacts';
+import { knownLabel, useT } from '@/i18n';
 import { SEARCH_MAX_LENGTH } from '@/shared/utils/urlFilters';
 import { FILTER, FILTER_TABS } from '../../constant/constants';
 import { requestsToConfirmLabel } from '../../utils/contactsLabels';
@@ -16,6 +17,7 @@ const DirectoryFilters = ({
   country,
   onCountryChange,
 }) => {
+  const t = useT();
   const tabs = useMemo(
     () =>
       FILTER_TABS.map((tab) => ({
@@ -23,14 +25,14 @@ const DirectoryFilters = ({
         label: (
           <span className="inline-flex items-center gap-1.5">
             <tab.Icon aria-hidden className="hidden h-4 w-4 shrink-0 sm:block" />
-            {tab.label}
+            {t(`dash.contacts.tabs.${tab.id}`)}
             {tab.id === FILTER.REQUESTS && pendingRequests > 0 && (
-              <CountBadge count={pendingRequests} label={requestsToConfirmLabel(pendingRequests)} />
+              <CountBadge count={pendingRequests} label={requestsToConfirmLabel(pendingRequests, t)} />
             )}
           </span>
         ),
       })),
-    [pendingRequests],
+    [pendingRequests, t],
   );
 
   return (
@@ -40,8 +42,9 @@ const DirectoryFilters = ({
         activeTab={filter}
         onTabChange={onFilterChange}
         standalone
-        ariaLabel="Filter contacts"
-        className="border border-[#E4E7EC]"
+        mobileGrid
+        ariaLabel={t('dash.contacts.filter')}
+        className="border border-[#E4E7EC] sm:border-0"
       />
 
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center lg:flex-1">
@@ -50,19 +53,19 @@ const DirectoryFilters = ({
           value={query}
           onChange={(e) => onQueryChange(e.target.value)}
           maxLength={SEARCH_MAX_LENGTH}
-          placeholder="Search by name, laboratory or position..."
+          placeholder={t('dash.contacts.search')}
           className="w-full min-w-0 rounded-lg border border-[#E4E7EC] bg-white px-4 py-2.5 text-[14px] sm:max-w-[440px] sm:flex-1 lg:max-w-none text-deep-blue outline-none placeholder:text-[#98A2B3] focus:border-primary focus:ring-2 focus:ring-primary/10"
         />
 
         <select
           value={country}
           onChange={(e) => onCountryChange(e.target.value)}
-          aria-label="Filter by country"
+          aria-label={t('dash.contacts.country')}
           className="rounded-lg border border-[#E4E7EC] bg-white px-4 py-2.5 text-[14px] text-deep-blue outline-none focus:border-primary focus:ring-2 focus:ring-primary/10 sm:min-w-[180px]"
         >
           {COUNTRY_OPTIONS.map((item) => (
             <option key={item} value={item}>
-              {item}
+              {knownLabel(t, 'dash.contacts.countries', item)}
             </option>
           ))}
         </select>

@@ -1,24 +1,29 @@
 import ConfirmModal from '@/components/modals/common/ConfirmModal';
+import { useT } from '@/i18n';
 
-const DeleteListingModal = ({ listing, deleting, onClose, onConfirm }) => (
+const DeleteListingModal = ({ listing, deleting, onClose, onConfirm }) => {
+  const t = useT();
+  return (
   <ConfirmModal
     open={Boolean(listing)}
-    title="Delete listing?"
+    title={t('dash.marketplace.deleteTitle')}
     description={
       listing ? (
         <p className="text-[14px] leading-relaxed text-[#64748B]">
-          This will permanently remove{' '}
-          <span className="font-semibold text-deep-blue">{listing.title || 'this listing'}</span>.
-          This action cannot be undone.
+          {t('dash.marketplace.deleteNamed', {
+            title: listing.title || t('dash.marketplace.thisListing'),
+          })}
         </p>
       ) : null
     }
-    confirmLabel="Delete"
-    cancelLabel="Cancel"
+    confirmLabel={t('dash.common.delete')}
+    cancelLabel={t('dash.common.cancel')}
+    confirmingLabel={t('dash.profile.deleting')}
     confirming={deleting}
     onClose={onClose}
     onConfirm={onConfirm}
   />
-);
+  );
+};
 
 export default DeleteListingModal;

@@ -1,6 +1,6 @@
 import { DEFAULT_SEARCH_TAB, SEARCH_TYPE_ICONS } from "../../constant/constants";
 import { filterSearchGroups } from "../../utils/searchResults";
-import { searchTabLabel } from "../../utils/searchTabs";
+import { useT } from "@/i18n";
 import SearchResultRow from "./SearchResultRow";
 
 /**
@@ -15,17 +15,19 @@ const SearchResultsList = ({
   onSelect,
   onShowAll,
 }) => {
+  const t = useT();
   const isAll = activeTab === DEFAULT_SEARCH_TAB;
+  const tabKey = (id) => (id === "users" ? "people" : id);
   const visibleGroups = filterSearchGroups(groups, activeTab, allTabLimit);
 
   if (!visibleGroups.length) {
     return (
       <p className="px-4 py-3 text-[13px] text-[#64748B]">
         {loading
-          ? "Searching…"
+          ? t("dash.search.searching")
           : isAll
-            ? "No results found"
-            : `No ${searchTabLabel(activeTab).toLowerCase()} found`}
+            ? t("dash.search.noResults")
+            : t("dash.search.noType", { label: t(`dash.search.${tabKey(activeTab)}`).toLowerCase() })}
       </p>
     );
   }
@@ -41,7 +43,7 @@ const SearchResultsList = ({
           <div className="flex items-center justify-between px-4 py-1.5">
             <p className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-[#98A2B3]">
               <GroupIcon aria-hidden="true" className="h-3.5 w-3.5" />
-              {group.label}
+              {t(`dash.search.${tabKey(group.type)}`)}
             </p>
             {canShowAll ? (
               <button
@@ -49,7 +51,7 @@ const SearchResultsList = ({
                 onClick={() => onShowAll(group.type)}
                 className="text-[12px] font-semibold text-blue-600 hover:underline"
               >
-                See all
+                {t("dash.search.seeAll")}
               </button>
             ) : null}
           </div>

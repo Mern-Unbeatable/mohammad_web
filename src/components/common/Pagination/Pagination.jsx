@@ -1,3 +1,5 @@
+import { useT } from '@/i18n';
+
 function buildPageList(currentPage, totalPages) {
   if (totalPages <= 5) {
     return Array.from({ length: totalPages }, (_, index) => index + 1);
@@ -32,8 +34,20 @@ function PaginationButton({ children, ariaLabel, disabled = false, active = fals
   );
 }
 
-const Pagination = ({ page = 1, totalPages = 1, onPageChange, className = '' }) => {
+const Pagination = ({ page = 1, totalPages = 1, onPageChange, className = '', labels }) => {
+  const t = useT();
   if (totalPages <= 1) return null;
+
+  const text = {
+    nav: t('dash.pagination.nav'),
+    first: t('dash.pagination.first'),
+    previous: t('dash.pagination.previous'),
+    next: t('dash.pagination.next'),
+    last: t('dash.pagination.last'),
+    more: t('dash.pagination.more'),
+    page: (number) => t('dash.pagination.page', { number }),
+    ...labels,
+  };
 
   const currentPage = Math.min(Math.max(page, 1), totalPages);
   const items = buildPageList(currentPage, totalPages);
@@ -46,13 +60,13 @@ const Pagination = ({ page = 1, totalPages = 1, onPageChange, className = '' }) 
   return (
     <nav
       className={`flex flex-wrap items-center justify-center gap-2 ${className}`}
-      aria-label="Pagination"
+      aria-label={text.nav}
     >
-      <PaginationButton ariaLabel="First page" disabled={currentPage === 1} onClick={() => goTo(1)}>
+      <PaginationButton ariaLabel={text.first} disabled={currentPage === 1} onClick={() => goTo(1)}>
         «
       </PaginationButton>
       <PaginationButton
-        ariaLabel="Previous page"
+        ariaLabel={text.previous}
         disabled={currentPage === 1}
         onClick={() => goTo(currentPage - 1)}
       >
@@ -61,13 +75,13 @@ const Pagination = ({ page = 1, totalPages = 1, onPageChange, className = '' }) 
 
       {items.map((item, index) =>
         item === 'ellipsis' ? (
-          <PaginationButton key={`ellipsis-${index}`} ariaLabel="More pages" disabled>
+          <PaginationButton key={`ellipsis-${index}`} ariaLabel={text.more} disabled>
             …
           </PaginationButton>
         ) : (
           <PaginationButton
             key={item}
-            ariaLabel={`Page ${item}`}
+            ariaLabel={text.page(item)}
             active={item === currentPage}
             onClick={() => goTo(item)}
           >
@@ -77,14 +91,14 @@ const Pagination = ({ page = 1, totalPages = 1, onPageChange, className = '' }) 
       )}
 
       <PaginationButton
-        ariaLabel="Next page"
+        ariaLabel={text.next}
         disabled={currentPage === totalPages}
         onClick={() => goTo(currentPage + 1)}
       >
         ›
       </PaginationButton>
       <PaginationButton
-        ariaLabel="Last page"
+        ariaLabel={text.last}
         disabled={currentPage === totalPages}
         onClick={() => goTo(totalPages)}
       >

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { MdThumbUpOffAlt } from "react-icons/md";
 import { getReaction, reactions } from "@/modules/dash/user/data/reactions";
+import { useT } from "@/i18n";
 import { ACTION_BUTTON_CLASS } from "./actionButtonClass";
 
 const OPEN_DELAY_MS = 200;
@@ -9,6 +10,7 @@ const CLOSE_DELAY_MS = 200;
 const LONG_PRESS_MS = 450;
 
 const ReactionButton = ({ reactionId, onReact }) => {
+  const t = useT();
   const [pickerOpen, setPickerOpen] = useState(false);
   const wrapRef = useRef(null);
   const hoverTimer = useRef(null);
@@ -95,9 +97,7 @@ const ReactionButton = ({ reactionId, onReact }) => {
   const isLike = selected?.id === "like";
   const buttonColor = !selected
     ? "text-[#475467]"
-    : isLike
-      ? "text-primary"
-      : selected.color;
+    : `${isLike ? "text-primary" : selected.color} ${selected.bg}`;
 
   return (
     <div
@@ -110,7 +110,7 @@ const ReactionButton = ({ reactionId, onReact }) => {
         // The ::before strip fills the mb-2 gap so the cursor stays "inside" on its way up.
         <div
           role="menu"
-          aria-label="Reactions"
+          aria-label={t("dash.feed.reactionsTitle")}
           className="absolute bottom-full left-0 z-50 mb-2 flex origin-bottom-left animate-fade-in-up gap-2 rounded-full border border-gray-100 bg-white p-2 shadow-xl before:absolute before:inset-x-0 before:top-full before:h-2 before:content-['']"
         >
           {reactions.map((reaction) => (
@@ -118,8 +118,8 @@ const ReactionButton = ({ reactionId, onReact }) => {
               key={reaction.id}
               type="button"
               role="menuitem"
-              title={reaction.label}
-              aria-label={reaction.label}
+              title={t(`dash.feed.reactions.${reaction.id}`)}
+              aria-label={t(`dash.feed.reactions.${reaction.id}`)}
               onClick={() => handleSelect(reaction.id)}
               className={`flex h-9 w-9 items-center justify-center rounded-full text-[22px] transition-transform duration-150 hover:-translate-y-1 hover:scale-125 sm:h-10 sm:w-10 sm:text-[26px] ${
                 reaction.id === selected?.id ? "bg-[#F2F4F7]" : ""
@@ -144,13 +144,16 @@ const ReactionButton = ({ reactionId, onReact }) => {
         className={`${ACTION_BUTTON_CLASS} ${buttonColor}`}
       >
         {!selected ? (
-          <MdThumbUpOffAlt aria-hidden="true" className="h-[18px] w-[18px]" />
+          <MdThumbUpOffAlt aria-hidden="true" className="h-5 w-5 shrink-0" />
         ) : (
-          <span aria-hidden="true" className="text-[16px] leading-none">
+          <span
+            aria-hidden="true"
+            className="inline-flex h-[18px] w-[18px] shrink-0 items-center justify-center text-[15px] leading-none"
+          >
             {selected.emoji}
           </span>
         )}
-        {selected ? selected.label : "Like"}
+        <span className="leading-none">{selected ? t(`dash.feed.reactions.${selected.id}`) : t("dash.feed.like")}</span>
       </button>
     </div>
   );

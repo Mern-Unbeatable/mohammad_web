@@ -25,13 +25,14 @@ import {
   PasswordStrength,
 } from "@/modules/auth/components/AuthFormFields";
 import SelectField from "../components/SelectField";
-import { COUNTRIES, FIELD_LIMITS, PROFILE_OPTIONS } from "../constant/constants";
+import { COUNTRY_OPTIONS, FIELD_LIMITS, PROFILE_OPTIONS } from "../constant/constants";
 import {
   Checkbox,
   FormLabel,
   Input,
   Textarea,
 } from "@/components/form-controls";
+import { useT } from "@/i18n";
 const FieldIcon = ({ icon: Icon }) => (
   <Icon
     className="mr-1.5 inline h-3.5 w-3.5 text-[#98A2B3]"
@@ -50,6 +51,7 @@ const FormSection = ({ title, children }) => (
 );
 
 const RegisterView = () => {
+  const t = useT();
   const navigate = useNavigate();
   const { register, loading, homePath } = useAuth();
 
@@ -73,25 +75,25 @@ const RegisterView = () => {
     e.preventDefault();
 
     if (!profileType) {
-      toast.error("Please select what best describes you.");
+      toast.error(t("auth.register.errors.profileType"));
       return;
     }
 
     if (password !== confirmPassword) {
-      toast.error("Passwords do not match.");
+      toast.error(t("auth.register.errors.passwordMismatch"));
       return;
     }
 
     if (!acceptedTerms) {
-      toast.error(
-        "You must accept the Terms of Use and Sale and Privacy Policy.",
-      );
+      toast.error(t("auth.register.errors.terms"));
       return;
     }
 
     if (professionalInfo.length > FIELD_LIMITS.professionalInfo) {
       toast.error(
-        `Professional information must be at most ${FIELD_LIMITS.professionalInfo} characters.`,
+        t("auth.register.errors.professionalInfoTooLong", {
+          max: FIELD_LIMITS.professionalInfo,
+        }),
       );
       return;
     }
@@ -115,11 +117,11 @@ const RegisterView = () => {
     const result = await register(payload);
 
     if (!result.ok) {
-      toast.error(result.error || "Registration failed");
+      toast.error(result.error || t("auth.register.errors.fallback"));
       return;
     }
 
-    toast.success("Account created successfully!");
+    toast.success(t("auth.register.success"));
     navigate(getSafeRedirectPath(result.redirectTo, homePath || "/feed"), {
       replace: true,
     });
@@ -130,11 +132,10 @@ const RegisterView = () => {
       <div className="mx-auto w-full max-w-[680px]">
         <div className="mb-8 text-center">
           <h1 className="text-[32px] font-bold tracking-[-0.02em] text-deep-blue sm:text-[36px]">
-            Join Lab Unity
+            {t("auth.register.title")}
           </h1>
           <p className="mx-auto mt-2 max-w-[540px] text-[15px] leading-[1.6] text-[#64748B]">
-            Get full access free for 1 year. No payment details required to
-            register.
+            {t("auth.register.subtitle")}
           </p>
         </div>
 
@@ -162,31 +163,31 @@ const RegisterView = () => {
                 letterSpacing="0.06em"
                 style={{ fontFamily: "inherit" }}
               >
-                1 YEAR FREE TRIAL
+                {t("auth.register.ribbon")}
               </text>
             </svg>
           </div>
           <form className="space-y-6" onSubmit={handleSubmit}>
-            <FormSection title="About you">
+            <FormSection title={t("auth.register.sections.about")}>
               <SelectField
                 id="profileType"
                 label={
                   <>
                     <FieldIcon icon={Users} />
-                    What best describes you?
+                    {t("auth.register.fields.profileType")}
                   </>
                 }
                 value={profileType}
                 onChange={(e) => setProfileType(e.target.value)}
                 disabled={loading}
               >
-                {PROFILE_OPTIONS.map(({ value, label }) => (
+                {PROFILE_OPTIONS.map(({ value, labelKey }) => (
                   <option
                     key={value || "default"}
                     value={value}
                     disabled={!value}
                   >
-                    {label}
+                    {t(labelKey)}
                   </option>
                 ))}
               </SelectField>
@@ -195,7 +196,7 @@ const RegisterView = () => {
                 <div>
                   <FormLabel variant="auth" htmlFor="firstName">
                     <FieldIcon icon={User} />
-                    First Name
+                    {t("auth.register.fields.firstName")}
                   </FormLabel>
                   <Input
                     variant="auth"
@@ -204,7 +205,7 @@ const RegisterView = () => {
                     value={firstName}
                     onChange={(e) => setFirstName(e.target.value)}
                     maxLength={FIELD_LIMITS.firstName}
-                    placeholder="Jane"
+                    placeholder={t("auth.register.fields.firstNamePlaceholder")}
                     disabled={loading}
                     required
                   />
@@ -212,7 +213,7 @@ const RegisterView = () => {
                 <div>
                   <FormLabel variant="auth" htmlFor="lastName">
                     <FieldIcon icon={User} />
-                    Last Name
+                    {t("auth.register.fields.lastName")}
                   </FormLabel>
                   <Input
                     variant="auth"
@@ -221,7 +222,7 @@ const RegisterView = () => {
                     value={lastName}
                     onChange={(e) => setLastName(e.target.value)}
                     maxLength={FIELD_LIMITS.lastName}
-                    placeholder="Doe"
+                    placeholder={t("auth.register.fields.lastNamePlaceholder")}
                     disabled={loading}
                     required
                   />
@@ -232,7 +233,7 @@ const RegisterView = () => {
                 <div>
                   <FormLabel variant="auth" htmlFor="jobTitle">
                     <FieldIcon icon={Briefcase} />
-                    Job Title / Position
+                    {t("auth.register.fields.jobTitle")}
                   </FormLabel>
                   <Input
                     variant="auth"
@@ -241,7 +242,7 @@ const RegisterView = () => {
                     value={jobTitle}
                     onChange={(e) => setJobTitle(e.target.value)}
                     maxLength={FIELD_LIMITS.jobTitle}
-                    placeholder="Lab Manager"
+                    placeholder={t("auth.register.fields.jobTitlePlaceholder")}
                     disabled={loading}
                     required
                   />
@@ -249,7 +250,7 @@ const RegisterView = () => {
                 <div>
                   <FormLabel variant="auth" htmlFor="company">
                     <FieldIcon icon={Building2} />
-                    Company or Laboratory Name
+                    {t("auth.register.fields.company")}
                   </FormLabel>
                   <Input
                     variant="auth"
@@ -268,7 +269,7 @@ const RegisterView = () => {
               <div>
                 <FormLabel variant="auth" htmlFor="professionalInfo">
                   <FieldIcon icon={FileText} />
-                  Professional Information
+                  {t("auth.register.fields.professionalInfo")}
                 </FormLabel>
                 <Textarea
                   variant="auth"
@@ -277,7 +278,7 @@ const RegisterView = () => {
                   value={professionalInfo}
                   onChange={(e) => setProfessionalInfo(e.target.value)}
                   maxLength={FIELD_LIMITS.professionalInfo}
-                  placeholder="Write professional information about yourself..."
+                  placeholder={t("auth.register.fields.professionalInfoPlaceholder")}
                   className="resize-none"
                   disabled={loading}
                   aria-describedby="professionalInfo-count"
@@ -295,12 +296,12 @@ const RegisterView = () => {
               </div>
             </FormSection>
 
-            <FormSection title="Contact details">
+            <FormSection title={t("auth.register.sections.contact")}>
               <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
                 <div>
                   <FormLabel variant="auth" htmlFor="email">
                     <FieldIcon icon={Mail} />
-                    Email Address
+                    {t("auth.register.fields.email")}
                   </FormLabel>
                   <Input
                     variant="auth"
@@ -308,7 +309,7 @@ const RegisterView = () => {
                     type="email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    placeholder="you@laboratory.com"
+                    placeholder={t("auth.register.fields.emailPlaceholder")}
                     disabled={loading}
                     required
                   />
@@ -316,7 +317,7 @@ const RegisterView = () => {
                 <div>
                   <FormLabel variant="auth" htmlFor="phone">
                     <FieldIcon icon={Phone} />
-                    Phone Number
+                    {t("auth.register.fields.phone")}
                   </FormLabel>
                   <Input
                     variant="auth"
@@ -338,23 +339,23 @@ const RegisterView = () => {
                   label={
                     <>
                       <FieldIcon icon={Globe2} />
-                      Country
+                      {t("auth.register.fields.country")}
                     </>
                   }
                   value={country}
                   onChange={(e) => setCountry(e.target.value)}
                   disabled={loading}
                 >
-                  {COUNTRIES.map((c) => (
-                    <option key={c} value={c}>
-                      {c}
+                  {COUNTRY_OPTIONS.map(({ value, labelKey }) => (
+                    <option key={value} value={value}>
+                      {t(labelKey)}
                     </option>
                   ))}
                 </SelectField>
                 <div>
                   <FormLabel variant="auth" htmlFor="city">
                     <FieldIcon icon={MapPin} />
-                    City
+                    {t("auth.register.fields.city")}
                   </FormLabel>
                   <Input
                     variant="auth"
@@ -363,7 +364,7 @@ const RegisterView = () => {
                     value={city}
                     onChange={(e) => setCity(e.target.value)}
                     maxLength={FIELD_LIMITS.city}
-                    placeholder="e.g. Brussels"
+                    placeholder={t("auth.register.fields.cityPlaceholder")}
                     autoComplete="address-level2"
                     disabled={loading}
                   />
@@ -371,14 +372,14 @@ const RegisterView = () => {
               </div>
             </FormSection>
 
-            <FormSection title="Secure your account">
+            <FormSection title={t("auth.register.sections.security")}>
               <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
                 <PasswordField
                   id="password"
                   label={
                     <>
                       <FieldIcon icon={Lock} />
-                      Password
+                      {t("auth.register.fields.password")}
                     </>
                   }
                   value={password}
@@ -392,7 +393,7 @@ const RegisterView = () => {
                   label={
                     <>
                       <FieldIcon icon={KeyRound} />
-                      Confirm Password
+                      {t("auth.register.fields.confirmPassword")}
                     </>
                   }
                   value={confirmPassword}
@@ -415,24 +416,23 @@ const RegisterView = () => {
                   className="mt-0.5"
                 />
                 <span className="text-[14px] leading-[1.6] text-[#475467]">
-                  I accept the Lab Unity{" "}
+                  {t("auth.register.terms.prefix")}{" "}
                   <Link
                     to={TERMS_PATH}
                     rel="noopener noreferrer"
                     className="font-medium text-primary hover:underline"
                   >
-                    Terms of Use and Sale
+                    {t("auth.register.terms.termsLink")}
                   </Link>{" "}
-                  and{" "}
+                  {t("auth.register.terms.and")}{" "}
                   <Link
                     to={PRIVACY_PATH}
                     rel="noopener noreferrer"
                     className="font-medium text-primary hover:underline"
                   >
-                    Privacy Policy
+                    {t("auth.register.terms.privacyLink")}
                   </Link>
-                  , and agree to be listed in the professional contacts
-                  directory.
+                  {t("auth.register.terms.suffix")}
                 </span>
               </label>
 
@@ -444,10 +444,10 @@ const RegisterView = () => {
                 {loading ? (
                   <>
                     <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                    Creating account...
+                    {t("auth.register.submitting")}
                   </>
                 ) : (
-                  "Start 1 Year Free Trial"
+                  t("auth.register.submit")
                 )}
               </button>
 
@@ -456,7 +456,7 @@ const RegisterView = () => {
                   className="h-4 w-4 text-[#98A2B3]"
                   strokeWidth={2}
                 />
-                No payment details required during the free year
+                {t("auth.register.noPayment")}
               </p>
             </div>
           </form>
@@ -468,12 +468,12 @@ const RegisterView = () => {
             strokeWidth={2.2}
             aria-hidden="true"
           />
-          Questions before joining?
+          {t("auth.register.questions")}
           <Link
             to={CONTACT_PATH}
             className="font-medium text-primary hover:underline"
           >
-            Contact us
+            {t("auth.shared.contactUs")}
           </Link>
         </p>
       </div>

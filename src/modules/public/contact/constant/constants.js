@@ -4,10 +4,10 @@ export const CONTACT_EMAIL = 'info@labunity.be';
 
 /** Values must match the server's INQUIRY_TYPES. */
 export const INQUIRY_OPTIONS = [
-  { value: 'general', label: 'General' },
-  { value: 'membership', label: 'Membership' },
-  { value: 'partnership', label: 'Partnership' },
-  { value: 'technical', label: 'Technical' },
+  { value: 'general', labelKey: 'contact.inquiry.general' },
+  { value: 'membership', labelKey: 'contact.inquiry.membership' },
+  { value: 'partnership', labelKey: 'contact.inquiry.partnership' },
+  { value: 'technical', labelKey: 'contact.inquiry.technical' },
 ];
 
 export const EMPTY_CONTACT_FORM = {

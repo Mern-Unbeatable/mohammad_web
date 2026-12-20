@@ -1,5 +1,6 @@
 import Pagination from '@/components/common/Pagination/Pagination';
 import DashboardPage from '@/components/layout/DashboardPage';
+import { useT } from '@/i18n';
 import SurplusCard from '../components/SurplusCard';
 import SurplusCardSkeleton from '../components/SurplusCardSkeleton';
 import SurplusToolbar from '../components/SurplusToolbar';
@@ -9,6 +10,7 @@ import { useToggleSaveListing } from '../hooks/useToggleSaveListing';
 import { LISTINGS_GRID_CLASS, SURPLUS_VIEW } from '../constant/constants';
 
 const SurplusView = () => {
+  const t = useT();
   const browse = useSurplusListings();
   const toggleSave = useToggleSaveListing();
 
@@ -27,7 +29,7 @@ const SurplusView = () => {
       />
 
       <ListingsSection
-        title="Available surplus"
+        title={t('dash.surplus.available')}
         loading={browse.loading}
         error={browse.error}
         onRetry={browse.retry}
@@ -48,8 +50,8 @@ const SurplusView = () => {
             </div>
           )
         }
-        emptyTitle="No surplus listings found"
-        emptyText="Try a different search or filter."
+        emptyTitle={t('dash.surplus.emptyTitle')}
+        emptyText={t('dash.surplus.emptyText')}
       >
         <Pagination
           page={browse.page}

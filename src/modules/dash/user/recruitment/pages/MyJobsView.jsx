@@ -16,11 +16,17 @@ import { useMyJobs } from "../hooks/useMyJobs";
 import { useMyApplications } from "../hooks/useMyApplications";
 import { CREATE_JOB_PATH, JOB_BASE } from "../constant/constants";
 import { jobCount } from "../utils/jobsSection";
+import { knownLabel, useT } from "@/i18n";
 
 const MyJobsView = () => {
+  const t = useT();
   const newApplications = useSelector(selectNewApplicationTotal);
   const jobs = useMyJobs();
   const applications = useMyApplications();
+  const statusTabs = MY_JOB_STATUS_FILTERS.map((tab) => ({
+    ...tab,
+    label: tab.id === "all" ? t("dash.recruitment.levels.All") : knownLabel(t, "dash.recruitment.jobStatuses", tab.label),
+  }));
 
   return (
     <DashboardPage>
@@ -30,11 +36,11 @@ const MyJobsView = () => {
         onQueryChange={jobs.setQuery}
         filters={
           <SegmentedTabs
-            tabs={MY_JOB_STATUS_FILTERS}
+            tabs={statusTabs}
             activeTab={jobs.statusFilter}
             onTabChange={jobs.changeStatusFilter}
             standalone
-            ariaLabel="Filter my job posts by status"
+            ariaLabel={t("dash.recruitment.filterMine")}
             className="shrink-0 self-end border border-[#E4E7EC] sm:self-auto"
           />
         }
@@ -44,8 +50,8 @@ const MyJobsView = () => {
 
       <div className="mt-6">
         <JobsSectionHeader
-          title="My Job Posts"
-          description="Jobs you have posted. Close a role to stop new applications."
+          title={t("dash.recruitment.mine")}
+          description={t("dash.recruitment.mineHint")}
           count={jobCount(jobs.loading, jobs.total)}
         >
           <Link
@@ -53,7 +59,7 @@ const MyJobsView = () => {
             className="inline-flex shrink-0 items-center gap-1.5 self-end rounded-md bg-primary px-3 py-2 text-[12px] font-semibold text-white transition-colors hover:bg-[#066BB0] sm:self-auto"
           >
             <Plus className="h-3.5 w-3.5" />
-            Post Job
+            {t("dash.recruitment.createJob")}
           </Link>
         </JobsSectionHeader>
       </div>

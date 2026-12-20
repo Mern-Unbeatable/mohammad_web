@@ -7,10 +7,12 @@ import {
   LATEST_HUB_SECTION_ID,
   LATEST_HUB_SKELETON_COUNT,
 } from './constants';
+import { useT } from '@/i18n';
 import CarouselControls from './CarouselControls';
 
 /** Latest articles: a snap carousel on mobile, a grid from `md` up. */
 const LatestHubSection = ({ items, loading, basePath }) => {
+  const t = useT();
   const { carouselRef, scroll } = useHubCarousel();
 
   return (
@@ -18,7 +20,7 @@ const LatestHubSection = ({ items, loading, basePath }) => {
       <Container>
         <div className="mb-4 flex items-center justify-between gap-3 sm:mb-5">
           <h2 className="text-[12px] font-bold uppercase tracking-wider text-deep-blue sm:text-[13px]">
-            Latest From The Hub
+            {t('dash.blogs.latest')}
           </h2>
           <CarouselControls onScroll={scroll} />
         </div>
@@ -54,7 +56,7 @@ const LatestHubSection = ({ items, loading, basePath }) => {
                   </div>
                 ))
               ) : (
-                <p className="px-1 py-6 text-[13px] text-[#64748B]">No articles found.</p>
+                <p className="px-1 py-6 text-[13px] text-[#64748B]">{t('dash.blogs.empty')}</p>
               )}
             </div>
 
@@ -64,7 +66,7 @@ const LatestHubSection = ({ items, loading, basePath }) => {
                   <LatestHubCard key={article.id} article={article} blogBasePath={basePath} />
                 ))
               ) : (
-                <p className="col-span-full py-6 text-[13px] text-[#64748B]">No articles found.</p>
+                <p className="col-span-full py-6 text-[13px] text-[#64748B]">{t('dash.blogs.empty')}</p>
               )}
             </div>
           </>

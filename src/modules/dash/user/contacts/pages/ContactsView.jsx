@@ -4,9 +4,11 @@ import DirectoryHeader from '../components/directory/DirectoryHeader';
 import DirectoryFilters from '../components/directory/DirectoryFilters';
 import ContactsResults from '../components/directory/ContactsResults';
 import { useContactsDirectory } from '../hooks/useContactsDirectory';
+import { useT } from '@/i18n';
 import { emptyMessage, statusLabel } from '../utils/contactsLabels';
 
 const ContactsView = () => {
+  const t = useT();
   const directory = useContactsDirectory();
 
   return (
@@ -29,7 +31,7 @@ const ContactsView = () => {
           error: directory.error,
           filter: directory.filter,
           total: directory.total,
-        })}
+        }, t)}
       </p>
 
       <ContactsResults
@@ -37,7 +39,7 @@ const ContactsView = () => {
         error={directory.error}
         onRetry={directory.retry}
         cards={directory.cards}
-        emptyText={emptyMessage(directory)}
+        emptyText={emptyMessage(directory, t)}
         isRequests={directory.isRequests}
         connectingId={directory.connectingId}
         acceptingId={directory.acceptingId}

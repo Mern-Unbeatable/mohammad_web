@@ -5,8 +5,10 @@ import AttachmentCard from './AttachmentCard';
 import AuthorLink from './AuthorLink';
 import PostImageGallery from './PostImageGallery';
 import PostMeta from './PostMeta';
+import { useT } from '@/i18n';
 
 const RepostedPostCard = ({ post }) => {
+  const t = useT();
   if (!post) {
     return (
       <div className="mt-3 flex items-center gap-3 rounded-lg border border-[#E4E7EC] bg-[#F9FAFB] px-4 py-5">
@@ -14,8 +16,8 @@ const RepostedPostCard = ({ post }) => {
           <Ban className="h-5 w-5" />
         </span>
         <div className="min-w-0">
-          <p className="text-[14px] font-semibold text-deep-blue">This post is no longer available</p>
-          <p className="text-[12px] text-[#64748B]">The original post was deleted by its author.</p>
+          <p className="text-[14px] font-semibold text-deep-blue">{t('dash.feed.unavailable')}</p>
+          <p className="text-[12px] text-[#64748B]">{t('dash.feed.unavailableBody')}</p>
         </div>
       </div>
     );
@@ -24,7 +26,7 @@ const RepostedPostCard = ({ post }) => {
   return (
     <article
       className="mt-3 overflow-hidden rounded-lg border border-[#E4E7EC]"
-      aria-label={`Original post by ${post.author.name}`}
+      aria-label={t('dash.feed.originalBy', { name: post.author.name })}
     >
       <div className="p-3 sm:p-4">
         <div className="flex items-start gap-3">

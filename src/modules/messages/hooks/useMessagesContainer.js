@@ -33,6 +33,8 @@ import { memberProfilePath } from '@/modules/messages/constant/memberProfilePath
 import { CHAT_TAB } from '../constant/constants';
 import { sectionForTab, tabForSection, typeForTab } from '../utils/chatTabs';
 import { findConversation, hasMorePages, memberNameFor } from '../utils/chatModels';
+import { uiText } from '@/i18n';
+import { messagesErrorText } from '../utils/messagesText';
 import { useTypingIndicators } from './useTypingIndicators';
 import { useConversationSearch } from './useConversationSearch';
 import { useListingDraft } from './useListingDraft';
@@ -88,7 +90,7 @@ export function useMessagesContainer({ variant, basePath, section, targetId }) {
 
   useEffect(() => {
     if (!error) return;
-    toast.error(error);
+    toast.error(messagesErrorText(error));
     dispatch(clearMessagesError());
   }, [error, dispatch]);
 
@@ -205,7 +207,7 @@ export function useMessagesContainer({ variant, basePath, section, targetId }) {
     try {
       return await messagesApi.uploadAttachment(file);
     } catch (err) {
-      toast.error(messagesApi.getApiErrorMessage(err, `Could not upload ${file.name}`));
+      toast.error(messagesApi.getApiErrorMessage(err, uiText('dash.messages.uploadFailed', { name: file.name })));
       return null;
     }
   };
@@ -239,7 +241,7 @@ export function useMessagesContainer({ variant, basePath, section, targetId }) {
   const handleCreateGroup = async ({ name, members }) => {
     const result = await dispatch(createGroup({ name, participantIds: members }));
     if (!createGroup.fulfilled.match(result)) return false;
-    toast.success(`Group "${name}" created`);
+    toast.success(uiText('dash.messages.groupCreated', { name }));
     openFreshThread(result.payload);
     return true;
   };
@@ -251,7 +253,7 @@ export function useMessagesContainer({ variant, basePath, section, targetId }) {
       editMessage({ conversationId: activeConversationId, messageId, body }),
     );
     const ok = editMessage.fulfilled.match(result);
-    if (ok) toast.success('Message updated');
+    if (ok) toast.success(uiText('dash.messages.messageUpdated'));
     return ok;
   };
 
@@ -260,7 +262,7 @@ export function useMessagesContainer({ variant, basePath, section, targetId }) {
     setPendingDeleteId(null);
     if (!activeConversationId || !messageId) return;
     const result = await dispatch(deleteMessage({ conversationId: activeConversationId, messageId }));
-    if (deleteMessage.fulfilled.match(result)) toast.success('Message deleted');
+    if (deleteMessage.fulfilled.match(result)) toast.success(uiText('dash.messages.messageDeleted'));
   };
 
   const handleConfirmLeave = async () => {
@@ -268,7 +270,7 @@ export function useMessagesContainer({ variant, basePath, section, targetId }) {
     const result = await dispatch(leaveConversation(activeConversationId));
     setConfirmLeave(false);
     if (leaveConversation.fulfilled.match(result)) {
-      toast.success('You left the group');
+      toast.success(uiText('dash.messages.leftGroup'));
       setInfoOpen(false);
       goTo({ section: CHAT_SECTIONS.GROUP }, { replace: true });
     }
@@ -290,14 +292,14 @@ export function useMessagesContainer({ variant, basePath, section, targetId }) {
       try {
         avatar = await messagesApi.uploadGroupPhoto(file);
       } catch (error) {
-        toast.error(messagesApi.getApiErrorMessage(error, 'Failed to upload photo'));
+        toast.error(messagesApi.getApiErrorMessage(error, uiText('dash.messages.photoUploadFailed')));
         return false;
       }
     }
     return runGroupAction(
       updateGroup,
       { conversationId, changes: { avatar } },
-      file ? 'Group photo updated' : 'Group photo removed',
+      file ? uiText('dash.messages.photoUpdated') : uiText('dash.messages.photoRemoved'),
     );
   };
 
@@ -333,7 +335,7 @@ export function useMessagesContainer({ variant, basePath, section, targetId }) {
       onOpenInfo: () => setInfoOpen(true),
       onStartCall: startCall,
       loading: conversationsLoading,
-      listError: conversationsError,
+      listError: conversationsError ? messagesErrorText(conversationsError) : conversationsError,
       onRetryList: () => dispatch(fetchConversations({ type, search, page: 1 })),
       threadLoading: messagesLoading,
       hasMoreMessages: messagesHasMore,
@@ -386,20 +388,24 @@ export function useMessagesContainer({ variant, basePath, section, targetId }) {
         runGroupAction(
           updateGroup,
           { conversationId: activeConversationId, changes: { name } },
-          'Group renamed',
+          uiText('dash.messages.groupRenamed'),
         ),
       onChangePhoto: handleChangeGroupPhoto,
       onAddMembers: (participantIds) =>
         runGroupAction(
           addParticipants,
           { conversationId: activeConversationId, participantIds },
-          participantIds.length === 1 ? 'Member added' : `${participantIds.length} members added`,
+          participantIds.length === 1
+            ? uiText('dash.messages.memberAdded')
+            : uiText('dash.messages.membersAdded', { count: participantIds.length }),
         ),
       onRemoveMember: (userId) =>
         runGroupAction(
           removeParticipant,
           { conversationId: activeConversationId, userId },
-          `${memberNameFor(activeModel?.participants, userId, 'Member')} removed from the group`,
+          uiText('dash.messages.memberRemoved', {
+            name: memberNameFor(activeModel?.participants, userId, uiText('dash.messages.memberFallback')),
+          }),
         ),
       onLeave: () => setConfirmLeave(true),
       ...recipientProps,

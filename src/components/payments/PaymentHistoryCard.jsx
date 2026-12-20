@@ -5,12 +5,31 @@ import InvoiceButtons from './InvoiceButtons';
 import PaymentStatusBadge from './PaymentStatusBadge';
 import { useInvoiceOpener } from './useInvoiceOpener';
 import { usePaymentHistory } from './usePaymentHistory';
+import { knownLabel, useLocale, useT } from '@/i18n';
+import { formatDate } from '@/shared/utils/dates/date';
 
 const KIND_ICON = { SUBSCRIPTION: CreditCard, ADVERTISEMENT: Megaphone, OTHER: FileText };
 
+const KIND_LABELS = new Set(['Membership', 'Advertisement', 'Invoice']);
+
 function PaymentRow({ payment, compact, openingKey, onOpen }) {
+  const t = useT();
+  const { dateLocale } = useLocale();
   const Icon = KIND_ICON[payment.kind] || FileText;
-  const metaBits = [payment.date, payment.invoiceNumber].filter(Boolean);
+  const date = payment.dateAt
+    ? formatDate(payment.dateAt, { format: 'short', locale: dateLocale, fallback: payment.date })
+    : payment.date;
+  const periodFrom = payment.periodStart
+    ? formatDate(payment.periodStart, { format: 'short', locale: dateLocale })
+    : '';
+  const periodTo = payment.periodEnd
+    ? formatDate(payment.periodEnd, { format: 'short', locale: dateLocale })
+    : '';
+  const period = periodFrom && periodTo ? `${periodFrom} – ${periodTo}` : payment.period;
+  const metaBits = [date, payment.invoiceNumber].filter(Boolean);
+  const title = KIND_LABELS.has(payment.title)
+    ? knownLabel(t, 'dash.profile.paymentKinds', payment.title)
+    : payment.title;
 
   return (
     <li
@@ -25,20 +44,23 @@ function PaymentRow({ payment, compact, openingKey, onOpen }) {
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
             <p className="truncate text-[14px] font-semibold text-deep-blue" title={payment.title}>
-              {payment.title}
+              {title}
             </p>
-            <PaymentStatusBadge label={payment.statusLabel} tone={payment.statusTone} />
+            <PaymentStatusBadge
+              label={knownLabel(t, 'dash.profile.paymentStatuses', payment.statusLabel)}
+              tone={payment.statusTone}
+            />
             {payment.kindLabel ? (
               <span className="rounded-full bg-[#F2F4F7] px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-[#64748B]">
-                {payment.kindLabel}
+                {knownLabel(t, 'dash.profile.paymentKinds', payment.kindLabel)}
               </span>
             ) : null}
           </div>
           {metaBits.length ? (
             <p className="mt-1 text-[12px] text-[#64748B]">{metaBits.join(' · ')}</p>
           ) : null}
-          {payment.period ? (
-            <p className="mt-0.5 text-[12px] text-[#98A2B3]">{payment.period}</p>
+          {period ? (
+            <p className="mt-0.5 text-[12px] text-[#98A2B3]">{period}</p>
           ) : null}
         </div>
       </div>
@@ -56,8 +78,9 @@ function PaymentRow({ payment, compact, openingKey, onOpen }) {
 }
 
 function LoadingRows({ count }) {
+  const t = useT();
   return (
-    <ul className="divide-y divide-[#EEF2F6]" aria-label="Loading payments">
+    <ul className="divide-y divide-[#EEF2F6]" aria-label={t('dash.profile.loadingPayments')}>
       {Array.from({ length: count }, (_, index) => (
         <li key={index} className="flex items-center gap-3 px-5 py-4 sm:px-6">
           <Skeleton rounded="full" className="h-9 w-9 shrink-0" />
@@ -78,9 +101,9 @@ function LoadingRows({ count }) {
  * for an admin view of one member. `compact` stacks rows for narrow columns.
  */
 const PaymentHistoryCard = ({
-  title = 'Payment history',
-  subtitle = 'Invoices and receipts for your payments.',
-  emptyMessage = 'No payments yet.',
+  title,
+  subtitle,
+  emptyMessage,
   fetcher,
   params,
   pageSize = 5,
@@ -89,6 +112,10 @@ const PaymentHistoryCard = ({
   id,
   hideHeader = false,
 }) => {
+  const t = useT();
+  title ??= t('dash.profile.paymentHistory');
+  subtitle ??= t('dash.profile.paymentHistoryHint');
+  emptyMessage ??= t('dash.profile.noPaymentsShort');
   const history = usePaymentHistory({ fetcher, params, pageSize });
   const { open, openingKey } = useInvoiceOpener();
   const showRows = history.items.length > 0;
@@ -138,10 +165,10 @@ const PaymentHistoryCard = ({
             className="inline-flex items-center gap-1 rounded-lg px-2 py-1.5 text-[13px] font-semibold text-deep-blue hover:bg-[#F9FAFB] disabled:opacity-40"
           >
             <ChevronLeft className="h-4 w-4" />
-            Newer
+            {t('dash.profile.newer')}
           </button>
           <span className="text-[12px] text-[#64748B]">
-            Page {history.page} of {history.totalPages}
+            {t('dash.profile.pageOf', { page: history.page, total: history.totalPages })}
           </span>
           <button
             type="button"
@@ -149,7 +176,7 @@ const PaymentHistoryCard = ({
             disabled={history.page >= history.totalPages || history.loading}
             className="inline-flex items-center gap-1 rounded-lg px-2 py-1.5 text-[13px] font-semibold text-deep-blue hover:bg-[#F9FAFB] disabled:opacity-40"
           >
-            Older
+            {t('dash.profile.older')}
             <ChevronRight className="h-4 w-4" />
           </button>
         </div>

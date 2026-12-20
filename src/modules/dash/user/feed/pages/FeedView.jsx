@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { useSelector } from "react-redux";
+import { useSearchParams } from "react-router";
 import DashboardPage from "@/components/layout/DashboardPage";
 import ConfirmModal from "@/components/modals/common/ConfirmModal";
 import { LeftSidebar, RightSidebar } from "@/components/navigation";
@@ -14,17 +15,23 @@ import { DEFAULT_FEED_FILTER, FEED_FILTERS } from "../constants";
 import { useCreatePost } from "../hooks/useCreatePost";
 import { useFeedPosts } from "../hooks/useFeedPosts";
 import { usePostDeletion } from "../hooks/usePostDeletion";
+import { useSharedFeedPost } from "../hooks/useSharedFeedPost";
 import { AdvertisementDistributionProvider, useAdvertisementDistribution } from "../context/AdvertisementDistributionContext";
+import { MembershipRenewalBanner } from "@/components/subscription";
+import { useT } from "@/i18n";
 
 const FeedView = () => {
   const { user } = useSelector((state) => state.userProfile);
   const saving = useSelector((state) => state.userFeed.saving);
   const profileUser = useMemo(() => toProfilePageUser(user), [user]);
 
+  const [searchParams] = useSearchParams();
+  const sharedPostId = searchParams.get("post");
   const [activeFilter, setActiveFilter] = useState(DEFAULT_FEED_FILTER);
   const [reportPost, setReportPost] = useState(null);
 
   const feed = useFeedPosts(activeFilter);
+  const highlightedPostId = useSharedFeedPost(sharedPostId, feed);
   const create = useCreatePost({ onPublished: feed.refresh });
   const deletion = usePostDeletion();
   const { editingPost, openEditor, closeEditor, saveEdit } = usePostEditor();
@@ -35,6 +42,7 @@ const FeedView = () => {
         user={profileUser}
         saving={saving}
         feed={feed}
+        highlightedPostId={highlightedPostId}
         create={create}
         deletion={deletion}
         editingPost={editingPost}
@@ -58,6 +66,7 @@ const FeedViewContent = ({
   user,
   saving,
   feed,
+  highlightedPostId,
   create,
   deletion,
   editingPost,
@@ -69,6 +78,7 @@ const FeedViewContent = ({
   setActiveFilter,
   setReportPost,
 }) => {
+  const t = useT();
   const { feedAds, trackImpression, trackClick } = useAdvertisementDistribution();
 
   return (
@@ -80,6 +90,7 @@ const FeedViewContent = ({
         <LeftSidebar />
 
         <section className="min-w-0 w-full flex-1 space-y-2 sm:space-y-4">
+          <MembershipRenewalBanner />
           <div className="hidden sm:block">
             <FeedComposer user={user} onCreatePost={create.openCreatePost} />
           </div>
@@ -90,6 +101,7 @@ const FeedViewContent = ({
           />
           <FeedPostList
             posts={feed.posts}
+            highlightedPostId={highlightedPostId}
             feedAds={feedAds}
             loading={feed.loading}
             failed={feed.failed}
@@ -136,10 +148,10 @@ const FeedViewContent = ({
       />
       <ConfirmModal
         open={Boolean(deletion.pendingDelete)}
-        title="Delete post?"
-        description="This will permanently remove this post, including its comments and reactions. This action cannot be undone."
-        confirmLabel="Delete"
-        cancelLabel="Cancel"
+        title={t("dash.feed.deleteTitle")}
+        description={t("dash.feed.deleteBody")}
+        confirmLabel={t("dash.common.delete")}
+        cancelLabel={t("dash.common.cancel")}
         confirming={deletion.deleting}
         onClose={deletion.cancelDelete}
         onConfirm={deletion.confirmDelete}

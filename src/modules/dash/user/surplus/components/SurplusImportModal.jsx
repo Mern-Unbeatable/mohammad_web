@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Download, FileSpreadsheet, Upload, X } from 'lucide-react';
 import { toast } from 'react-hot-toast';
 import { surplusApi } from '@/features/dash/user/surplus';
+import { uiText, useT } from '@/i18n';
 
 const ACCEPT =
   '.csv,.xlsx,.xls,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel';
@@ -10,6 +11,7 @@ const ACCEPT =
  * Import modal: download example template + upload CSV/Excel.
  */
 const SurplusImportModal = ({ open, onClose, onImported, importing, onImportFile }) => {
+  const t = useT();
   const fileRef = useRef(null);
   const [downloading, setDownloading] = useState(false);
   const [selectedName, setSelectedName] = useState('');
@@ -33,9 +35,9 @@ const SurplusImportModal = ({ open, onClose, onImported, importing, onImportFile
     setDownloading(true);
     try {
       await surplusApi.downloadImportTemplate();
-      toast.success('Example file downloaded');
+      toast.success(uiText('dash.surplus.exampleDownloaded'));
     } catch (err) {
-      toast.error(surplusApi.getApiErrorMessage(err, 'Failed to download example file'));
+      toast.error(surplusApi.getApiErrorMessage(err, uiText('dash.surplus.exampleFailed')));
     } finally {
       setDownloading(false);
     }
@@ -67,18 +69,17 @@ const SurplusImportModal = ({ open, onClose, onImported, importing, onImportFile
               className="flex items-center gap-2 text-[16px] font-bold text-deep-blue"
             >
               <FileSpreadsheet className="h-4 w-4 text-primary" aria-hidden />
-              Import listings
+              {t('dash.surplus.importTitle')}
             </h3>
             <p className="mt-1 text-[13px] text-[#64748B]">
-              Download the example file, fill in your products, then upload the CSV or Excel
-              file.
+              {t('dash.surplus.importHint')}
             </p>
           </div>
           <button
             type="button"
             onClick={onClose}
             disabled={importing}
-            aria-label="Close import"
+            aria-label={t('dash.surplus.closeImport')}
             className="rounded-md p-1.5 text-[#64748B] hover:bg-[#F2F4F7] disabled:opacity-60"
           >
             <X className="h-4 w-4" />
@@ -87,9 +88,9 @@ const SurplusImportModal = ({ open, onClose, onImported, importing, onImportFile
 
         <div className="space-y-3 px-5 py-4">
           <div className="rounded-lg border border-[#E4E7EC] bg-[#F9FAFB] px-4 py-3">
-            <p className="text-[13px] font-semibold text-deep-blue">1. Example file</p>
+            <p className="text-[13px] font-semibold text-deep-blue">{t('dash.surplus.exampleFile')}</p>
             <p className="mt-1 text-[12px] text-[#64748B]">
-              Includes the correct columns and sample rows for Offering and Looking For.
+              {t('dash.surplus.exampleHint')}
             </p>
             <button
               type="button"
@@ -98,17 +99,14 @@ const SurplusImportModal = ({ open, onClose, onImported, importing, onImportFile
               className="mt-3 inline-flex w-full items-center justify-center gap-1.5 rounded-md border border-[#E4E7EC] bg-white px-3 py-2.5 text-[13px] font-semibold text-deep-blue hover:bg-[#F2F4F7] disabled:opacity-60"
             >
               <Download className="h-4 w-4" aria-hidden />
-              {downloading ? 'Downloading…' : 'Download example CSV'}
+              {downloading ? t('dash.surplus.downloading') : t('dash.surplus.downloadExample')}
             </button>
           </div>
 
           <div className="rounded-lg border border-primary/20 bg-secondary/40 px-4 py-3">
-            <p className="text-[13px] font-semibold text-deep-blue">2. Upload your file</p>
+            <p className="text-[13px] font-semibold text-deep-blue">{t('dash.surplus.uploadFile')}</p>
             <p className="mt-1 text-[12px] text-[#64748B]">
-              Accepts <span className="font-medium">.csv</span>,{' '}
-              <span className="font-medium">.xlsx</span>, or{' '}
-              <span className="font-medium">.xls</span>. Duplicate supplier references are
-              skipped.
+              {t('dash.surplus.uploadHint')}
             </p>
             {selectedName ? (
               <p className="mt-2 truncate font-mono text-[11px] text-[#475467]">{selectedName}</p>
@@ -120,7 +118,7 @@ const SurplusImportModal = ({ open, onClose, onImported, importing, onImportFile
               className="mt-3 inline-flex w-full items-center justify-center gap-1.5 rounded-md bg-primary px-3 py-2.5 text-[13px] font-semibold text-white hover:bg-[#066BB0] disabled:opacity-60"
             >
               <Upload className="h-4 w-4" aria-hidden />
-              {importing ? 'Importing…' : 'Choose file to upload'}
+              {importing ? t('dash.surplus.importing') : t('dash.surplus.chooseFile')}
             </button>
             <input
               ref={fileRef}
@@ -139,7 +137,7 @@ const SurplusImportModal = ({ open, onClose, onImported, importing, onImportFile
             disabled={importing}
             className="rounded-md border border-[#E4E7EC] px-3 py-2 text-[13px] font-semibold text-[#475467] hover:bg-[#F9FAFB] disabled:opacity-60"
           >
-            Close
+            {t('dash.common.close')}
           </button>
         </div>
       </div>
