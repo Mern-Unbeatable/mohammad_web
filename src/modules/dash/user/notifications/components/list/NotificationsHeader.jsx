@@ -1,10 +1,14 @@
+import { Bell } from 'lucide-react';
 import { useT } from '@/i18n';
 
 const NotificationsHeader = ({ onMarkAllRead, disabled }) => {
   const t = useT();
   return (
   <div className="flex items-center justify-between gap-4 border-b border-[#E4E7EC] px-5 py-4 sm:px-6">
-    <h1 className="text-[22px] font-bold text-deep-blue sm:text-[24px]">{t('dash.notifications.title')}</h1>
+    <h1 className="flex min-w-0 items-center gap-2 text-[22px] font-bold text-deep-blue sm:text-[24px]">
+      <Bell className="h-5 w-5 shrink-0 text-primary sm:h-6 sm:w-6" aria-hidden="true" />
+      <span className="truncate">{t('dash.notifications.title')}</span>
+    </h1>
     <button
       type="button"
       onClick={onMarkAllRead}

@@ -1,5 +1,5 @@
 import { Link } from "react-router";
-import { List, Newspaper, Plus } from "lucide-react";
+import { LayoutGrid, List, Newspaper, Plus } from "lucide-react";
 import PanelPageHeader from "@/components/layout/PanelPageHeader";
 import { panelPrimaryBtn } from "@/components/layout/panelPageTheme";
 import { knownLabel, useT } from "@/i18n";
@@ -24,6 +24,7 @@ const GeneralToolbar = ({
   return (
   <div className="mb-4 space-y-3 md:mb-6 lg:mb-8">
     <PanelPageHeader
+      icon={LayoutGrid}
       title={t("dash.general.title")}
       subtitle={t("dash.general.subtitle")}
       action={
