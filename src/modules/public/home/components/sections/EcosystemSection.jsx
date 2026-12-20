@@ -9,6 +9,7 @@ import {
   User,
 } from 'lucide-react';
 import { animate, motion, useInView, useReducedMotion } from 'framer-motion';
+import supplierPortrait from '@/assets/kamrul-portrait.png';
 import Container from '@/components/ui/Container';
 import { useLocale, useT } from '@/i18n';
 import { FadeUp } from "@/shared/motion/LandingMotion.jsx";
@@ -245,7 +246,7 @@ const EcosystemSection = () => {
                 <div key={id} className={`absolute z-10 ${className}`}>
                   <div className="flex items-center gap-2 rounded-full border border-[#ECEEF2] bg-white py-1.5 pl-1.5 pr-3 shadow-md shadow-black/5 transition-shadow hover:shadow-lg sm:gap-2.5 sm:py-2 sm:pl-2 sm:pr-4 xl:gap-3 xl:pr-5">
                     <img
-                      src={avatar}
+                      src={id === 'supplier' ? supplierPortrait : avatar}
                       alt=""
                       className="h-9 w-9 rounded-full object-cover ring-2 ring-white sm:h-11 sm:w-11 xl:h-12 xl:w-12"
                     />
