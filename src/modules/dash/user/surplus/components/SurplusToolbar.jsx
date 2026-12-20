@@ -1,5 +1,6 @@
 import { Link } from 'react-router';
 import { FlaskConical, Globe, List, Plus } from 'lucide-react';
+import ScrollRow from '@/components/common/scrolls/ScrollRow';
 import { SearchInput } from '@/components/form-controls';
 import { useT } from '@/i18n';
 import { SEARCH_MAX_LENGTH } from '@/shared/utils/urlFilters';
@@ -14,7 +15,15 @@ const actionBtn =
   'inline-flex items-center gap-1.5 rounded-md px-3 py-2 text-[12px] font-semibold transition-colors';
 
 const chip =
-  'shrink-0 whitespace-nowrap rounded-full px-3.5 py-1.5 text-[12px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30';
+  'shrink-0 snap-start whitespace-nowrap rounded-full px-3.5 py-1.5 text-[12px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30';
+
+const scrollChipIntoView = (event) => {
+  event.currentTarget.scrollIntoView({
+    behavior: 'smooth',
+    block: 'nearest',
+    inline: 'center',
+  });
+};
 
 const FILTERS = [
   { id: 'all', label: 'All', kind: 'All', pricing: 'All' },
@@ -49,11 +58,11 @@ const SurplusToolbar = ({
     <div className="space-y-4">
       <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
         <div>
-          <h1 className="flex items-center gap-2 text-[28px] font-bold text-deep-blue sm:text-[32px]">
-            <FlaskConical className="h-7 w-7 text-primary" aria-hidden="true" />
+          <h1 className="flex items-center gap-2 text-[20px] font-bold text-deep-blue sm:text-[32px]">
+            <FlaskConical className="h-5 w-5 sm:h-7 sm:w-7 text-primary" aria-hidden="true" />
             {t('dash.surplus.title')}
           </h1>
-          <p className="mt-1 text-[14px] text-[#64748B] sm:text-[15px]">
+          <p className="mt-1 text-xs text-[#64748B] sm:text-sm">
             {t('dash.surplus.subtitle')}
           </p>
         </div>
@@ -104,40 +113,48 @@ const SurplusToolbar = ({
             placeholder={t('dash.surplus.search')}
           />
 
-          <div
-            className="flex flex-wrap items-center gap-2 lg:max-w-[55%] lg:justify-end"
-            aria-label={t('dash.surplus.filters')}
-          >
-            {FILTERS.map((filter) => {
-              const isActive = isFilterActive(filter);
-              return (
-                <button
-                  key={filter.id}
-                  type="button"
-                  aria-pressed={isActive}
-                  onClick={() => selectFilter(filter)}
-                  className={`${chip} ${
-                    isActive
-                      ? 'bg-primary text-white'
-                      : 'border border-[#E4E7EC] bg-white text-[#475467] hover:border-[#D0D5DD]'
-                  }`}
-                >
-                  {t(`dash.surplus.kinds.${filter.label}`)}
-                </button>
-              );
-            })}
-            <button
-              type="button"
-              aria-pressed={expiringSoon}
-              onClick={onToggleExpiringSoon}
-              className={`${chip} ${
-                expiringSoon
-                  ? 'bg-amber-500 text-white'
-                  : 'border border-[#E4E7EC] bg-white text-[#475467] hover:border-[#D0D5DD]'
-              }`}
+          <div className="min-w-0 lg:max-w-[55%]">
+            <ScrollRow
+              ariaLabel={t('dash.surplus.filters')}
+              className="snap-x gap-2 px-0.5 py-0.5 sm:flex-wrap sm:overflow-visible lg:justify-end"
             >
-              {t('dash.surplus.expiring')}
-            </button>
+              {FILTERS.map((filter) => {
+                const isActive = isFilterActive(filter);
+                return (
+                  <button
+                    key={filter.id}
+                    type="button"
+                    aria-pressed={isActive}
+                    onClick={(event) => {
+                      scrollChipIntoView(event);
+                      selectFilter(filter);
+                    }}
+                    className={`${chip} ${
+                      isActive
+                        ? 'bg-primary text-white'
+                        : 'border border-[#E4E7EC] bg-white text-[#475467] hover:border-[#D0D5DD]'
+                    }`}
+                  >
+                    {t(`dash.surplus.kinds.${filter.label}`)}
+                  </button>
+                );
+              })}
+              <button
+                type="button"
+                aria-pressed={expiringSoon}
+                onClick={(event) => {
+                  scrollChipIntoView(event);
+                  onToggleExpiringSoon?.();
+                }}
+                className={`${chip} ${
+                  expiringSoon
+                    ? 'bg-amber-500 text-white'
+                    : 'border border-[#E4E7EC] bg-white text-[#475467] hover:border-[#D0D5DD]'
+                }`}
+              >
+                {t('dash.surplus.expiring')}
+              </button>
+            </ScrollRow>
           </div>
         </div>
       ) : null}
