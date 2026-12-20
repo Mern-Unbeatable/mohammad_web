@@ -6,6 +6,7 @@ import {
 } from '@/features/dash/user/subscriptions';
 import { fetchUserProfile } from '@/features/dash/user/profile';
 import { BILLING_REFRESH } from '../utils/billingErrors';
+import { uiText } from '@/i18n';
 import { resolveResumeError, resumeOutcome } from '../utils/resume';
 
 /**
@@ -23,12 +24,12 @@ export async function runResume({ dispatch }) {
     dispatch(fetchMySubscription());
     dispatch(fetchEntitlements({ force: true }));
     dispatch(fetchUserProfile());
-    return { status: 'done', outcome: resumeOutcome(result.payload) };
+    return { status: 'done', outcome: resumeOutcome(result.payload, uiText) };
   }
 
   if (result.meta?.condition) return { status: 'skipped' };
 
-  const { message, refresh } = resolveResumeError(result.payload);
+  const { message, refresh } = resolveResumeError(result.payload, uiText);
   if (refresh === BILLING_REFRESH.SUBSCRIPTION) {
     dispatch(fetchMySubscription());
     dispatch(fetchUserProfile());

@@ -1,6 +1,8 @@
 import { Loader2 } from 'lucide-react';
 import DashboardPage from '@/components/layout/DashboardPage';
 import Card from '@/components/ui/Card';
+import { useT } from '@/i18n';
+import { featureDisplayLabel } from '../utils/subscriptionCopy';
 import StatusBanner from '../components/status/StatusBanner';
 import SubscriptionHeader from '../components/layout/SubscriptionHeader';
 import CycleToggle from '../components/plans/CycleToggle';
@@ -16,7 +18,11 @@ import ResumeSubscriptionModal from '@/components/modals/subscription/ResumeSubs
 import { useSubscriptionPage } from '../hooks/useSubscriptionPage';
 
 const SubscriptionView = () => {
+  const t = useT();
   const page = useSubscriptionPage();
+  const cardLabels = {
+    feature: (feature) => featureDisplayLabel(t, null, feature),
+  };
 
   return (
     <DashboardPage className='pb-10'>
@@ -44,7 +50,7 @@ const SubscriptionView = () => {
         </div>
       ) : !page.plan ? (
         <p className="mt-10 text-center text-[14px] text-[#64748B]">
-          Unable to load subscription plans.
+          {t('pricing.loadError')}
         </p>
       ) : page.cardLayout ? (
         <>
@@ -55,8 +61,9 @@ const SubscriptionView = () => {
             onPeriod={page.setPeriod}
             fallbackFeatures={page.sharedFeatures}
             busy={page.saving}
-            onAction={page.runPlanAction}
-          />
+              onAction={page.runPlanAction}
+              labels={cardLabels}
+            />
           <PlanCardsNotice notice={page.checkoutNotice} membershipEnded={page.membershipEnded} />
         </>
       ) : (

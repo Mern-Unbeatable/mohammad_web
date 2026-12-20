@@ -1,10 +1,11 @@
 import { SUBSCRIPTION_STATUS } from '../constant/constants';
 import { toApiPlan } from './plans';
 import { formatDate } from '@/shared/utils/dates/date';
+import { planDisplayLabel, say, subscribeDisplayLabel } from './subscriptionCopy';
 
 const { TRIAL, ACTIVE, PAST_DUE, CANCELLED, EXPIRED } = SUBSCRIPTION_STATUS;
 
-const formatAccessDate = (value) => formatDate(value, { format: 'short', locale: 'en-GB' });
+const formatAccessDate = (value, locale = 'en-GB') => formatDate(value, { format: 'short', locale });
 
 const LEGACY_PAID_PLANS = new Set(['MONTHLY', 'YEARLY']);
 
@@ -89,21 +90,24 @@ export const showCancelButton = (sub) =>
 export const hasMembershipEnded = (sub) =>
   sub?.status === EXPIRED || (sub?.status === CANCELLED && !sub?.isActive);
 
-export const subscribeLabel = ({ sub, cycle, plan }) => {
+export const subscribeLabel = ({ sub, cycle, plan }, t) => {
   switch (planActionFor(sub, cycle, plan)) {
     case PLAN_ACTION.CURRENT:
-      return 'Current plan';
+      return say(t, 'dash.subscriptionPage.currentPlan', 'Current plan');
     case PLAN_ACTION.KEEP:
-      return 'Resume subscription';
-    case PLAN_ACTION.CHANGE:
-      return `Switch to ${plan?.label || 'plan'}`;
+      return say(t, 'dash.profile.resume', 'Resume subscription');
+    case PLAN_ACTION.CHANGE: {
+      const label = plan?.label || say(t, 'dash.subscriptionPage.planFallback', 'plan');
+      const shown = typeof t === 'function' ? planDisplayLabel(t, label) : label;
+      return say(t, 'dash.subscriptionPage.switchTo', `Switch to ${shown}`, { plan: shown });
+    }
     default:
-      return plan?.subscribeLabel;
+      return typeof t === 'function' ? subscribeDisplayLabel(t, plan?.subscribeLabel) : plan?.subscribeLabel;
   }
 };
 
 /** Banner `{ tone, icon, text }` for the current subscription, or null. */
-export const statusBanner = (sub, trialDaysLeft) => {
+export const statusBanner = (sub, trialDaysLeft, t, locale = 'en-GB') => {
   if (!sub) return null;
   const { status, cancelAtPeriodEnd, accessEndsAt, plan, checkoutPending } = sub;
 
@@ -112,42 +116,57 @@ export const statusBanner = (sub, trialDaysLeft) => {
       return {
         tone: 'warning',
         icon: 'clock',
-        text: 'Your plan will activate once confirmed',
+        text: say(t, 'dash.subscriptionPage.banner.pending', 'Your plan will activate once confirmed'),
       };
     }
     return {
       tone: 'warning',
       icon: 'clock',
-      text: `Free for 1 Year ends in ${trialDaysLeft} days`,
+      text: say(t, 'dash.subscriptionPage.banner.trial', `Free for 1 Year ends in ${trialDaysLeft} days`, {
+        count: trialDaysLeft,
+      }),
     };
   }
   if (status === ACTIVE && !cancelAtPeriodEnd) {
+    const cycle = plan === 'YEARLY' ? 'Yearly' : 'Monthly';
+    const shown = typeof t === 'function' ? planDisplayLabel(t, cycle) : cycle;
     return {
       tone: 'success',
-      text: `Active · ${plan === 'YEARLY' ? 'Yearly' : 'Monthly'} membership`,
+      text: say(t, 'dash.subscriptionPage.banner.active', `Active · ${shown} membership`, { plan: shown }),
     };
   }
   if (status === PAST_DUE && cancelAtPeriodEnd) {
-    return { tone: 'danger', text: 'Payment overdue · cancellation scheduled' };
+    return {
+      tone: 'danger',
+      text: say(t, 'dash.subscriptionPage.banner.pastDueScheduled', 'Payment overdue · cancellation scheduled'),
+    };
   }
   if (status === PAST_DUE) {
     return {
       tone: 'danger',
-      text: 'Payment problem — update your payment method to restore access',
+      text: say(
+        t,
+        'dash.subscriptionPage.banner.pastDue',
+        'Payment problem — update your payment method to restore access',
+      ),
     };
   }
   if (status === CANCELLED && cancelAtPeriodEnd) {
+    const date = accessEndsAt ? formatAccessDate(accessEndsAt, locale) : '';
     return {
       tone: 'warning',
-      text: `Cancels at period end${
-        accessEndsAt ? ` · access until ${formatAccessDate(accessEndsAt)}` : ''
-      }`,
+      text: date
+        ? say(t, 'dash.subscriptionPage.banner.cancelsUntil', `Cancels at period end · access until ${date}`, { date })
+        : say(t, 'dash.subscriptionPage.banner.cancels', 'Cancels at period end'),
     };
   }
   if (status === EXPIRED || status === CANCELLED) {
     return {
       tone: 'danger',
-      text: status === EXPIRED ? 'Membership expired' : 'Membership cancelled',
+      text:
+        status === EXPIRED
+          ? say(t, 'dash.subscriptionPage.banner.expired', 'Membership expired')
+          : say(t, 'dash.subscriptionPage.banner.cancelled', 'Membership cancelled'),
     };
   }
   return null;

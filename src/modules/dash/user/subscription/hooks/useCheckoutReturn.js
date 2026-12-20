@@ -4,6 +4,7 @@ import { useSearchParams } from 'react-router';
 import { toast } from 'react-hot-toast';
 import { confirmCheckout, fetchMySubscription } from '@/features/dash/user/subscriptions';
 import { fetchUserProfile } from '@/features/dash/user/profile';
+import { uiText } from '@/i18n';
 import { CHECKOUT_PARAM, CHECKOUT_STATUS, SESSION_ID_PARAM } from '../constant/constants';
 
 /** Handles the Stripe redirect once: confirms the session, clears the params, refreshes state. */
@@ -29,17 +30,17 @@ export const useCheckoutReturn = () => {
           // Trust the reconciled backend status, not the redirect alone.
           const status = String(result.payload?.status || '').toUpperCase();
           if (status === 'ACTIVE') {
-            toast.success('Payment successful — membership activated');
+            toast.success(uiText('dash.subscriptionPage.toast.paymentOk'));
           } else if (status === 'PAST_DUE') {
-            toast.error('Payment problem — please update your payment method');
+            toast.error(uiText('dash.subscriptionPage.toast.paymentProblem'));
           } else {
-            toast('Payment received — activating membership. Refresh if status lags.');
+            toast(uiText('dash.subscriptionPage.toast.paymentPending'));
           }
         } else {
-          toast('Payment received — activating membership. Refresh if status lags.');
+          toast(uiText('dash.subscriptionPage.toast.paymentPending'));
         }
       } else if (checkout === CHECKOUT_STATUS.CANCELLED) {
-        toast.error('Checkout cancelled — no payment was taken');
+        toast.error(uiText('dash.subscriptionPage.toast.checkoutCancelled'));
       }
 
       dispatch(fetchMySubscription());

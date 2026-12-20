@@ -1,6 +1,7 @@
 import { SUBSCRIPTION_ERROR_CODES as CODES } from '@/features/dash/user/subscriptions';
 import { BILLING_REFRESH, resolveBillingError } from './billingErrors';
 import { isSafeCheckoutUrl } from './checkout';
+import { say } from './subscriptionCopy';
 
 export const BILLING_PORTAL_FAILED_MESSAGE = 'The billing portal could not be opened. Please try again.';
 export const BILLING_PORTAL_NO_URL_MESSAGE = 'The billing portal link was not valid. Please try again.';
@@ -8,12 +9,16 @@ export const BILLING_PORTAL_NO_URL_MESSAGE = 'The billing portal link was not va
 /** Same rule as Checkout: only an absolute HTTPS URL returned by the backend is followed. */
 export const isSafePortalUrl = isSafeCheckoutUrl;
 
-const PORTAL_GUIDANCE = {
+const portalGuidance = (t) => ({
   [CODES.NO_BILLING_ACCOUNT]: () => ({
-    message: "You don't have a billing account yet. Billing management is available after your first paid subscription.",
+    message: say(
+      t,
+      'dash.subscriptionPage.errors.noBillingAccount',
+      "You don't have a billing account yet. Billing management is available after your first paid subscription.",
+    ),
     refresh: null,
   }),
-};
+});
 
 /**
  * User-facing guidance for a refused `POST /subscriptions/billing-portal`.
@@ -23,8 +28,13 @@ const PORTAL_GUIDANCE = {
  *
  * @returns {{ message: string, refresh: string | null }}
  */
-export const resolveBillingPortalError = (error) => {
-  const resolved = resolveBillingError(error, PORTAL_GUIDANCE, BILLING_PORTAL_FAILED_MESSAGE);
+export const resolveBillingPortalError = (error, t) => {
+  const resolved = resolveBillingError(
+    error,
+    portalGuidance(t),
+    say(t, 'dash.subscriptionPage.errors.portalFailed', BILLING_PORTAL_FAILED_MESSAGE),
+    t,
+  );
   // The generic 404 rule reloads the plans; here the missing record is the subscription.
   if (!error?.code && error?.status === 404) {
     return { message: resolved.message, refresh: BILLING_REFRESH.SUBSCRIPTION };

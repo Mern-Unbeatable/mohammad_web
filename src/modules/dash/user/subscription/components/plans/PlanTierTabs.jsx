@@ -1,10 +1,14 @@
+import { useT } from '@/i18n';
+
 /**
  * Plan selector: one tab per tier. Choosing a tab changes the plan card below.
  * Tiers without an offered plan (e.g. no Stripe price configured yet) stay
  * visible but disabled.
  */
-const PlanTierTabs = ({ tabs, selectedTier, currentTier, onSelect, disabled = false }) => (
-  <div role="tablist" aria-label="Choose a plan" className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-3">
+const PlanTierTabs = ({ tabs, selectedTier, currentTier, onSelect, disabled = false }) => {
+  const t = useT();
+  return (
+  <div role="tablist" aria-label={t('dash.subscriptionPage.choosePlan')} className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-3">
     {tabs.map((tab) => {
       const selected = tab.tier === selectedTier;
       const unavailable = !tab.available;
@@ -26,21 +30,22 @@ const PlanTierTabs = ({ tabs, selectedTier, currentTier, onSelect, disabled = fa
             <span className="text-[14px] font-bold text-deep-blue">{tab.label}</span>
             {tab.tier === currentTier ? (
               <span className="rounded bg-green-secondary px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-green-primary">
-                Current
+                {t('dash.subscriptionPage.current')}
               </span>
             ) : null}
           </span>
           <span className="mt-1 block text-[12px] text-[#64748B]">
             {unavailable
-              ? 'Coming soon'
+              ? t('pricing.actions.comingSoon')
               : tab.price
-                ? `${tab.price}${tab.period ? ` / ${tab.period}` : ''}`
+                ? `${tab.price}${tab.period ? ` / ${t(`pricing.periods.${tab.period}`)}` : ''}`
                 : ''}
           </span>
         </button>
       );
     })}
   </div>
-);
+  );
+};
 
 export default PlanTierTabs;
