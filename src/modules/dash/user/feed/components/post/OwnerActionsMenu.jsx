@@ -58,7 +58,7 @@ const OwnerActionsMenu = ({
       {open && (
         <div
           role="menu"
-          className="absolute right-0 top-[calc(100%+4px)] z-[20] w-[160px] overflow-hidden rounded-lg border border-[#E4E7EC] bg-white py-1 shadow-[0_8px_24px_rgba(15,23,42,0.12)]"
+          className="absolute right-[calc(100%+4px)] top-0 z-[20] w-[160px] overflow-hidden rounded-lg border border-[#E4E7EC] bg-white py-1 shadow-[0_8px_24px_rgba(15,23,42,0.12)]"
         >
           {onEdit ? (
             <button
