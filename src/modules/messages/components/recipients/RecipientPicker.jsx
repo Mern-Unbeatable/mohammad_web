@@ -19,6 +19,9 @@ const RecipientPicker = ({
   multiple = false,
   excludeIds = [],
   emptyText = "No members found.",
+  className = "",
+  searchClassName = "m-2",
+  listClassName = "mt-2 max-h-[400px] space-y-0.5 overflow-y-auto px-2",
 }) => {
   const [query, setQuery] = useState("");
 
@@ -45,9 +48,9 @@ const RecipientPicker = ({
   };
 
   return (
-    <div>
+    <div className={className}>
       <SearchInput
-        className="m-2"
+        className={searchClassName}
         variant="compact"
         value={query}
         onChange={(e) => setQuery(e.target.value)}
@@ -55,7 +58,7 @@ const RecipientPicker = ({
       />
 
       <ul
-        className="mt-2 max-h-[400px] space-y-0.5 overflow-y-auto px-2"
+        className={listClassName}
         role="listbox"
         aria-multiselectable={multiple}
       >
