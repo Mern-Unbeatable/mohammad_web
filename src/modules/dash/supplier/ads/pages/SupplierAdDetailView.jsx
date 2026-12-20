@@ -4,6 +4,7 @@ import Card from "@/components/ui/Card";
 import { AdvertisementDetailSkeleton } from "@/components/loader";
 import PanelPage from "@/components/layout/PanelPage";
 import PanelBackButton from "@/components/layout/PanelBackButton";
+import { useT } from "@/i18n";
 import AdHeader from "../components/detail/AdHeader";
 import AdBody from "../components/detail/AdBody";
 import AdStatusSidebar from "../components/detail/AdStatusSidebar";
@@ -11,6 +12,7 @@ import { useSupplierAdDetail } from "../hooks/useSupplierAdDetail";
 import { ADS_PATH } from "../constant/constants";
 
 const SupplierAdDetailView = () => {
+  const t = useT();
   const { adId } = useParams();
   const detail = useSupplierAdDetail(adId);
   const { ad } = detail;
@@ -27,7 +29,7 @@ const SupplierAdDetailView = () => {
 
   return (
     <PanelPage>
-      <PanelBackButton fallback={ADS_PATH} />
+      <PanelBackButton fallback={ADS_PATH} label={t("supplier.ads.back")} />
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_300px] xl:grid-cols-[minmax(0,1fr)_340px] xl:gap-8">
         <div className="min-w-0">

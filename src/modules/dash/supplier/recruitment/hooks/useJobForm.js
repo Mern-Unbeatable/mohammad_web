@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router";
 import { useDispatch, useSelector } from "react-redux";
 import { toast } from "react-hot-toast";
+import { uiText } from "@/i18n";
 import {
   createSupplierJob,
   updateSupplierJob,
@@ -36,7 +37,7 @@ export const useJobForm = (jobId) => {
       })
       .catch((err) => {
         if (cancelled) return;
-        toast.error(recruitmentApi.getApiErrorMessage(err, "Failed to load job"));
+        toast.error(recruitmentApi.getApiErrorMessage(err, uiText("dash.recruitment.loadFailed")));
         navigate(MY_JOBS_PATH);
       });
 
@@ -53,7 +54,7 @@ export const useJobForm = (jobId) => {
     try {
       return await recruitmentApi.uploadJobImage(file);
     } catch (err) {
-      throw new Error(recruitmentApi.getApiErrorMessage(err, "Logo upload failed"));
+      throw new Error(recruitmentApi.getApiErrorMessage(err, uiText("dash.recruitment.logoFailed")));
     }
   };
 
@@ -65,7 +66,13 @@ export const useJobForm = (jobId) => {
     if (isEdit && !payload.imageUrl) payload.imageUrl = null;
     const invalid = jobPayloadError(payload);
     if (invalid) {
-      toast.error(invalid);
+      toast.error(
+        invalid === "Please fill in all required fields"
+          ? uiText("dash.recruitment.fieldsRequired")
+          : invalid === "Add at least one requirement"
+            ? uiText("dash.recruitment.requirementRequired")
+            : invalid,
+      );
       return;
     }
 
@@ -77,11 +84,14 @@ export const useJobForm = (jobId) => {
       : createSupplierJob.fulfilled.match(result);
 
     if (ok) {
-      toast.success(isEdit ? "Job updated" : "Job published");
+      toast.success(isEdit ? uiText("dash.recruitment.updated") : uiText("dash.recruitment.published"));
       navigate(MY_JOBS_PATH);
       return;
     }
-    toast.error(result.payload || (isEdit ? "Failed to update job" : "Failed to publish job"));
+    toast.error(
+      result.payload ||
+        (isEdit ? uiText("dash.recruitment.updateFailed") : uiText("dash.recruitment.publishFailed")),
+    );
   };
 
   return {

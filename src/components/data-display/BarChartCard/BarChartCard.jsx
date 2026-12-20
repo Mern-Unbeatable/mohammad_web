@@ -48,6 +48,7 @@ const BarChartCard = ({
   chartHeight = DEFAULT_CHART_HEIGHT,
   legendPosition = 'top',
   className = '',
+  periodLabel = 'Chart period',
 }) => {
   // Transform props into Recharts data format
   const chartData = labels.map((label, index) => {
@@ -89,7 +90,7 @@ const BarChartCard = ({
               variant="compact"
               value={yearValue}
               onChange={(event) => onYearChange?.(event.target.value)}
-              aria-label="Chart period"
+              aria-label={periodLabel}
             >
               {yearOptions.map((option) => (
                 <option key={option} value={option}>

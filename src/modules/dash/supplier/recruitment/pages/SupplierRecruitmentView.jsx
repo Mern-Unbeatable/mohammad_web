@@ -1,5 +1,6 @@
 import Pagination from "@/components/common/Pagination/Pagination";
 import PanelPage from "@/components/layout/PanelPage";
+import { useT } from "@/i18n";
 import {
   EMPLOYMENT_FILTER_OPTIONS,
   JobsSectionHeader,
@@ -18,6 +19,7 @@ import {
 } from "../constant/constants";
 
 const SupplierRecruitmentView = () => {
+  const t = useT();
   const jobs = usePublicJobs();
   const [viewMode, setViewMode] = useViewMode(VIEW_MODE_STORAGE_KEY);
 
@@ -38,8 +40,8 @@ const SupplierRecruitmentView = () => {
       />
 
       <JobsSectionHeader
-        title="Public Job Posts"
-        description="Open roles posted by other members of the network."
+        title={t("supplier.recruitment.publicJobs")}
+        description={t("supplier.recruitment.publicJobsHint")}
         count={jobs.error ? null : jobCount(jobs.loading, jobs.total)}
       >
         <ViewModeToggle value={viewMode} onChange={setViewMode} />

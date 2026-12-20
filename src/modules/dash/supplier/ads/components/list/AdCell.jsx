@@ -1,5 +1,6 @@
 import { Megaphone, Package, Tag, Video, Wrench } from "lucide-react";
 import CategoryPill from "@/components/data-display/CategoryPill/CategoryPill";
+import { knownLabel, useT } from "@/i18n";
 
 const CATEGORY_ICON = {
   "product showcase": {
@@ -27,6 +28,7 @@ const DEFAULT_ICON = {
 
 /** Advertisement title with category icon and pill. */
 const AdCell = ({ row }) => {
+  const t = useT();
   const key = String(row.category || "").trim().toLowerCase();
   const { icon: Icon, className } = CATEGORY_ICON[key] || DEFAULT_ICON;
 
@@ -40,7 +42,10 @@ const AdCell = ({ row }) => {
       </span>
       <div className="min-w-0 leading-tight">
         <p className="truncate text-[13px] font-semibold text-deep-blue">{row.title}</p>
-        <CategoryPill label={row.category} className="mt-0.5" />
+        <CategoryPill
+          label={knownLabel(t, "supplier.ads.categories", row.category)}
+          className="mt-0.5"
+        />
       </div>
     </div>
   );

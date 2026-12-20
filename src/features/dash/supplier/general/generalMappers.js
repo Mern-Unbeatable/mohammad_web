@@ -43,6 +43,7 @@ export function toGeneralPostModel(post) {
     ...post,
     type,
     image: post.imageUrl || post.image || PLACEHOLDER_IMAGE,
+    createdAt: post.createdAt || post.publishedAt || post.date,
     date: formatPostDate(post.date || post.createdAt),
     displayDate: formatDisplayDate(post.date || post.createdAt),
     category: post.category || post.source || "General",

@@ -4,7 +4,8 @@ import { JobDetailPageSkeleton } from "@/components/loader";
 import PanelPage from "@/components/layout/PanelPage";
 import NotFound from "@/modules/error/NotFound";
 import { toJobDetailModel } from "@/features/dash/supplier/recruitment";
-import { isJobOpen, jobClosedNotice } from "@/features/recruitment/jobStatus";
+import { isJobOpen } from "@/features/recruitment/jobStatus";
+import { useT } from "@/i18n";
 import {
   AppliedCandidatesPanel,
   ApplyForm,
@@ -20,7 +21,15 @@ import { JOB_BASE, editJobPath } from "../constant/constants";
 const PAGE_LAYOUT =
   "lg:grid lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start lg:gap-6";
 
+const closedNotice = (t, status, isOwner) => {
+  if (status === "REMOVED") {
+    return isOwner ? t("supplier.recruitment.removedOwner") : t("supplier.recruitment.removedMember");
+  }
+  return isOwner ? t("supplier.recruitment.closedOwner") : t("supplier.recruitment.closedMember");
+};
+
 const SupplierJobDetailView = () => {
+  const t = useT();
   const { jobId } = useParams();
   const detail = useJobDetail(jobId);
   const apply = useApplyToJob(jobId);
@@ -47,7 +56,7 @@ const SupplierJobDetailView = () => {
     <PanelPage>
       <div className={PAGE_LAYOUT}>
         <div className="min-w-0">
-          <BackLink to={JOB_BASE}>Back to Jobs</BackLink>
+          <BackLink to={JOB_BASE}>{t("supplier.recruitment.backToJobs")}</BackLink>
 
           <JobDetailCard
             job={job}
@@ -60,7 +69,7 @@ const SupplierJobDetailView = () => {
 
           {!isOpen ? (
             <p className="mt-5 rounded-lg border border-[#E4E7EC] bg-[#F9FAFB] px-4 py-3 text-[14px] text-[#475467]">
-              {jobClosedNotice(job.status, isOwner)}
+              {closedNotice(t, job.status, isOwner)}
             </p>
           ) : null}
 

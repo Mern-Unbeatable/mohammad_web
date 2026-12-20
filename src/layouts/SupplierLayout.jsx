@@ -32,6 +32,7 @@ const SupplierLayout = () => {
       navItems={supplierNavItems}
       badgeCounts={{ unreadNotifications, newApplications }}
       profilePath={PROFILE_PATH}
+      showLanguage
     >
       {/* Suppliers keep full access until an admin enforces supplier plans; the backend decides. */}
       <SubscriptionGate pathPrefix="/supplier" memberFallback={false}>

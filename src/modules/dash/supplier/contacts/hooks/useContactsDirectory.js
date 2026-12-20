@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { toast } from "react-hot-toast";
+import { uiText, useT } from "@/i18n";
 import {
   fetchContactsList,
   requestContactConnection,
@@ -17,6 +18,7 @@ import { DEFAULT_COUNTRY, DEFAULT_FILTER, FILTER, SEARCH_DEBOUNCE_MS } from "../
 
 /** Directory: filter tab, country, debounced search and page, plus connect / accept. */
 export const useContactsDirectory = () => {
+  const t = useT();
   const dispatch = useDispatch();
   const { contacts, contactsMeta, contactsLoading, connectingId, acceptingId, error } =
     useSelector((state) => state.supplierContacts);
@@ -108,7 +110,7 @@ export const useContactsDirectory = () => {
 
     const result = await dispatch(requestContactConnection(id));
     if (requestContactConnection.fulfilled.match(result)) {
-      toast.success("Connection request sent");
+      toast.success(uiText("supplier.contacts.requestSent"));
       refreshInBackground();
     }
   };
@@ -118,7 +120,7 @@ export const useContactsDirectory = () => {
 
     const result = await dispatch(acceptConnection(connectionId));
     if (acceptConnection.fulfilled.match(result)) {
-      toast.success("Connection confirmed");
+      toast.success(uiText("supplier.contacts.confirmed"));
       refreshInBackground();
     }
   };
@@ -132,9 +134,9 @@ export const useContactsDirectory = () => {
     country,
     changeCountry,
     loading: contactsLoading,
-    status: statusLabel({ loading: contactsLoading, filter, total }),
+    status: statusLabel({ loading: contactsLoading, filter, total }, t),
     cards,
-    emptyText: emptyMessage({ filter, search: debouncedQuery, country }),
+    emptyText: emptyMessage({ filter, search: debouncedQuery, country }, t),
     isRequests: filter === FILTER.REQUESTS,
     connectingId,
     acceptingId,

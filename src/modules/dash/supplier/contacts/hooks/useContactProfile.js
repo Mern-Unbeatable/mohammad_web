@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useParams } from "react-router";
 import { useDispatch, useSelector } from "react-redux";
 import { toast } from "react-hot-toast";
+import { uiText } from "@/i18n";
 import {
   fetchContactDetails,
   requestContactConnection,
@@ -42,7 +43,7 @@ export const useContactProfile = () => {
     if (!contact || contact.connected || contact.pending || connecting) return;
     const result = await dispatch(requestContactConnection(contact.id));
     if (requestContactConnection.fulfilled.match(result)) {
-      toast.success("Connection request sent");
+      toast.success(uiText("supplier.contacts.requestSent"));
     }
   };
 

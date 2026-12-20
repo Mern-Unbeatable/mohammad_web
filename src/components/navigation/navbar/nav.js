@@ -19,24 +19,24 @@ import {
 /** Supplier sidebar — grouped like the admin panel for consistent scanning. */
 export const supplierNavItems = [
   // Overview
-  { to: '/supplier', label: 'Dashboard', icon: LayoutDashboard, end: true, section: 'Overview' },
+  { to: '/supplier', label: 'Dashboard', labelKey: 'supplier.nav.dashboard', icon: LayoutDashboard, end: true, section: 'Overview', sectionKey: 'supplier.nav.overview' },
 
   // Content
-  { to: '/supplier/ads', label: 'Advertisement', icon: Megaphone, section: 'Content' },
-  { to: '/supplier/recruitment', label: 'Recruitment', icon: Briefcase, badge: 'newApplications', section: 'Content' },
-  { to: '/supplier/general', label: 'General Post', icon: Newspaper, section: 'Content' },
-  { to: '/supplier/blogs', label: 'Blogs', icon: FileText, section: 'Content' },
+  { to: '/supplier/ads', label: 'Advertisement', labelKey: 'supplier.nav.ads', icon: Megaphone, section: 'Content', sectionKey: 'supplier.nav.content' },
+  { to: '/supplier/recruitment', label: 'Recruitment', labelKey: 'supplier.nav.recruitment', icon: Briefcase, badge: 'newApplications', section: 'Content', sectionKey: 'supplier.nav.content' },
+  { to: '/supplier/general', label: 'General Post', labelKey: 'supplier.nav.general', icon: Newspaper, section: 'Content', sectionKey: 'supplier.nav.content' },
+  { to: '/supplier/blogs', label: 'Blogs', labelKey: 'supplier.nav.blogs', icon: FileText, section: 'Content', sectionKey: 'supplier.nav.content' },
 
   // People
-  { to: '/supplier/contacts', label: 'Contacts', icon: Users, section: 'People' },
-  { to: '/supplier/chat', label: 'Chat', icon: MessageSquare, badge: 'unreadMessages', section: 'People' },
+  { to: '/supplier/contacts', label: 'Contacts', labelKey: 'supplier.nav.contacts', icon: Users, section: 'People', sectionKey: 'supplier.nav.people' },
+  { to: '/supplier/chat', label: 'Chat', labelKey: 'supplier.nav.chat', icon: MessageSquare, badge: 'unreadMessages', section: 'People', sectionKey: 'supplier.nav.people' },
 
   // Insights
-  { to: '/supplier/payments', label: 'Payments', icon: Receipt, section: 'Insights' },
+  { to: '/supplier/payments', label: 'Payments', labelKey: 'supplier.nav.payments', icon: Receipt, section: 'Insights', sectionKey: 'supplier.nav.insights' },
 
   // Account
-  { to: '/supplier/notifications', label: 'Notifications', icon: Bell, badge: 'unreadNotifications', section: 'Account' },
-  { to: '/supplier/profile', label: 'Profile', icon: User, section: 'Account' },
+  { to: '/supplier/notifications', label: 'Notifications', labelKey: 'supplier.nav.notifications', icon: Bell, badge: 'unreadNotifications', section: 'Account', sectionKey: 'supplier.nav.account' },
+  { to: '/supplier/profile', label: 'Profile', labelKey: 'supplier.nav.profile', icon: User, section: 'Account', sectionKey: 'supplier.nav.account' },
 ];
 
 /** Admin sidebar — grouped for consistent scanning. */

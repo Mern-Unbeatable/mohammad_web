@@ -1,18 +1,20 @@
 import { useParams } from "react-router";
 import PanelPage from "@/components/layout/PanelPage";
 import BackLink from "@/components/layout/BackLink";
+import { useT } from "@/i18n";
 import JobFormLoading from "../components/form/JobFormLoading";
 import JobFormCard from "../components/form/JobFormCard";
 import { useJobForm } from "../hooks/useJobForm";
 import { MY_JOBS_PATH } from "../constant/constants";
 
 const SupplierPostJobView = () => {
+  const t = useT();
   const { jobId } = useParams();
   const jobForm = useJobForm(jobId);
 
   return (
     <PanelPage width="small">
-      <BackLink to={MY_JOBS_PATH}>Back to my jobs</BackLink>
+      <BackLink to={MY_JOBS_PATH}>{t("supplier.recruitment.backToMyJobs")}</BackLink>
 
       {jobForm.loadingJob ? (
         <JobFormLoading />

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { toast } from "react-hot-toast";
+import { uiText } from "@/i18n";
 import { profileCountries } from "@/modules/dash/user/data/subscription";
 import {
   fetchSupplierProfile,
@@ -14,7 +15,6 @@ import {
   countryOptions,
   isProfileImage,
   profileFormError,
-  uploadSuccessMessage,
 } from "../utils/profileForm";
 
 /** Supplier profile form: load, field changes, avatar / cover upload and save. */
@@ -48,16 +48,18 @@ export const useSupplierProfile = () => {
   const uploadImage = async (fieldKey, file) => {
     if (!file || uploading || saving) return;
     if (!isProfileImage(file)) {
-      toast.error("Please upload a JPG, PNG, or WebP image");
+      toast.error(uiText("dash.profile.imageType"));
       return;
     }
     setUploading(true);
     try {
       const data = await profileApi.uploadFile(file);
       setField(fieldKey, data.url);
-      toast.success(uploadSuccessMessage(fieldKey));
+      toast.success(
+        uiText(fieldKey === IMAGE_FIELD.AVATAR ? "dash.profile.photoReady" : "dash.profile.coverReady"),
+      );
     } catch (err) {
-      toast.error(profileApi.getApiErrorMessage(err, "Failed to upload image"));
+      toast.error(profileApi.getApiErrorMessage(err, uiText("dash.profile.uploadFailed")));
     } finally {
       setUploading(false);
     }
@@ -70,13 +72,13 @@ export const useSupplierProfile = () => {
 
     const invalid = profileFormError(form);
     if (invalid) {
-      toast.error(invalid);
+      toast.error(uiText("dash.profile.nameRequired"));
       return;
     }
 
     const result = await dispatch(updateSupplierProfile(form));
     if (updateSupplierProfile.fulfilled.match(result)) {
-      toast.success("Profile updated");
+      toast.success(uiText("dash.profile.updated"));
     }
   };
 

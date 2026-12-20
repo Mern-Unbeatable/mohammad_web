@@ -4,11 +4,13 @@ import StatCard from "@/components/data-display/StatCard/StatCard";
 import PanelPage from "@/components/layout/PanelPage";
 import PanelPageHeader from "@/components/layout/PanelPageHeader";
 import { panelPrimaryBtn } from "@/components/layout/panelPageTheme";
+import { useT } from "@/i18n";
 import AdsTable from "../components/list/AdsTable";
 import ErrorBanner from "../components/common/ErrorBanner";
 import { useSupplierAds } from "../hooks/useSupplierAds";
 
 const SupplierAdsView = () => {
+  const t = useT();
   const ads = useSupplierAds();
   const { summary } = ads;
 
@@ -17,28 +19,28 @@ const SupplierAdsView = () => {
       id: "total",
       icon: Megaphone,
       tone: "blue",
-      label: "Total ads",
+      label: t("supplier.ads.total"),
       value: summary.total ?? 0,
     },
     {
       id: "active",
       icon: CheckCircle2,
       tone: "green",
-      label: "Active",
+      label: t("supplier.ads.active"),
       value: summary.active ?? 0,
     },
     {
       id: "pending",
       icon: Clock3,
       tone: "orange",
-      label: "Pending",
+      label: t("supplier.ads.pending"),
       value: summary.pending ?? 0,
     },
     {
       id: "expired",
       icon: TimerOff,
       tone: "pink",
-      label: "Expired",
+      label: t("supplier.ads.expired"),
       value: summary.expired ?? 0,
     },
   ];
@@ -46,11 +48,11 @@ const SupplierAdsView = () => {
   return (
     <PanelPage>
       <PanelPageHeader
-        title="Advertisement"
-        subtitle="Manage advertisement post"
+        title={t("supplier.ads.title")}
+        subtitle={t("supplier.ads.subtitle")}
         action={
           <button type="button" onClick={() => ads.openCreate(null)} className={panelPrimaryBtn}>
-            Create a advertisement
+            {t("supplier.ads.create")}
           </button>
         }
       />
