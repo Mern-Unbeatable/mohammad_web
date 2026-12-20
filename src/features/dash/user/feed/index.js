@@ -29,6 +29,7 @@ export {
   reactToPost,
   repostPost,
   undoRepost,
+  recordPostShare,
   likeComment,
 } from "./feedThunks";
 export {

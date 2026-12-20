@@ -240,6 +240,19 @@ export const repostPost = createAsyncThunk(
   },
 );
 
+export const recordPostShare = createAsyncThunk(
+  "userFeed/recordPostShare",
+  async (postId, { rejectWithValue }) => {
+    try {
+      return await feedApi.recordShare(postId);
+    } catch (err) {
+      return rejectWithValue(
+        feedApi.getApiErrorMessage(err, "Failed to update share count"),
+      );
+    }
+  },
+);
+
 export const undoRepost = createAsyncThunk(
   "userFeed/undoRepost",
   async ({ postId }, { rejectWithValue }) => {

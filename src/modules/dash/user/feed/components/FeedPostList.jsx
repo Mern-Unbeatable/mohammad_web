@@ -68,6 +68,7 @@ const mergePostsWithAds = (posts, feedAds, trackImpression, trackClick) => {
 /** Feed body: skeleton, error with retry, empty state, or posts with ads and "load more". */
 const FeedPostList = ({
   posts,
+  highlightedPostId = null,
   feedAds = [],
   loading,
   failed,
@@ -139,6 +140,7 @@ const FeedPostList = ({
             <FeedPost
               key={`post-${item.data.id}`}
               post={item.data}
+              highlighted={item.data.id === highlightedPostId}
               authorPresence={getStatus(item.data?.author?.id)}
               onReport={onReport}
               onEdit={onEdit}

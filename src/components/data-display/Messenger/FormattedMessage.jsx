@@ -38,18 +38,23 @@ const renderInline = (nodes, tone) =>
         return <em key={index}>{renderInline(node.children, tone)}</em>;
       case "strike":
         return <s key={index}>{renderInline(node.children, tone)}</s>;
-      case "link":
+      case "link": {
+        const sameOrigin =
+          typeof window !== "undefined" &&
+          node.href.startsWith(`${window.location.origin}/`);
         return (
           <a
             key={index}
             href={node.href}
-            target="_blank"
-            rel="noopener noreferrer nofollow"
+            {...(sameOrigin
+              ? {}
+              : { target: "_blank", rel: "noopener noreferrer nofollow" })}
             className={`underline-offset-2 [overflow-wrap:anywhere] ${tone.link}`}
           >
             {node.text}
           </a>
         );
+      }
       default:
         return null;
     }

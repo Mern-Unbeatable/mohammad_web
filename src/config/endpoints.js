@@ -275,6 +275,7 @@ export const API_ENDPOINTS = {
         `/feed/${postId}/comments/${commentId}/like`,
       REACTIONS: (postId) => `/feed/${postId}/reactions`,
       REPOST: (postId) => `/feed/${postId}/repost`,
+      SHARE: (postId) => `/feed/${postId}/share`,
     },
 
     CONTACTS: {

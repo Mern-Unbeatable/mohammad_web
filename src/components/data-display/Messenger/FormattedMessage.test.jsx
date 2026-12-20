@@ -14,6 +14,19 @@ describe("FormattedMessage", () => {
     expect(html).toMatch(/<a href="https:\/\/lab.eu\/" target="_blank" rel="noopener noreferrer nofollow"[^>]*>https:\/\/lab.eu<\/a>/);
   });
 
+  it("opens same-origin links in the current tab", () => {
+    const origin = "http://localhost:5173";
+    const previous = globalThis.window;
+    globalThis.window = { location: { origin } };
+    try {
+      const html = render(`Shared a post with you: ${origin}/feed?post=abc`);
+      expect(html).toContain(`href="${origin}/feed?post=abc"`);
+      expect(html).not.toContain('target="_blank"');
+    } finally {
+      globalThis.window = previous;
+    }
+  });
+
   it("keeps line breaks inside a paragraph", () => {
     expect(render("line one\nline two")).toMatch(
       /<p class="whitespace-pre-wrap"><span>line one<\/span><span>\nline two<\/span><\/p>/,

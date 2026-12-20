@@ -214,6 +214,11 @@ export async function repostPost(postId, content = "") {
   return unwrapApiData(response) || response;
 }
 
+export async function recordShare(postId) {
+  const response = await crudService.post(API_ENDPOINTS.USER.FEED.SHARE(postId));
+  return unwrapApiData(response) || response;
+}
+
 export async function undoRepost(postId) {
   const response = await crudService.del(
     API_ENDPOINTS.USER.FEED.REPOST(postId),

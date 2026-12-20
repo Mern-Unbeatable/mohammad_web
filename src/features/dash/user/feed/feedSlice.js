@@ -17,6 +17,7 @@ import {
   reactToPost,
   repostPost,
   undoRepost,
+  recordPostShare,
   likeComment,
 } from "./feedThunks";
 
@@ -631,6 +632,15 @@ const feedSlice = createSlice({
       })
       .addCase(undoRepost.rejected, (state) => {
         state.repostingId = null;
+      })
+      .addCase(recordPostShare.fulfilled, (state, action) => {
+        const { postId, shares } = action.payload || {};
+        if (!postId) return;
+        mapAllPosts(state, (post) =>
+          post.id === postId
+            ? { ...post, stats: { ...(post.stats || {}), shares } }
+            : post,
+        );
       })
       .addCase(likeComment.pending, (state, action) => {
         state.likingCommentId = action.meta.arg?.commentId || null;

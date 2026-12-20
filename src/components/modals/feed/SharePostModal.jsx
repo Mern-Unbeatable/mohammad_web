@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { useDispatch } from "react-redux";
 import { Check, Link2, Loader2, Repeat2, Send, X } from "lucide-react";
 import { toast } from "react-hot-toast";
+import { recordPostShare } from "@/features/dash/user/feed";
 import { messagesApi } from "@/features/messages";
 import { RecipientPicker } from "@/modules/messages";
 import { MAX_POST_LENGTH } from "@/modules/dash/user/feed/constants";
@@ -32,6 +34,7 @@ const SharePostModal = ({
   onRepost,
   onUndoRepost,
 }) => {
+  const dispatch = useDispatch();
   const [copied, setCopied] = useState(false);
   const [sentTo, setSentTo] = useState(null);
   const [recipients, setRecipients] = useState([]);
@@ -84,6 +87,10 @@ const SharePostModal = ({
   const busy = sending || reposting;
   const preview = post.isRepost && post.sharedPost ? post.sharedPost : post;
 
+  const bumpShareCount = () => {
+    dispatch(recordPostShare(post.id));
+  };
+
   const handleCopy = async () => {
     try {
       await navigator.clipboard.writeText(postUrl);
@@ -91,6 +98,7 @@ const SharePostModal = ({
       toast.error("Couldn't copy the link");
       return;
     }
+    bumpShareCount();
     setCopied(true);
     closeAfter(1200);
   };
@@ -117,6 +125,7 @@ const SharePostModal = ({
         participantId: selectedRecipient.id,
         message: `Shared a post with you: ${postUrl}`,
       });
+      bumpShareCount();
       setSentTo(selectedRecipient.name);
       closeAfter(1400);
     } catch (error) {

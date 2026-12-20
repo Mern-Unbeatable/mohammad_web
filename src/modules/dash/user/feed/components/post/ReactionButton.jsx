@@ -144,13 +144,16 @@ const ReactionButton = ({ reactionId, onReact }) => {
         className={`${ACTION_BUTTON_CLASS} ${buttonColor}`}
       >
         {!selected ? (
-          <MdThumbUpOffAlt aria-hidden="true" className="h-[18px] w-[18px]" />
+          <MdThumbUpOffAlt aria-hidden="true" className="h-5 w-5 shrink-0" />
         ) : (
-          <span aria-hidden="true" className="text-[16px] leading-none">
+          <span
+            aria-hidden="true"
+            className="inline-flex h-[18px] w-[18px] shrink-0 items-center justify-center text-[15px] leading-none"
+          >
             {selected.emoji}
           </span>
         )}
-        {selected ? selected.label : "Like"}
+        <span className="leading-none">{selected ? selected.label : "Like"}</span>
       </button>
     </div>
   );

@@ -34,7 +34,7 @@ export const POST_BADGES = {
 /* ---------- Comments ---------- */
 
 /** Top-level comments shown under a post before "See more comments". */
-export const COMMENT_PREVIEW_LIMIT = 4;
+export const COMMENT_PREVIEW_LIMIT = 5;
 /** Replies shown per thread before "View N more replies". */
 export const VISIBLE_REPLIES = 2;
 /** Lines of a comment shown before "See more". */

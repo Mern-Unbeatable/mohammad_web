@@ -6,7 +6,7 @@ import ReactionButton from "./ReactionButton";
 
 const countLabel = (count, word) => `${count.toLocaleString()} ${word}${count === 1 ? "" : "s"}`;
 
-/** Reaction emojis and counts; zero counts are left out, and nothing renders when all are zero. */
+/** Reaction emojis and counts. Share count always sits on the right. */
 export const PostStats = ({
   stats,
   reactionCounts,
@@ -17,14 +17,20 @@ export const PostStats = ({
   const reactions = stats?.reactions ?? 0;
   const comments = stats?.comments ?? 0;
   const shares = stats?.shares ?? 0;
-  if (!reactions && !comments && !shares) return null;
+  if (!reactions && !comments) {
+    return (
+      <div className="flex items-center justify-end px-3 pb-2.5 text-[12px] text-[#64748B] sm:px-4">
+        <span>{countLabel(shares, "share")}</span>
+      </div>
+    );
+  }
 
-  const topEmojis = reactionCounts
+  const topReactions = reactionCounts
     ? Object.entries(reactionCounts)
         .filter(([, count]) => count > 0)
         .sort((a, b) => b[1] - a[1])
         .slice(0, 3)
-        .map(([id]) => getReaction(id)?.emoji)
+        .map(([id]) => getReaction(id))
         .filter(Boolean)
     : [];
 
@@ -40,26 +46,29 @@ export const PostStats = ({
                 onClick: onReactionsClick,
                 "aria-haspopup": "dialog",
                 className:
-                  "group inline-flex min-w-0 items-center gap-1.5 rounded-sm hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30",
+                  "group inline-flex h-5 min-w-0 items-center gap-1.5 rounded-sm hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30",
               }
-            : { className: "inline-flex min-w-0 items-center gap-1.5" })}
+            : { className: "inline-flex h-5 min-w-0 items-center gap-1.5" })}
         >
-          {topEmojis.length ? (
-            <span className="inline-flex items-center" aria-hidden>
-              {topEmojis.map((emoji) => (
+          {topReactions.length ? (
+            <span className="inline-flex h-5 items-center" aria-hidden>
+              {topReactions.map((reaction, index) => (
                 <span
-                  key={emoji}
-                  className="-ml-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-white text-[12px] ring-2 ring-white first:ml-0"
+                  key={reaction.id}
+                  className={`relative flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-white text-[13px] leading-none  ${
+                    index ? "-ml-0.5" : ""
+                  }`}
+                  style={{ zIndex: topReactions.length - index }}
                 >
-                  {emoji}
+                  {reaction.emoji}
                 </span>
               ))}
             </span>
           ) : null}
-          <span className="truncate group-hover:underline">
-            {countLabel(reactions, "reaction")}
+          <span className="truncate leading-none group-hover:underline">
+            {countLabel(reactions, "react")}
           </span>
-          <span className="ml-0.5 flex -space-x-1.5" aria-hidden>
+          <span className="flex h-4 items-center -space-x-1" aria-hidden>
             {reactors?.length
               ? reactors.slice(0, 3).map((person) => (
                   <Avatar
@@ -74,7 +83,7 @@ export const PostStats = ({
               : Array.from({ length: Math.min(reactions, 3) }, (_, i) => (
                   <span
                     key={i}
-                    className="flex h-5 w-5 items-center justify-center rounded-full border-[1.5px] border-white bg-[#E8F3FB]"
+                    className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#E8F3FB] ring-[1.5px] ring-white"
                   >
                     <User className="h-2.5 w-2.5 text-primary" strokeWidth={2.5} />
                   </span>
@@ -99,10 +108,10 @@ export const PostStats = ({
             <span>{countLabel(comments, "comment")}</span>
           )
         ) : null}
-        {comments > 0 && shares > 0 ? (
+        {comments > 0 ? (
           <span aria-hidden="true" className="h-1 w-1 shrink-0 rounded-full bg-[#98A2B3]" />
         ) : null}
-        {shares > 0 ? <span>{countLabel(shares, "share")}</span> : null}
+        <span>{countLabel(shares, "share")}</span>
       </span>
     </div>
   );

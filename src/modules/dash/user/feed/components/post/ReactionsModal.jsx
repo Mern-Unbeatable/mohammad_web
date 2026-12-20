@@ -7,9 +7,9 @@ import { usePostReactions } from "../../hooks/usePostReactions";
 import { authorProfileHref } from "../../utils/authorProfileHref";
 
 const ReactorRowSkeleton = () => (
-  <li className="flex items-center gap-3 px-4 py-2.5 sm:px-5">
-    <span className="h-10 w-10 shrink-0 animate-pulse rounded-full bg-[#EEF2F6]" />
-    <span className="flex-1 space-y-2">
+  <li className="flex items-center gap-3 px-4 py-2 sm:px-5">
+    <span className="h-9 w-9 shrink-0 animate-pulse rounded-full bg-[#EEF2F6]" />
+    <span className="flex-1 space-y-1.5">
       <span className="block h-3 w-1/3 animate-pulse rounded bg-[#EEF2F6]" />
       <span className="block h-2.5 w-1/2 animate-pulse rounded bg-[#EEF2F6]" />
     </span>
@@ -26,11 +26,11 @@ const ReactorRow = ({ reaction, viewerId, onNavigate }) => {
   const content = (
     <>
       <span className="relative shrink-0">
-        <Avatar src={user?.avatar} alt={user?.name || ""} initials={user?.initials} size="md" />
+        <Avatar src={user?.avatar} alt={user?.name || ""} initials={user?.initials} size="sm" />
         {emoji ? (
           <span
             aria-hidden
-            className="absolute -bottom-0.5 -right-1 flex h-5 w-5 items-center justify-center rounded-full bg-white text-[11px] shadow-sm ring-1 ring-[#E4E7EC]"
+            className="absolute -bottom-0.5 -right-0.5 flex h-4 w-4 items-center justify-center rounded-full bg-white text-[10px] leading-none shadow-sm ring-1 ring-[#E4E7EC]"
           >
             {emoji}
           </span>
@@ -54,12 +54,12 @@ const ReactorRow = ({ reaction, viewerId, onNavigate }) => {
         <Link
           to={href}
           onClick={onNavigate}
-          className="flex items-center gap-3 px-4 py-2.5 hover:bg-[#F9FAFB] focus-visible:bg-[#F9FAFB] focus-visible:outline-none sm:px-5"
+          className="flex items-center gap-3 px-4 py-2 hover:bg-[#F9FAFB] focus-visible:bg-[#F9FAFB] focus-visible:outline-none sm:px-5"
         >
           {content}
         </Link>
       ) : (
-        <div className="flex items-center gap-3 px-4 py-2.5 sm:px-5">{content}</div>
+        <div className="flex items-center gap-3 px-4 py-2 sm:px-5">{content}</div>
       )}
     </li>
   );
@@ -97,22 +97,32 @@ const ReactionsModal = ({ postId, total, reactionCounts, viewerId, onClose }) =>
               aria-selected={active}
               aria-label={`${tab.label}, ${tab.count}`}
               onClick={() => setActiveType(tab.id)}
-              className={`inline-flex shrink-0 items-center gap-1.5 border-b-2 px-3 py-2.5 text-[13px] font-semibold transition-colors ${
+              className={`inline-flex h-10 shrink-0 items-center gap-1 border-b-2 px-2.5 text-[13px] font-semibold leading-none transition-colors ${
                 active
                   ? "border-primary text-primary"
                   : "border-transparent text-[#667085] hover:text-deep-blue"
               }`}
             >
-              {tab.emoji ? <span aria-hidden>{tab.emoji}</span> : tab.label}
-              <span aria-hidden>{tab.count.toLocaleString()}</span>
+              {tab.emoji ? (
+                <span aria-hidden className="inline-flex h-4 w-4 items-center justify-center text-[13px] leading-none">
+                  {tab.emoji}
+                </span>
+              ) : (
+                tab.label
+              )}
+              <span aria-hidden className="tabular-nums">
+                {tab.count.toLocaleString()}
+              </span>
             </button>
           );
         })}
       </div>
 
-      <ul className="py-1.5" aria-busy={loading}>
+      <ul className="py-1" aria-busy={loading}>
         {loading ? (
-          Array.from({ length: 4 }, (_, i) => <ReactorRowSkeleton key={i} />)
+          Array.from({ length: Math.min(Math.max(total, 1), 4) }, (_, i) => (
+            <ReactorRowSkeleton key={i} />
+          ))
         ) : error ? (
           <li className="px-5 py-8 text-center text-[13px] text-[#667085]">
             Couldn&apos;t load reactions. Please try again.

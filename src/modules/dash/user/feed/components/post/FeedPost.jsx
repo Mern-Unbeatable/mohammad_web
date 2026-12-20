@@ -1,9 +1,11 @@
-import { memo, useCallback, useMemo, useState } from "react";
+import { memo, useCallback, useMemo, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
+import { toast } from "react-hot-toast";
 import Card from "@/components/ui/Card";
 import { fetchPostDetails } from "@/features/dash/user/feed";
 import { toProfilePageUser } from "@/features/dash/user/profile";
 import { COMMENT_PREVIEW_LIMIT } from "../../constants";
+import { feedPostDomId } from "../../hooks/useSharedFeedPost";
 import { usePostCommentActions } from "../../hooks/usePostCommentActions";
 import { usePostEngagement } from "../../hooks/usePostEngagement";
 import { useRepost } from "../../hooks/useRepost";
@@ -16,7 +18,14 @@ import FeedPostHeader from "./FeedPostHeader";
 import { PostActions, PostStats } from "./PostActionsBar";
 import ReactionsModal from "./ReactionsModal";
 
-const FeedPost = ({ post, onReport, onEdit, onDelete, authorPresence = "unknown" }) => {
+const FeedPost = ({
+  post,
+  highlighted = false,
+  onReport,
+  onEdit,
+  onDelete,
+  authorPresence = "unknown",
+}) => {
   const dispatch = useDispatch();
   const { user } = useSelector((state) => state.userProfile);
   const likingCommentId = useSelector((state) => state.userFeed.likingCommentId);
@@ -28,6 +37,8 @@ const FeedPost = ({ post, onReport, onEdit, onDelete, authorPresence = "unknown"
   const repost = useRepost(post, viewer?.id);
 
   const [commentsOpen, setCommentsOpen] = useState(false);
+  const [commentsLoading, setCommentsLoading] = useState(false);
+  const commentsLoadRef = useRef(false);
   const [fullCommentsOpen, setFullCommentsOpen] = useState(false);
   const [shareOpen, setShareOpen] = useState(false);
   const [reactionsOpen, setReactionsOpen] = useState(false);
@@ -39,9 +50,17 @@ const FeedPost = ({ post, onReport, onEdit, onDelete, authorPresence = "unknown"
   const ensureCommentsLoaded = useCallback(() => {
     const loaded = Array.isArray(post.comments) ? post.comments.length : 0;
     const total = post.stats?.comments ?? 0;
-    if (loaded === 0 && total > 0) {
-      dispatch(fetchPostDetails(post.id));
-    }
+    if (loaded > 0 || total === 0 || commentsLoadRef.current) return;
+
+    commentsLoadRef.current = true;
+    setCommentsLoading(true);
+    dispatch(fetchPostDetails(post.id)).then((result) => {
+      commentsLoadRef.current = false;
+      setCommentsLoading(false);
+      if (fetchPostDetails.rejected.match(result)) {
+        toast.error(result.payload || "Failed to load comments");
+      }
+    });
   }, [dispatch, post.comments, post.id, post.stats?.comments]);
 
   const { stats, reactionId, reactionCounts } = engagement;
@@ -66,11 +85,26 @@ const FeedPost = ({ post, onReport, onEdit, onDelete, authorPresence = "unknown"
     onEditComment: commentActions.edit,
     onDeleteComment: commentActions.remove,
     likingCommentId,
+    loading: commentsLoading,
+    commentCount: stats?.comments ?? 0,
   };
 
   return (
     <>
-      <Card>
+      <Card
+        id={feedPostDomId(post.id)}
+        className={
+          highlighted
+            ? "scroll-mt-20 border-primary/10 ring-2 ring-primary/15"
+            : "scroll-mt-20"
+        }
+        aria-current={highlighted ? "true" : undefined}
+      >
+        {highlighted ? (
+          <p className="border-b border-primary/15 bg-secondary px-4 py-1.5 text-[12px] font-semibold text-primary">
+            Shared post
+          </p>
+        ) : null}
         <FeedPostHeader
           post={post}
           authorPresence={authorPresence}
