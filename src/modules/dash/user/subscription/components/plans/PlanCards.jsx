@@ -1,4 +1,5 @@
 import { Check, Crown, Loader2, Sparkles, Zap } from 'lucide-react';
+import { useT } from '@/i18n';
 import PlanDetailsList from './PlanDetailsList';
 
 const PERIOD_LABEL = { month: 'Monthly', year: 'Yearly' };
@@ -112,7 +113,7 @@ const PeriodSwitch = ({ periods, active, onChange, disabled, text }) =>
                       aria-hidden="true"
                     />
                     <span className="min-w-0 break-words text-[13px] leading-snug text-[#475467]">
-                      {feature}
+                      {text.feature ? text.feature(feature) : feature}
                     </span>
                   </li>
                 ))}
@@ -129,7 +130,19 @@ const PeriodSwitch = ({ periods, active, onChange, disabled, text }) =>
  * feature list. Every card acts on its own plan.
  */
 const PlanCards = ({ cards, periods, activePeriod, onPeriod, fallbackFeatures, busy, onAction, labels }) => {
-  const text = { ...DEFAULT_LABELS, ...labels };
+  const t = useT();
+  const text = {
+    billingInterval: t('pricing.cards.billingInterval'),
+    periods: { month: t('pricing.intervals.month'), year: t('pricing.intervals.year') },
+    cardLabel: (name) => t('pricing.cards.cardLabel', { name }),
+    billed: (name, period) =>
+      t(period === 'year' ? 'pricing.cards.billedYearly' : 'pricing.cards.billedMonthly', { name }),
+    notOnSale: t('pricing.cards.notOnSale'),
+    per: (period) => (period === 'month' || period === 'year' ? t(`pricing.periods.${period}`) : period),
+    noCommitment: t('pricing.tierCards.noCommitment'),
+    feature: (feature) => feature,
+    ...labels,
+  };
   return (
   <>
     <PeriodSwitch periods={periods} active={activePeriod} onChange={onPeriod} disabled={busy} text={text} />

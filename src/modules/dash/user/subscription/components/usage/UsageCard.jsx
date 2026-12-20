@@ -1,7 +1,9 @@
 import Card from '@/components/ui/Card';
 import { useEntitlements } from '@/shared/hooks/useEntitlements';
+import { useLocale, useT } from '@/i18n';
 import { formatAccessDate } from '../../utils/cancellation';
 import { grandfatheredLimitsNote } from '../../utils/plans';
+import { featureDisplayLabel } from '../../utils/subscriptionCopy';
 
 const barTone = (used, limit) => {
   if (used >= limit) return 'bg-[#DC2626]';
@@ -14,29 +16,39 @@ const barTone = (used, limit) => {
  * enforces usage limits and the plan caps at least one action.
  */
 const UsageCard = ({ className = '' }) => {
+  const t = useT();
+  const { dateLocale } = useLocale();
   const { entitlements } = useEntitlements();
   const usage = entitlements?.usage;
   if (!usage?.enforced || usage.metrics.length === 0) return null;
 
-  const resets = formatAccessDate(usage.resetsAt);
-  const grandfathered = grandfatheredLimitsNote(usage.tier, entitlements?.subscription?.tier);
+  const resets = formatAccessDate(usage.resetsAt, dateLocale);
+  const planTier = entitlements?.subscription?.tier;
+  const grandfathered = grandfatheredLimitsNote(usage.tier, planTier)
+    ? t('dash.subscriptionPage.usage.grandfathered', {
+        plan: planTier === 'BASIC' ? 'Basic' : planTier === 'STANDARD' ? 'Standard' : planTier === 'PREMIUM' ? 'Premium' : planTier,
+        usage: usage.tier === 'BASIC' ? 'Basic' : usage.tier === 'STANDARD' ? 'Standard' : usage.tier === 'PREMIUM' ? 'Premium' : usage.tier,
+      })
+    : null;
   return (
     <Card className={`p-6 ${className}`}>
-      <h2 className="text-[16px] font-bold text-deep-blue">Usage this month</h2>
-      {resets ? <p className="mt-1 text-[12px] text-[#64748B]">Allowances renew on {resets}.</p> : null}
+      <h2 className="text-[16px] font-bold text-deep-blue">{t('dash.subscriptionPage.usage.title')}</h2>
+      {resets ? <p className="mt-1 text-[12px] text-[#64748B]">{t('dash.subscriptionPage.usage.renews', { date: resets })}</p> : null}
       {grandfathered ? <p className="mt-1 text-[12px] text-[#64748B]">{grandfathered}</p> : null}
       <ul className="mt-4 space-y-4">
-        {usage.metrics.map((metric) => (
+        {usage.metrics.map((metric) => {
+          const label = featureDisplayLabel(t, metric.key, metric.label);
+          return (
           <li key={metric.key}>
             <div className="flex items-baseline justify-between gap-3 text-[13px]">
-              <span className="text-[#475467]">{metric.label}</span>
+              <span className="text-[#475467]">{label}</span>
               <span className="font-semibold text-deep-blue">
                 {metric.used} / {metric.limit}
               </span>
             </div>
             <div
               role="progressbar"
-              aria-label={metric.label}
+              aria-label={label}
               aria-valuemin={0}
               aria-valuemax={metric.limit}
               aria-valuenow={Math.min(metric.used, metric.limit)}
@@ -49,11 +61,12 @@ const UsageCard = ({ className = '' }) => {
             </div>
             {metric.remaining === 0 ? (
               <p className="mt-1 text-[12px] text-[#DC2626]">
-                Limit reached. Upgrade your plan above for a higher allowance.
+                {t('dash.subscriptionPage.usage.limitReached')}
               </p>
             ) : null}
           </li>
-        ))}
+          );
+        })}
       </ul>
     </Card>
   );

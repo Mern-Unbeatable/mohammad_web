@@ -1,6 +1,8 @@
 import { Link } from 'react-router';
 import { Check } from 'lucide-react';
+import { useT } from '@/i18n';
 import { PROFILE_PATH } from '../../constant/constants';
+import { featureDisplayLabel } from '../../utils/subscriptionCopy';
 import PlanDetailsList from './PlanDetailsList';
 
 /**
@@ -14,11 +16,14 @@ const PlanFeaturesPanel = ({
   tierLabel = null,
   membershipEnded,
   showHelp = true,
-  everythingIncludedLabel = 'Everything Included',
-}) => (
+  everythingIncludedLabel,
+}) => {
+  const t = useT();
+  const included = everythingIncludedLabel ?? t('pricing.panel.everythingIncluded');
+  return (
   <div className="min-w-0 bg-secondary p-6 sm:p-8">
     <h2 className="text-[11px] font-bold uppercase tracking-wider text-[#64748B]">
-      {details && tierLabel ? `${tierLabel} plan details` : everythingIncludedLabel}
+      {details && tierLabel ? t('dash.subscriptionPage.planDetails', { tier: tierLabel }) : included}
     </h2>
     {details ? (
       <div className="mt-4">
@@ -29,7 +34,7 @@ const PlanFeaturesPanel = ({
         {features.map((feature) => (
           <li key={feature} className="flex items-start gap-2.5">
             <Check className="mt-0.5 h-4 w-4 shrink-0 text-green-primary" strokeWidth={2.5} />
-            <span className="text-[13px] leading-snug text-[#475467]">{feature}</span>
+            <span className="text-[13px] leading-snug text-[#475467]">{featureDisplayLabel(t, null, feature)}</span>
           </li>
         ))}
       </ul>
@@ -37,19 +42,20 @@ const PlanFeaturesPanel = ({
 
     {membershipEnded ? (
       <p className="mt-6 text-[13px] text-[#64748B]">
-        Your previous membership has ended. Choose a plan above to restore full access.
+        {t('dash.subscriptionPage.membershipEnded')}
       </p>
     ) : null}
 
     {showHelp ? (
       <p className="mt-6 text-[12px] text-[#98A2B3]">
-        Need help?{' '}
+        {t('dash.subscriptionPage.needHelp')}{' '}
         <Link to={PROFILE_PATH} className="text-primary hover:underline">
-          View subscription details on your profile
+          {t('dash.subscriptionPage.viewDetails')}
         </Link>
       </p>
     ) : null}
   </div>
-);
+  );
+};
 
 export default PlanFeaturesPanel;

@@ -1,5 +1,6 @@
 import { BILLING_REFRESH, resolveBillingError } from './billingErrors';
 import { formatAccessDate } from './cancellation';
+import { say } from './subscriptionCopy';
 import { SUBSCRIPTION_STATUS } from '../constant/constants';
 
 export const RESUME_FAILED_MESSAGE = 'Your subscription could not be resumed. Please try again.';
@@ -19,10 +20,10 @@ export const RESUME_OUTCOME = {
  *
  * @returns {{ kind: string, effectiveDate: string, tone: string, message: string } | null}
  */
-export const resumeOutcome = (confirmed) => {
+export const resumeOutcome = (confirmed, t, locale = 'en-GB') => {
   if (!confirmed) return null;
   const status = String(confirmed.status || '').toUpperCase();
-  const effectiveDate = formatAccessDate(confirmed.accessEndsAt);
+  const effectiveDate = formatAccessDate(confirmed.accessEndsAt, locale);
 
   if (status === SUBSCRIPTION_STATUS.ACTIVE && confirmed.isActive && !confirmed.cancelAtPeriodEnd) {
     return {
@@ -30,8 +31,17 @@ export const resumeOutcome = (confirmed) => {
       effectiveDate,
       tone: 'success',
       message: effectiveDate
-        ? `Subscription resumed — the scheduled cancellation was removed. Your plan renews on ${effectiveDate}.`
-        : 'Subscription resumed — the scheduled cancellation was removed. Your plan will renew automatically.',
+        ? say(
+            t,
+            'dash.subscriptionPage.notice.resumed',
+            `Subscription resumed — the scheduled cancellation was removed. Your plan renews on ${effectiveDate}.`,
+            { date: effectiveDate },
+          )
+        : say(
+            t,
+            'dash.subscriptionPage.notice.resumedOpen',
+            'Subscription resumed — the scheduled cancellation was removed. Your plan will renew automatically.',
+          ),
     };
   }
 
@@ -39,7 +49,11 @@ export const resumeOutcome = (confirmed) => {
     kind: RESUME_OUTCOME.UNCONFIRMED,
     effectiveDate,
     tone: 'warning',
-    message: "We couldn't confirm that the cancellation was removed. Your subscription details have been refreshed.",
+    message: say(
+      t,
+      'dash.subscriptionPage.notice.resumeUnconfirmed',
+      "We couldn't confirm that the cancellation was removed. Your subscription details have been refreshed.",
+    ),
   };
 };
 
@@ -51,8 +65,13 @@ export const resumeOutcome = (confirmed) => {
  *
  * @returns {{ message: string, refresh: string | null }}
  */
-export const resolveResumeError = (error) => {
-  const resolved = resolveBillingError(error, {}, RESUME_FAILED_MESSAGE);
+export const resolveResumeError = (error, t) => {
+  const resolved = resolveBillingError(
+    error,
+    {},
+    say(t, 'dash.subscriptionPage.errors.resumeFailed', RESUME_FAILED_MESSAGE),
+    t,
+  );
   if (!error?.code && (error?.status === 400 || error?.status === 404)) {
     return { message: resolved.message, refresh: BILLING_REFRESH.SUBSCRIPTION };
   }

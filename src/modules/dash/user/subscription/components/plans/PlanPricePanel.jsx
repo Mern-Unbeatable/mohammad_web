@@ -1,4 +1,5 @@
 import { Loader2 } from 'lucide-react';
+import { useT } from '@/i18n';
 import { BANNER_TONE_CLASSES, PLAN_PERKS } from '../../constant/constants';
 
 const DEFAULT_LABELS = {
@@ -26,7 +27,16 @@ const PlanPricePanel = ({
   onManageBilling,
   labels,
 }) => {
-  const text = { ...DEFAULT_LABELS, ...labels };
+  const t = useT();
+  const text = {
+    tierBadge: (tierLabel) => t('pricing.panel.tierBadge', { tier: tierLabel }),
+    membershipBadge: t('pricing.panel.membershipBadge'),
+    per: (period) => (period === 'month' || period === 'year' ? t(`pricing.periods.${period}`) : period),
+    noCommitment: t('pricing.tierCards.noCommitment'),
+    perks: t('pricing.panel.perks'),
+    footer: t('pricing.panel.footer'),
+    ...labels,
+  };
   return (
   <div className="min-w-0 border-b border-[#E4E7EC] p-6 sm:p-8 md:border-b-0 md:border-r">
     <span className="inline-flex rounded-md bg-[#E67E22] px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-white">
@@ -91,7 +101,7 @@ const PlanPricePanel = ({
         disabled={saving}
         className="mt-3 w-full rounded-lg border border-[#E4E7EC] px-4 py-2.5 text-[13px] font-semibold text-[#475467] transition-colors hover:bg-[#F9FAFB] disabled:opacity-60"
       >
-        Cancel subscription
+        {t('dash.profile.cancel')}
       </button>
     ) : null}
 
@@ -104,7 +114,7 @@ const PlanPricePanel = ({
         className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-lg border border-[#E4E7EC] px-4 py-2.5 text-[13px] font-semibold text-[#475467] transition-colors hover:bg-[#F9FAFB] disabled:opacity-60"
       >
         {billingOpening ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
-        {billingOpening ? 'Opening billing portal…' : 'Manage billing'}
+        {billingOpening ? t('dash.profile.openingPortal') : t('dash.subscriptionPage.manageBilling')}
       </button>
     ) : null}
 

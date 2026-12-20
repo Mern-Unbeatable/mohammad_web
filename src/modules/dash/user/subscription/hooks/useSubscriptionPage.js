@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useSearchParams } from 'react-router';
 import { toast } from 'react-hot-toast';
+import { useLocale, useT } from '@/i18n';
 import {
   fetchPlans,
   fetchMySubscription,
@@ -20,7 +21,6 @@ import {
   planKeyForTier,
   planKeyFromParams,
   readPlanParams,
-  tierLimitLines,
   toMemberPlanOptions,
   toSubscribeSelection,
   toTierPanel,
@@ -56,16 +56,17 @@ import { runPlanChange } from './runPlanChange';
 import { runCancellation } from './runCancellation';
 import { runResume } from './runResume';
 import { useBillingPortal } from './useBillingPortal';
-
-const REDIRECTING_LABEL = 'Redirecting to secure checkout…';
-const CHANGING_LABEL = 'Updating your plan…';
+import { featureDisplayLabel, planDisplayLabel, priceDisplayLabel } from '../utils/subscriptionCopy';
 
 const planLabelFor = (planOptions, code) =>
   Object.values(planOptions || {}).find((option) => option.code === code)?.label;
 
 /** Plans, current subscription, billing cycle, subscribe, change plan and cancel. */
 export const useSubscriptionPage = () => {
+  const t = useT();
+  const { dateLocale } = useLocale();
   const dispatch = useDispatch();
+  const vatFormat = (price, rate) => t('pricing.vatNote', { price, rate });
   const {
     plans,
     plansLoading,
@@ -194,7 +195,7 @@ export const useSubscriptionPage = () => {
       selection: toSubscribeSelection(target, targetKey),
       redirect: (url) => {
         setRedirecting(true);
-        toast('Redirecting to Stripe Checkout…');
+        toast(t('dash.subscriptionPage.toast.redirecting'));
         window.location.assign(url);
       },
     });
@@ -207,7 +208,7 @@ export const useSubscriptionPage = () => {
   const applyPlanChange = async () => {
     if (busy) return;
     if (!changePlan?.code) {
-      toast.error('This plan cannot be changed right now. Refresh the page and try again.');
+      toast.error(t('dash.subscriptionPage.toast.cannotChange'));
       return;
     }
     setChanging(true);
@@ -215,7 +216,7 @@ export const useSubscriptionPage = () => {
     setChanging(false);
     if (outcome.status === 'skipped') return;
     setConfirmChangeOpen(false);
-    const success = planChangeSuccessMessage(outcome.change, changePlan.label);
+    const success = planChangeSuccessMessage(outcome.change, planDisplayLabel(t, changePlan.label), t);
     if (success) {
       toast.success(success);
       dispatch(fetchUserProfile());
@@ -271,24 +272,28 @@ export const useSubscriptionPage = () => {
   };
 
   const notice = (() => {
-    if (portalError) return { tone: 'danger', text: resolveBillingPortalError(portalError).message };
-    if (resumeError) return { tone: 'danger', text: resolveResumeError(resumeError).message };
-    const resumed = resumeOutcome(resumption);
+    if (portalError) return { tone: 'danger', text: resolveBillingPortalError(portalError, t).message };
+    if (resumeError) return { tone: 'danger', text: resolveResumeError(resumeError, t).message };
+    const resumed = resumeOutcome(resumption, t, dateLocale);
     if (resumed) return { tone: resumed.tone, text: resumed.message };
-    if (cancelError) return { tone: 'danger', text: resolveCancelError(cancelError).message };
-    const cancelled = cancellationOutcome(cancellation);
+    if (cancelError) return { tone: 'danger', text: resolveCancelError(cancelError, t).message };
+    const cancelled = cancellationOutcome(cancellation, t, dateLocale);
     if (cancelled) return { tone: cancelled.tone, text: cancelled.message };
-    if (planChangeError) return { tone: 'danger', text: resolvePlanChangeError(planChangeError).message };
-    const pending = pendingPaymentNotice(planChange, planLabelFor(planOptions, planChange?.planCode));
+    if (planChangeError) return { tone: 'danger', text: resolvePlanChangeError(planChangeError, t).message };
+    const pending = pendingPaymentNotice(
+      planChange,
+      planDisplayLabel(t, planLabelFor(planOptions, planChange?.planCode)) || t('dash.subscriptionPage.theNewPlan'),
+      t,
+    );
     if (pending) return pending;
-    if (checkoutError) return { tone: 'danger', text: resolveCheckoutError(checkoutError).message };
+    if (checkoutError) return { tone: 'danger', text: resolveCheckoutError(checkoutError, t, dateLocale).message };
     return null;
   })();
 
   const primaryLabel = (() => {
-    if (redirecting) return REDIRECTING_LABEL;
-    if (changing) return CHANGING_LABEL;
-    return subscribeLabel({ sub: currentSub, cycle, plan });
+    if (redirecting) return t('dash.subscriptionPage.redirecting');
+    if (changing) return t('dash.subscriptionPage.updating');
+    return subscribeLabel({ sub: currentSub, cycle, plan }, t);
   })();
 
   // Card layout: one card per tier, each priced at the interval on screen (its own plan when the
@@ -322,9 +327,9 @@ export const useSubscriptionPage = () => {
           current: tab.tier === currentTier,
           acting,
           // Temporary marketing state — re-enable + restore labels when paid plans launch.
-          buttonLabel: !option ? 'Coming soon' : 'Upcoming...',
+          buttonLabel: !option ? t('pricing.actions.comingSoon') : t('dash.subscriptionPage.upcoming'),
           disabled: true,
-          vatNote: vatNote(catalogueEntryFor(displayPlans, option?.code), comparison),
+          vatNote: vatNote(catalogueEntryFor(displayPlans, option?.code), comparison, vatFormat),
           panel: toTierPanel(comparison, tab.tier),
         };
       })
@@ -351,8 +356,21 @@ export const useSubscriptionPage = () => {
     currentTier,
     selectTier,
     plan,
-    planVatNote: vatNote(catalogueEntryFor(displayPlans, plan?.code), comparison),
-    features: [...planFeatures(displayPlans, plan), ...tierLimitLines(comparison, plan?.tier)],
+    planVatNote: vatNote(catalogueEntryFor(displayPlans, plan?.code), comparison, vatFormat),
+    features: [
+      ...planFeatures(displayPlans, plan).map((feature) => featureDisplayLabel(t, null, feature)),
+      ...(plan?.tier
+        ? (comparison?.usageLimits || []).map((metric) => {
+            const limit = metric.limits?.[plan.tier];
+            const label = featureDisplayLabel(t, metric.key, metric.label);
+            const value =
+              limit == null
+                ? t('dash.subscriptionPage.usage.unlimited')
+                : t('dash.subscriptionPage.usage.upTo', { count: limit });
+            return t('dash.subscriptionPage.usage.line', { label, value });
+          })
+        : []),
+    ],
     // Right-hand plan details: depends on the tier only, so the Monthly/Yearly toggle never changes it.
     planPanel,
     cycle,
@@ -379,11 +397,11 @@ export const useSubscriptionPage = () => {
     membershipEnded: hasMembershipEnded(currentSub),
     isTrial: currentSub?.status === SUBSCRIPTION_STATUS.TRIAL,
     isPastDue: currentSub?.status === SUBSCRIPTION_STATUS.PAST_DUE,
-    cancelAccessUntil: formatAccessDate(currentSub?.accessEndsAt) || null,
+    cancelAccessUntil: formatAccessDate(currentSub?.accessEndsAt, dateLocale) || null,
     confirmResumeOpen,
     resumePlanLabel: planLabelFor(planOptions, currentSub?.planCode) || null,
-    resumePrice: currentPlanOption?.fullPrice || null,
-    resumeAccessUntil: formatAccessDate(currentSub?.accessEndsAt) || null,
+    resumePrice: currentPlanOption?.fullPrice ? priceDisplayLabel(t, currentPlanOption.fullPrice) : null,
+    resumeAccessUntil: formatAccessDate(currentSub?.accessEndsAt, dateLocale) || null,
     closeResume: () => {
       if (!busy) setConfirmResumeOpen(false);
     },

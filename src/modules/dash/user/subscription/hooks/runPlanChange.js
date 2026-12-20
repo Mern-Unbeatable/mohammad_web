@@ -6,6 +6,7 @@ import {
   fetchPlans,
 } from '@/features/dash/user/subscriptions';
 import { BILLING_REFRESH } from '../utils/billingErrors';
+import { uiText } from '@/i18n';
 import { resolvePlanChangeError } from '../utils/planChange';
 
 /**
@@ -30,7 +31,7 @@ export async function runPlanChange({ dispatch, planCode }) {
 
   if (result.meta?.condition) return { status: 'skipped' };
 
-  const { message, refresh } = resolvePlanChangeError(result.payload);
+  const { message, refresh } = resolvePlanChangeError(result.payload, uiText);
   if (refresh === BILLING_REFRESH.SUBSCRIPTION) dispatch(fetchMySubscription());
   if (refresh === BILLING_REFRESH.PLANS) dispatch(fetchPlans());
   return { status: 'failed', message };

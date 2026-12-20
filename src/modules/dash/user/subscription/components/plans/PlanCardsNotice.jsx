@@ -1,3 +1,4 @@
+import { useT } from '@/i18n';
 import { BANNER_TONE_CLASSES } from '../../constant/constants';
 
 /**
@@ -5,6 +6,7 @@ import { BANNER_TONE_CLASSES } from '../../constant/constants';
  * note, as plain text. No box, no buttons (cancel and billing live elsewhere).
  */
 const PlanCardsNotice = ({ notice, membershipEnded }) => {
+  const t = useT();
   if (!notice && !membershipEnded) return null;
   return (
     <div className="mt-6 space-y-3">
@@ -31,7 +33,7 @@ const PlanCardsNotice = ({ notice, membershipEnded }) => {
 
       {membershipEnded ? (
         <p className="text-center text-[13px] text-[#64748B]">
-          Your previous membership has ended. Choose a plan above to restore full access.
+          {t('dash.subscriptionPage.membershipEnded')}
         </p>
       ) : null}
     </div>

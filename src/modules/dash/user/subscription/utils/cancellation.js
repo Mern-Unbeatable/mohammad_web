@@ -1,5 +1,6 @@
 import { formatDate } from '@/shared/utils/dates/date';
 import { BILLING_REFRESH, resolveBillingError } from './billingErrors';
+import { say } from './subscriptionCopy';
 import { SUBSCRIPTION_STATUS } from '../constant/constants';
 
 export const CANCEL_FAILED_MESSAGE = 'Your subscription could not be cancelled. Please try again.';
@@ -16,17 +17,17 @@ export const CANCEL_OUTCOME = {
   REQUESTED: 'requested',
 };
 
-export const formatAccessDate = (value) => formatDate(value, { format: 'short', locale: 'en-GB' });
+export const formatAccessDate = (value, locale = 'en-GB') => formatDate(value, { format: 'short', locale });
 
 /**
  * Classify the subscription returned by `POST /subscriptions/cancel`.
  *
  * @returns {{ kind: string, effectiveDate: string, tone: string, message: string } | null}
  */
-export const cancellationOutcome = (confirmed) => {
+export const cancellationOutcome = (confirmed, t, locale = 'en-GB') => {
   if (!confirmed) return null;
   const status = String(confirmed.status || '').toUpperCase();
-  const effectiveDate = formatAccessDate(confirmed.accessEndsAt);
+  const effectiveDate = formatAccessDate(confirmed.accessEndsAt, locale);
 
   if (confirmed.cancelAtPeriodEnd && confirmed.isActive !== false) {
     return {
@@ -34,8 +35,17 @@ export const cancellationOutcome = (confirmed) => {
       effectiveDate,
       tone: 'success',
       message: effectiveDate
-        ? `Subscription cancelled. You keep full access until ${effectiveDate} and won't be charged again.`
-        : "Subscription cancelled. You keep full access until the end of your billing period and won't be charged again.",
+        ? say(
+            t,
+            'dash.subscriptionPage.notice.cancelScheduled',
+            `Subscription cancelled. You keep full access until ${effectiveDate} and won't be charged again.`,
+            { date: effectiveDate },
+          )
+        : say(
+            t,
+            'dash.subscriptionPage.notice.cancelScheduledOpen',
+            "Subscription cancelled. You keep full access until the end of your billing period and won't be charged again.",
+          ),
     };
   }
 
@@ -44,8 +54,11 @@ export const cancellationOutcome = (confirmed) => {
       kind: CANCEL_OUTCOME.PAST_DUE,
       effectiveDate,
       tone: 'warning',
-      message:
+      message: say(
+        t,
+        'dash.subscriptionPage.notice.cancelPastDue',
         "Cancellation confirmed — your subscription won't renew. Premium access stays paused while the last payment is outstanding.",
+      ),
     };
   }
 
@@ -54,7 +67,9 @@ export const cancellationOutcome = (confirmed) => {
       kind: CANCEL_OUTCOME.ENDED,
       effectiveDate,
       tone: 'success',
-      message: confirmed.planCode ? 'Your subscription has ended.' : 'Your free year has ended.',
+      message: confirmed.planCode
+        ? say(t, 'dash.subscriptionPage.notice.endedPaid', 'Your subscription has ended.')
+        : say(t, 'dash.subscriptionPage.notice.endedTrial', 'Your free year has ended.'),
     };
   }
 
@@ -62,7 +77,7 @@ export const cancellationOutcome = (confirmed) => {
     kind: CANCEL_OUTCOME.REQUESTED,
     effectiveDate,
     tone: 'success',
-    message: 'Your cancellation request was received.',
+    message: say(t, 'dash.subscriptionPage.notice.cancelReceived', 'Your cancellation request was received.'),
   };
 };
 
@@ -74,8 +89,13 @@ export const cancellationOutcome = (confirmed) => {
  *
  * @returns {{ message: string, refresh: string | null }}
  */
-export const resolveCancelError = (error) => {
-  const resolved = resolveBillingError(error, {}, CANCEL_FAILED_MESSAGE);
+export const resolveCancelError = (error, t) => {
+  const resolved = resolveBillingError(
+    error,
+    {},
+    say(t, 'dash.subscriptionPage.errors.cancelFailed', CANCEL_FAILED_MESSAGE),
+    t,
+  );
   if (!error?.code && (error?.status === 400 || error?.status === 404)) {
     return { message: resolved.message, refresh: BILLING_REFRESH.SUBSCRIPTION };
   }

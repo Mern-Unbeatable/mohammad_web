@@ -1,6 +1,7 @@
 import { fetchMySubscription, openBillingPortal } from '@/features/dash/user/subscriptions';
 import { fetchUserProfile } from '@/features/dash/user/profile';
 import { BILLING_REFRESH } from '../utils/billingErrors';
+import { uiText } from '@/i18n';
 import {
   BILLING_PORTAL_NO_URL_MESSAGE,
   isSafePortalUrl,
@@ -23,7 +24,7 @@ export async function runBillingPortal({ dispatch, redirect }) {
   if (openBillingPortal.fulfilled.match(result)) {
     const url = result.payload?.url;
     if (!isSafePortalUrl(url)) {
-      return { status: 'failed', message: BILLING_PORTAL_NO_URL_MESSAGE, refused: false };
+      return { status: 'failed', message: uiText('dash.subscriptionPage.errors.portalNoUrl') || BILLING_PORTAL_NO_URL_MESSAGE, refused: false };
     }
     redirect(url);
     return { status: 'redirecting' };
@@ -31,7 +32,7 @@ export async function runBillingPortal({ dispatch, redirect }) {
 
   if (result.meta?.condition) return { status: 'skipped' };
 
-  const { message, refresh } = resolveBillingPortalError(result.payload);
+  const { message, refresh } = resolveBillingPortalError(result.payload, uiText);
   if (refresh === BILLING_REFRESH.SUBSCRIPTION) {
     dispatch(fetchMySubscription());
     dispatch(fetchUserProfile());

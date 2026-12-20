@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { toast } from 'react-hot-toast';
 import { fetchMySubscription } from '@/features/dash/user/subscriptions';
+import { uiText } from '@/i18n';
 import { runBillingPortal } from './runBillingPortal';
 
 /**
@@ -40,7 +41,7 @@ export function useBillingPortal({ toastRefusals = false } = {}) {
       redirect: (url) => {
         leftForPortal.current = true;
         setRedirecting(true);
-        toast('Opening the Stripe billing portal…');
+        toast(uiText('dash.subscriptionPage.toast.portal'));
         window.location.assign(url);
       },
     });

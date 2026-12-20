@@ -6,6 +6,7 @@ import {
 } from '@/features/dash/user/subscriptions';
 import { fetchUserProfile } from '@/features/dash/user/profile';
 import { BILLING_REFRESH } from '../utils/billingErrors';
+import { uiText } from '@/i18n';
 import { cancellationOutcome, resolveCancelError } from '../utils/cancellation';
 
 /**
@@ -28,7 +29,7 @@ export async function runCancellation({ dispatch }) {
 
   if (result.meta?.condition) return { status: 'skipped' };
 
-  const { message, refresh } = resolveCancelError(result.payload);
+  const { message, refresh } = resolveCancelError(result.payload, uiText);
   if (refresh === BILLING_REFRESH.SUBSCRIPTION) dispatch(fetchMySubscription());
   if (refresh === BILLING_REFRESH.PLANS) dispatch(fetchPlans());
   return { status: 'failed', message };

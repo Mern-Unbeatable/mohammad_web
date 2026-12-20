@@ -1,9 +1,12 @@
 import { Clock } from 'lucide-react';
+import { useLocale, useT } from '@/i18n';
 import { BANNER_TONE_CLASSES } from '../../constant/constants';
 import { statusBanner } from '../../utils/subscriptionStatus';
 
 const StatusBanner = ({ subscription, trialDaysLeft }) => {
-  const banner = statusBanner(subscription, trialDaysLeft);
+  const t = useT();
+  const { dateLocale } = useLocale();
+  const banner = statusBanner(subscription, trialDaysLeft, t, dateLocale);
   if (!banner) return null;
 
   return (
