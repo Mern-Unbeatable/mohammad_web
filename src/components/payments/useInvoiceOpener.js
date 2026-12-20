@@ -1,6 +1,7 @@
 import { useCallback, useState } from 'react';
 import { toast } from 'react-hot-toast';
 import { INVOICE_LINK, paymentsApi, pickInvoiceUrl } from '@/features/payments';
+import { uiText } from '@/i18n';
 
 /** Start a file download from the current page (Stripe serves the PDF as an attachment). */
 function downloadFromCurrentPage(url) {
@@ -29,7 +30,7 @@ export function useInvoiceOpener() {
     try {
       const links = await paymentsApi.getPaymentLinks(paymentId);
       const url = pickInvoiceUrl(links, which);
-      if (!url) throw new Error('No invoice is available for this payment yet.');
+      if (!url) throw new Error(uiText('dash.profile.invoiceMissing'));
 
       if (isDownload && links.invoicePdfUrl) {
         downloadFromCurrentPage(url);
@@ -41,7 +42,7 @@ export function useInvoiceOpener() {
       }
     } catch (err) {
       tab?.close();
-      toast.error(paymentsApi.getApiErrorMessage(err, err?.message || 'Could not open the invoice'));
+      toast.error(paymentsApi.getApiErrorMessage(err, err?.message || uiText('dash.profile.invoiceOpenFailed')));
     } finally {
       setOpeningKey(null);
     }

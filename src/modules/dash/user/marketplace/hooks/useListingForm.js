@@ -12,8 +12,28 @@ import {
   validateListingForm,
 } from '../utils/listingForm';
 import { existingPhoto, splitPhotos } from '../utils/listingPhotos';
-import { MY_LISTINGS_PATH } from '../constant/constants';
+import {
+  DESCRIPTION_MAX_LENGTH,
+  MY_LISTINGS_PATH,
+  TITLE_MAX_LENGTH,
+} from '../constant/constants';
 import { useListingPhotos } from './useListingPhotos';
+import { uiText } from '@/i18n';
+
+const listingErrorText = (error) => {
+  if (error === 'Product name is required') return uiText('dash.marketplace.titleRequired');
+  if (error === `Product name must be ${TITLE_MAX_LENGTH} characters or less`) {
+    return uiText('dash.marketplace.titleMax', { max: TITLE_MAX_LENGTH });
+  }
+  if (error === 'Description is required') return uiText('dash.marketplace.descriptionRequired');
+  if (error === `Description must be ${DESCRIPTION_MAX_LENGTH} characters or less`) {
+    return uiText('dash.marketplace.descriptionMax', { max: DESCRIPTION_MAX_LENGTH });
+  }
+  if (error === 'Please select a valid category and condition') return uiText('dash.marketplace.invalidCategory');
+  if (error === 'Please select a valid year') return uiText('dash.marketplace.invalidYear');
+  if (error === 'Please enter a valid price') return uiText('dash.marketplace.invalidPrice');
+  return error;
+};
 
 /** Create / edit listing: loads the listing for edit, validates, uploads photos and saves. */
 export const useListingForm = () => {
@@ -46,7 +66,7 @@ export const useListingForm = () => {
         setPhotos(listingImageUrls(listing).map(existingPhoto));
       } catch (err) {
         if (!cancelled) {
-          toast.error(marketplaceApi.getApiErrorMessage(err, 'Failed to load listing'));
+          toast.error(marketplaceApi.getApiErrorMessage(err, uiText('dash.marketplace.loadFailed')));
           navigate(MY_LISTINGS_PATH);
         }
       } finally {
@@ -67,7 +87,7 @@ export const useListingForm = () => {
 
     const { error, values } = validateListingForm(form);
     if (error) {
-      toast.error(error);
+      toast.error(listingErrorText(error));
       return;
     }
 
@@ -80,7 +100,7 @@ export const useListingForm = () => {
         const uploaded = await marketplaceApi.uploadFiles(newFiles);
         uploadedUrls = uploaded.map((row) => row.url).filter(Boolean);
         if (uploadedUrls.length !== newFiles.length) {
-          throw new Error('Some photos failed to upload');
+          throw new Error(uiText('dash.marketplace.photosPartial'));
         }
       }
 
@@ -99,15 +119,15 @@ export const useListingForm = () => {
         : createListing.fulfilled.match(result);
 
       if (matched) {
-        toast.success(isEdit ? 'Listing updated' : 'Listing published');
+        toast.success(uiText(isEdit ? 'dash.marketplace.updated' : 'dash.marketplace.published'));
         navigate(MY_LISTINGS_PATH);
         return;
       }
       toast.error(
-        result.payload || (isEdit ? 'Failed to update listing' : 'Failed to create listing'),
+        result.payload || uiText(isEdit ? 'dash.marketplace.updateFailed' : 'dash.marketplace.createFailed'),
       );
     } catch (err) {
-      toast.error(marketplaceApi.getApiErrorMessage(err, 'Failed to upload photos'));
+      toast.error(marketplaceApi.getApiErrorMessage(err, uiText('dash.marketplace.uploadFailed')));
     } finally {
       setUploading(false);
     }

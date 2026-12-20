@@ -97,11 +97,12 @@ export const subscriptionPeriodProgress = (details, now = Date.now()) => {
 const orPlaceholder = (value, fallback) =>
   !value || value === EMPTY_VALUE ? fallback : value;
 
-const row = (icon, label, value, isStatus = false) => ({
+const row = (icon, label, value, isStatus = false, at = null) => ({
   icon,
   label,
   value,
   isStatus,
+  at,
 });
 
 /** Detail rows for the subscription card (`icon` key → Lucide in the card). */
@@ -111,6 +112,7 @@ export const subscriptionRows = (details) => {
   const ended = hasSubscriptionEnded(details);
   const cancelling = Boolean(details.cancelAtPeriodEnd);
   const endDate = orPlaceholder(details.accessEndsAt || details.renewalDate, EMPTY_VALUE);
+  const endAt = details.accessAt || details.renewalAt || null;
 
   // Trial / FREE has no Stripe billing yet — renewal, cycle, next charge, and
   // payment method stay empty in the API. Show trial end + clear placeholders.
@@ -118,8 +120,8 @@ export const subscriptionRows = (details) => {
     return [
       row("plan", "Plan Name", details.planName),
       row("status", "Status", details.status, true),
-      row("start", "Start Date", details.startDate),
-      row("trial", "Trial Ends", endDate),
+      row("start", "Start Date", details.startDate, false, details.startAt),
+      row("trial", "Trial Ends", endDate, false, endAt),
       row("amount", "Amount", details.amount),
       row("cycle", "Billing Cycle", orPlaceholder(details.billingCycle, "Not billed yet")),
       row("next", "Next Payment", "After you subscribe"),
@@ -132,29 +134,29 @@ export const subscriptionRows = (details) => {
     return [
       row("plan", "Plan Name", details.planName),
       row("status", "Status", details.status, true),
-      row("start", "Start Date", details.startDate),
-      row("trial", "Trial Ended", endDate),
+      row("start", "Start Date", details.startDate, false, details.startAt),
+      row("trial", "Trial Ended", endDate, false, endAt),
     ];
   }
 
   const endRow = (() => {
-    if (ended) return row("access", "Access Ended", endDate);
+    if (ended) return row("access", "Access Ended", endDate, false, endAt);
     if (cancelling) {
       return details.isActive === false
-        ? row("access", "Ends On", endDate)
-        : row("access", "Access Until", endDate);
+        ? row("access", "Ends On", endDate, false, endAt)
+        : row("access", "Access Until", endDate, false, endAt);
     }
-    return row("renewal", "Renewal Date", details.renewalDate);
+    return row("renewal", "Renewal Date", details.renewalDate, false, details.renewalAt);
   })();
 
   return [
     row("plan", "Plan Name", details.planName),
     row("status", "Status", details.status, true),
-    row("start", "Start Date", details.startDate),
+    row("start", "Start Date", details.startDate, false, details.startAt),
     endRow,
     row("amount", "Amount", details.amount),
     row("cycle", "Billing Cycle", details.billingCycle),
-    row("next", "Next Payment", ended || cancelling ? EMPTY_VALUE : details.nextPayment),
+    row("next", "Next Payment", ended || cancelling ? EMPTY_VALUE : details.nextPayment, false, ended || cancelling ? null : details.nextPaymentAt),
     row("method", "Payment Method", details.paymentMethod),
   ];
 };

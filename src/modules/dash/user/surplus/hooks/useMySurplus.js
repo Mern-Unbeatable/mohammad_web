@@ -14,6 +14,7 @@ import { editSurplusPath, LISTINGS_PAGE_SIZE } from '../constant/constants';
 import { filterMineListings } from '../utils/filterMineListings';
 import { useListingsState } from './useListingsState';
 import { useLocalSurplusFilters } from './useLocalSurplusFilters';
+import { uiText } from '@/i18n';
 
 export const useMySurplus = () => {
   const navigate = useNavigate();
@@ -95,11 +96,11 @@ export const useMySurplus = () => {
 
     const result = await dispatch(removeListing(pendingDelete.id));
     if (removeListing.fulfilled.match(result)) {
-      toast.success('Moved to trash');
+      toast.success(uiText('dash.surplus.movedTrash'));
       setPendingDelete(null);
       return;
     }
-    toast.error(result.payload || 'Failed to remove listing');
+    toast.error(result.payload || uiText('dash.surplus.removeFailed'));
   };
 
   const markFulfilled = async (id) => {
@@ -110,13 +111,13 @@ export const useMySurplus = () => {
     );
     setUpdatingId(null);
     if (updateListing.fulfilled.match(result)) {
-      toast.success('Marked as fulfilled');
+      toast.success(uiText('dash.surplus.fulfilled'));
       return;
     }
     const message =
       typeof result.payload === 'string'
         ? result.payload
-        : result.payload?.message || 'Failed to update listing';
+        : result.payload?.message || uiText('dash.surplus.updateFailed');
     toast.error(message);
   };
 

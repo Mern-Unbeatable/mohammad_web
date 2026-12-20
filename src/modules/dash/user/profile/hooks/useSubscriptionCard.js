@@ -12,9 +12,12 @@ import {
 } from "../utils/subscription";
 import { useCancelSubscription } from "./useCancelSubscription";
 import { useResumeSubscription } from "./useResumeSubscription";
+import { useLocale } from "@/i18n";
+import { formatDate } from "@/shared/utils/dates/date";
 
 /** View model for `SubscriptionDetailsCard`: detail rows, cancel flow and settings dialog. */
 export function useSubscriptionCard(subscription) {
+  const { dateLocale } = useLocale();
   const details = withSubscriptionDefaults(subscription);
   const statusKey = subscriptionStatusKey(details);
   const isTrial = statusKey === "TRIAL";
@@ -35,7 +38,11 @@ export function useSubscriptionCard(subscription) {
     canCancel,
     renewLabel: renewActionLabel(details),
     cancelScheduled: Boolean(details.cancelAtPeriodEnd),
-    accessUntil: details.accessEndsAt && details.accessEndsAt !== "—" ? details.accessEndsAt : null,
+    accessUntil: details.accessAt
+      ? formatDate(details.accessAt, { format: "long", locale: dateLocale, fallback: details.accessEndsAt })
+      : details.accessEndsAt && details.accessEndsAt !== "—"
+        ? details.accessEndsAt
+        : null,
     cancel,
     canResume,
     resume,

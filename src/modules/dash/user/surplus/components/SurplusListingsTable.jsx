@@ -3,15 +3,18 @@ import { CheckCircle2, Heart, Pencil, Trash2 } from 'lucide-react';
 import Skeleton from '@/components/loader/common/Skeleton';
 import SurplusExpiryBadge from './SurplusExpiryBadge';
 import { surplusDetailPath } from '../constant/constants';
+import { knownLabel, useT } from '@/i18n';
 
 const thClass = 'px-3 py-3 text-left font-semibold align-middle';
 const tdClass = 'px-3 py-3 align-middle';
 
-const SurplusTableSkeleton = ({ rows = 6, mine = false }) => (
+const SurplusTableSkeleton = ({ rows = 6, mine = false }) => {
+  const t = useT();
+  return (
   <div
     className="overflow-hidden rounded-xl border border-[#E4E7EC] bg-white"
     aria-busy="true"
-    aria-label="Loading surplus listings"
+    aria-label={t('dash.surplus.loading')}
   >
     <table className="w-full table-fixed text-left text-[13px]">
       <colgroup>
@@ -26,16 +29,16 @@ const SurplusTableSkeleton = ({ rows = 6, mine = false }) => (
       </colgroup>
       <thead className="bg-[#F9FAFB] text-[11px] uppercase tracking-wide text-[#98A2B3]">
         <tr>
-          <th className={thClass}>Ref</th>
-          <th className={thClass}>Product</th>
-          <th className={thClass}>Kind</th>
-          <th className={`${thClass} text-right`}>Qty</th>
-          <th className={`${thClass} text-right`}>Price</th>
-          <th className={thClass}>Expiry</th>
-          {mine ? <th className={thClass}>Status</th> : (
-            <th className={thClass}>Laboratory</th>
+          <th className={thClass}>{t('dash.surplus.refCol')}</th>
+          <th className={thClass}>{t('dash.surplus.product')}</th>
+          <th className={thClass}>{t('dash.surplus.kind')}</th>
+          <th className={`${thClass} text-right`}>{t('dash.surplus.qty')}</th>
+          <th className={`${thClass} text-right`}>{t('dash.surplus.priceCol')}</th>
+          <th className={thClass}>{t('dash.surplus.expiry')}</th>
+          {mine ? <th className={thClass}>{t('dash.surplus.status')}</th> : (
+            <th className={thClass}>{t('dash.surplus.laboratory')}</th>
           )}
-          <th className={`${thClass} text-right`}>Actions</th>
+          <th className={`${thClass} text-right`}>{t('dash.surplus.actions')}</th>
         </tr>
       </thead>
       <tbody>
@@ -54,7 +57,8 @@ const SurplusTableSkeleton = ({ rows = 6, mine = false }) => (
       </tbody>
     </table>
   </div>
-);
+  );
+};
 
 const kindChipClass = (kind) => {
   const key = String(kind || '').toUpperCase().replace(/\s+/g, '_');
@@ -78,6 +82,7 @@ const SurplusListingsTable = ({
   onDelete,
   onFulfill,
 }) => {
+  const t = useT();
   const mine = variant === 'mine';
 
   if (loading) return <SurplusTableSkeleton mine={mine} />;
@@ -97,18 +102,18 @@ const SurplusListingsTable = ({
         </colgroup>
         <thead className="bg-[#F9FAFB] text-[11px] uppercase tracking-wide text-[#98A2B3]">
           <tr>
-            <th className={thClass}>Ref</th>
-            <th className={thClass}>Product</th>
-            <th className={thClass}>Kind</th>
-            <th className={`${thClass} text-right`}>Qty</th>
-            <th className={`${thClass} text-right`}>Price</th>
-            <th className={thClass}>Expiry</th>
+            <th className={thClass}>{t('dash.surplus.refCol')}</th>
+            <th className={thClass}>{t('dash.surplus.product')}</th>
+            <th className={thClass}>{t('dash.surplus.kind')}</th>
+            <th className={`${thClass} text-right`}>{t('dash.surplus.qty')}</th>
+            <th className={`${thClass} text-right`}>{t('dash.surplus.priceCol')}</th>
+            <th className={thClass}>{t('dash.surplus.expiry')}</th>
             {mine ? (
-              <th className={thClass}>Status</th>
+              <th className={thClass}>{t('dash.surplus.status')}</th>
             ) : (
-              <th className={thClass}>Laboratory</th>
+              <th className={thClass}>{t('dash.surplus.laboratory')}</th>
             )}
-            <th className={`${thClass} text-right`}>Actions</th>
+            <th className={`${thClass} text-right`}>{t('dash.surplus.actions')}</th>
           </tr>
         </thead>
         <tbody>
@@ -135,14 +140,14 @@ const SurplusListingsTable = ({
                   <span
                     className={`inline-flex whitespace-nowrap rounded-full px-2 py-0.5 text-[10px] font-semibold ${kindChipClass(listing.kind)}`}
                   >
-                    {listing.kind}
+                    {knownLabel(t, 'dash.surplus.kinds', listing.kind)}
                   </span>
                 </td>
                 <td className={`${tdClass} text-right tabular-nums text-[#475467]`}>
                   {listing.quantity}
                 </td>
                 <td className={`${tdClass} text-right whitespace-nowrap font-semibold text-green-primary`}>
-                  {listing.priceLabel}
+                  {listing.priceLabel === 'Free' ? t('dash.surplus.free') : listing.priceLabel}
                 </td>
                 <td className={tdClass}>
                   {listing.expiryLabel ? (
@@ -158,7 +163,7 @@ const SurplusListingsTable = ({
                 </td>
                 {mine ? (
                   <td className={`${tdClass} whitespace-nowrap text-[#475467]`}>
-                    {listing.statusLabel}
+                    {knownLabel(t, 'dash.surplus.statuses', listing.statusLabel)}
                   </td>
                 ) : (
                   <td className={tdClass}>
@@ -177,7 +182,7 @@ const SurplusListingsTable = ({
                             <button
                               type="button"
                               onClick={() => onEdit?.(listing.id)}
-                              aria-label={`Edit ${listing.title}`}
+                              aria-label={t('dash.surplus.editNamed', { title: listing.title })}
                               className="inline-flex h-8 w-8 items-center justify-center rounded-md text-primary hover:bg-secondary"
                             >
                               <Pencil className="h-4 w-4" />
@@ -185,7 +190,7 @@ const SurplusListingsTable = ({
                             <button
                               type="button"
                               onClick={() => onFulfill?.(listing.id)}
-                              aria-label={`Mark ${listing.title} fulfilled`}
+                              aria-label={t('dash.surplus.fulfillNamed', { title: listing.title })}
                               className="inline-flex h-8 w-8 items-center justify-center rounded-md text-green-primary hover:bg-green-secondary"
                             >
                               <CheckCircle2 className="h-4 w-4" />
@@ -196,7 +201,7 @@ const SurplusListingsTable = ({
                           <button
                             type="button"
                             onClick={() => onDelete?.(listing.id)}
-                            aria-label={`Remove ${listing.title}`}
+                            aria-label={t('dash.surplus.removeNamed', { title: listing.title })}
                             className="inline-flex h-8 w-8 items-center justify-center rounded-md text-red-600 hover:bg-red-50"
                           >
                             <Trash2 className="h-4 w-4" />
@@ -209,8 +214,8 @@ const SurplusListingsTable = ({
                         onClick={() => onToggleSave?.(listing.id)}
                         aria-label={
                           (saved || listing.isSaved)
-                            ? 'Remove from saved'
-                            : 'Save listing'
+                            ? t('dash.common.removeSaved')
+                            : t('dash.common.saveListing')
                         }
                         className="inline-flex h-8 w-8 items-center justify-center rounded-md text-pink-light hover:bg-pink-secondary"
                       >

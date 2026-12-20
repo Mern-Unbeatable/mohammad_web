@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Eye } from 'lucide-react';
 import Avatar from '@/components/ui/Avatar';
 import ImageViewer from '@/components/common/ImageViewer/ImageViewer';
+import { useT } from '@/i18n';
 
 const MISSING_SRC_VALUES = new Set(['', 'null', 'undefined']);
 
@@ -13,6 +14,7 @@ const hasPhoto = (src) =>
  * wrapper (margins, shrink); `avatarClassName` styles the circle itself.
  */
 const ZoomableAvatar = ({ src, alt = '', className = '', avatarClassName = '', ...avatarProps }) => {
+  const t = useT();
   const [open, setOpen] = useState(false);
   const [failedSrc, setFailedSrc] = useState(null);
   const canZoom = hasPhoto(src) && failedSrc !== src;
@@ -26,7 +28,7 @@ const ZoomableAvatar = ({ src, alt = '', className = '', avatarClassName = '', .
       <button
         type="button"
         onClick={() => setOpen(true)}
-        aria-label={alt ? `View ${alt}'s photo` : 'View photo'}
+        aria-label={alt ? t('dash.feed.viewPhotoOf', { name: alt }) : t('dash.feed.viewPhoto')}
         className={`group relative cursor-pointer rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 focus-visible:ring-offset-2 ${className}`}
       >
         <Avatar src={src} alt={alt} className={avatarClassName} {...avatarProps} />

@@ -1,20 +1,21 @@
 import { AlertCircle, CheckCircle2, Copy, X } from 'lucide-react';
+import { useT } from '@/i18n';
 
-const friendlyError = (err) => {
+const friendlyError = (err, t) => {
   const code = String(err?.code || '').toUpperCase();
   const ref = err?.reference ? String(err.reference) : '';
   if (code === 'DUPLICATE') {
     return {
-      title: 'Already in your listings',
+      title: t('dash.surplus.alreadyListed'),
       detail: ref
-        ? `Reference ${ref} was skipped because it already exists.`
-        : 'This supplier reference already exists and was skipped.',
+        ? t('dash.surplus.duplicateRef', { ref })
+        : t('dash.surplus.duplicateExists'),
       tone: 'duplicate',
     };
   }
   return {
-    title: 'Could not import this row',
-    detail: err?.message || 'The row data was invalid.',
+    title: t('dash.surplus.rowFailed'),
+    detail: err?.message || t('dash.surplus.rowInvalid'),
     tone: 'invalid',
   };
 };
@@ -38,6 +39,7 @@ const Stat = ({ label, value, tone }) => {
  * Structured, friendly summary after surplus Excel/CSV import.
  */
 const SurplusImportReport = ({ report, onDismiss }) => {
+  const t = useT();
   if (!report) return null;
 
   const created = report.created ?? 0;
@@ -72,17 +74,19 @@ const SurplusImportReport = ({ report, onDismiss }) => {
           <div className="min-w-0">
             <h3 className="text-[15px] font-bold text-deep-blue">
               {allGood
-                ? 'Import complete'
+                ? t('dash.surplus.importComplete')
                 : created > 0
-                  ? 'Import finished with some skips'
-                  : 'Nothing was imported'}
+                  ? t('dash.surplus.importPartial')
+                  : t('dash.surplus.importEmpty')}
             </h3>
             <p className="mt-0.5 text-[13px] text-[#64748B]">
               {allGood
-                ? `${created} listing${created === 1 ? '' : 's'} added to My listings.`
+                ? created === 1
+                  ? t('dash.surplus.addedOne')
+                  : t('dash.surplus.addedOther', { count: created })
                 : created > 0
-                  ? `${created} added. Review the skips below — duplicates and invalid rows were not created.`
-                  : 'Fix the rows below and import again. Existing references are never overwritten.'}
+                  ? t('dash.surplus.addedPartial', { count: created })
+                  : t('dash.surplus.importFix')}
             </p>
           </div>
         </div>
@@ -90,7 +94,7 @@ const SurplusImportReport = ({ report, onDismiss }) => {
           <button
             type="button"
             onClick={onDismiss}
-            aria-label="Dismiss import report"
+            aria-label={t('dash.surplus.dismissReport')}
             className="rounded-md p-1.5 text-[#64748B] hover:bg-white/80"
           >
             <X className="h-4 w-4" />
@@ -99,20 +103,20 @@ const SurplusImportReport = ({ report, onDismiss }) => {
       </div>
 
       <div className="grid grid-cols-3 gap-2 px-4 py-3">
-        <Stat label="Created" value={created} tone="success" />
-        <Stat label="Duplicates skipped" value={duplicates} tone={duplicates ? 'warn' : 'muted'} />
-        <Stat label="Invalid rows" value={invalid} tone={invalid ? 'danger' : 'muted'} />
+        <Stat label={t('dash.surplus.created')} value={created} tone="success" />
+        <Stat label={t('dash.surplus.duplicatesSkipped')} value={duplicates} tone={duplicates ? 'warn' : 'muted'} />
+        <Stat label={t('dash.surplus.invalidRows')} value={invalid} tone={invalid ? 'danger' : 'muted'} />
       </div>
 
       {duplicatesList.length > 0 ? (
         <div className="border-t border-black/5 px-4 py-3">
           <p className="mb-2 flex items-center gap-1.5 text-[12px] font-semibold text-amber-800">
             <Copy className="h-3.5 w-3.5" aria-hidden />
-            Duplicates (already in your lab)
+            {t('dash.surplus.duplicatesLab')}
           </p>
           <ul className="max-h-36 space-y-2 overflow-y-auto">
             {duplicatesList.slice(0, 30).map((err, i) => {
-              const copy = friendlyError(err);
+              const copy = friendlyError(err, t);
               return (
                 <li
                   key={`dup-${err.row}-${err.reference}-${i}`}
@@ -120,7 +124,7 @@ const SurplusImportReport = ({ report, onDismiss }) => {
                 >
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="rounded bg-amber-100 px-1.5 py-0.5 text-[11px] font-semibold text-amber-900">
-                      Row {err.row || '—'}
+                      {t('dash.surplus.row', { row: err.row || '—' })}
                     </span>
                     {err.reference ? (
                       <span className="font-mono text-[11px] text-[#475467]">{err.reference}</span>
@@ -139,11 +143,11 @@ const SurplusImportReport = ({ report, onDismiss }) => {
         <div className="border-t border-black/5 px-4 py-3">
           <p className="mb-2 flex items-center gap-1.5 text-[12px] font-semibold text-red-700">
             <AlertCircle className="h-3.5 w-3.5" aria-hidden />
-            Invalid rows
+            {t('dash.surplus.invalidRows')}
           </p>
           <ul className="max-h-36 space-y-2 overflow-y-auto">
             {invalidList.slice(0, 30).map((err, i) => {
-              const copy = friendlyError(err);
+              const copy = friendlyError(err, t);
               return (
                 <li
                   key={`inv-${err.row}-${err.reference}-${i}`}
@@ -151,7 +155,7 @@ const SurplusImportReport = ({ report, onDismiss }) => {
                 >
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="rounded bg-red-50 px-1.5 py-0.5 text-[11px] font-semibold text-red-700">
-                      Row {err.row || '—'}
+                      {t('dash.surplus.row', { row: err.row || '—' })}
                     </span>
                     {err.reference ? (
                       <span className="font-mono text-[11px] text-[#475467]">{err.reference}</span>

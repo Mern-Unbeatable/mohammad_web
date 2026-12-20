@@ -1,5 +1,9 @@
+import { useT } from '@/i18n';
 import LoadingCard from './LoadingCard';
 
-const ListingFormLoading = () => <LoadingCard label="Loading listing…" />;
+const ListingFormLoading = () => {
+  const t = useT();
+  return <LoadingCard label={t('dash.conversation.loadingListing')} />;
+};
 
 export default ListingFormLoading;

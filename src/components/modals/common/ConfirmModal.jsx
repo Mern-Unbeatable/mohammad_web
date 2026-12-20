@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { useBodyScrollLock } from "@/shared/hooks/useBodyScrollLock";
 import { Loader2, Trash2, TriangleAlert, X } from "lucide-react";
+import { useT } from "@/i18n";
 
 const TONES = {
   danger: {
@@ -34,6 +35,7 @@ const ConfirmModal = ({
   onClose,
   onConfirm,
 }) => {
+  const t = useT();
   const toneClasses = TONES[tone] || TONES.danger;
   useBodyScrollLock(open);
 
@@ -73,7 +75,7 @@ const ConfirmModal = ({
             onClick={onClose}
             disabled={confirming}
             className="rounded-md p-1.5 text-[#64748B] hover:bg-[#F9FAFB] disabled:opacity-50"
-            aria-label="Close"
+            aria-label={t("dash.common.close")}
           >
             <X className="h-5 w-5" />
           </button>

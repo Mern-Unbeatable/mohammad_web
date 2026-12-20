@@ -3,16 +3,12 @@ import { Settings, X } from 'lucide-react';
 import SegmentedTabs from '@/components/common/SegmentedTabs/SegmentedTabs';
 import { useBodyScrollLock } from '@/shared/hooks/useBodyScrollLock';
 import { ActionsTab, BillingTab, ManageTab } from './SubscriptionSettingsTabs';
+import { useT } from '@/i18n';
 
 const TAB = { BILLING: 'billing', ACTIONS: 'actions', MANAGE: 'manage' };
 
-const TABS = [
-  { id: TAB.BILLING, label: 'Billing' },
-  { id: TAB.ACTIONS, label: 'Actions' },
-  { id: TAB.MANAGE, label: 'Manage' },
-];
-
 const Dialog = ({ onClose, initialTab, tabs, actions, manage }) => {
+  const t = useT();
   const [tab, setTab] = useState(initialTab);
   useBodyScrollLock(true);
 
@@ -46,16 +42,16 @@ const Dialog = ({ onClose, initialTab, tabs, actions, manage }) => {
               id="subscription-settings-title"
               className="text-lg font-semibold leading-snug tracking-tight text-slate-900"
             >
-              Subscription settings
+              {t('dash.profile.settings')}
             </h2>
             <p className="mt-1 text-sm text-slate-500">
-              Your billing history, plan actions and payment method.
+              {t('dash.profile.settingsHint')}
             </p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close subscription settings"
+            aria-label={t('dash.profile.closeSettings')}
             className="absolute right-4 top-4 rounded-full p-1.5 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-600"
           >
             <X className="h-5 w-5" />
@@ -64,7 +60,7 @@ const Dialog = ({ onClose, initialTab, tabs, actions, manage }) => {
 
         {tabs.length > 1 ? (
           <div className="border-b border-slate-100 px-6 py-3">
-            <SegmentedTabs tabs={tabs} activeTab={tab} onTabChange={setTab} ariaLabel="Subscription settings" />
+            <SegmentedTabs tabs={tabs} activeTab={tab} onTabChange={setTab} ariaLabel={t('dash.profile.settings')} />
           </div>
         ) : null}
 
@@ -80,7 +76,7 @@ const Dialog = ({ onClose, initialTab, tabs, actions, manage }) => {
             onClick={onClose}
             className="inline-flex min-h-11 items-center justify-center rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 shadow-sm transition-colors hover:bg-slate-50 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-400 focus-visible:ring-offset-2"
           >
-            Close
+            {t('dash.common.close')}
           </button>
         </div>
       </div>
@@ -100,8 +96,14 @@ const SubscriptionSettingsModal = ({
   actions,
   manage,
 }) => {
+  const t = useT();
   if (!open) return null;
-  const tabs = manageable ? TABS : TABS.filter((item) => item.id === TAB.BILLING);
+  const allTabs = [
+    { id: TAB.BILLING, label: t('dash.profile.billing') },
+    { id: TAB.ACTIONS, label: t('dash.profile.actions') },
+    { id: TAB.MANAGE, label: t('dash.profile.manage') },
+  ];
+  const tabs = manageable ? allTabs : allTabs.filter((item) => item.id === TAB.BILLING);
   return (
     <Dialog
       onClose={onClose}

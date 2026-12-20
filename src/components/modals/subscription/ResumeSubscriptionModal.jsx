@@ -1,5 +1,7 @@
 import { RotateCcw } from 'lucide-react';
 import ConfirmModal from '@/components/modals/common/ConfirmModal';
+import { useT } from '@/i18n';
+import { profilePlanLabel } from '@/modules/dash/user/profile/utils/profileDisplay';
 
 /**
  * Confirms undoing a scheduled cancellation. Shows the plan and the date the
@@ -13,42 +15,39 @@ const ResumeSubscriptionModal = ({
   saving = false,
   onClose,
   onConfirm,
-}) => (
+}) => {
+  const t = useT();
+  const plan = profilePlanLabel(t, planLabel);
+  return (
   <ConfirmModal
     open={open}
     tone="primary"
     icon={RotateCcw}
     confirmIcon={null}
-    title="Resume your subscription?"
+    title={t('dash.profile.resumeTitle')}
     description={
       <div className="space-y-2 text-[14px] leading-relaxed text-[#64748B]">
         {planLabel ? (
           <p>
-            Plan: <span className="font-semibold text-deep-blue">{planLabel}</span>
+            {t('dash.profile.planLine', { plan })}
             {price ? ` (${price})` : ''}
           </p>
         ) : null}
         <p>
-          Your subscription is set to end{' '}
-          {accessUntil ? (
-            <>
-              on <span className="font-semibold text-deep-blue">{accessUntil}</span>
-            </>
-          ) : (
-            'at the end of the current billing period'
-          )}
-          . Resuming removes the scheduled cancellation, so it renews automatically and you&apos;ll be charged
-          again at the next billing date.
+          {accessUntil
+            ? t('dash.profile.resumeEndsOn', { date: accessUntil })
+            : t('dash.profile.resumeEndsPeriod')}
         </p>
       </div>
     }
-    confirmLabel="Resume subscription"
-    confirmingLabel="Resuming…"
-    cancelLabel="Keep cancellation"
+    confirmLabel={t('dash.profile.resume')}
+    confirmingLabel={t('dash.profile.resuming')}
+    cancelLabel={t('dash.profile.keepCancellation')}
     confirming={saving}
     onClose={onClose}
     onConfirm={onConfirm}
   />
-);
+  );
+};
 
 export default ResumeSubscriptionModal;

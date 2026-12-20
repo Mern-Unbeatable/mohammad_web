@@ -12,6 +12,7 @@ import {
 import { PROFILE_PATH } from "../constant/constants";
 import { countryOptions, profileFormError } from "../utils/profileSetup";
 import { useProfileImageUpload } from "./useProfileImageUpload";
+import { uiText } from "@/i18n";
 
 /** Edit-profile form: load, field changes, avatar / cover upload and save. */
 export function useProfileSetup() {
@@ -48,17 +49,17 @@ export function useProfileSetup() {
 
     const invalid = profileFormError(form);
     if (invalid) {
-      toast.error(invalid);
+      toast.error(uiText("dash.profile.nameRequired"));
       return;
     }
 
     const result = await dispatch(updateUserProfile(form));
     if (updateUserProfile.fulfilled.match(result)) {
-      toast.success("Profile updated");
+      toast.success(uiText("dash.profile.updated"));
       navigate(PROFILE_PATH);
       return;
     }
-    toast.error(result.payload || "Failed to update profile");
+    toast.error(result.payload || uiText("dash.profile.updateFailed"));
   };
 
   return {

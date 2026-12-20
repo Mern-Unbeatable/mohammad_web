@@ -9,6 +9,7 @@ import {
   toSurplusCardModel,
   updateListing,
 } from '@/features/dash/user/surplus';
+import { knownLabel, uiText, useT } from '@/i18n';
 
 const TrashTableSkeleton = () => (
   <div className="space-y-2" aria-busy="true">
@@ -28,6 +29,7 @@ const TrashTableSkeleton = () => (
  * once; restore / permanent delete update the cache locally.
  */
 const SurplusTrashModal = ({ open, onClose }) => {
+  const t = useT();
   const dispatch = useDispatch();
   const { trashListings, trashLoading, trashLoaded, purging } = useSelector(
     (state) => state.userSurplus,
@@ -120,7 +122,7 @@ const SurplusTrashModal = ({ open, onClose }) => {
       return next;
     });
     if (updateListing.fulfilled.match(result)) {
-      toast.success('Listing restored');
+      toast.success(uiText('dash.surplus.restored'));
       setSelectedIds((prev) => {
         const next = new Set(prev);
         next.delete(listing.id);
@@ -131,7 +133,7 @@ const SurplusTrashModal = ({ open, onClose }) => {
     const message =
       typeof result.payload === 'string'
         ? result.payload
-        : result.payload?.message || 'Failed to restore listing';
+        : result.payload?.message || uiText('dash.surplus.restoreFailed');
     toast.error(message);
   };
 
@@ -146,15 +148,15 @@ const SurplusTrashModal = ({ open, onClose }) => {
       if (succeeded) {
         toast.success(
           succeeded === 1
-            ? 'Listing permanently deleted'
-            : `${succeeded} listings permanently deleted`,
+            ? uiText('dash.surplus.purgedOne')
+            : uiText('dash.surplus.purgedOther', { count: succeeded }),
         );
       }
       if (failed) {
         toast.error(
           failed === 1
-            ? 'Failed to delete 1 listing'
-            : `Failed to delete ${failed} listings`,
+            ? uiText('dash.surplus.purgeFailOne')
+            : uiText('dash.surplus.purgeFailOther', { count: failed }),
         );
       }
       setConfirmPurgeOpen(false);
@@ -163,7 +165,7 @@ const SurplusTrashModal = ({ open, onClose }) => {
     toast.error(
       typeof result.payload === 'string'
         ? result.payload
-        : 'Failed to delete permanently',
+        : uiText('dash.surplus.purgeFailed'),
     );
     setConfirmPurgeOpen(false);
   };
@@ -186,17 +188,16 @@ const SurplusTrashModal = ({ open, onClose }) => {
               className="flex items-center gap-2 text-[16px] font-bold text-deep-blue"
             >
               <Trash2 className="h-4 w-4 text-[#98A2B3]" aria-hidden />
-              Trash
+              {t('dash.surplus.trash')}
             </h3>
             <p className="mt-1 text-[13px] text-[#64748B]">
-              Soft-deleted listings are hidden from My listings. Select items to
-              delete permanently, or restore individually.
+              {t('dash.surplus.trashHint')}
             </p>
           </div>
           <button
             type="button"
             onClick={handleClose}
-            aria-label="Close trash"
+            aria-label={t('dash.surplus.closeTrash')}
             className="rounded-md p-1.5 text-[#64748B] hover:bg-[#F2F4F7]"
           >
             <X className="h-4 w-4" />
@@ -207,7 +208,7 @@ const SurplusTrashModal = ({ open, onClose }) => {
           {loading ? (
             <TrashTableSkeleton />
           ) : items.length === 0 ? (
-            <p className="py-8 text-center text-[14px] text-[#64748B]">Trash is empty.</p>
+            <p className="py-8 text-center text-[14px] text-[#64748B]">{t('dash.surplus.trashEmpty')}</p>
           ) : (
             <div className="overflow-hidden rounded-lg border border-[#E4E7EC]">
               <div className="flex flex-wrap items-center gap-3 border-b border-[#EEF2F6] bg-[#F9FAFB] px-3 py-2.5">
@@ -219,10 +220,10 @@ const SurplusTrashModal = ({ open, onClose }) => {
                     onChange={toggleAll}
                     disabled={purging}
                     className="h-4 w-4 rounded border-[#D0D5DD] text-primary focus:ring-primary"
-                    aria-label={allSelected ? 'Deselect all' : 'Select all'}
+                    aria-label={allSelected ? t('dash.surplus.deselectAll') : t('dash.surplus.selectAll')}
                   />
                   <span className="text-[12px] font-semibold text-[#475467]">
-                    {selectedCount > 0 ? `${selectedCount} selected` : 'Select'}
+                    {selectedCount > 0 ? t('dash.surplus.selectedCount', { count: selectedCount }) : t('dash.surplus.select')}
                   </span>
                 </label>
                 {selectedCount > 0 ? (
@@ -233,7 +234,7 @@ const SurplusTrashModal = ({ open, onClose }) => {
                     className="inline-flex items-center justify-center gap-1.5 rounded-md border border-red-200 bg-white px-3 py-1.5 text-[12px] font-semibold text-red-600 hover:bg-red-50 disabled:opacity-60"
                   >
                     <Trash2 className="h-3.5 w-3.5" aria-hidden />
-                    Delete permanently
+                    {t('dash.surplus.deletePermanent')}
                   </button>
                 ) : null}
               </div>
@@ -256,7 +257,7 @@ const SurplusTrashModal = ({ open, onClose }) => {
                           onChange={() => toggleOne(listing.id)}
                           disabled={purging}
                           className="mt-1 h-4 w-4 shrink-0 rounded border-[#D0D5DD] text-primary focus:ring-primary"
-                          aria-label={`Select ${listing.title}`}
+                          aria-label={t('dash.surplus.selectNamed', { title: listing.title })}
                         />
                         <div className="min-w-0">
                           <p className="font-mono text-[11px] text-[#98A2B3]">
@@ -266,7 +267,7 @@ const SurplusTrashModal = ({ open, onClose }) => {
                             {listing.title}
                           </p>
                           <p className="mt-0.5 text-[12px] text-[#64748B]">
-                            {listing.kind} · Qty {listing.quantity} · {listing.priceLabel}
+                            {knownLabel(t, 'dash.surplus.kinds', listing.kind)} · {t('dash.surplus.qtyLine', { quantity: listing.quantity })} · {listing.priceLabel === 'Free' ? t('dash.surplus.free') : listing.priceLabel}
                           </p>
                         </div>
                       </div>
@@ -277,7 +278,7 @@ const SurplusTrashModal = ({ open, onClose }) => {
                         className="inline-flex shrink-0 items-center justify-center gap-1.5 self-end rounded-md border border-primary/30 px-3 py-2 text-[12px] font-semibold text-primary hover:bg-secondary disabled:opacity-60 sm:self-auto"
                       >
                         <RotateCcw className="h-3.5 w-3.5" aria-hidden />
-                        {restoring ? 'Restoring…' : 'Restore'}
+                        {restoring ? t('dash.surplus.restoring') : t('dash.surplus.restore')}
                       </button>
                     </li>
                   );
@@ -293,7 +294,7 @@ const SurplusTrashModal = ({ open, onClose }) => {
             onClick={handleClose}
             className="rounded-md border border-[#E4E7EC] px-3 py-2 text-[13px] font-semibold text-[#475467] hover:bg-[#F9FAFB]"
           >
-            Close
+            {t('dash.common.close')}
           </button>
         </div>
       </div>
@@ -310,12 +311,12 @@ const SurplusTrashModal = ({ open, onClose }) => {
         >
           <div className="w-full max-w-md rounded-xl bg-white p-5 shadow-lg">
             <h3 id="surplus-purge-title" className="text-[16px] font-bold text-deep-blue">
-              Delete permanently?
+              {t('dash.surplus.purgeTitle')}
             </h3>
             <p className="mt-2 text-[14px] text-[#64748B]">
               {selectedCount === 1
-                ? `“${selectedListings[0]?.title || 'This listing'}” will be removed forever. This cannot be undone.`
-                : `${selectedCount} listings will be removed forever. This cannot be undone.`}
+                ? t('dash.surplus.purgeOne', { title: selectedListings[0]?.title || t('dash.surplus.thisListing') })
+                : t('dash.surplus.purgeOther', { count: selectedCount })}
             </p>
             <div className="mt-4 flex justify-end gap-2">
               <button
@@ -324,7 +325,7 @@ const SurplusTrashModal = ({ open, onClose }) => {
                 disabled={purging}
                 className="rounded-md border border-[#E4E7EC] px-3 py-2 text-[13px] font-semibold text-[#475467]"
               >
-                Cancel
+                {t('dash.common.cancel')}
               </button>
               <button
                 type="button"
@@ -332,7 +333,7 @@ const SurplusTrashModal = ({ open, onClose }) => {
                 disabled={purging}
                 className="rounded-md bg-red-600 px-3 py-2 text-[13px] font-semibold text-white disabled:opacity-60"
               >
-                {purging ? 'Deleting…' : 'Delete permanently'}
+                {purging ? t('dash.profile.deleting') : t('dash.surplus.deletePermanent')}
               </button>
             </div>
           </div>

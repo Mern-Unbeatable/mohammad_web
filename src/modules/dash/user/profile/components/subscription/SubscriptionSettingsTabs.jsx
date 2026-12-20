@@ -2,6 +2,8 @@ import { Link } from 'react-router';
 import { ArrowLeftRight, CreditCard, FileText, Loader2, RefreshCw, RotateCcw, XCircle } from 'lucide-react';
 import { PaymentHistoryCard } from '@/components/payments';
 import { SUBSCRIPTION_PATH } from '../../constant/constants';
+import { useT } from '@/i18n';
+import { profileRenewLabel } from '../../utils/profileDisplay';
 
 const outlineButton =
   'inline-flex w-full items-center justify-center gap-2 rounded-lg border border-[#E4E7EC] bg-white px-4 py-2.5 text-[13px] font-semibold text-[#475467] transition-colors hover:bg-[#F9FAFB] disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto';
@@ -25,51 +27,56 @@ const Option = ({ icon: Icon, title, description, children }) => (
 );
 
 /** Invoices and receipts. */
-export const BillingTab = () => (
+export const BillingTab = () => {
+  const t = useT();
+  return (
   <PaymentHistoryCard
     id="profile-billing-history"
     className="rounded-none border-0 shadow-none"
     hideHeader
-    emptyMessage="No payments yet. Your first invoice will show up here after you subscribe."
+    emptyMessage={t('dash.profile.noPayments')}
   />
-);
+  );
+};
 
 /** Change plan, then cancel / resume (or renew once the membership ended). */
 export const ActionsTab = ({ actions }) => {
+  const t = useT();
   const { renewLabel, canResume, cancelScheduled, canCancel, saving, onCancel, onResume } = actions;
+  const renewText = profileRenewLabel(t, renewLabel);
 
   return (
     <div className="space-y-3 p-5">
       {renewLabel ? (
         <Option
           icon={RefreshCw}
-          title={renewLabel}
-          description="Your membership is not active. Pick a plan to get your access back."
+          title={renewText}
+          description={t('dash.profile.renewHint')}
         >
           <Link
             to={SUBSCRIPTION_PATH}
             className="inline-flex w-full items-center justify-center rounded-lg bg-primary px-4 py-2.5 text-[13px] font-semibold text-white transition-colors hover:bg-[#066BB0] sm:w-auto"
           >
-            {renewLabel}
+            {renewText}
           </Link>
         </Option>
       ) : (
         <>
           <Option
             icon={ArrowLeftRight}
-            title="Change plan"
-            description="Switch between Basic, Standard and Premium, monthly or yearly."
+            title={t('dash.profile.changePlan')}
+            description={t('dash.profile.changePlanHint')}
           >
             <Link to={SUBSCRIPTION_PATH} className={outlineButton}>
-              View plans
+              {t('dash.profile.viewPlansShort')}
             </Link>
           </Option>
 
           {canResume ? (
             <Option
               icon={RotateCcw}
-              title="Resume subscription"
-              description="Your cancellation is scheduled. Resume to keep your plan and keep being billed."
+              title={t('dash.profile.resume')}
+              description={t('dash.profile.resumeHint')}
             >
               <button
                 type="button"
@@ -77,17 +84,17 @@ export const ActionsTab = ({ actions }) => {
                 disabled={saving}
                 className="inline-flex w-full items-center justify-center rounded-lg border border-primary px-4 py-2.5 text-[13px] font-semibold text-primary transition-colors hover:bg-secondary disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
               >
-                Resume subscription
+                {t('dash.profile.resume')}
               </button>
             </Option>
           ) : (
             <Option
               icon={XCircle}
-              title="Cancel subscription"
+              title={t('dash.profile.cancel')}
               description={
                 cancelScheduled
-                  ? 'Your cancellation is already scheduled. You keep access until the end of the period.'
-                  : 'You keep access until the end of the period you already paid for.'
+                  ? t('dash.profile.cancelScheduledHint')
+                  : t('dash.profile.cancelHint')
               }
             >
               <button
@@ -100,7 +107,7 @@ export const ActionsTab = ({ actions }) => {
                     : 'border border-red-200 bg-red-50 text-red-600 hover:bg-red-100'
                 }`}
               >
-                {cancelScheduled ? 'Cancellation scheduled' : 'Cancel Subscription'}
+                {cancelScheduled ? t('dash.profile.cancelScheduled') : t('dash.profile.cancelPaid')}
               </button>
             </Option>
           )}
@@ -112,12 +119,13 @@ export const ActionsTab = ({ actions }) => {
 
 /** The saved card and invoices live in Stripe's billing portal. */
 export const ManageTab = ({ manage }) => {
+  const t = useT();
   const { canManageBilling, opening, busy, onOpenPortal } = manage;
 
   if (!canManageBilling) {
     return (
       <p className="p-5 text-[13px] text-[#64748B]">
-        Payment method and invoice settings are available once you have a paid subscription.
+        {t('dash.profile.noPaidManage')}
       </p>
     );
   }
@@ -131,7 +139,7 @@ export const ManageTab = ({ manage }) => {
       className={outlineButton}
     >
       {opening ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : null}
-      {opening ? 'Opening billing portal…' : label}
+      {opening ? t('dash.profile.openingPortal') : label}
     </button>
   );
 
@@ -139,20 +147,20 @@ export const ManageTab = ({ manage }) => {
     <div className="space-y-3 p-5">
       <Option
         icon={CreditCard}
-        title="Payment method"
-        description="Use your existing card, or replace it with a new one. Changes apply to your next renewal."
+        title={t('dash.profile.paymentMethod')}
+        description={t('dash.profile.manageCardHint')}
       >
-        {portalButton('Manage card')}
+        {portalButton(t('dash.profile.manageCard'))}
       </Option>
       <Option
         icon={FileText}
-        title="Invoices and billing details"
-        description="Download invoices and update your billing name, address or VAT number."
+        title={t('dash.profile.invoices')}
+        description={t('dash.profile.invoicesHint')}
       >
-        {portalButton('Open billing portal')}
+        {portalButton(t('dash.profile.openPortal'))}
       </Option>
       <p className="px-1 text-[12px] text-[#98A2B3]">
-        You&apos;ll be taken to Stripe&apos;s secure billing portal. Card details are never stored on our servers.
+        {t('dash.profile.portalNote')}
       </p>
     </div>
   );

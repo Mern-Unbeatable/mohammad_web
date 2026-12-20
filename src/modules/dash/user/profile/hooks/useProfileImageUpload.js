@@ -2,10 +2,11 @@ import { useState } from "react";
 import { toast } from "react-hot-toast";
 import { profileApi } from "@/features/dash/user/profile";
 import { isProfileImage } from "../utils/profileSetup";
+import { uiText } from "@/i18n";
 
 const SUCCESS_MESSAGE = {
-  avatarUrl: "Profile photo ready",
-  coverUrl: "Cover photo ready",
+  avatarUrl: "dash.profile.photoReady",
+  coverUrl: "dash.profile.coverReady",
 };
 
 /**
@@ -18,16 +19,16 @@ export function useProfileImageUpload({ onUploaded, disabled = false }) {
   const upload = async (fieldKey, file) => {
     if (!file || uploading || disabled) return;
     if (!isProfileImage(file)) {
-      toast.error("Please upload a JPG, PNG, or WebP image");
+      toast.error(uiText("dash.profile.imageType"));
       return;
     }
     setUploading(true);
     try {
       const data = await profileApi.uploadFile(file);
       onUploaded(fieldKey, data.url);
-      toast.success(SUCCESS_MESSAGE[fieldKey]);
+      toast.success(uiText(SUCCESS_MESSAGE[fieldKey]));
     } catch (err) {
-      toast.error(profileApi.getApiErrorMessage(err, "Failed to upload image"));
+      toast.error(profileApi.getApiErrorMessage(err, uiText("dash.profile.uploadFailed")));
     } finally {
       setUploading(false);
     }

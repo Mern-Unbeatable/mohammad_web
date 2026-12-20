@@ -1,7 +1,10 @@
 import { Crown, Settings } from 'lucide-react';
+import { useT } from '@/i18n';
 
 /** Card title plus, when `onOpenSettings` is given, the gear button that opens the settings dialog. */
-const SubscriptionCardHeader = ({ accent = false, onOpenSettings }) => (
+const SubscriptionCardHeader = ({ accent = false, onOpenSettings }) => {
+  const t = useT();
+  return (
   <div
     className={`flex items-center justify-between gap-3 border-b px-5 py-4 sm:px-6 ${
       accent ? 'border-primary bg-primary' : 'border-[#E4E7EC]'
@@ -13,15 +16,15 @@ const SubscriptionCardHeader = ({ accent = false, onOpenSettings }) => (
         aria-hidden
       />
       <h2 className={`text-[16px] font-bold ${accent ? 'text-white' : 'text-deep-blue'}`}>
-        Subscription Details
+        {t('dash.profile.subscription')}
       </h2>
     </div>
     {onOpenSettings ? (
       <button
         type="button"
         onClick={onOpenSettings}
-        aria-label="Open subscription settings"
-        title="Subscription settings"
+        aria-label={t('dash.profile.openSettings')}
+        title={t('dash.profile.settings')}
         className={`inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md transition-colors ${
           accent
             ? 'text-white/90 hover:bg-white/15'
@@ -32,6 +35,7 @@ const SubscriptionCardHeader = ({ accent = false, onOpenSettings }) => (
       </button>
     ) : null}
   </div>
-);
+  );
+};
 
 export default SubscriptionCardHeader;

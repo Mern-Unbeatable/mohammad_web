@@ -5,8 +5,10 @@ import ListingsSection from '../components/listings/ListingsSection';
 import DeleteListingModal from '@/components/modals/marketplace/DeleteListingModal';
 import { useMyListings } from '../hooks/useMyListings';
 import { MARKETPLACE_VIEW } from '../constant/constants';
+import { useT } from '@/i18n';
 
 const MyListingsView = () => {
+  const t = useT();
   const mine = useMyListings();
 
   return (
@@ -20,7 +22,7 @@ const MyListingsView = () => {
       />
 
       <ListingsSection
-        title="My listings"
+        title={t('dash.marketplace.myListings')}
         loading={mine.loading}
         cards={mine.cards}
         renderCard={(listing) => (
@@ -32,8 +34,8 @@ const MyListingsView = () => {
             onDelete={mine.deleting ? undefined : mine.requestDelete}
           />
         )}
-        emptyTitle="No listings yet"
-        emptyText="Create your first listing to sell laboratory equipment to verified members."
+        emptyTitle={t('dash.marketplace.mineEmptyTitle')}
+        emptyText={t('dash.marketplace.mineEmptyText')}
       />
 
       <DeleteListingModal

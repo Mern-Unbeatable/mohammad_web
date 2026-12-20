@@ -7,11 +7,12 @@ import SubscriptionDetailsCard from "../components/subscription/SubscriptionDeta
 import MyReportsCard from "../components/reports/MyReportsCard";
 import MembershipPrompt from "../components/membership/MembershipPrompt";
 import DeletePostModal from "@/components/modals/common/DeletePostModal";
-import { DELETE_POST_DESCRIPTION } from "../constant/constants";
 import { useProfilePage } from "../hooks/useProfilePage";
 import { useMyPosts } from "../hooks/useMyPosts";
+import { useT } from "@/i18n";
 
 const ProfileView = () => {
+  const t = useT();
   const profile = useProfilePage();
   const posts = useMyPosts();
   const editor = usePostEditor();
@@ -28,7 +29,7 @@ const ProfileView = () => {
   if (!profileUser) {
     return (
       <div className="py-10 text-center text-[14px] text-[#64748B]">
-        Unable to load profile.
+        {t("dash.profile.loadError")}
       </div>
     );
   }
@@ -55,7 +56,7 @@ const ProfileView = () => {
           sidebarSlot={
             <MyReportsCard reports={profile.reports} loading={profile.reportsLoading} />
           }
-          postsTitle="My Posts"
+          postsTitle={t("dash.profile.myPosts")}
         />
 
         {!profileUser.isActive ? <MembershipPrompt /> : null}
@@ -81,7 +82,7 @@ const ProfileView = () => {
 
       <DeletePostModal
         open={Boolean(posts.pendingDelete)}
-        description={DELETE_POST_DESCRIPTION}
+        description={t("dash.feed.deleteBody")}
         deleting={posts.deleting}
         onClose={posts.cancelDelete}
         onConfirm={posts.confirmDelete}
