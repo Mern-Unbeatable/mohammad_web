@@ -42,8 +42,9 @@ const DirectoryFilters = ({
         activeTab={filter}
         onTabChange={onFilterChange}
         standalone
+        mobileGrid
         ariaLabel={t('dash.contacts.filter')}
-        className="border border-[#E4E7EC]"
+        className="border border-[#E4E7EC] sm:border-0"
       />
 
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center lg:flex-1">

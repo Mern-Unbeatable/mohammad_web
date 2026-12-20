@@ -141,8 +141,8 @@ const MobileMenuDrawer = ({
           </ul>
         </div>
 
-        <div className="shrink-0 border-t border-[#E4E7EC] px-4 pt-3">
-          <LanguageSelector variant="pill" className="w-full" />
+        <div className="shrink-0 border-t border-[#E4E7EC] px-4 py-3">
+          <LanguageSelector variant="pill" className="w-full [&_select]:w-full" />
         </div>
 
         <div
