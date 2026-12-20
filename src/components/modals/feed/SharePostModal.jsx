@@ -8,6 +8,7 @@ import { messagesApi } from "@/features/messages";
 import { RecipientPicker } from "@/modules/messages";
 import { MAX_POST_LENGTH } from "@/modules/dash/user/feed/constants";
 import { useBodyScrollLock } from "@/shared/hooks/useBodyScrollLock";
+import Avatar from "@/components/ui/Avatar";
 
 const MAX_SHARE_NOTE = 1000;
 
@@ -253,9 +254,11 @@ const SharePostModal = ({
                 <span className="font-semibold text-deep-blue">
                   {preview.author.name}
                 </span>
-                {" · "}
-                {preview.content}
+                {preview.author.subtitle ? ` · ${preview.author.subtitle}` : null}
               </p>
+              {preview.content ? (
+                <p className="truncate text-[12px] text-[#98A2B3]">{preview.content}</p>
+              ) : null}
             </div>
           </div>
           <button
@@ -279,6 +282,31 @@ const SharePostModal = ({
 
           {messaging ? (
             <div className="flex min-h-0 flex-1 flex-col">
+              <ul className="mb-3 max-h-[168px] space-y-1 overflow-y-auto">
+                {chosenPeople.map((person) => (
+                  <li
+                    key={person.id}
+                    className="flex items-center gap-3 rounded-lg bg-[#F9FAFB] px-3 py-2"
+                  >
+                    <Avatar
+                      src={person.avatar}
+                      alt={person.name}
+                      initials={person.initials}
+                      size="sm"
+                    />
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-[14px] font-medium text-deep-blue">
+                        {person.name}
+                      </span>
+                      {person.subtitle ? (
+                        <span className="block truncate text-[12px] text-[#64748B]">
+                          {person.subtitle}
+                        </span>
+                      ) : null}
+                    </span>
+                  </li>
+                ))}
+              </ul>
               <label htmlFor="share-note" className="mb-1.5 text-[13px] font-semibold text-deep-blue">
                 Message
               </label>
