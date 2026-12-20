@@ -1,5 +1,5 @@
 import { Link } from 'react-router';
-import { Eye, Loader2, Lock, LockOpen, Pencil, Trash2 } from 'lucide-react';
+import { Banknote, Building2, Clock, Eye, Loader2, Lock, LockOpen, MapPin, Pencil, Trash2 } from 'lucide-react';
 import Card from '@/components/ui/Card';
 import Badge from '@/components/ui/Badge';
 import CountBadge from '@/components/ui/CountBadge';
@@ -60,8 +60,15 @@ const JobCard = ({
               {job.title}
             </Link>
           </h3>
-          <p className="mt-1 text-[13px] text-[#64748B] sm:text-[14px] lg:text-[15px]">
-            {job.company} · {job.location}
+          <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-[#64748B] sm:text-[14px] lg:text-[15px]">
+            <span className="inline-flex min-w-0 items-center gap-1">
+              <Building2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              <span className="truncate">{job.company}</span>
+            </span>
+            <span className="inline-flex min-w-0 items-center gap-1">
+              <MapPin className="h-3.5 w-3.5 shrink-0 text-pink-light" aria-hidden="true" />
+              <span className="truncate">{job.location}</span>
+            </span>
           </p>
 
           <div className="mt-3 flex flex-wrap items-center gap-2">
@@ -77,10 +84,14 @@ const JobCard = ({
               <Badge variant="workplace">{knownLabel(t, 'dash.recruitment.workplaces', job.workplaceType)}</Badge>
             ) : null}
             <Badge variant="post">{knownLabel(t, 'dash.recruitment.levels', job.level)}</Badge>
-            <span className="inline-flex items-center rounded-full bg-green-secondary px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-green-primary sm:text-[11px] lg:text-[12px]">
+            <span className="inline-flex items-center gap-1 rounded-full bg-green-secondary px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-green-primary sm:text-[11px] lg:text-[12px]">
+              <Banknote className="h-3 w-3 shrink-0" aria-hidden="true" />
               {job.salary}
             </span>
-            <span className="text-[11px] text-[#98A2B3] sm:text-[12px] lg:text-[13px]">{postedAgo}</span>
+            <span className="inline-flex items-center gap-1 text-[11px] text-[#98A2B3] sm:text-[12px] lg:text-[13px]">
+              <Clock className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              {postedAgo}
+            </span>
           </div>
         </div>
       </div>
@@ -95,14 +106,16 @@ const JobCard = ({
             <button
               type="button"
               onClick={() => onDelete?.(job.id)}
-              className="inline-flex items-center justify-center rounded-md bg-pink-light px-3.5 py-2 text-[12px] font-semibold text-white hover:opacity-90"
+              className="inline-flex items-center justify-center gap-1.5 rounded-md bg-pink-light px-3.5 py-2 text-[12px] font-semibold text-white hover:opacity-90"
             >
+              <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
               {t('dash.common.delete')}
             </button>
             <Link
               to={href}
-              className="inline-flex items-center justify-center rounded-md bg-primary px-3.5 py-2 text-[12px] font-semibold text-white hover:bg-[#066BB0]"
+              className="inline-flex items-center justify-center gap-1.5 rounded-md bg-primary px-3.5 py-2 text-[12px] font-semibold text-white hover:bg-[#066BB0]"
             >
+              <Eye className="h-3.5 w-3.5" aria-hidden="true" />
               {t('dash.common.viewDetailsCap')}
             </Link>
           </>
@@ -162,8 +175,9 @@ const JobCard = ({
         ) : (
           <Link
             to={href}
-            className={`inline-flex items-center justify-center rounded-md bg-primary px-3.5 py-2 text-[12px] font-semibold text-white hover:bg-[#066BB0] ${grid ? 'w-full' : ''}`}
+            className={`inline-flex items-center justify-center gap-1.5 rounded-md bg-primary px-3.5 py-2 text-[12px] font-semibold text-white hover:bg-[#066BB0] ${grid ? 'w-full' : ''}`}
           >
+            <Eye className="h-3.5 w-3.5" aria-hidden="true" />
             {t('dash.common.viewDetailsCap')}
           </Link>
         )}
