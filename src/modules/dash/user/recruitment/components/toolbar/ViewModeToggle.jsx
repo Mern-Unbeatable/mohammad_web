@@ -13,7 +13,7 @@ const ViewModeToggle = ({ value, onChange, className = "" }) => {
   <div
     role="radiogroup"
     aria-label={t("dash.recruitment.layout")}
-    className={`inline-flex shrink-0 items-center gap-1 rounded-lg border border-[#E4E7EC] bg-white p-1 ${className}`}
+    className={`hidden shrink-0 items-center gap-1 rounded-lg border border-[#E4E7EC] bg-white p-1 sm:inline-flex ${className}`}
   >
     {OPTIONS.map((option) => {
       const active = value === option.value;
