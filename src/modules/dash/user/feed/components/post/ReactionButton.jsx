@@ -95,9 +95,7 @@ const ReactionButton = ({ reactionId, onReact }) => {
   const isLike = selected?.id === "like";
   const buttonColor = !selected
     ? "text-[#475467]"
-    : isLike
-      ? "text-primary"
-      : selected.color;
+    : `${isLike ? "text-primary" : selected.color} ${selected.bg}`;
 
   return (
     <div
