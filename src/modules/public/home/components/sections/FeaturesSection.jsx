@@ -7,6 +7,7 @@ import {
   User,
   Users,
 } from "lucide-react";
+import connectPortrait from "@/assets/connect-portrait.jpg";
 import Container from "@/components/ui/Container";
 import { useT } from "@/i18n";
 import { FadeUp } from "@/shared/motion/LandingMotion.jsx";
@@ -42,6 +43,7 @@ const CardIcon = ({ icon, color, ring }) => {
 
 const FeaturesSection = () => {
   const t = useT();
+  const connectAvatars = [avatars[0], connectPortrait, avatars[2]];
 
   return (
     <section
@@ -94,7 +96,7 @@ const FeaturesSection = () => {
 
               <div className="mt-6 flex flex-1 flex-col rounded-xl bg-white/90 px-5 py-8 shadow-sm ring-1 ring-black/[0.03] backdrop-blur-sm lg:mt-7 lg:py-7 xl:mt-8 xl:px-8 xl:py-10">
                 <div className="flex flex-1 items-center justify-center">
-                  <ConnectNetwork avatars={avatars} />
+                  <ConnectNetwork avatars={connectAvatars} />
                 </div>
                 <p className="mx-auto mt-8 inline-flex items-center gap-1.5 rounded-full bg-[#ECEEF2] px-4 py-1.5 text-[12px] font-medium text-[#64748B] xl:mt-8 xl:px-5 xl:py-2 xl:text-[13px]">
                   <span className="h-1.5 w-1.5 rounded-full bg-pink-light" />
