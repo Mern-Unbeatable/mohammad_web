@@ -16,7 +16,7 @@ const JobsSectionHeader = ({
   return (
   <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
     <div className="min-w-0">
-      <h2 className="flex items-baseline gap-1.5 text-[20px] font-bold text-deep-blue">
+      <h2 className="flex items-baseline gap-1.5 text-sm sm:text-base font-bold text-deep-blue">
         {title}
         {typeof count === "number" ? (
           <span
@@ -27,7 +27,7 @@ const JobsSectionHeader = ({
           </span>
         ) : null}
       </h2>
-      <p className="mt-1 text-[14px] text-[#64748B]">{description}</p>
+      <p className="mt-1 text-xs sm:text-sm text-[#64748B]">{description}</p>
     </div>
     {children}
   </div>

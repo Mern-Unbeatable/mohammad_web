@@ -2,7 +2,7 @@ import { ChevronDown } from "lucide-react";
 
 /** `options[0]` is the "All" value, shown as `allLabel`. `optionLabel` translates display text only. */
 const FilterSelect = ({ label, allLabel, options, value, onChange, optionLabel = (option) => option }) => (
-  <div className="relative min-w-0 flex-1 sm:w-[160px] sm:flex-none">
+  <div className="relative w-[160px] shrink-0">
     <select
       aria-label={label}
       value={value}

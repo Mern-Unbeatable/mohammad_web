@@ -632,6 +632,7 @@ export default {
     allWorkplaces: "Tous les lieux de travail",
     level: "Niveau d'expérience",
     allLevels: "Tous les niveaux",
+    filters: "Filtres des offres",
     description: "Postes ouverts publiés par d'autres membres du réseau.",
     listView: "Vue liste",
     gridView: "Vue grille",

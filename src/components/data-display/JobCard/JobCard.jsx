@@ -55,7 +55,7 @@ const JobCard = ({
           />
         ) : null}
         <div className="min-w-0 flex-1">
-          <h3 className="text-[15px] font-bold leading-snug text-deep-blue sm:text-[16px] lg:text-[17px]">
+          <h3 className="text-sm sm:text-base font-bold leading-snug text-deep-blue sm:text-[16px] lg:text-[17px]">
             <Link to={href} className="hover:text-primary hover:underline">
               {job.title}
             </Link>

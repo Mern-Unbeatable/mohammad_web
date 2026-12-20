@@ -632,6 +632,7 @@ export default {
     allWorkplaces: "Alle werkplekken",
     level: "Ervaringsniveau",
     allLevels: "Alle niveaus",
+    filters: "Vacaturefilters",
     description: "Openstaande functies die door andere leden van het netwerk zijn geplaatst.",
     listView: "Lijstweergave",
     gridView: "Rasterweergave",

@@ -632,6 +632,7 @@ export default {
     allWorkplaces: "All workplaces",
     level: "Experience level",
     allLevels: "All levels",
+    filters: "Job filters",
     description: "Open roles posted by other members of the network.",
     listView: "List view",
     gridView: "Grid view",
