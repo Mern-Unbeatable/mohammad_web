@@ -13,8 +13,10 @@ import { CHAT_BASE_PATHS } from '@/features/messages/chatPaths';
 import { useStartConversation } from '@/modules/messages';
 import { listingGalleryImages, listingViewerState } from '../utils/listingDetail';
 import { useToggleSaveListing } from './useToggleSaveListing';
+import { useT } from '@/i18n';
 
 export const useListingDetail = () => {
+  const t = useT();
   const { listingId } = useParams();
   const dispatch = useDispatch();
   const startConversation = useStartConversation(CHAT_BASE_PATHS.USER);
@@ -51,7 +53,16 @@ export const useListingDetail = () => {
   }, [error, selectedListingLoading]);
 
   const listing = selectedListing ? toListingDetailModel(selectedListing) : null;
-  const viewer = listing ? listingViewerState(listing, user?.id) : null;
+  const viewer = listing
+    ? listingViewerState(listing, user?.id, {
+        subject: listing.title
+          ? t('dash.marketplace.mailSubject', { title: listing.title })
+          : t('dash.marketplace.mailSubjectFallback'),
+        intro: listing.title
+          ? t('dash.marketplace.mailIntro', { title: listing.title })
+          : t('dash.marketplace.mailIntroFallback'),
+      })
+    : null;
 
   return {
     loading: selectedListingLoading && !selectedListing,

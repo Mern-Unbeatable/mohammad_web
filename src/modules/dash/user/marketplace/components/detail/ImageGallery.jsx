@@ -2,11 +2,13 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, Eye } from 'lucide-react';
 import ImageViewer from '@/components/common/ImageViewer/ImageViewer';
 import { VISIBLE_THUMBNAILS } from '../../constant/constants';
+import { useT } from '@/i18n';
 
 const arrowClass =
   'absolute top-1/2 z-10 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 text-deep-blue shadow-md transition hover:bg-white disabled:pointer-events-none disabled:opacity-0';
 
 const ImageGallery = ({ images, title, activeImage, onSelect }) => {
+  const t = useT();
   const stripRef = useRef(null);
   const [viewerOpen, setViewerOpen] = useState(false);
   const closeViewer = useCallback(() => setViewerOpen(false), []);
@@ -48,7 +50,7 @@ const ImageGallery = ({ images, title, activeImage, onSelect }) => {
               <button
                 type="button"
                 onClick={() => setViewerOpen(true)}
-                aria-label="View full screen"
+                aria-label={t('dash.marketplace.viewFull')}
                 className="pointer-events-auto flex h-12 w-12 items-center justify-center rounded-full bg-white/90 text-deep-blue opacity-0 shadow-lg transition hover:scale-105 hover:bg-white focus-visible:opacity-100 group-hover:opacity-100 [@media(hover:none)]:opacity-100"
               >
                 <Eye className="h-5 w-5" />
@@ -57,7 +59,7 @@ const ImageGallery = ({ images, title, activeImage, onSelect }) => {
           </>
         ) : (
           <div className="flex aspect-[16/10] w-full items-center justify-center text-[13px] text-[#98A2B3]">
-            No image
+            {t('dash.marketplace.noImage')}
           </div>
         )}
 
@@ -66,7 +68,7 @@ const ImageGallery = ({ images, title, activeImage, onSelect }) => {
             <button
               type="button"
               onClick={() => step(-1)}
-              aria-label="Previous image"
+              aria-label={t('dash.marketplace.prevImage')}
               className={`${arrowClass} left-3`}
             >
               <ChevronLeft className="h-5 w-5" />
@@ -74,7 +76,7 @@ const ImageGallery = ({ images, title, activeImage, onSelect }) => {
             <button
               type="button"
               onClick={() => step(1)}
-              aria-label="Next image"
+              aria-label={t('dash.marketplace.nextImage')}
               className={`${arrowClass} right-3`}
             >
               <ChevronRight className="h-5 w-5" />
@@ -97,7 +99,7 @@ const ImageGallery = ({ images, title, activeImage, onSelect }) => {
                 key={`${src}-${index}`}
                 type="button"
                 onClick={() => onSelect(index)}
-                aria-label={`View image ${index + 1}`}
+                aria-label={t('dash.feed.viewImage', { number: index + 1 })}
                 aria-current={activeImage === index}
                 className={`aspect-[4/3] w-[calc((100%-1.875rem)/4)] shrink-0 snap-start overflow-hidden rounded-xl border-2 transition-colors ${
                   activeImage === index
@@ -115,7 +117,7 @@ const ImageGallery = ({ images, title, activeImage, onSelect }) => {
               <button
                 type="button"
                 onClick={() => scrollStrip(-1)}
-                aria-label="Scroll thumbnails left"
+                aria-label={t('dash.marketplace.thumbsLeft')}
                 className={`${arrowClass} -left-3 h-8 w-8`}
               >
                 <ChevronLeft className="h-4 w-4" />
@@ -123,7 +125,7 @@ const ImageGallery = ({ images, title, activeImage, onSelect }) => {
               <button
                 type="button"
                 onClick={() => scrollStrip(1)}
-                aria-label="Scroll thumbnails right"
+                aria-label={t('dash.marketplace.thumbsRight')}
                 className={`${arrowClass} -right-3 h-8 w-8`}
               >
                 <ChevronRight className="h-4 w-4" />

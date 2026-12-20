@@ -9,8 +9,10 @@ import ListingPriceCard from '../components/detail/ListingPriceCard';
 import { JobPosterCard } from '@/modules/dash/user/recruitment';
 import { useListingDetail } from '../hooks/useListingDetail';
 import { MARKETPLACE_PATH } from '../constant/constants';
+import { useT } from '@/i18n';
 
 const ListingDetailView = () => {
+  const t = useT();
   const detail = useListingDetail();
   const { listing, viewer } = detail;
 
@@ -27,7 +29,7 @@ const ListingDetailView = () => {
   return (
     <DashboardPage>
       <BackLink to={MARKETPLACE_PATH} className="mb-5">
-        Back to marketplace
+        {t('dash.marketplace.back')}
       </BackLink>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_300px] xl:grid-cols-[minmax(0,1fr)_340px] xl:gap-8">
@@ -43,7 +45,7 @@ const ListingDetailView = () => {
 
         <aside className="space-y-5 lg:sticky lg:top-[78px] lg:self-start">
           <JobPosterCard
-            title="Seller"
+            title={t('dash.marketplace.seller')}
             owner={{ ...listing.raw?.seller, id: listing.seller.id, name: listing.seller.name }}
             isSelf={viewer.isOwnListing}
             profileHref={viewer.profileHref}
@@ -60,9 +62,9 @@ const ListingDetailView = () => {
 
       <StartConversationModal
         open={detail.contactOpen}
-        title="Contact seller"
-        description={`Ask ${listing.seller.name} about this listing.`}
-        placeholder="Hi, is this still available?"
+        title={t('dash.marketplace.contactSeller')}
+        description={t('dash.marketplace.askSeller', { name: listing.seller.name })}
+        placeholder={t('dash.marketplace.stillAvailable')}
         recipient={listing.seller}
         listing={listing.raw}
         onClose={detail.closeContact}

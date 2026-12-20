@@ -1,11 +1,12 @@
 import { Link } from 'react-router';
+import { useT } from '@/i18n';
 
-const NotFound = ({
-  eyebrow = '404 error',
-  title = 'Page not found',
-  message = "Sorry, the page you are looking for doesn't exist or has been moved.",
-  backLabel = 'Back to home',
-}) => {
+const NotFound = ({ eyebrow, title, message, backLabel }) => {
+  const t = useT();
+  eyebrow ??= t('common.notFound.eyebrow');
+  title ??= t('common.notFound.title');
+  message ??= t('common.notFound.message');
+  backLabel ??= t('common.notFound.backHome');
   return (
     <section className="flex min-h-[60vh] flex-1 items-center justify-center bg-[#F7F8FA] px-6 py-16">
       <div className="text-center">

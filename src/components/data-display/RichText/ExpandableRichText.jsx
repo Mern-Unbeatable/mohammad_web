@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import RichText from "./RichText";
+import { useT } from "@/i18n";
 
 const TOGGLE_CLASS =
   "mt-2 cursor-pointer text-[14px] font-semibold text-primary hover:underline focus-visible:underline focus-visible:outline-none";
@@ -37,9 +38,12 @@ const ExpandableRichText = ({
   text,
   lines = 5,
   className = "",
-  moreLabel = "See more",
-  lessLabel = "See less",
+  moreLabel,
+  lessLabel,
 }) => {
+  const t = useT();
+  moreLabel ??= t("dash.common.seeMore");
+  lessLabel ??= t("dash.common.seeLess");
   const boxRef = useRef(null);
   const [expanded, setExpanded] = useState(false);
   /** `undefined` = not measured yet, `null` = fits, number = clamp height in px. */

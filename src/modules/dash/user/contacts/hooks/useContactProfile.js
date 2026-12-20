@@ -12,6 +12,7 @@ import {
 import { fetchAuthorPosts, toFeedPostModel } from '@/features/dash/user/feed';
 import { useAuth } from '@/modules/auth';
 import { useFloatingChat } from '@/modules/dash/user/floatingChat/floatingChatContext';
+import { uiText } from '@/i18n';
 
 /** Contact profile: details, the contact's posts, connect, message and report state. */
 export const useContactProfile = () => {
@@ -74,7 +75,7 @@ export const useContactProfile = () => {
     if (contact.connected || contact.pending || connectingId === contact.id) return;
     const result = await dispatch(requestContactConnection(contact.id));
     if (requestContactConnection.fulfilled.match(result)) {
-      toast.success('Connection request sent');
+      toast.success(uiText('dash.contacts.requestSent'));
     }
   };
 

@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { X } from "lucide-react";
 import { useBodyScrollLock } from "@/shared/hooks/useBodyScrollLock";
 import CandidateRow from "@/modules/dash/user/recruitment/components/candidates/CandidateRow";
+import { useT } from "@/i18n";
 
 /** Full applicant list; Escape is ignored while a stacked dialog is open. */
 const AllCandidatesModal = ({
@@ -11,6 +12,7 @@ const AllCandidatesModal = ({
   onView,
   escapePaused = false,
 }) => {
+  const t = useT();
   useBodyScrollLock(open);
 
   useEffect(() => {
@@ -44,7 +46,7 @@ const AllCandidatesModal = ({
             id="all-candidates-title"
             className="text-[17px] font-bold text-deep-blue sm:text-[18px]"
           >
-            Applied Candidates
+            {t("dash.recruitment.candidates")}
             <span className="ml-1.5 text-[14px] font-medium text-[#98A2B3]">
               ({candidates.length})
             </span>
@@ -53,7 +55,7 @@ const AllCandidatesModal = ({
             type="button"
             onClick={onClose}
             className="rounded-md p-1.5 text-[#64748B] hover:bg-[#F9FAFB]"
-            aria-label="Close"
+            aria-label={t("dash.common.close")}
           >
             <X className="h-5 w-5" />
           </button>

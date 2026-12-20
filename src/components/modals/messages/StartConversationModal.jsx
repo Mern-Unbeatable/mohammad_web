@@ -6,6 +6,7 @@ import { toChatListingModel } from "@/features/messages";
 import { START_CONVERSATION_MAX_LENGTH } from "@/modules/messages/constant/constants";
 import { FormError, FormLabel, Textarea } from "@/components/form-controls";
 import { useBodyScrollLock } from "@/shared/hooks/useBodyScrollLock";
+import { useT } from "@/i18n";
 
 /**
  * `onSend(message)` must resolve once the message is delivered (the caller
@@ -13,12 +14,15 @@ import { useBodyScrollLock } from "@/shared/hooks/useBodyScrollLock";
  */
 const StartConversationForm = ({
   listing = null,
-  title = "New message",
+  title,
   description,
-  placeholder = "Write your message...",
+  placeholder,
   onClose,
   onSend,
 }) => {
+  const t = useT();
+  title ??= t("dash.conversation.newMessage");
+  placeholder ??= t("dash.conversation.writeMessage");
   const [message, setMessage] = useState("");
   const [sending, setSending] = useState(false);
   const [error, setError] = useState("");
@@ -46,7 +50,7 @@ const StartConversationForm = ({
     event.preventDefault();
     if (sendingRef.current) return;
     if (!body) {
-      setError("Write a message first.");
+      setError(t("dash.conversation.writeFirst"));
       return;
     }
     sendingRef.current = true;
@@ -58,7 +62,7 @@ const StartConversationForm = ({
       setError(
         getApiErrorMessage(
           err,
-          "Could not send your message. Please try again.",
+          t("dash.conversation.sendFailed"),
         ),
       );
       sendingRef.current = false;
@@ -99,7 +103,7 @@ const StartConversationForm = ({
             onClick={dismiss}
             disabled={sending}
             className="rounded-md p-1.5 text-[#64748B] hover:bg-[#F9FAFB] disabled:opacity-50"
-            aria-label="Close"
+            aria-label={t("dash.common.close")}
           >
             <X className="h-5 w-5" />
           </button>
@@ -114,7 +118,7 @@ const StartConversationForm = ({
             <>
               <p className="mb-1.5 inline-flex items-center gap-1.5 text-[13px] font-semibold text-deep-blue">
                 <Package className="h-3.5 w-3.5 shrink-0 text-[#64748B]" aria-hidden />
-                About this listing
+                {t("dash.conversation.aboutListing")}
               </p>
               <ChatListingCard listing={listingCard} className="!max-w-none" />
             </>
@@ -125,7 +129,7 @@ const StartConversationForm = ({
             className="mt-5 inline-flex items-center gap-1.5"
           >
             <MessageSquare className="h-3.5 w-3.5 shrink-0 text-[#64748B]" aria-hidden />
-            Message<span className="text-pink-light"> *</span>
+            {t("dash.common.message")}<span className="text-pink-light"> *</span>
           </FormLabel>
           <Textarea
             id="start-conversation-message"
@@ -152,7 +156,7 @@ const StartConversationForm = ({
               disabled={sending}
               className="rounded-lg border border-[#E4E7EC] px-4 py-2.5 text-[13px] font-semibold text-[#475467] hover:bg-[#F9FAFB] disabled:opacity-50"
             >
-              Cancel
+              {t("dash.common.cancel")}
             </button>
             <button
               type="submit"
@@ -164,7 +168,7 @@ const StartConversationForm = ({
               ) : (
                 <Send className="h-4 w-4" />
               )}
-              {sending ? "Sending…" : "Send Message"}
+              {sending ? t("dash.common.sending") : t("dash.common.sendMessage")}
             </button>
           </div>
         </form>

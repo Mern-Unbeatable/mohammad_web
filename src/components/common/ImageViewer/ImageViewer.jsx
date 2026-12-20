@@ -1,9 +1,11 @@
 import { useEffect } from "react";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import { useBodyScrollLock } from "@/shared/hooks/useBodyScrollLock";
+import { useT } from "@/i18n";
 
 /** Full-screen image overlay; closes on Escape, backdrop click or the X button. */
 const ImageViewer = ({ images, index = 0, onChange, onClose, alt = "" }) => {
+  const t = useT();
   const count = images.length;
   const go = (step) => onChange?.((index + step + count) % count);
 
@@ -29,7 +31,11 @@ const ImageViewer = ({ images, index = 0, onChange, onClose, alt = "" }) => {
       onClick={onClose}
       role="dialog"
       aria-modal="true"
-      aria-label={count > 1 ? `Image ${index + 1} of ${count}` : alt || "Image"}
+      aria-label={
+        count > 1
+          ? t("dash.marketplace.imageOf", { index: index + 1, count })
+          : alt || t("dash.marketplace.image")
+      }
     >
       <img
         src={images[index]}
@@ -41,7 +47,7 @@ const ImageViewer = ({ images, index = 0, onChange, onClose, alt = "" }) => {
         type="button"
         onClick={onClose}
         className="absolute right-4 top-4 rounded-full bg-white/15 p-2 text-white hover:bg-white/25"
-        aria-label="Close image"
+        aria-label={t("dash.marketplace.closeImage")}
       >
         <X className="h-5 w-5" />
       </button>
@@ -54,7 +60,7 @@ const ImageViewer = ({ images, index = 0, onChange, onClose, alt = "" }) => {
               go(-1);
             }}
             className="absolute left-3 rounded-full bg-white/15 p-2 text-white hover:bg-white/25"
-            aria-label="Previous image"
+            aria-label={t("dash.marketplace.prevImage")}
           >
             <ChevronLeft className="h-6 w-6" />
           </button>
@@ -65,7 +71,7 @@ const ImageViewer = ({ images, index = 0, onChange, onClose, alt = "" }) => {
               go(1);
             }}
             className="absolute right-3 rounded-full bg-white/15 p-2 text-white hover:bg-white/25"
-            aria-label="Next image"
+            aria-label={t("dash.marketplace.nextImage")}
           >
             <ChevronRight className="h-6 w-6" />
           </button>

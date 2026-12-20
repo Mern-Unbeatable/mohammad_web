@@ -3,7 +3,8 @@ import { Link } from "react-router";
 import { Download, FileText, Mail, MapPin, Phone, X } from "lucide-react";
 import Avatar from "@/components/ui/Avatar";
 import { useBodyScrollLock } from "@/shared/hooks/useBodyScrollLock";
-import { applicationStatusClass } from "@/modules/dash/user/recruitment/utils/candidates";
+import { applicationStatusClass, formatAppliedAgo } from "@/modules/dash/user/recruitment/utils/candidates";
+import { knownLabel, useLocale, useT } from "@/i18n";
 
 const InfoCell = ({ icon, label, children }) => (
   <div className="flex min-w-0 items-start gap-3 rounded-lg border border-[#E4E7EC] bg-[#F9FAFB] p-3">
@@ -21,6 +22,8 @@ const InfoCell = ({ icon, label, children }) => (
 
 /** Applicant profile + cover letter for a job owner. */
 const ApplicantDetailsModal = ({ application, onClose }) => {
+  const t = useT();
+  const { dateLocale } = useLocale();
   const open = Boolean(application);
 
   useBodyScrollLock(open);
@@ -58,13 +61,13 @@ const ApplicantDetailsModal = ({ application, onClose }) => {
       >
         <div className="flex shrink-0 items-center justify-between border-b border-[#E4E7EC] px-4 py-3.5 sm:px-6 sm:py-4">
           <h2 className="text-[17px] font-bold text-deep-blue sm:text-[18px]">
-            Applicant details
+            {t("dash.recruitment.applicantDetails")}
           </h2>
           <button
             type="button"
             onClick={onClose}
             className="rounded-md p-1.5 text-[#64748B] hover:bg-[#F9FAFB]"
-            aria-label="Close"
+            aria-label={t("dash.common.close")}
           >
             <X className="h-5 w-5" />
           </button>
@@ -88,9 +91,16 @@ const ApplicantDetailsModal = ({ application, onClose }) => {
                 ) : null}
                 <div className="mt-2 flex flex-wrap items-center gap-2">
                   <span className={applicationStatusClass(status)}>
-                    {status}
+                    {knownLabel(t, "dash.recruitment.statuses", status)}
                   </span>
-                  <span className="text-[12px] text-[#98A2B3]">{appliedLabel}</span>
+                  <span className="text-[12px] text-[#98A2B3]">
+                    {application.appliedAt || application.createdAt
+                      ? formatAppliedAgo(application.appliedAt || application.createdAt, {
+                          t,
+                          locale: dateLocale,
+                        })
+                      : appliedLabel}
+                  </span>
                 </div>
               </div>
             </div>
@@ -103,7 +113,7 @@ const ApplicantDetailsModal = ({ application, onClose }) => {
                 className="inline-flex shrink-0 items-center justify-center gap-2 rounded-lg border border-[#E4E7EC] bg-white px-3.5 py-2.5 text-[13px] font-semibold text-deep-blue transition-colors hover:border-primary hover:bg-[#F9FAFB]"
               >
                 <FileText className="h-4 w-4 text-primary" />
-                {application.cv.name || "Resume"}
+                {application.cv.name || t("dash.recruitment.resume")}
                 <Download className="h-4 w-4 text-[#64748B]" />
               </a>
             ) : null}
@@ -112,21 +122,21 @@ const ApplicantDetailsModal = ({ application, onClose }) => {
           {hasContact ? (
             <div className="mt-5 grid grid-cols-1 gap-3 border-t border-[#E4E7EC] pt-5 sm:grid-cols-3">
               {applicant.email ? (
-                <InfoCell icon={<Mail className="h-4 w-4" />} label="Email">
+                <InfoCell icon={<Mail className="h-4 w-4" />} label={t("dash.common.email")}>
                   <a href={`mailto:${applicant.email}`} className="hover:text-primary hover:underline text-xs">
                     {applicant.email}
                   </a>
                 </InfoCell>
               ) : null}
               {applicant.phone ? (
-                <InfoCell icon={<Phone className="h-4 w-4" />} label="Phone">
+                <InfoCell icon={<Phone className="h-4 w-4" />} label={t("dash.common.phone")}>
                   <a href={`tel:${applicant.phone}`} className="hover:text-primary hover:underline text-xs">
                     {applicant.phone}
                   </a>
                 </InfoCell>
               ) : null}
               {location ? (
-                <InfoCell icon={<MapPin className="h-4 w-4" />} label="Location">
+                <InfoCell icon={<MapPin className="h-4 w-4" />} label={t("dash.common.location")}>
                   <p className="text-xs">{location}</p>
                 </InfoCell>
               ) : null}
@@ -134,14 +144,14 @@ const ApplicantDetailsModal = ({ application, onClose }) => {
           ) : null}
 
           <section className="mt-5 border-t border-[#E4E7EC] pt-5">
-            <h3 className="text-[14px] font-bold text-deep-blue">Cover letter</h3>
+            <h3 className="text-[14px] font-bold text-deep-blue">{t("dash.recruitment.coverLetterTitle")}</h3>
             {application.coverLetter ? (
               <p className="mt-2 whitespace-pre-wrap rounded-lg bg-[#F9FAFB] px-3.5 py-3 text-[13px] leading-relaxed text-[#475467] [overflow-wrap:anywhere]">
                 {application.coverLetter}
               </p>
             ) : (
               <p className="mt-2 text-[13px] text-[#98A2B3]">
-                No cover letter was included.
+                {t("dash.recruitment.noCoverLetter")}
               </p>
             )}
           </section>
@@ -153,14 +163,14 @@ const ApplicantDetailsModal = ({ application, onClose }) => {
             onClick={onClose}
             className="rounded-lg border border-[#E4E7EC] px-4 py-2.5 text-[13px] font-semibold text-[#475467] transition-colors hover:bg-[#F9FAFB]"
           >
-            Close
+            {t("dash.common.close")}
           </button>
           {profileHref ? (
             <Link
               to={profileHref}
               className="inline-flex items-center justify-center rounded-lg bg-primary px-4 py-2.5 text-[13px] font-semibold text-white transition-colors hover:bg-[#066BB0]"
             >
-              View full profile
+              {t("dash.recruitment.viewFullProfile")}
             </Link>
           ) : null}
         </div>

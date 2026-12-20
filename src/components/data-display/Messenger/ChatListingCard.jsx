@@ -1,5 +1,6 @@
 import { Link } from 'react-router';
 import { Loader2, Package, X } from 'lucide-react';
+import { useT } from '@/i18n';
 
 const Thumbnail = ({ image, title }) =>
   image ? (
@@ -16,6 +17,7 @@ const Thumbnail = ({ image, title }) =>
  * or `{ loading: true }` while it is fetched. Links to `href` when given.
  */
 const ChatListingCard = ({ listing, href, tone = 'them', onRemove, className = '' }) => {
+  const t = useT();
   if (!listing) return null;
 
   if (listing.loading) {
@@ -24,7 +26,7 @@ const ChatListingCard = ({ listing, href, tone = 'them', onRemove, className = '
         className={`flex items-center gap-2 rounded-xl border border-[#E4E7EC] bg-white px-3 py-2.5 text-[12px] text-[#64748B] ${className}`}
       >
         <Loader2 className="h-4 w-4 animate-spin" />
-        Loading listing…
+        {t('dash.conversation.loadingListing')}
       </div>
     );
   }
@@ -34,23 +36,38 @@ const ChatListingCard = ({ listing, href, tone = 'them', onRemove, className = '
       ? 'border-primary/30 bg-white hover:border-primary'
       : 'border-[#E4E7EC] bg-white hover:border-[#D0D5DD]';
 
+  const surplus = listing.source === 'surplus';
+  const title =
+    listing.title === 'Marketplace listing'
+      ? t('dash.conversation.untitledListing')
+      : listing.title === 'Surplus listing'
+        ? t('dash.conversation.untitledSurplus')
+        : listing.title;
+  const price = listing.price === 'Free' ? t('dash.surplus.free') : listing.price;
+  const statusLabel =
+    listing.statusLabel === 'Sold'
+      ? t('dash.conversation.sold')
+      : listing.statusLabel === 'No longer listed'
+        ? t('dash.conversation.unlisted')
+        : listing.statusLabel;
+
   const body = (
     <>
-      <Thumbnail image={listing.image} title={listing.title} />
+      <Thumbnail image={listing.image} title={title} />
       <span className="min-w-0 flex-1">
         <span className="block text-[11px] font-semibold uppercase tracking-wide text-[#98A2B3]">
-          {listing.source === 'surplus' ? 'Surplus' : 'Marketplace'}
+          {surplus ? t('dash.conversation.surplus') : t('dash.conversation.marketplace')}
         </span>
         <span className="mt-0.5 line-clamp-2 block text-[13px] font-semibold leading-snug text-deep-blue">
-          {listing.title}
+          {title}
         </span>
         <span className="mt-0.5 flex items-center gap-2 text-[12px]">
-          {listing.price ? (
-            <span className="font-semibold text-primary">{listing.price}</span>
+          {price ? (
+            <span className="font-semibold text-primary">{price}</span>
           ) : null}
-          {listing.statusLabel ? (
+          {statusLabel ? (
             <span className="rounded-full bg-[#F2F4F7] px-1.5 py-0.5 text-[10px] font-semibold text-[#64748B]">
-              {listing.statusLabel}
+              {statusLabel}
             </span>
           ) : null}
         </span>
@@ -67,7 +84,7 @@ const ChatListingCard = ({ listing, href, tone = 'them', onRemove, className = '
         <button
           type="button"
           onClick={onRemove}
-          aria-label="Remove listing"
+          aria-label={t('dash.conversation.removeListing')}
           className="self-start rounded-full p-1 text-[#64748B] hover:bg-[#F2F4F7] hover:text-deep-blue"
         >
           <X className="h-3.5 w-3.5" />
@@ -77,7 +94,7 @@ const ChatListingCard = ({ listing, href, tone = 'them', onRemove, className = '
   }
 
   return href ? (
-    <Link to={href} className={cardClass} aria-label={`View listing: ${listing.title}`}>
+    <Link to={href} className={cardClass} aria-label={t('dash.conversation.viewListing', { title })}>
       {body}
     </Link>
   ) : (

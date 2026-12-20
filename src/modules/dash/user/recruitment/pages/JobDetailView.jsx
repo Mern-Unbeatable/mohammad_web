@@ -5,17 +5,26 @@ import { JobDetailPageSkeleton } from "@/components/loader";
 import JobDetailCard from "@/components/data-display/JobDetailCard/JobDetailCard";
 import { toJobDetailModel } from "@/features/dash/user/recruitment";
 import NotFound from "@/modules/error/NotFound";
-import { isJobOpen, jobClosedNotice } from "@/features/recruitment/jobStatus";
+import { isJobOpen } from "@/features/recruitment/jobStatus";
 import AppliedCandidatesPanel from "../components/candidates/AppliedCandidatesPanel";
 import JobPosterCard from "../components/detail/JobPosterCard";
 import ApplyForm from "../components/detail/ApplyForm";
 import { useJobDetail } from "../hooks/useJobDetail";
 import { useApplyToJob } from "../hooks/useApplyToJob";
 import { JOB_BASE, editJobPath } from "../constant/constants";
+import { useT } from "@/i18n";
+
+const closedNotice = (t, status, isOwner) => {
+  if (status === "REMOVED") {
+    return isOwner ? t("dash.recruitment.removedOwner") : t("dash.recruitment.removedMember");
+  }
+  return isOwner ? t("dash.recruitment.closedOwner") : t("dash.recruitment.closedMember");
+};
 
 const PAGE_GRID = "lg:grid lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start lg:gap-6";
 
 const JobDetailView = () => {
+  const t = useT();
   const { jobId } = useParams();
   const detail = useJobDetail(jobId);
   const apply = useApplyToJob(jobId);
@@ -40,7 +49,7 @@ const JobDetailView = () => {
     <DashboardPage width="wide" className={PAGE_GRID}>
       <div className="min-w-0">
         <BackLink to={JOB_BASE} className="mb-5">
-          Back to Jobs
+          {t("dash.recruitment.back")}
         </BackLink>
 
         <JobDetailCard
@@ -54,7 +63,7 @@ const JobDetailView = () => {
 
         {!isOpen ? (
           <p className="mt-5 rounded-lg border border-[#E4E7EC] bg-[#F9FAFB] px-4 py-3 text-[14px] text-[#475467]">
-            {jobClosedNotice(job.status, isOwner)}
+            {closedNotice(t, job.status, isOwner)}
           </p>
         ) : null}
 

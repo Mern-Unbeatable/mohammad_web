@@ -1,13 +1,7 @@
 import { Link } from "react-router";
 import { MapPin } from "lucide-react";
 import Avatar from "@/components/ui/Avatar";
-
-const DEFAULT_LABELS = {
-  member: "Member",
-  you: "(You)",
-  viewProfile: "View profile",
-  viewProfileOf: (name) => `View ${name}'s profile`,
-};
+import { useT } from "@/i18n";
 
 /**
  * "Posted by" card for the member who created a job (also used for General posts
@@ -18,17 +12,26 @@ const JobPosterCard = ({
   isSelf = false,
   profilePath,
   profileHref: hrefOverride,
-  title = "Posted by",
+  title,
   labels,
 }) => {
+  const t = useT();
   if (!owner?.id) return null;
 
-  const text = { ...DEFAULT_LABELS, ...labels };
+  const text = {
+    member: t("dash.common.member"),
+    you: t("dash.recruitment.youParen"),
+    viewProfile: t("dash.recruitment.viewProfile"),
+    viewProfileOf: (name) => t("dash.recruitment.viewProfileOf", { name }),
+    ...labels,
+  };
+  const heading = title ?? t("dash.recruitment.postedBy");
   const name =
     owner.name ||
     [owner.firstName, owner.lastName].filter(Boolean).join(" ") ||
     text.member;
-  const headline = [owner.title, owner.company].filter(Boolean).join(" · ");
+  const ownerTitle = owner.title === "Member" ? text.member : owner.title;
+  const headline = [ownerTitle, owner.company].filter(Boolean).join(" · ");
   const location = owner.location || owner.country;
   const profileHref =
     hrefOverride !== undefined
@@ -51,7 +54,7 @@ const JobPosterCard = ({
 
   return (
     <section className="rounded-xl border border-[#E4E7EC] bg-white p-4">
-      <h2 className="text-[18px] font-bold text-deep-blue">{title}</h2>
+      <h2 className="text-[18px] font-bold text-deep-blue">{heading}</h2>
 
       <div className="mt-3 flex items-start gap-3">
         {profileHref ? (

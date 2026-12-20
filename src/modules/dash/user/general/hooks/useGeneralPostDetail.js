@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useParams } from 'react-router';
 import { useDispatch, useSelector } from 'react-redux';
 import { toast } from 'react-hot-toast';
+import { uiText } from '@/i18n';
 import {
   fetchGeneralPostDetails,
   clearSelectedPost,
@@ -12,7 +13,7 @@ import {
 const copyPageLink = async () => {
   try {
     await navigator.clipboard.writeText(window.location.href);
-    toast.success('Link copied');
+    toast.success(uiText('dash.general.linkCopied'));
   } catch {
     toast(window.location.href);
   }
