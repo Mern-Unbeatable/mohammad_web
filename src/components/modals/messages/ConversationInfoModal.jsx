@@ -6,6 +6,7 @@ import Avatar from '@/components/ui/Avatar';
 import AddMembersModal from '@/components/modals/messages/AddMembersModal';
 import { Input } from '@/components/form-controls';
 import { useBodyScrollLock } from '@/shared/hooks/useBodyScrollLock';
+import { useT } from '@/i18n';
 
 const MAX_PHOTO_BYTES = 5 * 1024 * 1024;
 
@@ -25,6 +26,7 @@ const ConversationInfo = ({
   getProfileHref,
   busy,
 }) => {
+  const t = useT();
   const [editingName, setEditingName] = useState(false);
   const [name, setName] = useState(conversation.name || '');
   const [adding, setAdding] = useState(false);
@@ -68,11 +70,11 @@ const ConversationInfo = ({
     e.target.value = '';
     if (!file) return;
     if (!file.type.startsWith('image/')) {
-      toast.error('Please choose an image file');
+      toast.error(t('dash.messages.imageFile'));
       return;
     }
     if (file.size > MAX_PHOTO_BYTES) {
-      toast.error('Group photo must be 5 MB or smaller');
+      toast.error(t('dash.messages.photoSize'));
       return;
     }
     changePhoto(file);
@@ -114,8 +116,8 @@ const ConversationInfo = ({
                   type="button"
                   onClick={() => photoInputRef.current?.click()}
                   disabled={photoBusy}
-                  aria-label="Change group photo"
-                  title="Change group photo"
+                  aria-label={t('dash.messages.changePhoto')}
+                  title={t('dash.messages.changePhoto')}
                   className="group relative shrink-0 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 disabled:cursor-wait"
                 >
                   <Avatar
@@ -158,7 +160,7 @@ const ConversationInfo = ({
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     maxLength={160}
-                    aria-label="Group name"
+                    aria-label={t('dash.messages.groupName')}
                     autoFocus
                     className="h-8 px-2.5! py-1! text-[13px]!"
                   />
@@ -167,7 +169,7 @@ const ConversationInfo = ({
                     disabled={busy}
                     className="h-8 rounded-lg bg-primary px-3 text-[12px] font-semibold text-white disabled:opacity-60"
                   >
-                    Save
+                    {t('dash.common.save')}
                   </button>
                   <button
                     type="button"
@@ -175,7 +177,7 @@ const ConversationInfo = ({
                     disabled={busy}
                     className="h-8 rounded-lg border border-[#D0D5DD] px-3 text-[12px] font-semibold text-[#344054] hover:bg-[#F9FAFB] disabled:opacity-60"
                   >
-                    Cancel
+                    {t('dash.common.cancel')}
                   </button>
                 </form>
               ) : (
@@ -188,7 +190,7 @@ const ConversationInfo = ({
                     <button
                       type="button"
                       onClick={() => setEditingName(true)}
-                      aria-label="Rename group"
+                      aria-label={t('dash.messages.renameGroup')}
                       className="rounded-md p-1 text-[#64748B] hover:bg-[#F9FAFB]"
                     >
                       <Pencil className="h-3.5 w-3.5" />
@@ -197,7 +199,7 @@ const ConversationInfo = ({
                 </h2>
               )}
               <p className="mt-0.5 truncate text-[13px] text-[#64748B]">
-                {isGroup ? `${members.length} members` : conversation.subtitle}
+                {isGroup ? t('dash.messages.membersCount', { count: members.length }) : conversation.subtitle}
                 {canEditPhoto && conversation.avatar ? (
                   <>
                     {' · '}
@@ -207,7 +209,7 @@ const ConversationInfo = ({
                       disabled={photoBusy}
                       className="font-medium text-[#CC1016] hover:underline disabled:opacity-60"
                     >
-                      Remove photo
+                      {t('dash.messages.removePhoto')}
                     </button>
                   </>
                 ) : null}
@@ -218,7 +220,7 @@ const ConversationInfo = ({
             type="button"
             onClick={onClose}
             className="rounded-md p-1.5 text-[#64748B] hover:bg-[#F9FAFB]"
-            aria-label="Close"
+            aria-label={t('dash.common.close')}
           >
             <X className="h-5 w-5" />
           </button>
@@ -231,7 +233,7 @@ const ConversationInfo = ({
         >
           <div className="mb-2 flex items-center justify-between">
             <p className="text-[13px] font-semibold text-deep-blue">
-              {isGroup ? 'Members' : 'Participants'}
+              {isGroup ? t('dash.messages.members') : t('dash.messages.participants')}
             </p>
             {isGroup && isOwner && onAddMembers ? (
               <button
@@ -240,7 +242,7 @@ const ConversationInfo = ({
                 className="inline-flex items-center gap-1 text-[12px] font-semibold text-primary"
               >
                 <UserPlus className="h-3.5 w-3.5" />
-                Add members
+                {t('dash.messages.addMembers')}
               </button>
             ) : null}
           </div>
@@ -265,10 +267,10 @@ const ConversationInfo = ({
                         }`}
                       >
                         {member.name}
-                        {isSelf ? ' (you)' : ''}
+                        {isSelf ? t('dash.messages.youSuffix') : ''}
                       </span>
                       {isGroup && member.role === 'OWNER' ? (
-                        <Crown className="h-3.5 w-3.5 shrink-0 text-[#E6A23C]" aria-label="Owner" />
+                        <Crown className="h-3.5 w-3.5 shrink-0 text-[#E6A23C]" aria-label={t('dash.messages.owner')} />
                       ) : null}
                     </p>
                     {member.subtitle ? (
@@ -282,7 +284,7 @@ const ConversationInfo = ({
                   {profileHref ? (
                     <Link
                       to={profileHref}
-                      title={`View ${member.name}'s profile`}
+                      title={t('dash.messages.viewProfile', { name: member.name })}
                       className="group flex min-w-0 flex-1 items-center gap-3 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30"
                     >
                       {identity}
@@ -297,7 +299,9 @@ const ConversationInfo = ({
                       disabled={busy || Boolean(removingId)}
                       aria-busy={removingId === member.id}
                       aria-label={
-                        removingId === member.id ? `Removing ${member.name}` : `Remove ${member.name}`
+                        removingId === member.id
+                          ? t('dash.messages.removingMember', { name: member.name })
+                          : t('dash.messages.removeMember', { name: member.name })
                       }
                       className={`rounded-md p-1.5 hover:bg-[#FEF3F2] hover:text-[#CC1016] disabled:cursor-not-allowed ${
                         removingId === member.id
@@ -326,7 +330,7 @@ const ConversationInfo = ({
               className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg border border-[#FDA29B] px-4 py-2.5 text-[13px] font-semibold text-[#CC1016] hover:bg-[#FEF3F2]"
             >
               <LogOut className="h-4 w-4" />
-              Leave group
+              {t('dash.messages.leaveGroup')}
             </button>
           </div>
         ) : null}

@@ -33,14 +33,15 @@ import {
   formatShortcutFor,
 } from "@/features/messages/composerFormat";
 import { isImageAttachment } from "@/features/messages/messagesMappers";
+import { useT } from "@/i18n";
+import { previewText } from "@/modules/messages/utils/messagesText";
 import ChatListingCard from "./ChatListingCard";
 import EditMessageModal from "@/components/modals/messages/EditMessageModal";
 import FormatToolbar, { ComposerToolButton } from "./FormatToolbar";
 import FormattedMessage from "./FormattedMessage";
 import {
-  arrivalAnnouncement,
+  appendedSince,
   isNearBottom,
-  newMessagesLabel,
   threadScrollAction,
 } from "./threadScroll";
 
@@ -66,23 +67,26 @@ const ChatAvatar = ({ chat, size = "md" }) =>
     <Avatar initials={chat.initials} size={size} className={chat.avatarClass} />
   );
 
-const ChatName = ({ chat, className }) => (
-  <span className="flex min-w-0 items-center gap-1.5">
-    <span className={`truncate ${className}`}>{chat.name}</span>
-    {chat.isAdmin ? (
-      <span className="shrink-0 rounded-full bg-secondary px-1.5 py-0.5 text-[10px] font-semibold uppercase leading-none tracking-wide text-primary">
-        Admin
-      </span>
-    ) : null}
-  </span>
-);
+const ChatName = ({ chat, className }) => {
+  const t = useT();
+  return (
+    <span className="flex min-w-0 items-center gap-1.5">
+      <span className={`truncate ${className}`}>{chat.name}</span>
+      {chat.isAdmin ? (
+        <span className="shrink-0 rounded-full bg-secondary px-1.5 py-0.5 text-[10px] font-semibold uppercase leading-none tracking-wide text-primary">
+          {t("dash.messages.admin")}
+        </span>
+      ) : null}
+    </span>
+  );
+};
 
-const typingLabelFor = (chat) => {
+const typingLabelFor = (chat, t) => {
   const names = chat.typingNames || [];
   if (names.length === 0) return null;
-  if (!chat.isGroup) return "typing";
-  if (names.length === 1) return `${names[0]} is typing`;
-  return `${names.length} people are typing`;
+  if (!chat.isGroup) return t("dash.messages.typing");
+  if (names.length === 1) return t("dash.messages.typingOne", { name: names[0] });
+  return t("dash.messages.typingMany", { count: names.length });
 };
 
 const TypingText = ({ label, className = "" }) => (
@@ -95,7 +99,10 @@ const TypingText = ({ label, className = "" }) => (
   </p>
 );
 
-export const ConversationItem = ({ chat, active, onClick, showOnline = false }) => (
+export const ConversationItem = ({ chat, active, onClick, showOnline = false }) => {
+  const t = useT();
+  const typingLabel = typingLabelFor(chat, t);
+  return (
   <button
     type="button"
     onClick={onClick}
@@ -113,15 +120,15 @@ export const ConversationItem = ({ chat, active, onClick, showOnline = false }) 
         chat={chat}
         className="text-[14px] font-semibold text-deep-blue"
       />
-      {typingLabelFor(chat) ? (
-        <TypingText label={typingLabelFor(chat)} className="mt-0.5 text-[12px]" />
+      {typingLabel ? (
+        <TypingText label={typingLabel} className="mt-0.5 text-[12px]" />
       ) : (
         <p
           className={`mt-0.5 truncate text-[12px] ${
             chat.unread > 0 ? "font-semibold text-deep-blue" : "text-[#64748B]"
           }`}
         >
-          {chat.preview}
+          {previewText(chat.preview, t)}
         </p>
       )}
     </div>
@@ -135,7 +142,8 @@ export const ConversationItem = ({ chat, active, onClick, showOnline = false }) 
       ) : null}
     </div>
   </button>
-);
+  );
+};
 
 const ConversationListSkeleton = () => (
   <div className="space-y-1 p-3" aria-hidden="true">
@@ -207,6 +215,7 @@ const messageActionsRevealClass =
 
 /** Copies the message text as written (formatting marks included, so it re-pastes formatted). */
 const CopyMessageButton = ({ text }) => {
+  const t = useT();
   const [copied, setCopied] = useState(false);
   const timerRef = useRef(null);
 
@@ -216,11 +225,11 @@ const CopyMessageButton = ({ text }) => {
     try {
       await navigator.clipboard.writeText(text);
       setCopied(true);
-      toast.success("Message copied");
+      toast.success(t("dash.messages.messageCopied"));
       clearTimeout(timerRef.current);
       timerRef.current = setTimeout(() => setCopied(false), 1500);
     } catch {
-      toast.error("Could not copy the message");
+      toast.error(t("dash.messages.copyFailed"));
     }
   };
 
@@ -228,8 +237,8 @@ const CopyMessageButton = ({ text }) => {
     <button
       type="button"
       onClick={copy}
-      aria-label={copied ? "Copied" : "Copy message"}
-      title={copied ? "Copied" : "Copy"}
+      aria-label={copied ? t("dash.messages.copied") : t("dash.messages.copyMessage")}
+      title={copied ? t("dash.messages.copied") : t("dash.messages.copy")}
       className={`${messageActionClass} ${copied ? "text-green-primary" : "hover:text-deep-blue"}`}
     >
       {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
@@ -245,12 +254,13 @@ const MessageBubble = ({
   onStartEdit,
   getListingHref,
 }) => {
+  const t = useT();
   const isMe = message.from === "me";
   const text = message.text || message.body || "";
   const timeLabel = (
     <>
       {message.time}
-      {message.edited ? <span className="ml-1">· edited</span> : null}
+      {message.edited ? <span className="ml-1">{t("dash.messages.edited")}</span> : null}
     </>
   );
   const listingCard = message.listing ? (
@@ -290,8 +300,8 @@ const MessageBubble = ({
                 <button
                   type="button"
                   onClick={onStartEdit}
-                  aria-label="Edit message"
-                  title="Edit"
+                  aria-label={t("dash.messages.editMessage")}
+                  title={t("dash.common.edit")}
                   className={`${messageActionClass} hover:text-primary`}
                 >
                   <Pencil className="h-3.5 w-3.5" />
@@ -301,8 +311,8 @@ const MessageBubble = ({
                 <button
                   type="button"
                   onClick={() => onDeleteMessage(message.id)}
-                  aria-label="Delete message"
-                  title="Delete"
+                  aria-label={t("dash.messages.deleteMessage")}
+                  title={t("dash.common.delete")}
                   className={`${messageActionClass} hover:bg-[#FEF3F2] hover:text-[#CC1016]`}
                 >
                   <Trash2 className="h-3.5 w-3.5" />
@@ -351,7 +361,9 @@ const MessageBubble = ({
 };
 
 /** Centered group activity line (member added/removed/left, renamed, created) with its date and time. */
-const SystemNotice = ({ message, getProfileHref }) => (
+const SystemNotice = ({ message, getProfileHref }) => {
+  const t = useT();
+  return (
   <div className="flex flex-col items-center px-2 text-center" role="note">
     <p className="max-w-[90%] rounded-2xl bg-[#F2F4F7] px-3.5 py-1.5 text-[12px] leading-relaxed text-[#475467] break-words">
       {message.textParts
@@ -362,7 +374,7 @@ const SystemNotice = ({ message, getProfileHref }) => (
               <Link
                 key={index}
                 to={href}
-                title={`View ${part.text}'s profile`}
+                title={t("dash.messages.viewProfile", { name: part.text })}
                 className="font-medium text-[#344054] hover:text-[#1D4ED8] hover:underline focus-visible:underline focus-visible:outline-none"
               >
                 {part.text}
@@ -384,9 +396,11 @@ const SystemNotice = ({ message, getProfileHref }) => (
       </time>
     ) : null}
   </div>
-);
+  );
+};
 
 const CallNotice = ({ message }) => {
+  const t = useT();
   const call = message.call || {};
   const Icon = call.missed ? PhoneMissed : PhoneCall;
   return (
@@ -397,7 +411,7 @@ const CallNotice = ({ message }) => {
         }`}
       >
         <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-        <span className="font-medium">{call.label || "Voice call"}</span>
+        <span className="font-medium">{call.label || t("dash.messages.voiceCall")}</span>
         {call.durationLabel ? (
           <span className="text-[#98A2B3]">· {call.durationLabel}</span>
         ) : null}
@@ -414,16 +428,19 @@ const CallNotice = ({ message }) => {
   );
 };
 
-export const NewMessagesButton = ({ count, onClick }) => (
+export const NewMessagesButton = ({ count, onClick }) => {
+  const t = useT();
+  return (
   <button
     type="button"
     onClick={onClick}
     className="pointer-events-auto inline-flex items-center gap-1.5 rounded-full bg-deep-blue px-3.5 py-1.5 text-[12px] font-medium text-white shadow-md transition-colors hover:bg-deep-blue/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
   >
     <ArrowDown className="h-3.5 w-3.5" aria-hidden="true" />
-    {newMessagesLabel(count)}
+    {count === 1 ? t("dash.messages.newMessageOne") : t("dash.messages.newMessages", { count })}
   </button>
-);
+  );
+};
 
 /**
  * Follows the newest message only while the reader is at the bottom (or just
@@ -440,7 +457,15 @@ const threadSnapshot = (messages, chatId) => ({
 const sameSnapshot = (a, b) =>
   a.chatId === b.chatId && a.firstId === b.firstId && a.lastId === b.lastId && a.count === b.count;
 
-const useThreadScroll = (messages, chatId) => {
+const arrivalText = (prev, messages, chatId, t) => {
+  const incoming = appendedSince(prev, messages, chatId).filter((m) => m.from === "them");
+  if (incoming.length === 0) return "";
+  if (incoming.length > 1) return t("dash.messages.arrivals", { count: incoming.length });
+  const sender = incoming[0].sender;
+  return sender ? t("dash.messages.arrivalFrom", { name: sender }) : t("dash.messages.arrival");
+};
+
+const useThreadScroll = (messages, chatId, t) => {
   const containerRef = useRef(null);
   const heightRef = useRef(0);
   const [nearBottom, setNearBottom] = useState(true);
@@ -454,7 +479,7 @@ const useThreadScroll = (messages, chatId) => {
   const current = threadSnapshot(messages, chatId);
   if (!sameSnapshot(thread.seen, current)) {
     const action = threadScrollAction(thread.seen, messages, chatId, { wasNearBottom: nearBottom });
-    const spoken = arrivalAnnouncement(thread.seen, messages, chatId);
+    const spoken = arrivalText(thread.seen, messages, chatId, t);
     const switched = thread.seen.chatId !== chatId;
     setThread({
       seen: current,
@@ -508,7 +533,8 @@ const useThreadScroll = (messages, chatId) => {
  */
 /** Avatar, name and status of the open chat; links to the other member's profile in direct chats. */
 const ChatHeaderIdentity = ({ chat, profileHref }) => {
-  const typingLabel = typingLabelFor(chat);
+  const t = useT();
+  const typingLabel = typingLabelFor(chat, t);
   const content = (
     <>
       <div className="relative shrink-0">
@@ -527,7 +553,7 @@ const ChatHeaderIdentity = ({ chat, profileHref }) => {
           <TypingText label={typingLabel} className="text-[11px] sm:text-[12px]" />
         ) : (
           <p className="truncate text-[11px] text-[#64748B] sm:text-[12px]">
-            {!chat.isGroup && chat.online ? "Online" : chat.subtitle}
+            {!chat.isGroup && chat.online ? t("dash.common.online") : chat.subtitle}
           </p>
         )}
       </div>
@@ -537,7 +563,7 @@ const ChatHeaderIdentity = ({ chat, profileHref }) => {
   return profileHref ? (
     <Link
       to={profileHref}
-      title={`View ${chat.name}'s profile`}
+      title={t("dash.messages.viewProfile", { name: chat.name })}
       className="group flex min-w-0 items-center gap-2.5 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30 sm:gap-3"
     >
       {content}
@@ -593,6 +619,7 @@ const Messenger = ({
   className = "",
   heightClass = "h-[620px]",
 }) => {
+  const t = useT();
   const displayChat = activeChat || null;
   const isMobileChat = mobilePanel === "chat";
   const messages = displayChat?.messages || [];
@@ -602,7 +629,7 @@ const Messenger = ({
     unseen: unseenCount,
     jumpToLatest,
     announcement,
-  } = useThreadScroll(messages, displayChat?.id ?? activeChatId);
+  } = useThreadScroll(messages, displayChat?.id ?? activeChatId, t);
   const fileInputRef = useRef(null);
   const imageInputRef = useRef(null);
   const composerRef = useRef(null);
@@ -696,8 +723,8 @@ const Messenger = ({
         <div className="shrink-0 border-b border-[#E4E7EC] p-[11px]">
           <div className="flex rounded-xl bg-[#F3F4F6] p-1">
             {[
-              { id: "messages", label: "Messages" },
-              { id: "groups", label: "Groups" },
+              { id: "messages", label: t("dash.nav.messages") },
+              { id: "groups", label: t("dash.messages.groups") },
             ].map(({ id, label }) => (
               <button
                 key={id}
@@ -720,7 +747,7 @@ const Messenger = ({
             variant="pill"
             value={query}
             onChange={(e) => onSearchChange?.(e.target.value)}
-            placeholder="Search conversations..."
+            placeholder={t("dash.messages.search")}
           />
 
           {showNewMessageButton ? (
@@ -730,7 +757,7 @@ const Messenger = ({
               className="mt-3 inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-primary px-4 py-2.5 text-[13px] font-semibold text-white hover:bg-[#066BB0]"
             >
               <Plus className="h-4 w-4" />
-              New Message
+              {t("dash.messages.newMessage")}
             </button>
           ) : null}
 
@@ -741,7 +768,7 @@ const Messenger = ({
               className="mt-3 inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-primary px-4 py-2.5 text-[13px] font-semibold text-white hover:bg-[#066BB0]"
             >
               <Plus className="h-4 w-4" />
-              Create New Group
+              {t("dash.messages.createGroup")}
             </button>
           ) : null}
         </div>
@@ -758,7 +785,7 @@ const Messenger = ({
                   onClick={onRetryList}
                   className="mt-3 inline-flex items-center justify-center rounded-lg border border-[#E4E7EC] px-4 py-2 text-[12px] font-semibold text-[#475467] hover:bg-[#F9FAFB] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                 >
-                  Try again
+                  {t("dash.common.tryAgain")}
                 </button>
               ) : null}
             </div>
@@ -784,7 +811,7 @@ const Messenger = ({
                     {loadingMoreChats ? (
                       <Loader2 className="h-3.5 w-3.5 animate-spin" />
                     ) : null}
-                    Load more
+                    {t("dash.messages.loadMore")}
                   </button>
                 </div>
               ) : null}
@@ -792,10 +819,10 @@ const Messenger = ({
           ) : (
             <p className="px-4 py-10 text-center text-[13px] text-[#64748B]">
               {query
-                ? "No conversations found."
+                ? t("dash.messages.noConversationsFound")
                 : tab === "groups"
-                  ? "No groups yet. Create one to get started."
-                  : "No conversations yet. Start a new message."}
+                  ? t("dash.messages.noGroups")
+                  : t("dash.messages.noConversations")}
             </p>
           )}
         </div>
@@ -815,7 +842,7 @@ const Messenger = ({
                     type="button"
                     onClick={onMobileBack}
                     className="-ml-1 rounded-lg p-2 text-[#64748B] hover:bg-[#F9FAFB] xl:hidden"
-                    aria-label="Back to conversations"
+                    aria-label={t("dash.messages.backToConversations")}
                   >
                     <ArrowLeft className="h-5 w-5" />
                   </button>
@@ -839,8 +866,8 @@ const Messenger = ({
                   <button
                     type="button"
                     onClick={() => onStartCall(displayChat)}
-                    aria-label={`Call ${displayChat.name}`}
-                    title={`Call ${displayChat.name}`}
+                    aria-label={t("dash.messages.call", { name: displayChat.name })}
+                    title={t("dash.messages.call", { name: displayChat.name })}
                     className="rounded-full p-2 text-[#64748B] transition-colors hover:bg-[#F9FAFB] hover:text-primary"
                   >
                     <Phone className="h-[18px] w-[18px]" />
@@ -850,18 +877,18 @@ const Messenger = ({
                   <button
                     type="button"
                     onClick={onLeave}
-                    aria-label="Leave group"
+                    aria-label={t("dash.messages.leaveGroup")}
                     className="inline-flex items-center gap-1 rounded-full px-2.5 py-1.5 text-[12px] font-medium text-[#64748B] transition-colors hover:bg-[#F9FAFB] hover:text-[#CC1016]"
                   >
                     <LogOut className="h-3.5 w-3.5" />
-                    Leave
+                    {t("dash.messages.leave")}
                   </button>
                 ) : null}
                 {onOpenInfo ? (
                   <button
                     type="button"
                     onClick={onOpenInfo}
-                    aria-label="Conversation info"
+                    aria-label={t("dash.messages.conversationInfo")}
                     className="rounded-full p-2 text-[#64748B] transition-colors hover:bg-[#F9FAFB] hover:text-deep-blue"
                   >
                     <Info className="h-[18px] w-[18px]" />
@@ -877,7 +904,7 @@ const Messenger = ({
               ref={threadRef}
               onScroll={onThreadScroll}
               role="log"
-              aria-label={`Messages with ${displayChat.name}`}
+              aria-label={t("dash.messages.messagesWith", { name: displayChat.name })}
               aria-live="off"
               tabIndex={0}
               className="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain bg-white px-3 py-4 scrollbar-hide focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary/40 sm:px-6 sm:py-5"
@@ -893,7 +920,7 @@ const Messenger = ({
                     {olderLoading ? (
                       <Loader2 className="h-3.5 w-3.5 animate-spin" />
                     ) : null}
-                    Load older messages
+                    {t("dash.messages.loadOlder")}
                   </button>
                 </div>
               ) : null}
@@ -904,7 +931,7 @@ const Messenger = ({
                 </div>
               ) : messages.length === 0 ? (
                 <p className="py-10 text-center text-[13px] text-[#98A2B3]">
-                  No messages yet. Say hello!
+                  {t("dash.messages.noMessages")}
                 </p>
               ) : (
                 messages.map((message, index) => {
@@ -940,7 +967,7 @@ const Messenger = ({
                       />
                       {seen && index === lastMineIndex ? (
                         <p className="mt-0.5 px-1 text-right text-[10px] font-medium text-[#98A2B3]">
-                          Seen
+                          {t("dash.messages.seen")}
                         </p>
                       ) : null}
                     </div>
@@ -981,7 +1008,7 @@ const Messenger = ({
                       <button
                         type="button"
                         onClick={() => onRemoveAttachment?.(index)}
-                        aria-label={`Remove ${attachment.name}`}
+                        aria-label={t("dash.messages.removeAttachment", { name: attachment.name })}
                         className="rounded-full p-0.5 hover:bg-[#E4E7EC]"
                       >
                         <X className="h-3 w-3" />
@@ -999,11 +1026,11 @@ const Messenger = ({
                   onChange={(e) => onDraftChange?.(e.target.value)}
                   onKeyDown={handleComposerKeyDown}
                   maxLength={5000}
-                  aria-label="Message"
+                  aria-label={t("dash.messages.messageAria")}
                   placeholder={
                     pendingListing
-                      ? "Ask the seller about this listing..."
-                      : "Write a message..."
+                      ? t("dash.messages.askSeller")
+                      : t("dash.messages.writeMessage")
                   }
                   className="block max-h-48 min-h-[44px] w-full resize-none overflow-y-auto bg-transparent px-4 pb-1 pt-3 text-[14px] leading-6 text-deep-blue outline-none [scrollbar-width:thin] placeholder:text-[#98A2B3]"
                 />
@@ -1027,13 +1054,13 @@ const Messenger = ({
                         onChange={handleFiles}
                       />
                       <ComposerToolButton
-                        label="Attach file"
+                        label={t("dash.messages.attachFile")}
                         onClick={() => fileInputRef.current?.click()}
                       >
                         <Paperclip className="h-4 w-4" />
                       </ComposerToolButton>
                       <ComposerToolButton
-                        label="Attach image"
+                        label={t("dash.messages.attachImage")}
                         onClick={() => imageInputRef.current?.click()}
                         className="text-green-primary"
                       >
@@ -1044,11 +1071,11 @@ const Messenger = ({
                   ) : null}
                   <FormatToolbar onFormat={applyFormat} />
                   <span className="ml-auto hidden shrink-0 whitespace-nowrap pl-2 pr-2 text-[11px] text-[#98A2B3] md:inline">
-                    <kbd className="font-sans font-semibold">Shift + Enter</kbd> new line
+                    <kbd className="font-sans font-semibold">Shift + Enter</kbd> {t("dash.messages.newLine")}
                   </span>
                   <button
                     type="button"
-                    aria-label="Send message"
+                    aria-label={t("dash.messages.sendMessage")}
                     onClick={onSend}
                     disabled={!canSend}
                     className="ml-auto flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary text-white transition-colors hover:bg-[#066BB0] disabled:bg-[#B2CCFF] md:ml-0"
@@ -1069,10 +1096,10 @@ const Messenger = ({
               <MessageSquare className="h-5 w-5" />
             </span>
             <p className="text-[14px] font-semibold text-deep-blue">
-              No conversation selected
+              {t("dash.messages.noConversationSelected")}
             </p>
             <p className="max-w-xs text-[13px] text-[#64748B]">
-              Pick a conversation from the list, or start a new one.
+              {t("dash.messages.pickConversation")}
             </p>
             {onMobileBack ? (
               <button
@@ -1080,7 +1107,7 @@ const Messenger = ({
                 onClick={onMobileBack}
                 className="mt-1 text-[13px] font-semibold text-primary xl:hidden"
               >
-                Back to conversations
+                {t("dash.messages.backToConversations")}
               </button>
             ) : null}
           </div>

@@ -3,6 +3,7 @@ import { ArrowLeft, Loader2 } from 'lucide-react';
 import RecipientPicker from '@/modules/messages/components/recipients/RecipientPicker';
 import { FormLabel, Input } from '@/components/form-controls';
 import { useBodyScrollLock } from '@/shared/hooks/useBodyScrollLock';
+import { useT } from '@/i18n';
 
 const STEPS = { NAME: 'name', MEMBERS: 'members' };
 
@@ -14,6 +15,7 @@ const CreateGroupForm = ({
   onSearchRecipients,
   submitting,
 }) => {
+  const t = useT();
   const [step, setStep] = useState(STEPS.NAME);
   const [groupName, setGroupName] = useState('');
   const [selected, setSelected] = useState([]);
@@ -62,14 +64,16 @@ const CreateGroupForm = ({
             type="button"
             onClick={handleBack}
             className="rounded-md p-1 text-[#64748B] hover:bg-[#F9FAFB]"
-            aria-label={step === STEPS.MEMBERS ? 'Back to group name' : 'Back'}
+            aria-label={step === STEPS.MEMBERS ? t('dash.messages.backToGroupName') : t('dash.common.back')}
           >
             <ArrowLeft className="h-5 w-5" />
           </button>
           <h2 id="create-group-title" className="text-[17px] font-bold text-deep-blue sm:text-[18px]">
             {step === STEPS.NAME
-              ? 'Create Group Chat'
-              : `Add Members${selected.length ? ` (${selected.length})` : ''}`}
+              ? t('dash.messages.createGroupTitle')
+              : selected.length
+                ? t('dash.messages.addMembersCount', { count: selected.length })
+                : t('dash.messages.addMembersTitle')}
           </h2>
         </div>
 
@@ -78,14 +82,14 @@ const CreateGroupForm = ({
             onSubmit={handleNext}
             className="overflow-y-auto px-5 py-5 pb-[max(1.25rem,env(safe-area-inset-bottom))]"
           >
-            <FormLabel htmlFor="groupName">Group Name</FormLabel>
+            <FormLabel htmlFor="groupName">{t('dash.messages.groupName')}</FormLabel>
             <Input
               id="groupName"
               type="text"
               value={groupName}
               onChange={(e) => setGroupName(e.target.value)}
               maxLength={160}
-              placeholder="e.g. Microbiology Network EU"
+              placeholder={t('dash.messages.groupNamePlaceholder')}
               required
               autoFocus
             />
@@ -96,14 +100,14 @@ const CreateGroupForm = ({
                 onClick={onClose}
                 className="rounded-lg border border-[#E4E7EC] px-4 py-2.5 text-[13px] font-semibold text-[#475467] hover:bg-[#F9FAFB]"
               >
-                Cancel
+                {t('dash.common.cancel')}
               </button>
               <button
                 type="submit"
                 disabled={!nameReady}
                 className="rounded-lg bg-primary px-4 py-2.5 text-[13px] font-semibold text-white hover:bg-[#066BB0] disabled:opacity-60"
               >
-                Next
+                {t('dash.messages.next')}
               </button>
             </div>
           </form>
@@ -127,7 +131,7 @@ const CreateGroupForm = ({
                 onClick={onClose}
                 className="rounded-lg border border-[#E4E7EC] px-4 py-2.5 text-[13px] font-semibold text-[#475467] hover:bg-[#F9FAFB]"
               >
-                Cancel
+                {t('dash.common.cancel')}
               </button>
               <button
                 type="submit"
@@ -135,7 +139,7 @@ const CreateGroupForm = ({
                 className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-primary px-4 py-2.5 text-[13px] font-semibold text-white hover:bg-[#066BB0] disabled:opacity-60"
               >
                 {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
-                Create Group
+                {t('dash.messages.createGroupSubmit')}
               </button>
             </div>
           </form>

@@ -11,6 +11,7 @@ import {
 } from '@/features/messages/chatPaths';
 import { LISTING_UNAVAILABLE_MESSAGE } from '../constant/constants';
 import { isListingUnavailable } from '../utils/chatListing';
+import { messagesErrorText } from '../utils/messagesText';
 
 /**
  * `?listing=<id>` or `?surplus=<id>` on a direct chat preloads that listing
@@ -54,7 +55,7 @@ export function useListingDraft({ section, targetId, currentUserId }) {
       .then((listing) => {
         if (cancelled) return;
         if (isListingUnavailable(listing, currentUserId)) {
-          toast.error(LISTING_UNAVAILABLE_MESSAGE);
+          toast.error(messagesErrorText(LISTING_UNAVAILABLE_MESSAGE));
           dropListingParam();
           return;
         }
@@ -70,7 +71,7 @@ export function useListingDraft({ section, targetId, currentUserId }) {
       .catch((err) => {
         if (cancelled) return;
         const api = source === 'surplus' ? surplusApi : marketplaceApi;
-        toast.error(api.getApiErrorMessage(err, LISTING_UNAVAILABLE_MESSAGE));
+        toast.error(messagesErrorText(api.getApiErrorMessage(err, LISTING_UNAVAILABLE_MESSAGE)));
         dropListingParam();
       });
     return () => {

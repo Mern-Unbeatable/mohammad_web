@@ -4,6 +4,7 @@ import ChatListingCard from '@/components/data-display/Messenger/ChatListingCard
 import RecipientPicker from '@/modules/messages/components/recipients/RecipientPicker';
 import { FormLabel, Textarea } from '@/components/form-controls';
 import { useBodyScrollLock } from '@/shared/hooks/useBodyScrollLock';
+import { useT } from '@/i18n';
 
 const STEPS = { USER: 'user', MESSAGE: 'message' };
 
@@ -18,6 +19,7 @@ const NewMessageForm = ({
   onRemoveListing,
   submitting,
 }) => {
+  const t = useT();
   const [step, setStep] = useState(initialRecipientId ? STEPS.MESSAGE : STEPS.USER);
   const [selected, setSelected] = useState(initialRecipientId ? [initialRecipientId] : []);
   const [message, setMessage] = useState('');
@@ -72,16 +74,16 @@ const NewMessageForm = ({
             type="button"
             onClick={handleBack}
             className="rounded-md p-1 text-[#64748B] hover:bg-[#F9FAFB]"
-            aria-label={step === STEPS.MESSAGE && !initialRecipientId ? 'Back to user list' : 'Back'}
+            aria-label={step === STEPS.MESSAGE && !initialRecipientId ? t('dash.messages.backToUsers') : t('dash.common.back')}
           >
             <ArrowLeft className="h-5 w-5" />
           </button>
           <h2 id="new-message-title" className="min-w-0 truncate text-[17px] font-bold text-deep-blue sm:text-[18px]">
             {step === STEPS.USER
-              ? 'Select User'
+              ? t('dash.messages.selectUser')
               : selectedUser?.name
-                ? `Message ${selectedUser.name}`
-                : 'New Message'}
+                ? t('dash.messages.messageUser', { name: selectedUser.name })
+                : t('dash.messages.newMessage')}
           </h2>
         </div>
 
@@ -106,14 +108,14 @@ const NewMessageForm = ({
                 onClick={onClose}
                 className="rounded-lg border border-[#E4E7EC] px-4 py-2.5 text-[13px] font-semibold text-[#475467] hover:bg-[#F9FAFB]"
               >
-                Cancel
+                {t('dash.common.cancel')}
               </button>
               <button
                 type="submit"
                 disabled={!recipientId}
                 className="rounded-lg bg-primary px-4 py-2.5 text-[13px] font-semibold text-white hover:bg-[#066BB0] disabled:opacity-60"
               >
-                Next
+                {t('dash.messages.next')}
               </button>
             </div>
           </form>
@@ -123,7 +125,7 @@ const NewMessageForm = ({
             className="overflow-y-auto px-5 py-5 pb-[max(1.25rem,env(safe-area-inset-bottom))]"
           >
             <FormLabel htmlFor="new-message-body">
-              Message{listing ? null : <span className="text-pink-light"> *</span>}
+              {t('dash.common.message')}{listing ? null : <span className="text-pink-light"> *</span>}
             </FormLabel>
             {listing ? (
               <ChatListingCard listing={listing} onRemove={onRemoveListing} className="mb-2" />
@@ -135,7 +137,7 @@ const NewMessageForm = ({
               rows={4}
               maxLength={5000}
               placeholder={
-                listing ? 'Hi, is this still available?' : 'Write your message...'
+                listing ? t('dash.messages.listingPlaceholder') : t('dash.conversation.writeMessage')
               }
               className="resize-y"
               required={!listing}
@@ -148,7 +150,7 @@ const NewMessageForm = ({
                 onClick={onClose}
                 className="rounded-lg border border-[#E4E7EC] px-4 py-2.5 text-[13px] font-semibold text-[#475467] hover:bg-[#F9FAFB]"
               >
-                Cancel
+                {t('dash.common.cancel')}
               </button>
               <button
                 type="submit"
@@ -156,7 +158,7 @@ const NewMessageForm = ({
                 className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-primary px-4 py-2.5 text-[13px] font-semibold text-white hover:bg-[#066BB0] disabled:opacity-60"
               >
                 {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
-                Send Message
+                {t('dash.common.sendMessage')}
               </button>
             </div>
           </form>

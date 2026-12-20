@@ -6,6 +6,8 @@ import { useAuth } from '@/modules/auth';
 import { CHAT_BASE_PATHS, chatPath, chatTargetFor } from '@/features/messages/chatPaths';
 import { useFloatingChat } from '@/modules/dash/user/floatingChat/floatingChatContext';
 import { CONVERSATIONS_PAGE_SIZE } from '../constant/constants';
+import { useLocale, useT } from '@/i18n';
+import { messagesErrorText } from '@/modules/messages/utils/messagesText';
 
 const fetchAllConversations = async () => {
   const rows = [];
@@ -27,6 +29,8 @@ const fetchAllConversations = async () => {
 export function useMessagesPreview() {
   const navigate = useNavigate();
   const { user } = useAuth();
+  const t = useT();
+  const { locale, dateLocale } = useLocale();
   const { openChat: openFloatingChat } = useFloatingChat();
   const [chats, setChats] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -40,12 +44,12 @@ export function useMessagesPreview() {
       if (requestId !== requestRef.current) return;
       setChats(
         data
-          .map((conversation) => toConversationModel(conversation, { currentUserId: user?.id }))
+          .map((conversation) => toConversationModel(conversation, { currentUserId: user?.id, locale, dateLocale, t }))
           .filter(Boolean),
       );
     } catch (err) {
       if (requestId === requestRef.current) {
-        toast.error(messagesApi.getApiErrorMessage(err, 'Failed to load conversations'));
+        toast.error(messagesErrorText(messagesApi.getApiErrorMessage(err, 'Failed to load conversations')));
       }
     } finally {
       if (requestId === requestRef.current) setLoading(false);
