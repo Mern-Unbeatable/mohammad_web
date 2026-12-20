@@ -5,18 +5,19 @@ import { AD_STATUS } from "../constant/constants";
  * Detail-page manage actions by status (no "See Details").
  * Buttons are stacked in the status sidebar like admin review actions.
  */
-export const getAdManageActions = (status) => {
+export const getAdManageActions = (status, t) => {
+  const label = (key, fallback) => (t ? t(key) : fallback);
   if (status === AD_STATUS.PENDING_PAYMENT) {
     return [
       {
         id: "pay",
-        label: "Pay now",
+        label: label("supplier.ads.payNow", "Pay now"),
         icon: CreditCard,
         className: "bg-primary text-white hover:bg-[#1D6BB8]",
       },
       {
         id: "delete",
-        label: "Delete",
+        label: label("supplier.ads.delete", "Delete"),
         icon: Trash2,
         className: "bg-[#D92D20] text-white hover:bg-[#B42318]",
       },
@@ -27,7 +28,7 @@ export const getAdManageActions = (status) => {
     return [
       {
         id: "cancel",
-        label: "Cancel advertisement",
+        label: label("supplier.ads.cancelAd", "Cancel advertisement"),
         icon: XCircle,
         className: "border border-[#D0D5DD] bg-white text-[#344054] hover:bg-[#F9FAFB]",
       },
@@ -38,13 +39,13 @@ export const getAdManageActions = (status) => {
     return [
       {
         id: "resubmit",
-        label: "Resubmit",
+        label: label("supplier.ads.resubmit", "Resubmit"),
         icon: RotateCcw,
         className: "bg-primary text-white hover:bg-[#1D6BB8]",
       },
       {
         id: "delete",
-        label: "Delete",
+        label: label("supplier.ads.delete", "Delete"),
         icon: Trash2,
         className: "bg-[#D92D20] text-white hover:bg-[#B42318]",
       },
@@ -55,13 +56,13 @@ export const getAdManageActions = (status) => {
     return [
       {
         id: "renew",
-        label: "Renew",
+        label: label("supplier.ads.renew", "Renew"),
         icon: RefreshCw,
         className: "bg-primary text-white hover:bg-[#1D6BB8]",
       },
       {
         id: "delete",
-        label: "Delete",
+        label: label("supplier.ads.delete", "Delete"),
         icon: Trash2,
         className: "bg-[#D92D20] text-white hover:bg-[#B42318]",
       },
@@ -72,7 +73,7 @@ export const getAdManageActions = (status) => {
     return [
       {
         id: "delete",
-        label: "Delete",
+        label: label("supplier.ads.delete", "Delete"),
         icon: Trash2,
         className: "bg-[#D92D20] text-white hover:bg-[#B42318]",
       },

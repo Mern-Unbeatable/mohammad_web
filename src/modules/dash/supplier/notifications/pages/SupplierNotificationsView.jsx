@@ -14,9 +14,25 @@ import {
 } from "@/features/dash/supplier/notifications";
 import { resolveNotificationLink } from "@/features/messages";
 import { CHAT_BASE_PATHS } from "@/features/messages/chatPaths";
+import { uiText, useLocale, useT } from "@/i18n";
+import { formatRelativeTime } from "@/shared/utils/dates/date";
 
 const NotificationItem = ({ item, onMarkRead }) => {
+  const t = useT();
+  const { dateLocale } = useLocale();
   const Icon = item.icon;
+  const time = item.raw?.createdAt
+    ? formatRelativeTime(item.raw.createdAt, {
+        locale: dateLocale,
+        labels: {
+          justNow: t("dash.time.justNow"),
+          minAgo: (count) => t("dash.time.minAgo", { count }),
+          hoursAgo: (count) => t(count === 1 ? "dash.time.hourOne" : "dash.time.hourOther", { count }),
+          yesterday: t("dash.time.yesterday"),
+          daysAgo: (count) => t("dash.time.daysAgo", { count }),
+        },
+      })
+    : item.time;
 
   return (
     <button
@@ -32,18 +48,18 @@ const NotificationItem = ({ item, onMarkRead }) => {
 
       <div className="min-w-0 flex-1">
         <p className="text-[14px] font-semibold leading-snug text-deep-blue">
-          {item.title}
+          {item.title === "Notification" ? t("supplier.dashboard.notification") : item.title}
         </p>
         <p className="mt-1 line-clamp-2 text-[13px] leading-relaxed text-[#64748B]">
           {item.subtitle}
         </p>
-        <p className="mt-2 text-[12px] text-[#98A2B3]">{item.time}</p>
+        <p className="mt-2 text-[12px] text-[#98A2B3]">{time}</p>
       </div>
 
       {item.unread ? (
         <span
           className="mt-2 h-2.5 w-2.5 shrink-0 rounded-full bg-primary"
-          aria-label="Unread"
+          aria-label={t("supplier.notifications.unreadLabel")}
         />
       ) : null}
     </button>
@@ -51,6 +67,7 @@ const NotificationItem = ({ item, onMarkRead }) => {
 };
 
 const SupplierNotificationsView = () => {
+  const t = useT();
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const { notifications, loading, actionLoading, error, notificationsMeta } =
@@ -82,7 +99,7 @@ const SupplierNotificationsView = () => {
     }
     if (!item.link) return;
     const { to, failed } = await resolveNotificationLink(item.link, CHAT_BASE_PATHS.SUPPLIER);
-    if (failed) toast.error("That conversation is no longer available");
+    if (failed) toast.error(uiText("supplier.notifications.chatGone"));
     navigate(to);
   };
 
@@ -90,7 +107,7 @@ const SupplierNotificationsView = () => {
     if (actionLoading) return;
     const result = await dispatch(markAllSupplierNotificationsRead());
     if (markAllSupplierNotificationsRead.fulfilled.match(result)) {
-      toast.success("All notifications marked as read");
+      toast.success(uiText("supplier.notifications.marked"));
     }
   };
 
@@ -100,11 +117,11 @@ const SupplierNotificationsView = () => {
         <div className="flex items-center justify-between gap-4 border-b border-[#E4E7EC] px-5 py-4 sm:px-6">
           <div>
             <h1 className="text-[22px] font-bold text-deep-blue sm:text-[24px]">
-              Notifications
+              {t("supplier.notifications.title")}
             </h1>
             {notificationsMeta?.unreadCount > 0 ? (
               <p className="mt-1 text-[12px] text-[#64748B]">
-                {notificationsMeta.unreadCount} unread
+                {t("supplier.notifications.unread", { count: notificationsMeta.unreadCount })}
               </p>
             ) : null}
           </div>
@@ -114,7 +131,7 @@ const SupplierNotificationsView = () => {
             disabled={actionLoading || !items.some((item) => item.unread)}
             className="shrink-0 rounded-lg border border-[#E4E7EC] px-3 py-1.5 text-[12px] font-semibold text-[#475467] hover:bg-[#F9FAFB] disabled:opacity-50"
           >
-            Mark all as read
+            {t("supplier.notifications.markAll")}
           </button>
         </div>
 
@@ -135,7 +152,7 @@ const SupplierNotificationsView = () => {
           </ul>
         ) : (
           <div className="px-5 py-12 text-center sm:px-6">
-            <p className="text-[14px] text-[#64748B]">No notifications yet.</p>
+            <p className="text-[14px] text-[#64748B]">{t("supplier.notifications.empty")}</p>
           </div>
         )}
       </Card>

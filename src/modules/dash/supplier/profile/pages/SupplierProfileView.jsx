@@ -1,9 +1,11 @@
 import { ProfileSetupForm } from "@/modules/dash/user/profile";
 import { ProfileSetupFormSkeleton } from "@/components/loader";
 import PanelPage from "@/components/layout/PanelPage";
+import { useT } from "@/i18n";
 import { useSupplierProfile } from "../hooks/useSupplierProfile";
 
 const SupplierProfileView = () => {
+  const t = useT();
   const profile = useSupplierProfile();
 
   return (
@@ -19,9 +21,9 @@ const SupplierProfileView = () => {
           onUploadCover={profile.uploadCover}
           uploading={profile.uploading}
           countries={profile.countries}
-          title="My Profile"
-          subtitle="Update your supplier profile visible to laboratories and buyers."
-          submitLabel={profile.saving ? "Saving…" : "Save Profile"}
+          title={t("supplier.profile.title")}
+          subtitle={t("supplier.profile.subtitle")}
+          submitLabel={profile.saving ? t("supplier.profile.saving") : t("supplier.profile.save")}
           submitDisabled={profile.saving || profile.uploading}
         />
       )}

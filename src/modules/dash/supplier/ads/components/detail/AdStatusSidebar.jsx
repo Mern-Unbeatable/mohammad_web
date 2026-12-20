@@ -7,6 +7,8 @@ import {
   Wallet,
 } from "lucide-react";
 import Card from "@/components/ui/Card";
+import { knownLabel, useLocale, useT } from "@/i18n";
+import { formatDate } from "@/shared/utils/dates/date";
 import { STATUS_PILL } from "../../constant/constants";
 import ErrorBanner from "../common/ErrorBanner";
 import AdManageActions from "./AdManageActions";
@@ -21,51 +23,74 @@ const MetaRow = ({ icon: Icon, label, value }) => (
   </div>
 );
 
+const priceLabel = (t, price) => {
+  if (price === "Contact for pricing") return t("supplier.ads.contactForPricing");
+  const unit = /^(.+) \/ unit$/.exec(price || "");
+  return unit ? t("supplier.ads.perUnit", { price: unit[1] }) : price;
+};
+
 /** Right-rail supplier controls: status, metrics, dates, and manage actions. */
-const AdStatusSidebar = ({ ad, busy, onAction }) => (
-  <aside className="space-y-4 lg:sticky lg:top-8 lg:self-start">
-    <Card className="overflow-hidden">
-      <div className="flex items-center justify-between gap-3 border-b border-[#E4E7EC] px-5 py-4">
-        <p className="text-[13px] font-semibold text-[#64748B]">Status</p>
-        <span
-          className={`rounded-full px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide ${
-            STATUS_PILL[ad.status] || STATUS_PILL.Expired
-          }`}
-        >
-          {ad.status}
-        </span>
-      </div>
+const displayDate = (raw, fallback, dateLocale) =>
+  raw ? formatDate(raw, { format: "short", locale: dateLocale, fallback }) : fallback;
 
-      <div className="space-y-3 px-5 py-4">
-        <MetaRow
-          icon={Eye}
-          label="Views"
-          value={Number(ad.views || 0).toLocaleString("en-US")}
-        />
-        <MetaRow
-          icon={MousePointerClick}
-          label="Clicks"
-          value={Number(ad.clicks || 0).toLocaleString("en-US")}
-        />
-        <MetaRow
-          icon={Timer}
-          label="Duration"
-          value={ad.durationDays ? `${ad.durationDays} days` : "—"}
-        />
-        <MetaRow icon={CalendarDays} label="Start" value={ad.startDate} />
-        <MetaRow icon={CalendarClock} label="Expiry" value={ad.expiryDate} />
-        <MetaRow icon={Wallet} label="Price" value={ad.price} />
-      </div>
-
-      {ad.rejectionReason ? (
-        <div className="border-t border-[#E4E7EC] px-5 py-4">
-          <ErrorBanner>Rejection reason: {ad.rejectionReason}</ErrorBanner>
+const AdStatusSidebar = ({ ad, busy, onAction }) => {
+  const t = useT();
+  const { dateLocale } = useLocale();
+  return (
+    <aside className="space-y-4 lg:sticky lg:top-8 lg:self-start">
+      <Card className="overflow-hidden">
+        <div className="flex items-center justify-between gap-3 border-b border-[#E4E7EC] px-5 py-4">
+          <p className="text-[13px] font-semibold text-[#64748B]">{t("supplier.ads.status")}</p>
+          <span
+            className={`rounded-full px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide ${
+              STATUS_PILL[ad.status] || STATUS_PILL.Expired
+            }`}
+          >
+            {knownLabel(t, "supplier.ads.statuses", ad.status)}
+          </span>
         </div>
-      ) : null}
 
-      <AdManageActions status={ad.status} busy={busy} onAction={onAction} />
-    </Card>
-  </aside>
-);
+        <div className="space-y-3 px-5 py-4">
+          <MetaRow
+            icon={Eye}
+            label={t("supplier.ads.views")}
+            value={Number(ad.views || 0).toLocaleString("en-US")}
+          />
+          <MetaRow
+            icon={MousePointerClick}
+            label={t("supplier.ads.clicks")}
+            value={Number(ad.clicks || 0).toLocaleString("en-US")}
+          />
+          <MetaRow
+            icon={Timer}
+            label={t("supplier.ads.duration")}
+            value={ad.durationDays ? t("supplier.ads.daysLower", { count: ad.durationDays }) : "—"}
+          />
+          <MetaRow
+            icon={CalendarDays}
+            label={t("supplier.ads.start")}
+            value={displayDate(ad.raw?.startDate || ad.raw?.uploadDate, ad.startDate, dateLocale)}
+          />
+          <MetaRow
+            icon={CalendarClock}
+            label={t("supplier.ads.expiry")}
+            value={displayDate(ad.raw?.expiryDate, ad.expiryDate, dateLocale)}
+          />
+          <MetaRow icon={Wallet} label={t("supplier.ads.price")} value={priceLabel(t, ad.price)} />
+        </div>
+
+        {ad.rejectionReason ? (
+          <div className="border-t border-[#E4E7EC] px-5 py-4">
+            <ErrorBanner>
+              {t("supplier.ads.rejectionReason", { reason: ad.rejectionReason })}
+            </ErrorBanner>
+          </div>
+        ) : null}
+
+        <AdManageActions status={ad.status} busy={busy} onAction={onAction} />
+      </Card>
+    </aside>
+  );
+};
 
 export default AdStatusSidebar;

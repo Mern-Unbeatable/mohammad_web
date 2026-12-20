@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { toast } from "react-hot-toast";
+import { uiText } from "@/i18n";
 import {
   fetchSupplierJobs,
   updateSupplierJob,
@@ -101,7 +102,7 @@ export function useMyJobs() {
     const result = await dispatch(updateSupplierJob({ jobId: job.id, payload: { status } }));
     setTogglingId(null);
     if (!updateSupplierJob.fulfilled.match(result)) return;
-    toast.success(status === "OPEN" ? "Job reopened" : "Job closed");
+    toast.success(status === "OPEN" ? uiText("dash.recruitment.jobReopened") : uiText("dash.recruitment.jobClosed"));
     if (!matchesStatusFilter(statusFilter, status)) {
       dispatch(jobLeftList(job.id));
       refillPageIfEmptied();
@@ -122,12 +123,12 @@ export function useMyJobs() {
     if (!pendingDelete?.id || deleting) return;
     const result = await dispatch(removeSupplierJob(pendingDelete.id));
     if (removeSupplierJob.fulfilled.match(result)) {
-      toast.success("Job deleted");
+      toast.success(uiText("dash.recruitment.jobDeleted"));
       setPendingDelete(null);
       refillPageIfEmptied();
       return;
     }
-    toast.error(result.payload || "Failed to delete job");
+    toast.error(result.payload || uiText("dash.recruitment.deleteFailed"));
   };
 
   return {

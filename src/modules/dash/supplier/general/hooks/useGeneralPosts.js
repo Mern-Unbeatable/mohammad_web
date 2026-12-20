@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useDispatch } from "react-redux";
 import { toast } from "react-hot-toast";
+import { uiText } from "@/i18n";
 import { createSupplierGeneralPost } from "@/features/dash/supplier/general";
 import { buildPostPayload } from "../utils/postForm";
 import { useGeneralPostsState } from "./useGeneralPostsState";
@@ -16,17 +17,23 @@ export const useGeneralPosts = () => {
   const createPost = async (form) => {
     const { error, payload } = buildPostPayload(form);
     if (error) {
-      toast.error(error);
+      toast.error(
+        error === "Title is required"
+          ? uiText("dash.general.modal.titleRequired")
+          : error === "Document URL is required"
+            ? uiText("dash.general.modal.urlRequired")
+            : error,
+      );
       return false;
     }
 
     const result = await dispatch(createSupplierGeneralPost(payload));
     if (createSupplierGeneralPost.fulfilled.match(result)) {
-      toast.success("Post published");
+      toast.success(uiText("dash.general.published"));
       listing.reloadFirstPage();
       return true;
     }
-    toast.error(result.payload || "Failed to create post");
+    toast.error(result.payload || uiText("dash.general.createFailed"));
     return false;
   };
 

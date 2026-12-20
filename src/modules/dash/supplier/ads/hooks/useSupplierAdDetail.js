@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router";
 import { toast } from "react-hot-toast";
+import { uiText } from "@/i18n";
 import {
   fetchSupplierAdDetails,
   clearSelectedSupplierAd,
@@ -56,9 +57,9 @@ export const useSupplierAdDetail = (adId) => {
         window.location.assign(checkout.checkoutUrl);
         return;
       }
-      toast.error("Could not start payment. Please try again.");
+      toast.error(uiText("supplier.ads.paymentStartFailed"));
     } catch (err) {
-      toast.error(adsApi.getApiErrorMessage(err, "Could not start payment"));
+      toast.error(adsApi.getApiErrorMessage(err, uiText("supplier.ads.paymentStartFailedShort")));
     } finally {
       setPaying(false);
     }
@@ -67,7 +68,7 @@ export const useSupplierAdDetail = (adId) => {
   const handleCancel = async () => {
     const result = await dispatch(cancelSupplierAd(adId));
     if (cancelSupplierAd.fulfilled.match(result)) {
-      toast.success("Advertisement cancelled.");
+      toast.success(uiText("supplier.ads.cancelled"));
       refresh();
     }
   };
@@ -75,7 +76,7 @@ export const useSupplierAdDetail = (adId) => {
   const handleDelete = async () => {
     const result = await dispatch(removeSupplierAd(adId));
     if (removeSupplierAd.fulfilled.match(result)) {
-      toast.success("Advertisement deleted.");
+      toast.success(uiText("supplier.ads.deleted"));
       navigate(ADS_PATH, { replace: true });
     }
   };

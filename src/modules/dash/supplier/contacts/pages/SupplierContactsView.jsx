@@ -1,18 +1,20 @@
 import Pagination from "@/components/common/Pagination/Pagination";
 import PanelPage from "@/components/layout/PanelPage";
 import PanelPageHeader from "@/components/layout/PanelPageHeader";
+import { useT } from "@/i18n";
 import DirectoryFilters from "../components/directory/DirectoryFilters";
 import ContactsResults from "../components/directory/ContactsResults";
 import { useContactsDirectory } from "../hooks/useContactsDirectory";
 
 const SupplierContactsView = () => {
+  const t = useT();
   const directory = useContactsDirectory();
 
   return (
     <PanelPage>
       <PanelPageHeader
-        title="Contacts Directory"
-        subtitle="Find laboratory professionals, suppliers and companies across the network."
+        title={t("supplier.contacts.title")}
+        subtitle={t("supplier.contacts.subtitle")}
       />
 
       <DirectoryFilters

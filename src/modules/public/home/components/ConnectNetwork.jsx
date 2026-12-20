@@ -10,8 +10,8 @@ const VIEW_W = 320;
 const VIEW_H = 220;
 
 const NODES = [
-  { id: "suppliers", labelKey: "home.features.connect.nodes.suppliers", x: 60, y: 55, avatar: 0 },
-  { id: "lab-managers", labelKey: "home.features.connect.nodes.labManagers", x: 260, y: 55, avatar: 2 },
+  { id: "suppliers", labelKey: "home.features.connect.nodes.suppliers", x: 60, y: 46, avatar: 0, labelAbove: true },
+  { id: "lab-managers", labelKey: "home.features.connect.nodes.labManagers", x: 260, y: 46, avatar: 2, labelAbove: true },
   { id: "professionals", labelKey: "home.features.connect.nodes.professionals", x: 160, y: 150, avatar: 1 },
 ];
 
@@ -96,7 +96,9 @@ const ConnectNetwork = ({ avatars }) => {
         ))}
       </svg>
 
-      {NODES.map((node, index) => (
+      {NODES.map((node, index) => {
+        const labelAbove = node.labelAbove;
+        return (
         <div
           key={node.id}
           className="absolute -translate-x-1/2 -translate-y-1/2"
@@ -114,11 +116,12 @@ const ConnectNetwork = ({ avatars }) => {
               className="h-14 w-14 rounded-full object-cover shadow-md ring-[3px] ring-white transition-transform duration-300 hover:scale-105 sm:h-16 sm:w-16 xl:h-[72px] xl:w-[72px]"
             />
           </MotionDiv>
-          <span className="absolute left-1/2 top-full mt-2 -translate-x-1/2 whitespace-nowrap rounded-full bg-white px-2.5 py-1 text-[11px] font-semibold text-deep-blue shadow-sm ring-1 ring-black/5 xl:text-[12px]">
+          <span className={`absolute left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-white px-2.5 py-1 text-[11px] font-semibold text-deep-blue shadow-sm ring-1 ring-black/5 xl:text-[12px] ${labelAbove ? "bottom-full mb-1.5" : "top-full mt-2"}`}>
             {t(node.labelKey)}
           </span>
         </div>
-      ))}
+        );
+      })}
     </div>
   );
 };

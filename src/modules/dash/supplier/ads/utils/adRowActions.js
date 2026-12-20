@@ -11,12 +11,13 @@ import { AD_STATUS } from "../constant/constants";
  */
 export const getAdRowActions = (
   row,
-  { onDetails, onResubmit, onRenew, onPay, onCancel, onDelete },
+  { onDetails, onResubmit, onRenew, onPay, onCancel, onDelete, t },
 ) => {
+  const label = (key, fallback) => (t ? t(key) : fallback);
   const actions = [
     {
       id: "details",
-      label: "See Details",
+      label: label("supplier.ads.seeDetails", "See Details"),
       icon: Eye,
       onClick: () => onDetails(row.id),
     },
@@ -25,13 +26,13 @@ export const getAdRowActions = (
   if (row.status === AD_STATUS.PENDING_PAYMENT) {
     actions.push({
       id: "pay",
-      label: "Pay now",
+      label: label("supplier.ads.payNow", "Pay now"),
       icon: CreditCard,
       onClick: () => onPay(row.id),
     });
     actions.push({
       id: "delete",
-      label: "Delete",
+      label: label("supplier.ads.delete", "Delete"),
       icon: Trash2,
       variant: "danger",
       onClick: () => onDelete(row.id),
@@ -41,7 +42,7 @@ export const getAdRowActions = (
   if (row.status === AD_STATUS.PENDING || row.status === AD_STATUS.ACTIVE) {
     actions.push({
       id: "cancel",
-      label: "Cancel",
+      label: label("supplier.ads.cancel", "Cancel"),
       icon: XCircle,
       variant: "danger",
       onClick: () => onCancel(row.id),
@@ -51,13 +52,13 @@ export const getAdRowActions = (
   if (row.status === AD_STATUS.REJECTED) {
     actions.push({
       id: "resubmit",
-      label: "Resubmit",
+      label: label("supplier.ads.resubmit", "Resubmit"),
       icon: RotateCcw,
       onClick: () => onResubmit(row.id),
     });
     actions.push({
       id: "delete",
-      label: "Delete",
+      label: label("supplier.ads.delete", "Delete"),
       icon: Trash2,
       variant: "danger",
       onClick: () => onDelete(row.id),
@@ -67,13 +68,13 @@ export const getAdRowActions = (
   if (row.status === AD_STATUS.EXPIRED) {
     actions.push({
       id: "renew",
-      label: "Renew",
+      label: label("supplier.ads.renew", "Renew"),
       icon: RefreshCw,
       onClick: () => onRenew(),
     });
     actions.push({
       id: "delete",
-      label: "Delete",
+      label: label("supplier.ads.delete", "Delete"),
       icon: Trash2,
       variant: "danger",
       onClick: () => onDelete(row.id),
@@ -83,7 +84,7 @@ export const getAdRowActions = (
   if (row.status === AD_STATUS.CANCELLED) {
     actions.push({
       id: "delete",
-      label: "Delete",
+      label: label("supplier.ads.delete", "Delete"),
       icon: Trash2,
       variant: "danger",
       onClick: () => onDelete(row.id),

@@ -2,6 +2,7 @@ import { useMemo } from "react";
 import SegmentedTabs from "@/components/common/SegmentedTabs/SegmentedTabs";
 import CountBadge from "@/components/ui/CountBadge";
 import { COUNTRY_OPTIONS } from "@/features/dash/supplier/contacts";
+import { knownLabel, useT } from "@/i18n";
 import { FILTER, FILTER_TABS } from "../../constant/constants";
 import { requestsToConfirmLabel } from "../../utils/contactsLabels";
 
@@ -15,6 +16,7 @@ const DirectoryFilters = ({
   country,
   onCountryChange,
 }) => {
+  const t = useT();
   const tabs = useMemo(
     () =>
       FILTER_TABS.map((tab) => ({
@@ -22,14 +24,14 @@ const DirectoryFilters = ({
         label: (
           <span className="inline-flex items-center gap-1.5">
             <tab.Icon aria-hidden className="hidden h-4 w-4 shrink-0 sm:block" />
-            {tab.label}
+            {t(`supplier.contacts.tabs.${tab.id}`)}
             {tab.id === FILTER.REQUESTS && pendingRequests > 0 && (
-              <CountBadge count={pendingRequests} label={requestsToConfirmLabel(pendingRequests)} />
+              <CountBadge count={pendingRequests} label={requestsToConfirmLabel(pendingRequests, t)} />
             )}
           </span>
         ),
       })),
-    [pendingRequests],
+    [pendingRequests, t],
   );
 
   return (
@@ -40,7 +42,7 @@ const DirectoryFilters = ({
         onTabChange={onFilterChange}
         standalone
         mobileGrid
-        ariaLabel="Filter contacts"
+        ariaLabel={t("supplier.contacts.filter")}
         className="border border-[#E4E7EC] sm:border-0"
       />
 
@@ -49,19 +51,19 @@ const DirectoryFilters = ({
           type="search"
           value={query}
           onChange={(e) => onQueryChange(e.target.value)}
-          placeholder="Search by name, laboratory or position..."
+          placeholder={t("supplier.contacts.search")}
           className="w-full min-w-0 rounded-lg border border-[#E4E7EC] bg-white px-4 py-2.5 text-[14px] text-deep-blue outline-none placeholder:text-[#98A2B3] focus:border-primary focus:ring-2 focus:ring-primary/10 sm:max-w-[440px] sm:flex-1 lg:max-w-none"
         />
 
         <select
           value={country}
           onChange={(e) => onCountryChange(e.target.value)}
-          aria-label="Filter by country"
+          aria-label={t("supplier.contacts.country")}
           className="rounded-lg border border-[#E4E7EC] bg-white px-4 py-2.5 text-[14px] text-deep-blue outline-none focus:border-primary focus:ring-2 focus:ring-primary/10 sm:min-w-[180px]"
         >
           {COUNTRY_OPTIONS.map((item) => (
             <option key={item} value={item}>
-              {item}
+              {knownLabel(t, "supplier.contacts.countries", item)}
             </option>
           ))}
         </select>

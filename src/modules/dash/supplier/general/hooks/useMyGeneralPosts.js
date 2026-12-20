@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useDispatch } from "react-redux";
 import { toast } from "react-hot-toast";
+import { uiText } from "@/i18n";
 import {
   createSupplierGeneralPost,
   updateSupplierGeneralPost,
@@ -56,39 +57,45 @@ export const useMyGeneralPosts = () => {
 
     const result = await dispatch(removeSupplierGeneralPost(pendingDelete.id));
     if (removeSupplierGeneralPost.fulfilled.match(result)) {
-      toast.success("Post deleted");
+      toast.success(uiText("dash.feed.deleted"));
       setPendingDelete(null);
       return;
     }
-    toast.error(result.payload || "Failed to delete post");
+    toast.error(result.payload || uiText("dash.feed.deleteFailed"));
   };
 
   const submitPost = async (form) => {
     const isEdit = Boolean(editingPost?.id);
     const { error, payload } = buildPostPayload(form, { isEdit });
     if (error) {
-      toast.error(error);
+      toast.error(
+        error === "Title is required"
+          ? uiText("dash.general.modal.titleRequired")
+          : error === "Document URL is required"
+            ? uiText("dash.general.modal.urlRequired")
+            : error,
+      );
       return false;
     }
 
     if (isEdit) {
       const result = await dispatch(updateSupplierGeneralPost({ postId: editingPost.id, payload }));
       if (updateSupplierGeneralPost.fulfilled.match(result)) {
-        toast.success("Post updated");
+        toast.success(uiText("dash.feed.updated"));
         setEditingPost(null);
         return true;
       }
-      toast.error(result.payload || "Failed to update post");
+      toast.error(result.payload || uiText("dash.feed.updateFailed"));
       return false;
     }
 
     const result = await dispatch(createSupplierGeneralPost(payload));
     if (createSupplierGeneralPost.fulfilled.match(result)) {
-      toast.success("Post published");
+      toast.success(uiText("dash.general.published"));
       listing.reloadFirstPage();
       return true;
     }
-    toast.error(result.payload || "Failed to create post");
+    toast.error(result.payload || uiText("dash.general.createFailed"));
     return false;
   };
 

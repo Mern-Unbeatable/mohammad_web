@@ -9,6 +9,8 @@ import { CallProvider } from "@/features/calls";
 import { useAuth, toAccountIdentity } from "@/modules/auth";
 import { roleLabel as formatRoleLabel } from "@/shared/constants/roles";
 import { useBodyScrollLock } from "@/shared/hooks/useBodyScrollLock";
+import { useT } from "@/i18n";
+import LanguageSelector from "@/components/i18n/LanguageSelector";
 
 const SIDEBAR_WIDTH = 260;
 
@@ -22,8 +24,10 @@ const PanelLayout = ({
   navItems,
   badgeCounts: extraBadgeCounts,
   profilePath,
+  showLanguage = false,
   children,
 }) => {
+  const t = useT();
   const { user, role, logout, loggingOut } = useAuth();
   const navigate = useNavigate();
   const { pathname } = useLocation();
@@ -36,7 +40,9 @@ const PanelLayout = ({
     setSidebarOpen(false);
   }
 
-  const roleLabel = formatRoleLabel(role || user?.role);
+  const roleLabel = showLanguage && (role || user?.role) === "SUPPLIER"
+    ? t("supplier.chrome.supplier")
+    : formatRoleLabel(role || user?.role);
   const identity = toAccountIdentity(user);
   const { conversations: unreadChats } = useUnreadMessages();
   const badgeCounts = { unreadMessages: unreadChats, ...extraBadgeCounts };
@@ -59,7 +65,7 @@ const PanelLayout = ({
 
     const sections = [];
     for (const item of navItems) {
-      const title = item.section || "Main menu";
+      const title = item.sectionKey ? t(item.sectionKey) : item.section || "Main menu";
       const last = sections[sections.length - 1];
       if (!last || last.title !== title) {
         sections.push({ title, items: [item] });
@@ -71,7 +77,8 @@ const PanelLayout = ({
   })();
 
   const renderNavLink = (item) => {
-    const { to, label, end, badge } = item;
+    const { to, end, badge } = item;
+    const label = item.labelKey ? t(item.labelKey) : item.label;
     const Icon = item.icon;
     return (
       <li key={to}>
@@ -91,7 +98,7 @@ const PanelLayout = ({
           {label}
           <CountBadge
             count={badgeCounts[badge]}
-            label={`${badgeCounts[badge]} unread`}
+            label={showLanguage ? t("supplier.chrome.unread", { count: badgeCounts[badge] }) : `${badgeCounts[badge]} unread`}
             className="ml-auto"
           />
         </NavLink>
@@ -116,7 +123,7 @@ const PanelLayout = ({
           type="button"
           onClick={closeSidebar}
           className="rounded-lg p-2 text-[#64748B] hover:bg-[#F9FAFB] lg:hidden"
-          aria-label="Close menu"
+          aria-label={showLanguage ? t("supplier.chrome.closeMenu") : "Close menu"}
         >
           <X className="h-5 w-5" />
         </button>
@@ -153,14 +160,15 @@ const PanelLayout = ({
             <Link
               to={profilePath}
               onClick={closeSidebar}
-              aria-label="Profile settings"
-              title="Profile settings"
+              aria-label={showLanguage ? t("supplier.chrome.profileSettings") : "Profile settings"}
+              title={showLanguage ? t("supplier.chrome.profileSettings") : "Profile settings"}
               className="shrink-0 rounded-md p-1.5 text-[#64748B] transition-colors hover:bg-[#F9FAFB] hover:text-primary"
             >
               <Settings className="h-[18px] w-[18px]" />
             </Link>
           ) : null}
         </div>
+        {showLanguage ? <LanguageSelector className="mb-3 w-full [&_select]:w-full" /> : null}
         <button
           type="button"
           onClick={handleLogout}
@@ -173,7 +181,13 @@ const PanelLayout = ({
           ) : (
             <LogOut className="h-4 w-4" />
           )}
-          {loggingOut ? "Logging out…" : "Logout"}
+          {loggingOut
+            ? showLanguage
+              ? t("supplier.chrome.loggingOut")
+              : "Logging out…"
+            : showLanguage
+              ? t("supplier.chrome.logout")
+              : "Logout"}
         </button>
       </div>
     </>
@@ -186,7 +200,7 @@ const PanelLayout = ({
       {sidebarOpen ? (
         <button
           type="button"
-          aria-label="Close menu overlay"
+          aria-label={showLanguage ? t("supplier.chrome.closeOverlay") : "Close menu overlay"}
           className="fixed inset-0 z-40 bg-black/40 lg:hidden"
           onClick={closeSidebar}
         />
@@ -216,7 +230,13 @@ const PanelLayout = ({
             type="button"
             onClick={openSidebar}
             className="relative rounded-lg p-2 text-[#64748B] hover:bg-[#F9FAFB]"
-            aria-label={hasBadges ? "Open menu, unread items" : "Open menu"}
+            aria-label={
+              showLanguage
+                ? t(hasBadges ? "supplier.chrome.openMenuUnread" : "supplier.chrome.openMenu")
+                : hasBadges
+                  ? "Open menu, unread items"
+                  : "Open menu"
+            }
             aria-expanded={sidebarOpen}
           >
             <Menu className="h-5 w-5" />
@@ -230,6 +250,7 @@ const PanelLayout = ({
               Lab Unity
             </span>
           </Link>
+          {showLanguage ? <LanguageSelector className="ml-auto" /> : null}
         </header>
 
         <main className="min-h-[calc(100vh-var(--panel-header-h))] flex-1 p-(--panel-gutter)">

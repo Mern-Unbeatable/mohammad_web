@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate, useSearchParams } from "react-router";
 import { toast } from "react-hot-toast";
+import { uiText, useT } from "@/i18n";
 import {
   fetchSupplierAds,
   clearSupplierAdsError,
@@ -21,6 +22,7 @@ import {
 
 /** My ads list: search (debounced), status filter, paging, row actions and the create / resubmit modal. */
 export const useSupplierAds = () => {
+  const t = useT();
   const navigate = useNavigate();
   const dispatch = useDispatch();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -115,18 +117,18 @@ export const useSupplierAds = () => {
       dispatch(confirmSupplierAdCheckout({ adId, sessionId }))
         .unwrap()
         .then(() => {
-          toast.success("Payment received — your Ads is pending review.");
+          toast.success(uiText("supplier.ads.paymentReceived"));
           refresh();
         })
         .catch((message) => {
           toast.error(
             typeof message === "string"
               ? message
-              : "We couldn't confirm your payment. Please check your advertisement status.",
+              : uiText("supplier.ads.paymentConfirmFailed"),
           );
         });
     } else if (checkout === "cancelled") {
-      toast.error("Payment cancelled. Your Ads is saved and unpaid.");
+      toast.error(uiText("supplier.ads.paymentCancelled"));
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [searchParams]);
@@ -138,16 +140,16 @@ export const useSupplierAds = () => {
         window.location.assign(checkout.checkoutUrl);
         return;
       }
-      toast.error("Could not start payment. Please try again.");
+      toast.error(uiText("supplier.ads.paymentStartFailed"));
     } catch (err) {
-      toast.error(adsApi.getApiErrorMessage(err, "Could not start payment"));
+      toast.error(adsApi.getApiErrorMessage(err, uiText("supplier.ads.paymentStartFailedShort")));
     }
   };
 
   const handleCancel = async (adId) => {
     const result = await dispatch(cancelSupplierAd(adId));
     if (cancelSupplierAd.fulfilled.match(result)) {
-      toast.success("Advertisement cancelled.");
+      toast.success(uiText("supplier.ads.cancelled"));
       refresh();
     }
   };
@@ -155,7 +157,7 @@ export const useSupplierAds = () => {
   const handleDelete = async (adId) => {
     const result = await dispatch(removeSupplierAd(adId));
     if (removeSupplierAd.fulfilled.match(result)) {
-      toast.success("Advertisement deleted.");
+      toast.success(uiText("supplier.ads.deleted"));
     }
   };
 
@@ -167,6 +169,7 @@ export const useSupplierAds = () => {
       onPay: handlePayNow,
       onCancel: handleCancel,
       onDelete: handleDelete,
+      t,
     });
 
   const resubmitAd = resubmitAdId

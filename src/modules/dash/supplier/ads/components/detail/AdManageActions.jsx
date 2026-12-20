@@ -1,8 +1,10 @@
+import { useT } from "@/i18n";
 import { getAdManageActions } from "../../utils/adManageActions";
 
 /** Pay / cancel / resubmit / renew / delete — stacked for the status sidebar. */
 const AdManageActions = ({ status, busy, onAction }) => {
-  const actions = getAdManageActions(status);
+  const t = useT();
+  const actions = getAdManageActions(status, t);
   if (actions.length === 0) return null;
 
   return (

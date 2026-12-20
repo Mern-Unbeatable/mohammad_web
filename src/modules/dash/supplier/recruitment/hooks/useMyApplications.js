@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { toast } from "react-hot-toast";
+import { uiText } from "@/i18n";
 import {
   fetchSupplierMyApplications,
   withdrawSupplierApplication,
@@ -45,11 +46,11 @@ export function useMyApplications() {
     const result = await dispatch(withdrawSupplierApplication(pendingWithdraw.jobId));
     setWithdrawing(false);
     if (withdrawSupplierApplication.fulfilled.match(result)) {
-      toast.success("Application cancelled");
+      toast.success(uiText("dash.recruitment.applicationCancelled"));
       setPendingWithdraw(null);
       return;
     }
-    toast.error(result.payload || "Failed to cancel application");
+    toast.error(result.payload || uiText("dash.recruitment.cancelFailed"));
   };
 
   return {

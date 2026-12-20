@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { toast } from "react-hot-toast";
+import { uiText } from "@/i18n";
 import { applyToSupplierJob } from "@/features/dash/supplier/recruitment";
 import { validateCvFile } from "@/features/recruitment/cvFile";
 
@@ -45,11 +46,11 @@ export function useApplyToJob(jobId) {
       applyToSupplierJob({ jobId, coverLetter: coverLetter.trim() || undefined, cv: cvFile }),
     );
     if (applyToSupplierJob.fulfilled.match(result)) {
-      toast.success("Application submitted");
+      toast.success(uiText("dash.recruitment.applied"));
       close();
       return;
     }
-    toast.error(result.payload || "Failed to apply to job");
+    toast.error(result.payload || uiText("dash.recruitment.applyFailed"));
   };
 
   return {

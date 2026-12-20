@@ -64,7 +64,7 @@ const LoginView = () => {
           </p>
         </div>
 
-        <div className="rounded-xl bg-white p-6 sm:p-8">
+        <div className="rounded-xl bg-white p-6 sm:p-8 border border-[#E4E7EC]">
           <form className="space-y-5" onSubmit={handleSubmit}>
             <div>
               <FormLabel variant="auth" htmlFor="email">
