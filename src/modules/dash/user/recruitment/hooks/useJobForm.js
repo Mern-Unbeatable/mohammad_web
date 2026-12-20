@@ -11,6 +11,13 @@ import {
 } from "@/features/dash/user/recruitment";
 import { MY_JOBS_PATH } from "../constant/constants";
 import { emptyJobForm, jobPayloadError } from "../utils/jobForm";
+import { uiText } from "@/i18n";
+
+const jobErrorText = (error) => {
+  if (error === "Please fill in all required fields") return uiText("dash.recruitment.fieldsRequired");
+  if (error === "Add at least one requirement") return uiText("dash.recruitment.requirementRequired");
+  return error;
+};
 
 /** Create (no `jobId`) or edit a job post; returns to My Job Posts on success. */
 export function useJobForm(jobId) {
@@ -34,7 +41,7 @@ export function useJobForm(jobId) {
         setForm(jobToFormValues(job));
       } catch (err) {
         if (!cancelled) {
-          toast.error(recruitmentApi.getApiErrorMessage(err, "Failed to load job"));
+          toast.error(recruitmentApi.getApiErrorMessage(err, uiText("dash.recruitment.loadFailed")));
           navigate(MY_JOBS_PATH);
         }
       } finally {
@@ -56,7 +63,7 @@ export function useJobForm(jobId) {
     try {
       return await recruitmentApi.uploadJobImage(file);
     } catch (err) {
-      throw new Error(recruitmentApi.getApiErrorMessage(err, "Logo upload failed"));
+      throw new Error(recruitmentApi.getApiErrorMessage(err, uiText("dash.recruitment.logoFailed")));
     }
   };
 
@@ -68,7 +75,7 @@ export function useJobForm(jobId) {
     if (isEdit && !payload.imageUrl) payload.imageUrl = null;
     const invalid = jobPayloadError(payload);
     if (invalid) {
-      toast.error(invalid);
+      toast.error(jobErrorText(invalid));
       return;
     }
 
@@ -80,12 +87,12 @@ export function useJobForm(jobId) {
       : createJob.fulfilled.match(result);
 
     if (ok) {
-      toast.success(isEdit ? "Job updated" : "Job published");
+      toast.success(uiText(isEdit ? "dash.recruitment.updated" : "dash.recruitment.published"));
       navigate(MY_JOBS_PATH);
       return;
     }
     toast.error(
-      result.payload || (isEdit ? "Failed to update job" : "Failed to publish job"),
+      result.payload || uiText(isEdit ? "dash.recruitment.updateFailed" : "dash.recruitment.publishFailed"),
     );
   };
 

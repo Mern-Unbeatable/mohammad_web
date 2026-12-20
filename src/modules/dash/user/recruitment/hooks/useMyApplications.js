@@ -8,12 +8,14 @@ import {
   formatPostedAgo,
 } from "@/features/dash/user/recruitment";
 import { MY_APPLICATIONS_PAGE_SIZE } from "../constant/constants";
+import { uiText } from "@/i18n";
 
 const toApplicationModel = (app) => {
   const job = app.job ? toJobCardModel(app.job) : null;
   return {
     id: app.id,
     status: app.status || "PENDING",
+    appliedAtValue: app.appliedAt || app.createdAt,
     appliedAt: formatPostedAgo(app.appliedAt || app.createdAt).replace(
       /^Posted /,
       "Applied ",
@@ -62,11 +64,11 @@ export function useMyApplications() {
     const result = await dispatch(withdrawApplication(pendingWithdraw.jobId));
     setWithdrawing(false);
     if (withdrawApplication.fulfilled.match(result)) {
-      toast.success("Application cancelled");
+      toast.success(uiText("dash.recruitment.applicationCancelled"));
       setPendingWithdraw(null);
       return;
     }
-    toast.error(result.payload || "Failed to cancel application");
+    toast.error(result.payload || uiText("dash.recruitment.cancelFailed"));
   };
 
   return {

@@ -18,6 +18,7 @@ import {
   matchesStatusFilter,
   nextJobStatus,
 } from "../utils/jobsSection";
+import { uiText } from "@/i18n";
 
 /** The caller's own job posts: search, status tab, paging, open/close and delete. */
 export function useMyJobs() {
@@ -101,7 +102,7 @@ export function useMyJobs() {
     const result = await dispatch(updateJob({ jobId: job.id, payload: { status } }));
     setTogglingId(null);
     if (!updateJob.fulfilled.match(result)) return;
-    toast.success(status === "OPEN" ? "Job reopened" : "Job closed");
+    toast.success(status === "OPEN" ? uiText("dash.recruitment.jobReopened") : uiText("dash.recruitment.jobClosed"));
     if (!matchesStatusFilter(statusFilter, status)) {
       dispatch(jobLeftList(job.id));
       refillPageIfEmptied();
@@ -122,12 +123,12 @@ export function useMyJobs() {
     if (!pendingDelete?.id || deleting) return;
     const result = await dispatch(removeJob(pendingDelete.id));
     if (removeJob.fulfilled.match(result)) {
-      toast.success("Job deleted");
+      toast.success(uiText("dash.recruitment.jobDeleted"));
       setPendingDelete(null);
       refillPageIfEmptied();
       return;
     }
-    toast.error(result.payload || "Failed to delete job");
+    toast.error(result.payload || uiText("dash.recruitment.deleteFailed"));
   };
 
   return {

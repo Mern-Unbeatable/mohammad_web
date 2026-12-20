@@ -10,9 +10,9 @@ const JobsSectionHeader = ({
 }) => {
   const t = useT();
   const countLabel =
-    itemName === "job post"
-      ? t(count === 1 ? "dash.recruitment.jobPosts_one" : "dash.recruitment.jobPosts_other", { count })
-      : `${count} ${itemName}${count === 1 ? "" : "s"}`;
+    itemName === "application"
+      ? t(count === 1 ? "dash.recruitment.applications_one" : "dash.recruitment.applications_other", { count })
+      : t(count === 1 ? "dash.recruitment.jobPosts_one" : "dash.recruitment.jobPosts_other", { count });
   return (
   <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
     <div className="min-w-0">

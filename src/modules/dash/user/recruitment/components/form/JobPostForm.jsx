@@ -4,6 +4,7 @@ import { Link } from "react-router";
 import { WORKPLACE_TYPE_OPTIONS } from "@/features/recruitment/jobWorkplace";
 import JobImageField from "./JobImageField";
 import { Input, Select, Textarea } from "@/components/form-controls";
+import { knownLabel, useT } from "@/i18n";
 
 const FormSection = ({ title, description, children }) => (
   <section className="grid gap-5 px-5 py-6 sm:px-8 sm:py-7 lg:grid-cols-[180px_minmax(0,1fr)] lg:gap-16">
@@ -26,7 +27,9 @@ const Field = ({
   optional = false,
   hint,
   children,
-}) => (
+}) => {
+  const t = useT();
+  return (
   <div>
     <label
       htmlFor={id}
@@ -40,16 +43,19 @@ const Field = ({
       ) : null}
       {optional ? (
         <span className="rounded-full bg-[#F2F4F7] px-2 py-px text-[11px] font-medium text-[#64748B]">
-          Optional
+          {t("dash.recruitment.optional")}
         </span>
       ) : null}
     </label>
     {children}
     {hint ? <p className="mt-1.5 text-[12px] text-[#64748B]">{hint}</p> : null}
   </div>
-);
+  );
+};
 
-const SelectField = ({ id, value, onChange, options, disabled }) => (
+const SelectField = ({ id, value, onChange, options, disabled, optionPrefix }) => {
+  const t = useT();
+  return (
   <Select
     variant="prominent"
     id={id}
@@ -59,11 +65,12 @@ const SelectField = ({ id, value, onChange, options, disabled }) => (
   >
     {options.map((item) => (
       <option key={item} value={item}>
-        {item}
+        {optionPrefix ? knownLabel(t, optionPrefix, item) : item}
       </option>
     ))}
   </Select>
-);
+  );
+};
 
 /**
  * Shared create / edit job form. The parent owns the state and submit logic;
@@ -83,6 +90,7 @@ const JobPostForm = ({
   onImageChange,
   onUploadImage,
 }) => {
+  const t = useT();
   const [imageUploading, setImageUploading] = useState(false);
 
   const handleSubmit = (event) => {
@@ -97,8 +105,8 @@ const JobPostForm = ({
     <form onSubmit={handleSubmit}>
       <div className="divide-y divide-[#EAECF0]">
         <FormSection
-          title="Job basics"
-          description="The essentials candidates see first in the job list."
+          title={t("dash.recruitment.basics")}
+          description={t("dash.recruitment.basicsHint")}
         >
           {onUploadImage ? (
             <JobImageField
@@ -110,57 +118,58 @@ const JobPostForm = ({
             />
           ) : null}
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-            <Field id="title" label="Job title" required>
+            <Field id="title" label={t("dash.recruitment.jobTitle")} required>
               <Input
                 variant="prominent"
                 id="title"
                 type="text"
                 value={form.title}
                 onChange={onFieldChange("title")}
-                placeholder="e.g. Quality Control Analyst"
+                placeholder={t("dash.recruitment.titlePlaceholder")}
                 required
                 disabled={saving}
               />
             </Field>
-            <Field id="company" label="Company / Laboratory" required>
+            <Field id="company" label={t("dash.recruitment.company")} required>
               <Input
                 variant="prominent"
                 id="company"
                 type="text"
                 value={form.company}
                 onChange={onFieldChange("company")}
-                placeholder="e.g. EuroLab Sciences"
+                placeholder={t("dash.recruitment.companyPlaceholder")}
                 required
                 disabled={saving}
               />
             </Field>
           </div>
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-            <Field id="location" label="Location" required>
+            <Field id="location" label={t("dash.recruitment.location")} required>
               <Input
                 variant="prominent"
                 id="location"
                 type="text"
                 value={form.location}
                 onChange={onFieldChange("location")}
-                placeholder="e.g. Brussels, Belgium"
+                placeholder={t("dash.recruitment.locationPlaceholder")}
                 required
                 disabled={saving}
               />
             </Field>
-            <Field id="employmentType" label="Employment type" required>
+            <Field id="employmentType" label={t("dash.recruitment.employment")} required>
               <SelectField
                 id="employmentType"
                 value={form.employmentType}
                 onChange={onFieldChange("employmentType")}
                 options={employmentOptions}
+                optionPrefix="dash.recruitment.employmentTypes"
                 disabled={saving}
               />
             </Field>
           </div>
           <fieldset disabled={saving}>
             <legend className="mb-1.5 flex items-center gap-1.5 text-[13px] font-bold text-deep-blue">
-              Workplace type
+              {t("dash.recruitment.workplace")}
               <span className="text-pink-light" aria-hidden="true">
                 *
               </span>
@@ -185,7 +194,7 @@ const JobPostForm = ({
                       onChange={onFieldChange("workplaceType")}
                       className="sr-only"
                     />
-                    {option}
+                    {knownLabel(t, "dash.recruitment.workplaces", option)}
                   </label>
                 );
               })}
@@ -194,27 +203,28 @@ const JobPostForm = ({
         </FormSection>
 
         <FormSection
-          title="Compensation & level"
-          description="Roles with a salary range get noticeably more interest."
+          title={t("dash.recruitment.compensation")}
+          description={t("dash.recruitment.compensationHint")}
         >
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-            <Field id="salary" label="Salary range" optional>
+            <Field id="salary" label={t("dash.recruitment.salary")} optional>
               <Input
                 variant="prominent"
                 id="salary"
                 type="text"
                 value={form.salary}
                 onChange={onFieldChange("salary")}
-                placeholder="e.g. €35,000 – €45,000"
+                placeholder={t("dash.recruitment.salaryPlaceholder")}
                 disabled={saving}
               />
             </Field>
-            <Field id="level" label="Experience level" required>
+            <Field id="level" label={t("dash.recruitment.level")} required>
               <SelectField
                 id="level"
                 value={form.level}
                 onChange={onFieldChange("level")}
                 options={levelOptions}
+                optionPrefix="dash.recruitment.levels"
                 disabled={saving}
               />
             </Field>
@@ -222,14 +232,14 @@ const JobPostForm = ({
         </FormSection>
 
         <FormSection
-          title="Job details"
-          description="Explain the role and what a strong candidate brings."
+          title={t("dash.recruitment.details")}
+          description={t("dash.recruitment.detailsHint")}
         >
           <Field
             id="description"
-            label="Job description"
+            label={t("dash.recruitment.jobDescription")}
             required
-            hint="Cover responsibilities, team, and what makes the role exciting. Line breaks, lists (- item) and **bold** are kept."
+            hint={t("dash.recruitment.descriptionHint")}
           >
             <Textarea
               variant="prominent"
@@ -244,9 +254,9 @@ const JobPostForm = ({
           </Field>
           <Field
             id="requirements"
-            label="Requirements"
+            label={t("dash.recruitment.requirements")}
             required
-            hint="Add one requirement per line."
+            hint={t("dash.recruitment.requirementsHint")}
           >
             <Textarea
               variant="prominent"
@@ -254,9 +264,7 @@ const JobPostForm = ({
               value={form.requirements}
               onChange={onFieldChange("requirements")}
               rows={5}
-              placeholder={
-                "e.g.\nBSc in Chemistry\n3+ years QC experience\nHPLC proficiency"
-              }
+              placeholder={t("dash.recruitment.requirementsPlaceholder")}
               className="resize-y leading-relaxed"
               required
               disabled={saving}
@@ -265,14 +273,14 @@ const JobPostForm = ({
         </FormSection>
 
         <FormSection
-          title="How to apply"
-          description="Applications come through Lab Unity unless you add an external link."
+          title={t("dash.recruitment.howToApply")}
+          description={t("dash.recruitment.howToApplyHint")}
         >
           <Field
             id="applyLink"
-            label="External apply link"
+            label={t("dash.recruitment.applyLink")}
             optional
-            hint="Leave empty to receive applications directly on Lab Unity."
+            hint={t("dash.recruitment.applyLinkHint")}
           >
             <Input
               variant="prominent"
@@ -280,7 +288,7 @@ const JobPostForm = ({
               type="url"
               value={form.applyLink}
               onChange={onFieldChange("applyLink")}
-              placeholder="e.g. https://careers.example.com/qc-analyst"
+              placeholder={t("dash.recruitment.applyLinkPlaceholder")}
               disabled={saving}
             />
           </Field>
@@ -293,7 +301,7 @@ const JobPostForm = ({
             to={cancelHref}
             className="inline-flex items-center justify-center rounded-lg border border-[#D0D5DD] bg-white px-5 py-2.5 text-[13px] font-semibold text-[#344054] hover:bg-[#F2F4F7]"
           >
-            Cancel
+            {t("dash.common.cancel")}
           </Link>
         ) : null}
         <button

@@ -3,6 +3,7 @@ import { CardSkeleton } from "@/components/loader";
 import JobCard from "@/components/data-display/JobCard/JobCard";
 import { LIST_PAGE_SIZE } from "@/shared/hooks/usePaginatedList";
 import { editJobPath, jobDetailPath } from "../../constant/constants";
+import { useT } from "@/i18n";
 
 /** Loading / empty states and the owner's job cards with edit, close and delete. */
 const MyJobList = ({
@@ -19,6 +20,7 @@ const MyJobList = ({
   editHref = editJobPath,
 }) => {
   const navigate = useNavigate();
+  const t = useT();
 
   if (loading) {
     return <CardSkeleton variant="myJob" count={LIST_PAGE_SIZE} className="space-y-4" />;
@@ -28,12 +30,12 @@ const MyJobList = ({
     return (
       <div className="rounded-xl border border-[#E4E7EC] bg-white px-6 py-14 text-center">
         <p className="text-[15px] font-semibold text-deep-blue">
-          {unfiltered ? "No job posts yet" : "No job posts match these filters"}
+          {unfiltered ? t("dash.recruitment.mineEmptyTitle") : t("dash.recruitment.mineEmptyFilteredTitle")}
         </p>
         <p className="mt-2 text-[14px] text-[#64748B]">
           {unfiltered
-            ? "Post your first role to reach qualified laboratory professionals."
-            : "Try a different search or status."}
+            ? t("dash.recruitment.mineEmptyText")
+            : t("dash.recruitment.mineEmptyFilteredText")}
         </p>
       </div>
     );

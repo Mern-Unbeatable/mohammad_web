@@ -1,16 +1,22 @@
 import { Link } from "react-router";
 import { Eye, FileText, X } from "lucide-react";
 import { CANCELLABLE_APPLICATION_STATUSES, jobDetailPath } from "../../constant/constants";
-import { applicationStatusClass } from "../../utils/candidates";
+import { applicationStatusClass, formatAppliedAgo } from "../../utils/candidates";
+import { knownLabel, useLocale, useT } from "@/i18n";
 
 const actionClass =
   "inline-flex flex-1 items-center justify-center gap-1.5 rounded-md border px-3 py-2 text-[12px] font-semibold transition-colors sm:flex-none sm:py-1.5";
 
 /** One of the caller's applications: job, status, View and Cancel. Actions drop below the details on mobile. */
 const ApplicationRow = ({ app, withdrawing, onWithdraw, jobHref = jobDetailPath }) => {
-  const title = app.job?.title || "Job posting";
+  const t = useT();
+  const { dateLocale } = useLocale();
+  const title = app.job?.title || t("dash.recruitment.jobPosting");
   const canView = Boolean(app.jobId);
   const canCancel = canView && CANCELLABLE_APPLICATION_STATUSES.has(app.status);
+  const appliedAt = app.appliedAtValue
+    ? formatAppliedAgo(app.appliedAtValue, { t, locale: dateLocale })
+    : app.appliedAt;
 
   return (
     <div className="flex flex-col gap-3 rounded-xl border border-[#E4E7EC] bg-white p-3 sm:flex-row sm:items-center sm:px-4">
@@ -39,8 +45,10 @@ const ApplicationRow = ({ app, withdrawing, onWithdraw, jobHref = jobDetailPath 
             {[app.job?.company, app.job?.location].filter(Boolean).join(" · ") || "—"}
           </p>
           <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1">
-            <span className={applicationStatusClass(app.status)}>{app.status}</span>
-            <span className="text-[11px] text-[#98A2B3]">{app.appliedAt}</span>
+            <span className={applicationStatusClass(app.status)}>
+              {knownLabel(t, "dash.recruitment.statuses", app.status)}
+            </span>
+            <span className="text-[11px] text-[#98A2B3]">{appliedAt}</span>
             {app.cv?.url ? (
               <a
                 href={app.cv.url}
@@ -49,7 +57,7 @@ const ApplicationRow = ({ app, withdrawing, onWithdraw, jobHref = jobDetailPath 
                 className="inline-flex items-center gap-1 text-[11px] font-semibold text-primary hover:underline"
               >
                 <FileText className="h-3 w-3" />
-                View CV
+                {t("dash.recruitment.viewCv")}
               </a>
             ) : null}
           </div>
@@ -61,11 +69,11 @@ const ApplicationRow = ({ app, withdrawing, onWithdraw, jobHref = jobDetailPath 
           {canView ? (
             <Link
               to={jobHref(app.jobId)}
-              aria-label={`View ${title}`}
+              aria-label={t("dash.recruitment.viewNamed", { title })}
               className={`${actionClass} border-primary/30 text-primary hover:bg-[#E8F3FB]`}
             >
               <Eye className="h-3.5 w-3.5" />
-              View
+              {t("dash.recruitment.view")}
             </Link>
           ) : null}
           {canCancel ? (
@@ -73,11 +81,11 @@ const ApplicationRow = ({ app, withdrawing, onWithdraw, jobHref = jobDetailPath 
               type="button"
               onClick={() => onWithdraw(app)}
               disabled={withdrawing}
-              aria-label={`Cancel application for ${title}`}
+              aria-label={t("dash.recruitment.cancelNamed", { title })}
               className={`${actionClass} border-[#FDA29B] text-[#D92D20] hover:bg-[#FEF3F2] disabled:opacity-60`}
             >
               <X className="h-3.5 w-3.5" />
-              Cancel
+              {t("dash.recruitment.cancel")}
             </button>
           ) : null}
         </div>

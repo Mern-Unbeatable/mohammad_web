@@ -4,6 +4,7 @@ import { MY_APPLICATION_FILTERS } from "@/features/recruitment/jobStatus";
 import JobsSectionHeader from "../jobs/JobsSectionHeader";
 import { jobCount } from "../../utils/jobsSection";
 import ApplicationRow from "./ApplicationRow";
+import { knownLabel, useT } from "@/i18n";
 
 /** "My Applications" section: header with Applied / Cancelled tabs and the rows. */
 const MyApplicationsSection = ({
@@ -15,21 +16,28 @@ const MyApplicationsSection = ({
   withdrawing,
   onWithdraw,
   jobHref,
-}) => (
+}) => {
+  const t = useT();
+  const tabs = MY_APPLICATION_FILTERS.map((tab) => ({
+    ...tab,
+    label: knownLabel(t, "dash.recruitment.applicationTabs", tab.id),
+  }));
+
+  return (
   <section className="mt-10">
     <div className="mb-4">
       <JobsSectionHeader
-        title="My Applications"
-        description="Roles you have applied to across the network."
+        title={t("dash.recruitment.applicationsTitle")}
+        description={t("dash.recruitment.applicationsHint")}
         count={jobCount(loading, total)}
         itemName="application"
       >
         <SegmentedTabs
-          tabs={MY_APPLICATION_FILTERS}
+          tabs={tabs}
           activeTab={filter}
           onTabChange={onFilterChange}
           standalone
-          ariaLabel="Filter my applications by status"
+          ariaLabel={t("dash.recruitment.filterApplications")}
           className="shrink-0 self-end border border-[#E4E7EC] sm:self-auto"
         />
       </JobsSectionHeader>
@@ -53,12 +61,12 @@ const MyApplicationsSection = ({
       <div className="rounded-xl border border-dashed border-[#D0D5DD] bg-white px-6 py-10 text-center">
         <p className="text-[14px] text-[#64748B]">
           {filter === "cancelled"
-            ? "You have no cancelled applications."
-            : "You have not applied to any jobs yet."}
+            ? t("dash.recruitment.noCancelled")
+            : t("dash.recruitment.noApplied")}
         </p>
       </div>
     )}
   </section>
-);
-
+  );
+}
 export default MyApplicationsSection;

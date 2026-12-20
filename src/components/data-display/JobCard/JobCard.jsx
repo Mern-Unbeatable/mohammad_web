@@ -69,7 +69,7 @@ const JobCard = ({
               <span
                 className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide sm:text-[11px] ${STATUS_BADGE_CLASS[status] || STATUS_BADGE_CLASS[JOB_STATUS.CLOSED]}`}
               >
-                {JOB_STATUS_LABEL[status] || status}
+                {knownLabel(t, "dash.recruitment.jobStatuses", JOB_STATUS_LABEL[status] || status)}
               </span>
             ) : null}
             <Badge variant="fulltime">{knownLabel(t, 'dash.recruitment.employmentTypes', job.employmentType)}</Badge>
@@ -112,7 +112,7 @@ const JobCard = ({
               to={href}
               aria-label={
                 newApplications
-                  ? `View details, ${newApplications} new ${newApplications === 1 ? 'application' : 'applications'}`
+                  ? t(newApplications === 1 ? 'dash.recruitment.viewNew_one' : 'dash.recruitment.viewNew_other', { count: newApplications })
                   : undefined
               }
               className="relative inline-flex items-center justify-center gap-1.5 rounded-md bg-green-primary px-3.5 py-2 text-[12px] font-semibold text-white hover:opacity-90"
@@ -139,12 +139,12 @@ const JobCard = ({
                 ) : (
                   <LockOpen className="h-3.5 w-3.5" />
                 )}
-                {status === JOB_STATUS.OPEN ? 'Close job' : 'Reopen job'}
+                {status === JOB_STATUS.OPEN ? t('dash.recruitment.closeJob') : t('dash.recruitment.reopenJob')}
               </button>
             ) : null}
             <button
               type="button"
-              aria-label="Edit job"
+              aria-label={t('dash.recruitment.editJob')}
               onClick={() => onEdit?.(job.id)}
               className="inline-flex h-9 w-9 items-center justify-center rounded-md bg-[#FEF3E8] text-[#E67E22] hover:bg-[#FDEBD6]"
             >
@@ -152,7 +152,7 @@ const JobCard = ({
             </button>
             <button
               type="button"
-              aria-label="Delete job"
+              aria-label={t('dash.recruitment.deleteJob')}
               onClick={() => onDelete?.(job.id)}
               className="inline-flex h-9 w-9 items-center justify-center rounded-md bg-pink-secondary text-pink-light hover:opacity-90"
             >
