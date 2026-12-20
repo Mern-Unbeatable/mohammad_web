@@ -40,9 +40,9 @@ export const FOOTER_HELP_LINKS = [
 
 /** Compact authenticated-dashboard footer links. */
 export const AUTH_FOOTER_LINKS = [
-  { to: ABOUT_PATH, label: "About" },
-  { to: PUBLIC_GENERAL_PATH, label: "General" },
-  { to: TERMS_PATH, label: "Terms of Use and Sale" },
-  { to: PRIVACY_PATH, label: "Privacy Policy" },
-  { to: CONTACT_PATH, label: "Contact Us" },
+  { to: ABOUT_PATH, labelKey: "dash.footer.about" },
+  { to: PUBLIC_GENERAL_PATH, labelKey: "dash.footer.general" },
+  { to: TERMS_PATH, labelKey: "dash.footer.terms" },
+  { to: PRIVACY_PATH, labelKey: "dash.footer.privacy" },
+  { to: CONTACT_PATH, labelKey: "dash.footer.contact" },
 ];

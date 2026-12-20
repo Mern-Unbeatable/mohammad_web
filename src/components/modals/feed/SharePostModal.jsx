@@ -9,6 +9,7 @@ import { RecipientPicker } from "@/modules/messages";
 import { MAX_POST_LENGTH } from "@/modules/dash/user/feed/constants";
 import { useBodyScrollLock } from "@/shared/hooks/useBodyScrollLock";
 import Avatar from "@/components/ui/Avatar";
+import { useT } from "@/i18n";
 
 const MAX_SHARE_NOTE = 1000;
 
@@ -42,6 +43,7 @@ const SharePostModal = ({
   onRepost,
   onUndoRepost,
 }) => {
+  const t = useT();
   const dispatch = useDispatch();
   const dialogRef = useRef(null);
   const [copied, setCopied] = useState(false);
@@ -112,13 +114,13 @@ const SharePostModal = ({
       if (requestId === latestSearch.current) {
         setRecipients([]);
         toast.error(
-          messagesApi.getApiErrorMessage(error, "Failed to load contacts"),
+          messagesApi.getApiErrorMessage(error, t("dash.share.loadFailed")),
         );
       }
     } finally {
       if (requestId === latestSearch.current) setRecipientsLoading(false);
     }
-  }, []);
+  }, [t]);
 
   if (!open || !post) return null;
 
@@ -146,7 +148,7 @@ const SharePostModal = ({
     try {
       await navigator.clipboard.writeText(postUrl);
     } catch {
-      toast.error("Couldn't copy the link");
+      toast.error(t("dash.share.copyFailed"));
       return;
     }
     bumpShareCount();
@@ -173,7 +175,11 @@ const SharePostModal = ({
     );
     if (!pending.length || sending) return;
     setSending(true);
-    const message = buildShareMessage(note, postUrl);
+    const message = (() => {
+      const text = (note || "").trim();
+      const link = t("dash.share.sharedMessage", { url: postUrl });
+      return text ? `${text}\n\n${link}` : link;
+    })();
     const sentIds = [...deliveredIds];
     const failed = [];
     for (const person of pending) {
@@ -188,7 +194,7 @@ const SharePostModal = ({
         failed.push(person.name);
         if (pending.length === 1) {
           toast.error(
-            messagesApi.getApiErrorMessage(error, "Failed to send post"),
+            messagesApi.getApiErrorMessage(error, t("dash.share.sendFailed")),
           );
         }
       }
@@ -198,11 +204,11 @@ const SharePostModal = ({
       setSentTo(
         chosenPeople.length === 1
           ? chosenPeople[0].name
-          : `${chosenPeople.length} people`,
+          : t("dash.share.people_other", { count: chosenPeople.length }),
       );
       closeAfter(1400);
     } else if (pending.length > 1) {
-      toast.error(`Couldn't send to ${failed.join(", ")}`);
+      toast.error(t("dash.share.sendPartial", { names: failed.join(", ") }));
     }
     setSending(false);
   };
@@ -234,7 +240,7 @@ const SharePostModal = ({
                 onClick={leaveMessage}
                 disabled={busy || Boolean(sentTo)}
                 className="mt-0.5 shrink-0 rounded-md p-1 text-[#64748B] hover:bg-[#F9FAFB] disabled:opacity-50"
-                aria-label="Back to connections"
+                aria-label={t("dash.share.backConnections")}
               >
                 <ArrowLeft className="h-5 w-5" />
               </button>
@@ -246,9 +252,9 @@ const SharePostModal = ({
               >
                 {messaging
                   ? chosenPeople.length === 1
-                    ? `Send to ${chosenPeople[0].name}`
-                    : `Send to ${chosenPeople.length} people`
-                  : "Share this post"}
+                    ? t("dash.share.sendOne", { name: chosenPeople[0].name })
+                    : t("dash.share.sendMany", { count: chosenPeople.length })
+                  : t("dash.share.title")}
               </h2>
               <p className="truncate text-[13px] text-[#64748B]">
                 <span className="font-semibold text-deep-blue">
@@ -266,7 +272,7 @@ const SharePostModal = ({
             onClick={onClose}
             disabled={busy}
             className="shrink-0 rounded-md p-1.5 text-[#64748B] hover:bg-[#F9FAFB] disabled:opacity-50"
-            aria-label="Close"
+            aria-label={t("dash.common.close")}
           >
             <X className="h-5 w-5" />
           </button>
@@ -276,7 +282,7 @@ const SharePostModal = ({
           {sentTo && (
             <div className="mb-3 flex items-center gap-2 rounded-lg bg-secondary px-3 py-2.5 text-[13px] font-medium text-primary">
               <Check className="h-4 w-4" />
-              Sent to {sentTo}
+              {t("dash.share.sentTo", { name: sentTo })}
             </div>
           )}
 
@@ -308,7 +314,7 @@ const SharePostModal = ({
                 ))}
               </ul>
               <label htmlFor="share-note" className="mb-1.5 text-[13px] font-semibold text-deep-blue">
-                Message
+                {t("dash.share.message")}
               </label>
               <textarea
                 id="share-note"
@@ -317,11 +323,11 @@ const SharePostModal = ({
                 maxLength={MAX_SHARE_NOTE}
                 rows={4}
                 disabled={busy || Boolean(sentTo)}
-                placeholder="Add a message (optional)"
+                placeholder={t("dash.share.messagePlaceholder")}
                 className="w-full resize-none rounded-lg border border-[#E4E7EC] px-3 py-2 text-[14px] text-deep-blue outline-none placeholder:text-[#98A2B3] focus:border-primary disabled:bg-[#F9FAFB]"
               />
               <p className="mt-2 text-[12px] text-[#64748B]">
-                The post link is included with your message.
+                {t("dash.share.linkIncluded")}
               </p>
             </div>
           ) : (
@@ -347,14 +353,14 @@ const SharePostModal = ({
                   </span>
                   <span className="min-w-0">
                     <span className="block text-[13px] font-semibold text-deep-blue">
-                      {shared ? "Undo repost" : "Repost"}
+                      {shared ? t("dash.share.undo") : t("dash.share.repost")}
                     </span>
                     <span className="mt-0.5 block text-[12px] leading-snug text-[#64748B]">
                       {repostBlocked
                         ? repostUnavailableReason
                         : shared
-                          ? "Remove from your feed"
-                          : "On your feed"}
+                          ? t("dash.share.removeFeed")
+                          : t("dash.share.onFeed")}
                     </span>
                   </span>
                 </button>
@@ -374,10 +380,10 @@ const SharePostModal = ({
                   </span>
                   <span className="min-w-0">
                     <span className="block text-[13px] font-semibold text-deep-blue">
-                      {copied ? "Link copied" : "Copy link"}
+                      {copied ? t("dash.share.copied") : t("dash.share.copy")}
                     </span>
                     <span className="mt-0.5 block text-[12px] leading-snug text-[#64748B]">
-                      {copied ? "Ready to paste" : "Copy the link"}
+                      {copied ? t("dash.share.pasteHint") : t("dash.share.copyHint")}
                     </span>
                   </span>
                 </button>
@@ -386,7 +392,7 @@ const SharePostModal = ({
               {repostOpen ? (
                 <div className="mb-3 shrink-0 rounded-xl border border-[#E4E7EC] p-3">
                   <label htmlFor="repost-caption" className="sr-only">
-                    Repost caption
+                    {t("dash.share.captionLabel")}
                   </label>
                   <textarea
                     id="repost-caption"
@@ -395,7 +401,7 @@ const SharePostModal = ({
                     maxLength={MAX_POST_LENGTH}
                     rows={2}
                     disabled={reposting}
-                    placeholder="Say something about this (optional)"
+                    placeholder={t("dash.share.caption")}
                     className="w-full resize-none rounded-md border border-[#E4E7EC] px-3 py-2 text-[14px] text-deep-blue outline-none placeholder:text-[#98A2B3] focus:border-primary disabled:bg-[#F9FAFB]"
                   />
                   <div className="mt-2 flex items-center justify-between gap-3">
@@ -413,7 +419,7 @@ const SharePostModal = ({
                       ) : (
                         <Repeat2 className="h-4 w-4" />
                       )}
-                      {reposting ? "Reposting…" : "Repost now"}
+                      {reposting ? t("dash.share.reposting") : t("dash.share.repostNow")}
                     </button>
                   </div>
                 </div>
@@ -421,10 +427,10 @@ const SharePostModal = ({
                 <div className="flex min-h-0 flex-1 flex-col">
                   <div className="mb-2 shrink-0">
                     <p className="text-[13px] font-semibold text-deep-blue">
-                      Send to a connection
+                      {t("dash.share.sendTo")}
                     </p>
                     <p className="text-[12px] text-[#64748B]">
-                      Choose one or more people. Message and Send come next.
+                      {t("dash.share.sendHint")}
                     </p>
                   </div>
                   <RecipientPicker
@@ -437,7 +443,9 @@ const SharePostModal = ({
                     onChange={handleSelect}
                     onSearch={loadRecipients}
                     multiple
-                    emptyText="No connections found."
+                    emptyText={t("dash.share.searchEmpty")}
+                    searchPlaceholder={t("dash.share.searchPeople")}
+                    emptyMatchText={t("dash.share.noMatch")}
                   />
                 </div>
               )}
@@ -452,7 +460,7 @@ const SharePostModal = ({
             disabled={busy}
             className="flex-1 rounded-md border border-[#E4E7EC] py-2.5 text-[14px] font-semibold text-[#475467] hover:bg-[#F9FAFB] disabled:opacity-60"
           >
-            {messaging ? "Back" : repostOpen ? "Close" : "Cancel"}
+            {messaging ? t("dash.share.back") : repostOpen ? t("dash.common.close") : t("dash.common.cancel")}
           </button>
           {messaging ? (
             <button
@@ -466,7 +474,13 @@ const SharePostModal = ({
               ) : (
                 <Send className="h-4 w-4" />
               )}
-              {sending ? "Sending…" : shareSendLabel(chosenPeople)}
+              {sending
+                ? t("dash.share.sending")
+                : chosenPeople.length === 1
+                  ? t("dash.share.sendOne", { name: chosenPeople[0].name.split(" ")[0] })
+                  : chosenPeople.length > 1
+                    ? t("dash.share.sendMany", { count: chosenPeople.length })
+                    : t("dash.share.send")}
             </button>
           ) : repostOpen ? null : (
             <button
@@ -476,8 +490,8 @@ const SharePostModal = ({
               className="inline-flex flex-1 items-center justify-center rounded-md bg-primary py-2.5 text-[14px] font-semibold text-white hover:opacity-90 disabled:cursor-not-allowed disabled:bg-[#E4E7EC] disabled:text-[#98A2B3]"
             >
               {chosenPeople.length > 1
-                ? `Next (${chosenPeople.length})`
-                : "Next"}
+                ? t("dash.share.nextCount", { count: chosenPeople.length })
+                : t("dash.share.next")}
             </button>
           )}
         </div>

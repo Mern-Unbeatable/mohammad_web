@@ -1,10 +1,12 @@
 import { useState } from 'react';
 import ImageViewer from '@/components/common/ImageViewer/ImageViewer';
+import { useT } from '@/i18n';
 
 const MAX_TILES = 4;
 
 /** Feed post images: 1 full width, 2 side by side, 3 as one wide plus two, 4+ as a 2×2 grid with "+N". */
 const PostImageGallery = ({ images: imageList, image, className = 'mt-3' }) => {
+  const t = useT();
   const [viewerIndex, setViewerIndex] = useState(null);
   const images = imageList?.length ? imageList : image ? [image] : [];
   if (!images.length) return null;
@@ -31,7 +33,7 @@ const PostImageGallery = ({ images: imageList, image, className = 'mt-3' }) => {
               className={`relative block overflow-hidden bg-[#F2F4F7] ${
                 single ? 'aspect-[16/9]' : wide ? 'col-span-2 aspect-[2/1]' : 'aspect-square'
               }`}
-              aria-label={showMore ? `View ${hidden} more images` : `View image ${index + 1}`}
+              aria-label={showMore ? t('dash.feed.viewMoreImages', { count: hidden }) : t('dash.feed.viewImage', { number: index + 1 })}
             >
               <img src={src} alt="" className="h-full w-full object-cover" loading="lazy" />
               {showMore ? (

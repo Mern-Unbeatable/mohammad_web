@@ -1,5 +1,6 @@
 import { CardSkeleton } from "@/components/loader";
 import JobCard from "@/components/data-display/JobCard/JobCard";
+import { useT } from "@/i18n";
 import { PUBLIC_JOBS_PAGE_SIZE, VIEW_MODE, jobDetailPath } from "../../constant/constants";
 
 const LAYOUT_CLASS = {
@@ -17,6 +18,7 @@ const PublicJobList = ({
   onRetry,
   jobHref = jobDetailPath,
 }) => {
+  const t = useT();
   const layoutClass = LAYOUT_CLASS[viewMode] || LAYOUT_CLASS[VIEW_MODE.LIST];
 
   if (loading) {
@@ -32,13 +34,13 @@ const PublicJobList = ({
   if (error) {
     return (
       <div className="rounded-xl border border-dashed border-[#D0D5DD] bg-white px-6 py-14 text-center">
-        <p className="text-[15px] font-semibold text-deep-blue">Couldn&apos;t load jobs</p>
+        <p className="text-[15px] font-semibold text-deep-blue">{t("dash.recruitment.loadError")}</p>
         <button
           type="button"
           onClick={onRetry}
           className="mt-2 text-[14px] font-semibold text-primary hover:underline"
         >
-          Try again
+          {t("dash.common.tryAgain")}
         </button>
       </div>
     );
@@ -47,8 +49,8 @@ const PublicJobList = ({
   if (!items.length) {
     return (
       <div className="rounded-xl border border-dashed border-[#D0D5DD] bg-white px-6 py-14 text-center">
-        <p className="text-[15px] font-semibold text-deep-blue">No jobs found</p>
-        <p className="mt-2 text-[14px] text-[#64748B]">Try a different search or filter.</p>
+        <p className="text-[15px] font-semibold text-deep-blue">{t("dash.recruitment.emptyTitle")}</p>
+        <p className="mt-2 text-[14px] text-[#64748B]">{t("dash.recruitment.emptyText")}</p>
       </div>
     );
   }

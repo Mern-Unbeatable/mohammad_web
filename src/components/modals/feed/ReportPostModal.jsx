@@ -24,6 +24,7 @@ import { toast } from "react-hot-toast";
 import Avatar from "@/components/ui/Avatar";
 import { reportReasons } from "@/modules/dash/user/data/dashboard";
 import { createReport } from "@/features/dash/user/reports";
+import { useT } from "@/i18n";
 
 const MAX_REPORT_DETAIL = 2000;
 
@@ -62,13 +63,13 @@ const REASON_ICONS = {
 };
 
 const REPORT_COPY = {
-  POST: { title: "Report this post", noun: "post" },
-  GENERAL_POST: { title: "Report this post", noun: "post" },
-  COMMENT: { title: "Report this comment", noun: "comment" },
-  USER: { title: "Report this member", noun: "profile" },
-  LISTING: { title: "Report this listing", noun: "listing" },
-  SURPLUS_LISTING: { title: "Report this listing", noun: "listing" },
-  JOB: { title: "Report this job", noun: "job" },
+  POST: { title: "post", noun: "post" },
+  GENERAL_POST: { title: "post", noun: "post" },
+  COMMENT: { title: "comment", noun: "comment" },
+  USER: { title: "member", noun: "profile" },
+  LISTING: { title: "listing", noun: "listing" },
+  SURPLUS_LISTING: { title: "listing", noun: "listing" },
+  JOB: { title: "job", noun: "job" },
 };
 
 const resolveTargetType = (post) => {
@@ -88,11 +89,11 @@ const isUuid = (value) =>
 const known = (value) => (value && value !== "—" ? value : "");
 
 /** Person being reported: a post author, or a profile when the target is a member. */
-const reportedPerson = (post) => {
+const reportedPerson = (post, memberLabel = "Member") => {
   const author = post?.author;
   if (author?.name || author?.id) {
     return {
-      name: author.name || "Member",
+      name: author.name || memberLabel,
       avatar: author.avatar || null,
       initials: author.initials,
       detail: [author.subtitle, author.meta].filter(Boolean).join(" · "),
@@ -111,6 +112,7 @@ const reportedPerson = (post) => {
 };
 
 const ReportPostModal = ({ open, post, onClose }) => {
+  const t = useT();
   const dispatch = useDispatch();
   const dialogRef = useRef(null);
   const { submitting } = useSelector((state) => state.userReports);
@@ -142,7 +144,8 @@ const ReportPostModal = ({ open, post, onClose }) => {
 
   const targetType = resolveTargetType(post);
   const copy = REPORT_COPY[targetType] || REPORT_COPY.POST;
-  const person = reportedPerson(post);
+  const person = reportedPerson(post, t("dash.common.member"));
+  const noun = t(`dash.report.nouns.${copy.noun}`);
   const snippet =
     post?.content || post?.body || post?.text || post?.targetSnippet || "";
 
@@ -155,7 +158,7 @@ const ReportPostModal = ({ open, post, onClose }) => {
     e.preventDefault();
     const reasonApi = REASON_TO_API[reason];
     if (!reasonApi) {
-      toast.error("Please select a reason");
+      toast.error(t("dash.report.needReason"));
       return;
     }
 
@@ -172,11 +175,11 @@ const ReportPostModal = ({ open, post, onClose }) => {
 
     const result = await dispatch(createReport(payload));
     if (createReport.fulfilled.match(result)) {
-      toast.success("Report submitted");
+      toast.success(t("dash.report.submitted"));
       onClose();
       return;
     }
-    toast.error(result.payload || "Failed to submit report");
+    toast.error(result.payload || t("dash.report.failed"));
   };
 
   return createPortal(
@@ -200,7 +203,7 @@ const ReportPostModal = ({ open, post, onClose }) => {
               id="report-post-title"
               className="text-[17px] font-bold text-deep-blue sm:text-[18px]"
             >
-              {copy.title}
+              {t(`dash.report.${copy.title}`)}
             </h2>
           </div>
           <button
@@ -208,7 +211,7 @@ const ReportPostModal = ({ open, post, onClose }) => {
             onClick={handleClose}
             disabled={submitting}
             className="shrink-0 rounded-md p-1.5 text-[#64748B] hover:bg-[#F9FAFB] disabled:opacity-50"
-            aria-label="Close"
+            aria-label={t("dash.common.close")}
           >
             <X className="h-5 w-5" />
           </button>
@@ -243,10 +246,10 @@ const ReportPostModal = ({ open, post, onClose }) => {
               id="report-reason-label"
               className="text-[14px] font-semibold text-deep-blue"
             >
-              Why are you reporting this {copy.noun}?
+              {t("dash.report.why", { noun })}
             </p>
             <p className="mt-1 mb-3 text-[12px] text-[#64748B]">
-              Choose the reason that fits best. Your report stays private.
+              {t("dash.report.hint")}
             </p>
 
             <div
@@ -279,7 +282,7 @@ const ReportPostModal = ({ open, post, onClose }) => {
                           aria-hidden
                         />
                       ) : null}
-                      <span className="min-w-0">{item}</span>
+                      <span className="min-w-0">{t(`dash.report.reasons.${REASON_TO_API[item]}`)}</span>
                     </span>
                     <span
                       className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border ${
@@ -299,8 +302,8 @@ const ReportPostModal = ({ open, post, onClose }) => {
               htmlFor="report-details"
               className="mb-1.5 block text-[13px] font-semibold text-deep-blue"
             >
-              Additional details{" "}
-              <span className="font-normal text-[#64748B]">(optional)</span>
+              {t("dash.report.details")}{" "}
+              <span className="font-normal text-[#64748B]">{t("dash.report.optional")}</span>
             </label>
             <textarea
               id="report-details"
@@ -309,7 +312,7 @@ const ReportPostModal = ({ open, post, onClose }) => {
               maxLength={MAX_REPORT_DETAIL}
               rows={3}
               disabled={submitting}
-              placeholder={`Tell us what happened with this ${copy.noun}`}
+              placeholder={t("dash.report.title", { noun })}
               className="w-full resize-none rounded-lg border border-[#E4E7EC] px-3 py-2.5 text-[14px] text-deep-blue outline-none placeholder:text-[#98A2B3] focus:border-primary focus:ring-2 focus:ring-primary/10 disabled:bg-[#F9FAFB]"
             />
             <p className="mt-1 text-right text-[12px] text-[#98A2B3]">
@@ -324,14 +327,14 @@ const ReportPostModal = ({ open, post, onClose }) => {
               disabled={submitting}
               className="flex-1 rounded-md border border-[#E4E7EC] py-2.5 text-[14px] font-semibold text-[#475467] hover:bg-[#F9FAFB] disabled:opacity-60"
             >
-              Cancel
+              {t("dash.common.cancel")}
             </button>
             <button
               type="submit"
               disabled={!reason || submitting}
               className="flex-1 rounded-md bg-primary py-2.5 text-[14px] font-semibold text-white transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:bg-[#E4E7EC] disabled:text-[#98A2B3] disabled:opacity-100"
             >
-              {submitting ? "Submitting…" : reason ? "Submit report" : "Select a reason"}
+              {submitting ? t("dash.report.submitting") : reason ? t("dash.report.submit") : t("dash.report.select")}
             </button>
           </div>
         </form>

@@ -1,6 +1,7 @@
 import { Link } from 'react-router';
 import { FlaskConical, Globe, List, Plus } from 'lucide-react';
 import { SearchInput } from '@/components/form-controls';
+import { useT } from '@/i18n';
 import { SEARCH_MAX_LENGTH } from '@/shared/utils/urlFilters';
 import {
   CREATE_SURPLUS_PATH,
@@ -35,6 +36,7 @@ const SurplusToolbar = ({
   activeView = SURPLUS_VIEW.BROWSE,
   showFilters = true,
 }) => {
+  const t = useT();
   const selectFilter = (filter) => {
     onKindChange?.(filter.kind);
     onPricingChange?.(filter.pricing);
@@ -49,10 +51,10 @@ const SurplusToolbar = ({
         <div>
           <h1 className="flex items-center gap-2 text-[28px] font-bold text-deep-blue sm:text-[32px]">
             <FlaskConical className="h-7 w-7 text-primary" aria-hidden="true" />
-            Surplus
+            {t('dash.surplus.title')}
           </h1>
           <p className="mt-1 text-[14px] text-[#64748B] sm:text-[15px]">
-            Exchange surplus and soon-to-expire laboratory products.
+            {t('dash.surplus.subtitle')}
           </p>
         </div>
 
@@ -67,7 +69,7 @@ const SurplusToolbar = ({
             }`}
           >
             <Globe className="h-3.5 w-3.5" />
-            Public listings
+            {t('dash.surplus.public')}
           </Link>
           <Link
             to={MY_SURPLUS_PATH}
@@ -79,14 +81,14 @@ const SurplusToolbar = ({
             }`}
           >
             <List className="h-3.5 w-3.5" />
-            My listings
+            {t('dash.surplus.mine')}
           </Link>
           <Link
             to={CREATE_SURPLUS_PATH}
             className={`${actionBtn} bg-primary text-white hover:bg-[#066BB0]`}
           >
             <Plus className="h-3.5 w-3.5" />
-            Post surplus
+            {t('dash.surplus.post')}
           </Link>
         </div>
       </div>
@@ -99,12 +101,12 @@ const SurplusToolbar = ({
             value={query}
             onChange={(e) => onQueryChange?.(e.target.value)}
             maxLength={SEARCH_MAX_LENGTH}
-            placeholder="Search products or laboratory…"
+            placeholder={t('dash.surplus.search')}
           />
 
           <div
             className="flex flex-wrap items-center gap-2 lg:max-w-[55%] lg:justify-end"
-            aria-label="Surplus filters"
+            aria-label={t('dash.surplus.filters')}
           >
             {FILTERS.map((filter) => {
               const isActive = isFilterActive(filter);
@@ -120,7 +122,7 @@ const SurplusToolbar = ({
                       : 'border border-[#E4E7EC] bg-white text-[#475467] hover:border-[#D0D5DD]'
                   }`}
                 >
-                  {filter.label}
+                  {t(`dash.surplus.kinds.${filter.label}`)}
                 </button>
               );
             })}
@@ -134,7 +136,7 @@ const SurplusToolbar = ({
                   : 'border border-[#E4E7EC] bg-white text-[#475467] hover:border-[#D0D5DD]'
               }`}
             >
-              Expiring soon
+              {t('dash.surplus.expiring')}
             </button>
           </div>
         </div>

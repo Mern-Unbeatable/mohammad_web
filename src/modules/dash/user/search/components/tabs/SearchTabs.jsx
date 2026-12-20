@@ -1,3 +1,4 @@
+import { useT } from "@/i18n";
 import { SEARCH_TABS, SEARCH_TYPE_ICONS } from "../../constant/constants";
 
 const tabClass = (vertical, active) => {
@@ -19,11 +20,12 @@ const SearchTabs = ({
   orientation = "horizontal",
   className = "",
 }) => {
+  const t = useT();
   const vertical = orientation === "vertical";
   return (
     <div
       role="tablist"
-      aria-label="Search categories"
+      aria-label={t("dash.search.categories")}
       aria-orientation={orientation}
       className={`${
         vertical
@@ -47,7 +49,7 @@ const SearchTabs = ({
               aria-hidden="true"
               className={`h-4 w-4 shrink-0 ${vertical ? "" : "hidden min-[420px]:block"}`}
             />
-            {tab.label}
+            {t(`dash.search.${tab.id === "users" ? "people" : tab.id}`)}
           </button>
         );
       })}

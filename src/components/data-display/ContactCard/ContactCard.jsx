@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import Card from "@/components/ui/Card";
 import Avatar from "@/components/ui/Avatar";
+import { useT } from "@/i18n";
 
 const InfoLine = ({ icon, value, className = "" }) => {
   const Icon = icon;
@@ -35,6 +36,7 @@ const ContactCard = ({
   onConnect,
   onAccept,
 }) => {
+  const t = useT();
   const [failedCover, setFailedCover] = useState(null);
   const showConfirm = Boolean(incoming && pending && !connected);
   const showCover =
@@ -87,7 +89,7 @@ const ContactCard = ({
             className="inline-flex items-center justify-center gap-1.5 rounded-md bg-secondary px-3 py-2 text-[13px] hover:bg-sky-100 font-semibold text-primary transition-opacity hover:opacity-90"
           >
             <UserRound aria-hidden="true" className="h-3.5 w-3.5" />
-            View Profile
+            {t("dash.contacts.viewProfile")}
           </Link>
           {connected ? null : showConfirm ? (
             <button
@@ -97,7 +99,7 @@ const ContactCard = ({
               className="inline-flex items-center justify-center gap-1.5 rounded-md bg-green-primary px-3 py-2 text-[13px] font-semibold text-white transition-colors hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
             >
               <Check className="h-3.5 w-3.5" />
-              {accepting ? "Confirming…" : "Confirm"}
+              {accepting ? t("dash.contacts.confirming") : t("dash.contacts.confirm")}
             </button>
           ) : (
             <button
@@ -113,12 +115,12 @@ const ContactCard = ({
               {pending ? (
                 <>
                   <Clock className="h-3.5 w-3.5" />
-                  Pending
+                  {t("dash.contacts.pending")}
                 </>
               ) : (
                 <>
                   <UserPlus className="h-3.5 w-3.5" />
-                  Connect
+                  {t("dash.contacts.connect")}
                 </>
               )}
             </button>

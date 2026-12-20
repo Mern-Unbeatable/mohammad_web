@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { toast } from "react-hot-toast";
 import { removePost } from "@/features/dash/user/feed";
+import { uiText } from "@/i18n";
 
 /** Ask-then-delete flow for a post; `pendingDelete` drives the confirm modal. */
 export function usePostDeletion() {
@@ -17,11 +18,11 @@ export function usePostDeletion() {
     if (!pendingDelete?.id || deleting) return;
     const result = await dispatch(removePost(pendingDelete.id));
     if (removePost.fulfilled.match(result)) {
-      toast.success("Post deleted");
+      toast.success(uiText("dash.feed.deleted"));
       setPendingDelete(null);
       return;
     }
-    toast.error(result.payload || "Failed to delete post");
+    toast.error(result.payload || uiText("dash.feed.deleteFailed"));
   };
 
   return {

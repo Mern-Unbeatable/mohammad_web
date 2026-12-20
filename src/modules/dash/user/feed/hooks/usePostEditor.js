@@ -2,6 +2,7 @@ import { useCallback, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { toast } from "react-hot-toast";
 import { toUpdatePostPayload, updatePost } from "@/features/dash/user/feed";
+import { uiText } from "@/i18n";
 
 /** Edit-post modal state and save flow shared by the feed and profile pages. */
 export function usePostEditor() {
@@ -28,11 +29,11 @@ export function usePostEditor() {
         updatePost({ postId: editingPost.id, payload }),
       );
       if (updatePost.fulfilled.match(result)) {
-        toast.success("Post updated");
+        toast.success(uiText("dash.feed.updated"));
         setEditingPost(null);
         return;
       }
-      toast.error(result.payload || "Failed to update post");
+      toast.error(result.payload || uiText("dash.feed.updateFailed"));
     },
     [dispatch, editingPost],
   );

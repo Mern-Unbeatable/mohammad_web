@@ -1,3 +1,5 @@
+import { useT } from "@/i18n";
+
 /** Title row for the "Public Job Posts" / "My Job Posts" / "My Applications" sections. */
 const JobsSectionHeader = ({
   title,
@@ -5,7 +7,13 @@ const JobsSectionHeader = ({
   count,
   itemName = "job post",
   children,
-}) => (
+}) => {
+  const t = useT();
+  const countLabel =
+    itemName === "job post"
+      ? t(count === 1 ? "dash.recruitment.jobPosts_one" : "dash.recruitment.jobPosts_other", { count })
+      : `${count} ${itemName}${count === 1 ? "" : "s"}`;
+  return (
   <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
     <div className="min-w-0">
       <h2 className="flex items-baseline gap-1.5 text-[20px] font-bold text-deep-blue">
@@ -13,7 +21,7 @@ const JobsSectionHeader = ({
         {typeof count === "number" ? (
           <span
             className=" font-semibold text-pink-light"
-            aria-label={`${count} ${itemName}${count === 1 ? "" : "s"}`}
+            aria-label={countLabel}
           >
             ({count})
           </span>
@@ -23,6 +31,7 @@ const JobsSectionHeader = ({
     </div>
     {children}
   </div>
-);
+  );
+};
 
 export default JobsSectionHeader;

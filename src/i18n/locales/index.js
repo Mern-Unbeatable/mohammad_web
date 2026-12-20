@@ -6,6 +6,7 @@ import enPricing from "./en/pricing";
 import enGeneral from "./en/general";
 import enLegal from "./en/legal";
 import enAuth from "./en/auth";
+import enDash from "./en/dash";
 
 import frCommon from "./fr/common";
 import frHome from "./fr/home";
@@ -15,6 +16,7 @@ import frPricing from "./fr/pricing";
 import frGeneral from "./fr/general";
 import frLegal from "./fr/legal";
 import frAuth from "./fr/auth";
+import frDash from "./fr/dash";
 
 import nlCommon from "./nl/common";
 import nlHome from "./nl/home";
@@ -24,6 +26,7 @@ import nlPricing from "./nl/pricing";
 import nlGeneral from "./nl/general";
 import nlLegal from "./nl/legal";
 import nlAuth from "./nl/auth";
+import nlDash from "./nl/dash";
 
 /** One dictionary per locale; top-level keys are namespaces ("auth.login.title"). */
 export const dictionaries = {
@@ -36,6 +39,7 @@ export const dictionaries = {
     general: enGeneral,
     legal: enLegal,
     auth: enAuth,
+    dash: enDash,
   },
   fr: {
     common: frCommon,
@@ -46,6 +50,7 @@ export const dictionaries = {
     general: frGeneral,
     legal: frLegal,
     auth: frAuth,
+    dash: frDash,
   },
   nl: {
     common: nlCommon,
@@ -56,5 +61,6 @@ export const dictionaries = {
     general: nlGeneral,
     legal: nlLegal,
     auth: nlAuth,
+    dash: nlDash,
   },
 };

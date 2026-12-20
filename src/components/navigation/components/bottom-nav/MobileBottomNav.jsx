@@ -11,8 +11,10 @@ import {
 } from '../../constant/constants';
 import { isBottomTabActive } from '@/shared/utils/nav/navActive';
 import { useSubscriptionAccess } from '@/shared/hooks/useSubscriptionAccess';
+import { useT } from '@/i18n';
 
 const MobileBottomNav = () => {
+  const t = useT();
   const { pathname } = useLocation();
   const { openCreatePost } = useCreatePostAction();
   const { bottomNavHidden } = useLayoutChrome();
@@ -32,7 +34,7 @@ const MobileBottomNav = () => {
   return (
     <nav
       className="fixed inset-x-0 bottom-0 z-50 border-t border-[#E4E7EC] bg-white pb-[env(safe-area-inset-bottom)] sm:hidden"
-      aria-label="Mobile navigation"
+      aria-label={t('dash.nav.mobileNav')}
     >
       <ul className="mx-auto flex h-(--bottom-nav-h) max-w-lg items-stretch">
         {tabs.map((tab) => {
@@ -59,7 +61,7 @@ const MobileBottomNav = () => {
                   isActive ? 'font-semibold text-primary' : 'font-medium text-[#64748B]'
                 }`}
               >
-                {label}
+                {t(`dash.nav.${id}`)}
               </span>
             </>
           );
@@ -83,7 +85,7 @@ const MobileBottomNav = () => {
                     <Plus className="h-5 w-5" strokeWidth={2.5} />
                   </span>
                   <span className="text-[10px] font-semibold leading-none text-primary">
-                    {label}
+                    {t(`dash.nav.${id}`)}
                   </span>
                 </button>
               ) : (

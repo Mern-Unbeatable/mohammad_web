@@ -2,14 +2,8 @@ import { useEffect, useRef } from "react";
 import { Megaphone } from "lucide-react";
 import { CardSkeleton } from "@/components/loader";
 import { SIDEBAR_LIMIT } from "../../constant/constants";
+import { useT } from "@/i18n";
 import { useAdvertisementDistribution } from "@/modules/dash/user/feed/context/AdvertisementDistributionContext";
-
-const CATEGORY_LABEL = {
-  PRODUCT: "Product",
-  SERVICE: "Service",
-  PROMO: "Promo",
-  WEBINAR: "Webinar",
-};
 
 /**
  * Audience-facing sponsored advertisements rail (sidebar).
@@ -20,7 +14,14 @@ const CATEGORY_LABEL = {
  * Records engagement: one impression per ad shown, and a click when an ad is activated.
  */
 const SponsoredAdsCard = () => {
+  const t = useT();
   const { sidebarAds: ads, loading, trackImpression, trackClick } = useAdvertisementDistribution();
+  const categoryLabel = {
+    PRODUCT: t("dash.sidebar.product"),
+    SERVICE: t("dash.sidebar.service"),
+    PROMO: t("dash.sidebar.promo"),
+    WEBINAR: t("dash.sidebar.webinar"),
+  };
   const impressed = useRef(new Set());
 
   // One impression per ad while it is on screen.
@@ -38,7 +39,7 @@ const SponsoredAdsCard = () => {
       <div className="rounded-xl border border-[#E4E7EC] bg-white p-4">
         <div className="mb-3 flex items-center gap-2">
           <Megaphone className="h-4 w-4 text-primary" />
-          <h3 className="text-[14px] font-bold text-deep-blue">Sponsored</h3>
+          <h3 className="text-[14px] font-bold text-deep-blue">{t("dash.sidebar.sponsored")}</h3>
         </div>
         <CardSkeleton
           variant="sidebarListing"
@@ -63,7 +64,7 @@ const SponsoredAdsCard = () => {
     <div className="rounded-xl border border-[#E4E7EC] bg-white p-4">
       <div className="mb-3 flex items-center gap-2">
         <Megaphone className="h-4 w-4 text-primary" />
-        <h3 className="text-[14px] font-bold text-deep-blue">Sponsored</h3>
+          <h3 className="text-[14px] font-bold text-deep-blue">{t("dash.sidebar.sponsored")}</h3>
       </div>
       <ul className="space-y-3">
         {ads.map((ad) => (
@@ -90,9 +91,9 @@ const SponsoredAdsCard = () => {
                   {ad.title}
                 </p>
                 <p className="truncate text-[12px] text-[#64748B]">
-                  {ad.supplier?.company || "Sponsored"}
+                  {ad.supplier?.company || t("dash.sidebar.sponsored")}
                   {ad.category
-                    ? ` · ${CATEGORY_LABEL[ad.category] || ad.category}`
+                    ? ` · ${categoryLabel[ad.category] || ad.category}`
                     : ""}
                 </p>
               </div>

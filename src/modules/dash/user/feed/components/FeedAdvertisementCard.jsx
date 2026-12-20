@@ -1,6 +1,7 @@
 import { memo, useCallback, useEffect, useRef, useState } from "react";
 import Card from "@/components/ui/Card";
 import { formatAdFee } from "@/features/dash/supplier/advertisements/adsMappers";
+import { useLocale, useT } from "@/i18n";
 import "./FeedAdvertisementCard.css";
 
 /**
@@ -19,6 +20,8 @@ const FeedAdvertisementCard = memo(({
   onTrackImpression,
   onTrackClick,
 }) => {
+  const t = useT();
+  const { dateLocale } = useLocale();
   const cardRef = useRef(null);
   const impressionTrackedRef = useRef(false);
   const [redirecting, setRedirecting] = useState(false);
@@ -56,15 +59,15 @@ const FeedAdvertisementCard = memo(({
   const getCTAText = () => {
     switch (ad.category) {
       case "PRODUCT":
-        return "View Product";
+        return t("dash.ads.viewProduct");
       case "SERVICE":
-        return "View Service";
+        return t("dash.ads.viewService");
       case "PROMO":
-        return "View Offer";
+        return t("dash.ads.viewOffer");
       case "WEBINAR":
-        return "Register Now";
+        return t("dash.ads.register");
       default:
-        return "Learn More";
+        return t("dash.ads.learnMore");
     }
   };
 
@@ -72,7 +75,7 @@ const FeedAdvertisementCard = memo(({
     const { firstName, lastName, company } = ad.supplier;
     if (company) return company;
     const name = [firstName, lastName].filter(Boolean).join(" ");
-    return name || "Supplier";
+    return name || t("dash.ads.supplier");
   };
 
   return (
@@ -80,7 +83,7 @@ const FeedAdvertisementCard = memo(({
       <div className="relative">
         {/* Sponsored Badge */}
         <div className="feed-ad-sponsored-badge">
-          <span>Sponsored</span>
+          <span>{t("dash.ads.sponsored")}</span>
         </div>
 
         {/* Media: Image or Video */}
@@ -144,7 +147,7 @@ const FeedAdvertisementCard = memo(({
             )}
             {ad.eventDate && (
               <span className="feed-ad-metadata-item">
-                📅 {new Date(ad.eventDate).toLocaleDateString()}
+                📅 {new Date(ad.eventDate).toLocaleDateString(dateLocale)}
               </span>
             )}
           </div>

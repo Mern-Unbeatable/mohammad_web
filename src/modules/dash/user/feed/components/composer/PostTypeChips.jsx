@@ -1,8 +1,17 @@
+import { useT } from "@/i18n";
 import { POST_TYPE_OPTIONS } from "../../utils/postTypeOptions";
 
-const PostTypeChips = ({ value, onChange, disabled }) => (
+const POST_TYPE_KEYS = {
+  post: "dash.feed.createPost",
+  question: "dash.feed.askQuestion",
+  share: "dash.feed.shareInfo",
+};
+
+const PostTypeChips = ({ value, onChange, disabled }) => {
+  const t = useT();
+  return (
   <div className="mb-4 flex flex-wrap gap-2">
-    {POST_TYPE_OPTIONS.map(({ id, label }) => (
+    {POST_TYPE_OPTIONS.map(({ id }) => (
       <button
         key={id}
         type="button"
@@ -15,10 +24,11 @@ const PostTypeChips = ({ value, onChange, disabled }) => (
             : "border-[#E4E7EC] text-[#475467] hover:border-primary/40"
         }`}
       >
-        {label}
+        {t(POST_TYPE_KEYS[id] || "dash.feed.createPost")}
       </button>
     ))}
   </div>
-);
+  );
+};
 
 export default PostTypeChips;

@@ -1,3 +1,5 @@
+import { useT } from '@/i18n';
+
 const ListingsMessage = ({ title, children }) => (
   <div className="rounded-xl border border-[#E4E7EC] bg-white px-6 py-10 text-center">
     <p className="text-[15px] font-semibold text-deep-blue">{title}</p>
@@ -21,6 +23,7 @@ const ListingsSection = ({
   emptyText,
   children,
 }) => {
+  const t = useT();
   const render = renderList || renderTable;
 
   return (
@@ -30,13 +33,13 @@ const ListingsSection = ({
       {loading ? (
         render({ loading: true, items: [] })
       ) : error ? (
-        <ListingsMessage title="Couldn't load listings">
+        <ListingsMessage title={t('dash.surplus.loadError')}>
           <button
             type="button"
             onClick={onRetry}
             className="mt-2 text-[14px] font-semibold text-primary hover:underline"
           >
-            Try again
+            {t('dash.common.tryAgain')}
           </button>
         </ListingsMessage>
       ) : items.length > 0 ? (

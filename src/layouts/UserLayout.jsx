@@ -13,6 +13,7 @@ import { fetchUserProfile } from "@/features/dash/user/profile";
 import { fetchMySubscription } from "@/features/dash/user/subscriptions";
 import { useExpiredSubscriptionModal } from "@/shared/hooks/useExpiredSubscriptionModal";
 import { withChunkReload } from "@/shared/router/utils/chunkReload";
+import { useDocumentLang } from "@/i18n";
 
 const QuickCreatePost = lazy(
   withChunkReload(() => import("@/modules/dash/user/feed/components/composer/QuickCreatePost")),
@@ -29,6 +30,7 @@ const renderQuickCreatePost = ({ onClose }) => (
  * `children` replaces the outlet when rendered by the catch-all route.
  */
 const UserLayout = ({ children }) => {
+  useDocumentLang();
   const dispatch = useDispatch();
   const user = useSelector((state) => state.userProfile.user);
   const subscriptionReady = useSelector(

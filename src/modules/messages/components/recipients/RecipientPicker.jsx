@@ -19,6 +19,8 @@ const RecipientPicker = ({
   multiple = false,
   excludeIds = [],
   emptyText = "No members found.",
+  searchPlaceholder = "Search by name or email...",
+  emptyMatchText,
   className = "",
   searchClassName = "m-2",
   listClassName = "mt-2 max-h-[400px] space-y-0.5 overflow-y-auto px-2",
@@ -54,7 +56,7 @@ const RecipientPicker = ({
         variant="compact"
         value={query}
         onChange={(e) => setQuery(e.target.value)}
-        placeholder="Search by name or email..."
+        placeholder={searchPlaceholder}
       />
 
       <ul
@@ -68,11 +70,13 @@ const RecipientPicker = ({
           </li>
         ) : visible.length === 0 ? (
           <li className="px-2 py-6 text-center text-[13px] text-[#64748B]">
-            {emptyResultsText({
-              term: query.trim(),
-              hasHiddenResults: recipients.length > 0,
-              emptyText,
-            })}
+            {query.trim() && emptyMatchText && recipients.length === 0
+              ? emptyMatchText.replace("{{term}}", query.trim())
+              : emptyResultsText({
+                  term: query.trim(),
+                  hasHiddenResults: recipients.length > 0,
+                  emptyText,
+                })}
           </li>
         ) : (
           visible.map((recipient) => {

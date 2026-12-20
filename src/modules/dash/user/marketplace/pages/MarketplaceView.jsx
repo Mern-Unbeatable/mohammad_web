@@ -1,6 +1,7 @@
 import Pagination from '@/components/common/Pagination/Pagination';
 import ListingCard from '@/components/data-display/ListingCard/ListingCard';
 import DashboardPage from '@/components/layout/DashboardPage';
+import { useT } from '@/i18n';
 import MarketplaceToolbar from '../components/toolbar/MarketplaceToolbar';
 import ListingsSection from '../components/listings/ListingsSection';
 import { useMarketplaceListings } from '../hooks/useMarketplaceListings';
@@ -8,6 +9,7 @@ import { useToggleSaveListing } from '../hooks/useToggleSaveListing';
 import { MARKETPLACE_VIEW } from '../constant/constants';
 
 const MarketplaceView = () => {
+  const t = useT();
   const browse = useMarketplaceListings();
   const toggleSave = useToggleSaveListing();
 
@@ -22,7 +24,7 @@ const MarketplaceView = () => {
       />
 
       <ListingsSection
-        title="Featured listings"
+        title={t('dash.marketplace.featured')}
         loading={browse.loading}
         error={browse.error}
         onRetry={browse.retry}
@@ -35,8 +37,8 @@ const MarketplaceView = () => {
             onToggleSave={toggleSave}
           />
         )}
-        emptyTitle="No listings found"
-        emptyText="Try a different search or category filter."
+        emptyTitle={t('dash.marketplace.emptyTitle')}
+        emptyText={t('dash.marketplace.emptyText')}
       >
         <Pagination
           page={browse.page}

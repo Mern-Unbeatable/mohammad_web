@@ -1,5 +1,6 @@
 import Avatar from "@/components/ui/Avatar";
 import { VISIBLE_REPLIES } from "../../constants";
+import { useT } from "@/i18n";
 import CommentBody from "./CommentBody";
 
 const LINE = "bg-[#D0D5DD]";
@@ -42,9 +43,11 @@ const ReplyRow = ({ isLast, children }) => (
   </div>
 );
 
-const repliesToggleLabel = (expanded, hiddenCount) => {
-  if (expanded) return "Hide replies";
-  return `View ${hiddenCount} more ${hiddenCount === 1 ? "reply" : "replies"}`;
+const repliesToggleLabel = (t, expanded, hiddenCount) => {
+  if (expanded) return t("dash.feed.hideReplies");
+  return t(hiddenCount === 1 ? "dash.feed.moreReplies_one" : "dash.feed.moreReplies_other", {
+    count: hiddenCount,
+  });
 };
 
 /** A top-level comment with its replies, joined by thread lines. */
@@ -56,6 +59,7 @@ const CommentThread = ({
   reply,
   manage,
 }) => {
+  const t = useT();
   const replies = Array.isArray(comment.replies) ? comment.replies : [];
   const expanded = reply.expandedRoots.has(comment.id);
   const visibleReplies = expanded ? replies : replies.slice(0, VISIBLE_REPLIES);
@@ -104,7 +108,7 @@ const CommentThread = ({
                 onClick={() => reply.toggleThread(comment.id)}
                 className="text-[12px] font-semibold text-primary hover:underline"
               >
-                {repliesToggleLabel(expanded, hiddenCount)}
+                {repliesToggleLabel(t, expanded, hiddenCount)}
               </button>
             </div>
           ) : null}

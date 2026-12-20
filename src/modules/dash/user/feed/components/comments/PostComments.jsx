@@ -4,6 +4,7 @@ import ConfirmModal from "@/components/modals/common/ConfirmModal";
 import { useCommentManagement } from "../../hooks/useCommentManagement";
 import { useReplyComposer } from "../../hooks/useReplyComposer";
 import { selectPreview } from "../../utils/commentTree";
+import { useT } from "@/i18n";
 import CommentComposer from "./CommentComposer";
 import CommentThread from "./CommentThread";
 
@@ -24,10 +25,10 @@ const CommentRowSkeleton = () => (
   </div>
 );
 
-const deleteDescription = (comment) =>
+const deleteDescription = (t, comment) =>
   comment?.replies?.length
-    ? "This comment and its replies will be permanently removed. This action cannot be undone."
-    : "This comment will be permanently removed. This action cannot be undone.";
+    ? t("dash.feed.deleteThreadBody")
+    : t("dash.feed.deleteCommentBody");
 
 /**
  * Comment section of a post. With `previewLimit` it shows only the first
@@ -47,6 +48,7 @@ const PostComments = ({
   loading = false,
   commentCount = 0,
 }) => {
+  const t = useT();
   const [addedHere, setAddedHere] = useState(0);
   const reply = useReplyComposer(comments, onAddComment);
   const { manage, deletion } = useCommentManagement({
@@ -75,7 +77,7 @@ const PostComments = ({
       <CommentComposer currentUser={currentUser} onSubmit={handleAddComment} />
 
       {showSkeleton ? (
-        <div className="space-y-4" role="status" aria-label="Loading comments">
+        <div className="space-y-4" role="status" aria-label={t("dash.feed.loadingComments")}>
           {Array.from({ length: skeletonCount }, (_, index) => (
             <CommentRowSkeleton key={index} />
           ))}
@@ -107,7 +109,7 @@ const PostComments = ({
               aria-haspopup="dialog"
               className="mt-4 w-full rounded-lg border border-[#E4E7EC] py-2 text-[13px] font-semibold text-primary transition-colors hover:bg-[#F9FAFB]"
             >
-              See more comments
+              {t("dash.feed.seeMoreComments")}
             </button>
           ) : null}
         </>
@@ -115,10 +117,10 @@ const PostComments = ({
 
       <ConfirmModal
         open={Boolean(deletion.comment)}
-        title="Delete comment?"
-        description={deleteDescription(deletion.comment)}
-        confirmLabel="Delete"
-        cancelLabel="Cancel"
+        title={t("dash.feed.deleteCommentTitle")}
+        description={deleteDescription(t, deletion.comment)}
+        confirmLabel={t("dash.common.delete")}
+        cancelLabel={t("dash.common.cancel")}
         confirming={deletion.deleting}
         onClose={deletion.close}
         onConfirm={deletion.confirm}

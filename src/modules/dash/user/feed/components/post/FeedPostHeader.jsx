@@ -5,16 +5,18 @@ import PresenceDot from "@/components/ui/PresenceDot";
 import { POST_BADGES } from "../../constants";
 import AuthorLink from "./AuthorLink";
 import OwnerActionsMenu from "./OwnerActionsMenu";
+import { useT } from "@/i18n";
 import PostMeta from "./PostMeta";
 
 const PostMenu = ({ post, isOwner, onReport, onEdit, onDelete }) => {
+  const t = useT();
   if (isOwner && (onEdit || onDelete)) {
     return (
       <OwnerActionsMenu
         className="-mr-1.5 -mt-1"
-        label="Post options"
-        editLabel="Edit post"
-        deleteLabel="Delete post"
+        label={t("dash.feed.postOptions")}
+        editLabel={t("dash.feed.editPost")}
+        deleteLabel={t("dash.feed.deletePost")}
         onEdit={onEdit ? () => onEdit(post) : undefined}
         onDelete={onDelete ? () => onDelete(post) : undefined}
       />
@@ -26,8 +28,8 @@ const PostMenu = ({ post, isOwner, onReport, onEdit, onDelete }) => {
   return (
     <OwnerActionsMenu
       className="-mr-1.5 -mt-1"
-      label="Post options"
-      reportLabel="Report post"
+      label={t("dash.feed.postOptions")}
+      reportLabel={t("dash.feed.reportPost")}
       onReport={() => onReport(post)}
     />
   );
@@ -42,8 +44,25 @@ const FeedPostHeader = ({
   authorPresence = "unknown",
   showActions = true,
 }) => {
+  const t = useT();
   const { author } = post;
   const badge = POST_BADGES[post.type];
+  const badgeLabel = badge
+    ? {
+        question: t("dash.feed.question"),
+        information: t("dash.feed.information"),
+        sponsored: t("dash.feed.sponsored"),
+        promo: t("dash.feed.sponsored"),
+      }[post.type] || badge.label
+    : null;
+  const badgeShort = badge
+    ? {
+        question: t("dash.feed.questionShort"),
+        information: t("dash.feed.infoShort"),
+        sponsored: t("dash.feed.ad"),
+        promo: t("dash.feed.ad"),
+      }[post.type] || badge.shortLabel
+    : null;
   const showPresence = authorPresence === "online" || authorPresence === "offline";
 
   return (
@@ -75,21 +94,21 @@ const FeedPostHeader = ({
           {post.isRepost && (
             <span className="inline-flex items-center gap-1 text-[11px] text-[#64748B] sm:text-[13px]">
               <Repeat2 className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
-              <span className="sm:hidden">shared</span>
-              <span className="hidden sm:inline">shared a post</span>
+              <span className="sm:hidden">{t("dash.feed.shared")}</span>
+              <span className="hidden sm:inline">{t("dash.feed.sharedLong")}</span>
             </span>
           )}
           {badge && (
             <Badge variant={badge.variant} className="shrink-0">
-              <span className="sm:hidden">{badge.shortLabel || badge.label}</span>
-              <span className="hidden sm:inline">{badge.label}</span>
+              <span className="sm:hidden">{badgeShort || badgeLabel}</span>
+              <span className="hidden sm:inline">{badgeLabel}</span>
             </Badge>
           )}
           {post.type === "promo" && (
             <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-pink-secondary px-1.5 py-0.5 text-[9px] font-semibold text-pink-light sm:px-2 sm:text-[10px]">
               <Tag className="h-2.5 w-2.5 sm:h-3 sm:w-3" />
-              <span className="sm:hidden">Promo</span>
-              <span className="hidden sm:inline">Promotional Offer</span>
+              <span className="sm:hidden">{t("dash.feed.promo")}</span>
+              <span className="hidden sm:inline">{t("dash.feed.promoLong")}</span>
             </span>
           )}
         </div>

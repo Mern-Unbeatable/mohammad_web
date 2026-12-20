@@ -64,13 +64,13 @@ export function formatIsoDate(value, { fallback = "" } = {}) {
  */
 export function formatRelativeTime(
   value,
-  { style = "long", now = Date.now(), fallback = "" } = {},
+  { style = "long", now = Date.now(), fallback = "", locale = DEFAULT_LOCALE, labels } = {},
 ) {
   const date = toDate(value);
   if (!date) return fallback;
 
   const minutes = Math.floor((Number(now) - date.getTime()) / MINUTE_MS);
-  if (minutes < 1) return "Just now";
+  if (minutes < 1) return labels?.justNow || "Just now";
   const hours = Math.floor(minutes / 60);
   const days = Math.floor(hours / 24);
 
@@ -78,12 +78,15 @@ export function formatRelativeTime(
     if (minutes < 60) return `${minutes}m`;
     if (hours < 24) return `${hours}h`;
     if (days < 7) return `${days}d`;
-    return formatDate(date, { format: "monthDay" });
+    return formatDate(date, { format: "monthDay", locale });
   }
 
-  if (minutes < 60) return `${minutes} min ago`;
-  if (hours < 24) return `${hours} hour${hours === 1 ? "" : "s"} ago`;
-  if (days === 1) return "Yesterday";
-  if (days < 7) return `${days} days ago`;
-  return formatDate(date);
+  if (minutes < 60) return labels?.minAgo ? labels.minAgo(minutes) : `${minutes} min ago`;
+  if (hours < 24) {
+    if (labels?.hoursAgo) return labels.hoursAgo(hours);
+    return `${hours} hour${hours === 1 ? "" : "s"} ago`;
+  }
+  if (days === 1) return labels?.yesterday || "Yesterday";
+  if (days < 7) return labels?.daysAgo ? labels.daysAgo(days) : `${days} days ago`;
+  return formatDate(date, { locale });
 }

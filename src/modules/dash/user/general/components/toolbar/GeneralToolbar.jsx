@@ -2,6 +2,7 @@ import { Link } from "react-router";
 import { List, Newspaper, Plus } from "lucide-react";
 import PanelPageHeader from "@/components/layout/PanelPageHeader";
 import { panelPrimaryBtn } from "@/components/layout/panelPageTheme";
+import { knownLabel, useT } from "@/i18n";
 import { generalCategories } from "@/modules/dash/user/data/general";
 import { GENERAL_PATH, GENERAL_VIEW, MY_GENERAL_POSTS_PATH } from "../../constant/constants";
 
@@ -18,11 +19,13 @@ const GeneralToolbar = ({
   showCreatePost = true,
   browseHref = GENERAL_PATH,
   myPostHref = MY_GENERAL_POSTS_PATH,
-}) => (
+}) => {
+  const t = useT();
+  return (
   <div className="mb-4 space-y-3 md:mb-6 lg:mb-8">
     <PanelPageHeader
-      title="General"
-      subtitle="Events, training, industry news, and documentation for the laboratory community."
+      title={t("dash.general.title")}
+      subtitle={t("dash.general.subtitle")}
       action={
         <div className="flex w-full flex-wrap gap-2 sm:w-auto">
           {showBrowse ? (
@@ -35,7 +38,7 @@ const GeneralToolbar = ({
               }`}
             >
               <Newspaper className="h-3.5 w-3.5" />
-              All Posts
+              {t("dash.general.allPosts")}
             </Link>
           ) : null}
           {showMyPost ? (
@@ -48,7 +51,7 @@ const GeneralToolbar = ({
               }`}
             >
               <List className="h-3.5 w-3.5" />
-              My Post
+              {t("dash.general.myPost")}
             </Link>
           ) : null}
           {showCreatePost ? (
@@ -58,7 +61,7 @@ const GeneralToolbar = ({
               className={`${panelPrimaryBtn} w-full sm:w-auto`}
             >
               <Plus className="h-3.5 w-3.5" />
-              Create Post
+              {t("dash.general.create")}
             </button>
           ) : null}
         </div>
@@ -79,12 +82,13 @@ const GeneralToolbar = ({
                 : "border border-[#E4E7EC] bg-white text-[#475467] hover:border-[#D0D5DD] hover:text-deep-blue"
             }`}
           >
-            {item}
+            {knownLabel(t, "dash.general.categories", item)}
           </button>
         );
       })}
     </div>
   </div>
-);
+  );
+};
 
 export default GeneralToolbar;

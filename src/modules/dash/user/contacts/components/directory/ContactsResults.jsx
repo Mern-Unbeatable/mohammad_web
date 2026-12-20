@@ -1,4 +1,5 @@
 import { CardSkeleton } from '@/components/loader';
+import { useT } from '@/i18n';
 import ContactCard from '@/components/data-display/ContactCard/ContactCard';
 import {
   CONTACTS_GRID_CLASS,
@@ -20,6 +21,7 @@ const ContactsResults = ({
   onConnect,
   onAccept,
 }) => {
+  const t = useT();
   if (loading) {
     return (
       <CardSkeleton variant="contact" count={CONTACTS_PAGE_SIZE} className={CONTACTS_GRID_CLASS} />
@@ -29,13 +31,13 @@ const ContactsResults = ({
   if (error) {
     return (
       <ResultsMessage>
-        <p className="text-[14px] text-[#64748B]">Couldn&apos;t load contacts.</p>
+        <p className="text-[14px] text-[#64748B]">{t('dash.contacts.loadError')}</p>
         <button
           type="button"
           onClick={onRetry}
           className="mt-2 text-[14px] font-semibold text-primary hover:underline"
         >
-          Try again
+          {t('dash.common.tryAgain')}
         </button>
       </ResultsMessage>
     );

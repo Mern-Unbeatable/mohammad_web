@@ -4,17 +4,19 @@ import { NOTIFICATIONS_PATH } from "../../constant/constants";
 import { useNotificationsPreview } from "../../hooks/useNotificationsPreview";
 import NavHoverMenu from "./NavHoverMenu";
 import NotificationPreviewItem from "./NotificationPreviewItem";
+import { useT } from "@/i18n";
 import PreviewEmpty from "./PreviewEmpty";
 
 /** Latest notifications on hover; the wrapped link still opens the full page. */
 const NotificationsHoverMenu = ({ children }) => {
+  const t = useT();
   const { items, loading, loadPreview, openItem } = useNotificationsPreview();
 
   return (
     <NavHoverMenu
-      title="Notifications"
+      title={t("dash.nav.notifications")}
       icon={Bell}
-      footerLabel="See all notifications"
+      footerLabel={t("dash.hover.seeNotifications")}
       footerTo={NOTIFICATIONS_PATH}
       onOpen={loadPreview}
       body={
@@ -26,7 +28,7 @@ const NotificationsHoverMenu = ({ children }) => {
             className="divide-y divide-[#E4E7EC]"
           />
         ) : items.length === 0 ? (
-          <PreviewEmpty>No notifications yet.</PreviewEmpty>
+          <PreviewEmpty>{t("dash.hover.noNotifications")}</PreviewEmpty>
         ) : (
           <ul className="divide-y divide-[#E4E7EC]">
             {items.map((item) => (

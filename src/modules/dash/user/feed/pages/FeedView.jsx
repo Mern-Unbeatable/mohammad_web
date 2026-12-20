@@ -18,6 +18,7 @@ import { usePostDeletion } from "../hooks/usePostDeletion";
 import { useSharedFeedPost } from "../hooks/useSharedFeedPost";
 import { AdvertisementDistributionProvider, useAdvertisementDistribution } from "../context/AdvertisementDistributionContext";
 import { MembershipRenewalBanner } from "@/components/subscription";
+import { useT } from "@/i18n";
 
 const FeedView = () => {
   const { user } = useSelector((state) => state.userProfile);
@@ -77,6 +78,7 @@ const FeedViewContent = ({
   setActiveFilter,
   setReportPost,
 }) => {
+  const t = useT();
   const { feedAds, trackImpression, trackClick } = useAdvertisementDistribution();
 
   return (
@@ -146,10 +148,10 @@ const FeedViewContent = ({
       />
       <ConfirmModal
         open={Boolean(deletion.pendingDelete)}
-        title="Delete post?"
-        description="This will permanently remove this post, including its comments and reactions. This action cannot be undone."
-        confirmLabel="Delete"
-        cancelLabel="Cancel"
+        title={t("dash.feed.deleteTitle")}
+        description={t("dash.feed.deleteBody")}
+        confirmLabel={t("dash.common.delete")}
+        cancelLabel={t("dash.common.cancel")}
         confirming={deletion.deleting}
         onClose={deletion.cancelDelete}
         onConfirm={deletion.confirmDelete}

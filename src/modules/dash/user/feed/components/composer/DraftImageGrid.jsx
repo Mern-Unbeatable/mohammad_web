@@ -1,8 +1,10 @@
 import { X } from "lucide-react";
+import { useT } from "@/i18n";
 import { MAX_POST_IMAGES } from "../../constants";
 
 /** Selected images in the composer; a single image is shown wide. */
 const DraftImageGrid = ({ images, disabled, onRemove }) => {
+  const t = useT();
   const single = images.length === 1;
 
   return (
@@ -25,7 +27,7 @@ const DraftImageGrid = ({ images, disabled, onRemove }) => {
               disabled={disabled}
               onClick={() => onRemove(image.id)}
               className="absolute right-1 top-1 rounded-full bg-black/60 p-1 text-white hover:bg-black/80"
-              aria-label={`Remove image ${index + 1}`}
+              aria-label={t("dash.feed.removeImage", { number: index + 1 })}
             >
               <X className="h-3.5 w-3.5" />
             </button>
@@ -33,7 +35,7 @@ const DraftImageGrid = ({ images, disabled, onRemove }) => {
         ))}
       </div>
       <p className="mt-1.5 text-[12px] text-[#64748B]">
-        {images.length} / {MAX_POST_IMAGES} images
+        {t("dash.feed.imageCount", { count: images.length, max: MAX_POST_IMAGES })}
       </p>
     </div>
   );

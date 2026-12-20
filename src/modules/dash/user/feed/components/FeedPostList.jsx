@@ -4,6 +4,7 @@ import { useUserPresence } from "@/features/messages";
 import FeedPost from "./post/FeedPost";
 import FeedAdvertisementCard from "./FeedAdvertisementCard";
 import FeedSponsoredPost from "./FeedSponsoredPost";
+import { useT } from "@/i18n";
 import LoadMorePosts from "./LoadMorePosts";
 
 const messageClass =
@@ -82,6 +83,7 @@ const FeedPostList = ({
   onTrackAdImpression,
   onTrackAdClick,
 }) => {
+  const t = useT();
   const authorIds = useMemo(
     () =>
       Array.from(
@@ -114,20 +116,20 @@ const FeedPostList = ({
     if (failed) {
       return (
         <div className={messageClass}>
-          <p>Couldn&apos;t load posts.</p>
+          <p>{t("dash.feed.loadError")}</p>
           <button
             type="button"
             onClick={onRetry}
             className="mt-2 font-semibold text-primary hover:underline"
           >
-            Try again
+            {t("dash.common.tryAgain")}
           </button>
         </div>
       );
     }
     return (
       <p className={messageClass}>
-        No posts yet. Be the first to share something with the community.
+        {t("dash.feed.empty")}
       </p>
     );
   }

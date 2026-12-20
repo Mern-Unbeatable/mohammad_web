@@ -2,6 +2,7 @@ import { useEffect, useId, useRef } from "react";
 import { useBodyScrollLock } from "@/shared/hooks/useBodyScrollLock";
 import { createPortal } from "react-dom";
 import { X } from "lucide-react";
+import { useT } from "@/i18n";
 
 /**
  * Post + all of its comments in one scrollable dialog. Dialogs opened from
@@ -9,6 +10,7 @@ import { X } from "lucide-react";
  * Escape is left to whichever dialog is on top.
  */
 const FullCommentsModal = ({ open, title, onClose, children, className = "max-w-[700px]" }) => {
+  const t = useT();
   const dialogRef = useRef(null);
   const titleId = useId();
 
@@ -59,7 +61,7 @@ const FullCommentsModal = ({ open, title, onClose, children, className = "max-w-
             type="button"
             onClick={onClose}
             className="shrink-0 rounded-md p-1.5 text-[#64748B] hover:bg-[#F9FAFB]"
-            aria-label="Close"
+            aria-label={t("dash.common.close")}
           >
             <X className="h-5 w-5" />
           </button>

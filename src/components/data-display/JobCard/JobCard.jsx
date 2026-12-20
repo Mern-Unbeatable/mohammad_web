@@ -4,6 +4,8 @@ import Card from '@/components/ui/Card';
 import Badge from '@/components/ui/Badge';
 import CountBadge from '@/components/ui/CountBadge';
 import { JOB_STATUS, JOB_STATUS_LABEL } from '@/features/recruitment/jobStatus';
+import { formatPostedAgo } from '@/features/recruitment/postedAgo';
+import { knownLabel, useLocale, useT } from '@/i18n';
 
 const STATUS_BADGE_CLASS = {
   [JOB_STATUS.OPEN]: 'bg-green-secondary text-green-primary',
@@ -23,7 +25,12 @@ const JobCard = ({
   togglingStatus = false,
   newApplications = 0,
 }) => {
+  const t = useT();
+  const { dateLocale } = useLocale();
   const href = detailHref || `/recruitment/${job.id}`;
+  const postedAgo = job.postedAt || job.createdAt
+    ? formatPostedAgo(job.postedAt || job.createdAt, { t, locale: dateLocale })
+    : job.postedAgo;
   const status = job.status || JOB_STATUS.OPEN;
   const canToggleStatus =
     variant === 'mine' && onToggleStatus && status !== JOB_STATUS.REMOVED;
@@ -65,15 +72,15 @@ const JobCard = ({
                 {JOB_STATUS_LABEL[status] || status}
               </span>
             ) : null}
-            <Badge variant="fulltime">{job.employmentType}</Badge>
+            <Badge variant="fulltime">{knownLabel(t, 'dash.recruitment.employmentTypes', job.employmentType)}</Badge>
             {job.workplaceType ? (
-              <Badge variant="workplace">{job.workplaceType}</Badge>
+              <Badge variant="workplace">{knownLabel(t, 'dash.recruitment.workplaces', job.workplaceType)}</Badge>
             ) : null}
-            <Badge variant="post">{job.level}</Badge>
+            <Badge variant="post">{knownLabel(t, 'dash.recruitment.levels', job.level)}</Badge>
             <span className="inline-flex items-center rounded-full bg-green-secondary px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-green-primary sm:text-[11px] lg:text-[12px]">
               {job.salary}
             </span>
-            <span className="text-[11px] text-[#98A2B3] sm:text-[12px] lg:text-[13px]">{job.postedAgo}</span>
+            <span className="text-[11px] text-[#98A2B3] sm:text-[12px] lg:text-[13px]">{postedAgo}</span>
           </div>
         </div>
       </div>
@@ -90,13 +97,13 @@ const JobCard = ({
               onClick={() => onDelete?.(job.id)}
               className="inline-flex items-center justify-center rounded-md bg-pink-light px-3.5 py-2 text-[12px] font-semibold text-white hover:opacity-90"
             >
-              Delete
+              {t('dash.common.delete')}
             </button>
             <Link
               to={href}
               className="inline-flex items-center justify-center rounded-md bg-primary px-3.5 py-2 text-[12px] font-semibold text-white hover:bg-[#066BB0]"
             >
-              View Details
+              {t('dash.common.viewDetailsCap')}
             </Link>
           </>
         ) : variant === 'mine' ? (
@@ -111,7 +118,7 @@ const JobCard = ({
               className="relative inline-flex items-center justify-center gap-1.5 rounded-md bg-green-primary px-3.5 py-2 text-[12px] font-semibold text-white hover:opacity-90"
             >
               <Eye className="h-3.5 w-3.5" />
-              View Details
+              {t('dash.common.viewDetailsCap')}
               <CountBadge count={newApplications} className="absolute -right-2 -top-2" />
             </Link>
             {canToggleStatus ? (
@@ -157,7 +164,7 @@ const JobCard = ({
             to={href}
             className={`inline-flex items-center justify-center rounded-md bg-primary px-3.5 py-2 text-[12px] font-semibold text-white hover:bg-[#066BB0] ${grid ? 'w-full' : ''}`}
           >
-            View Details
+            {t('dash.common.viewDetailsCap')}
           </Link>
         )}
       </div>

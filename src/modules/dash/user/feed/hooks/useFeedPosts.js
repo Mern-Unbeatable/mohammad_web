@@ -8,6 +8,7 @@ import {
   toFeedPostModel,
 } from "@/features/dash/user/feed";
 import { FEED_PAGE_SIZE, FILTER_TO_API_TYPE } from "../constants";
+import { uiText } from "@/i18n";
 
 /**
  * Toasts a failed list request. Requests skipped by a thunk `condition` are
@@ -40,7 +41,7 @@ export function useFeedPosts(filter) {
   /** Re-fetch the first page without clearing what's on screen. */
   const refresh = useCallback(async () => {
     const result = await dispatch(fetchFeed(query));
-    toastIfFailed(fetchFeed, result, "Failed to load feed");
+    toastIfFailed(fetchFeed, result, uiText("dash.feed.feedFailed"));
   }, [dispatch, query]);
 
   const reload = useCallback(() => {
@@ -52,7 +53,7 @@ export function useFeedPosts(filter) {
   const hasMore = currentPage < (postsMeta?.totalPages ?? 1);
   const loadMore = async () => {
     const result = await dispatch(fetchMoreFeed({ ...query, page: currentPage + 1 }));
-    toastIfFailed(fetchMoreFeed, result, "Failed to load more posts");
+    toastIfFailed(fetchMoreFeed, result, uiText("dash.feed.moreFailed"));
   };
 
   useLayoutEffect(() => {

@@ -2,6 +2,7 @@ import { Link } from 'react-router';
 import { Globe, Heart, List, Plus } from 'lucide-react';
 import ScrollRow from '@/components/common/scrolls/ScrollRow';
 import { SearchInput } from '@/components/form-controls';
+import { knownLabel, useT } from '@/i18n';
 import { categories } from '@/modules/dash/user/data/marketplace';
 import { SEARCH_MAX_LENGTH } from '@/shared/utils/urlFilters';
 import {
@@ -21,13 +22,15 @@ const MarketplaceToolbar = ({
   category,
   onCategoryChange,
   activeView = MARKETPLACE_VIEW.BROWSE,
-}) => (
+}) => {
+  const t = useT();
+  return (
   <div className="space-y-4">
     <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
       <div>
-        <h1 className="text-[28px] font-bold text-deep-blue sm:text-[32px]">Marketplace</h1>
+        <h1 className="text-[28px] font-bold text-deep-blue sm:text-[32px]">{t('dash.marketplace.title')}</h1>
         <p className="mt-1 text-[14px] text-[#64748B] sm:text-[15px]">
-          Second-hand laboratory equipment from verified members.
+          {t('dash.marketplace.subtitle')}
         </p>
       </div>
 
@@ -42,7 +45,7 @@ const MarketplaceToolbar = ({
           }`}
         >
           <Globe className="h-3.5 w-3.5" />
-          Public Listing
+          {t('dash.marketplace.public')}
         </Link>
         <Link
           to={SAVED_LISTINGS_PATH}
@@ -54,7 +57,7 @@ const MarketplaceToolbar = ({
           }`}
         >
           <Heart className="h-3.5 w-3.5" />
-          Saved Listing
+          {t('dash.marketplace.saved')}
         </Link>
         <Link
           to={MY_LISTINGS_PATH}
@@ -66,7 +69,7 @@ const MarketplaceToolbar = ({
           }`}
         >
           <List className="h-3.5 w-3.5" />
-          My Listing
+          {t('dash.marketplace.mine')}
         </Link>
       </div>
     </div>
@@ -75,12 +78,12 @@ const MarketplaceToolbar = ({
       value={query}
       onChange={(e) => onQueryChange(e.target.value)}
       maxLength={SEARCH_MAX_LENGTH}
-      placeholder="Search equipment, category or location..."
+      placeholder={t('dash.marketplace.search')}
     />
 
     <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
       <ScrollRow
-        ariaLabel="Filter by category"
+        ariaLabel={t('dash.marketplace.filter')}
         className="snap-x gap-2 px-0.5 py-0.5 sm:flex-wrap sm:overflow-visible"
       >
         {categories.map((item) => {
@@ -104,7 +107,7 @@ const MarketplaceToolbar = ({
                   : 'border border-[#E4E7EC] bg-white text-[#475467] hover:border-[#D0D5DD] hover:text-deep-blue'
               }`}
             >
-              {item}
+              {knownLabel(t, 'dash.marketplace.categories', item)}
             </button>
           );
         })}
@@ -116,11 +119,12 @@ const MarketplaceToolbar = ({
           className={`${actionBtn} shrink-0 self-end bg-primary sm:self-start text-white hover:bg-[#066BB0]`}
         >
           <Plus className="h-3.5 w-3.5" />
-          Create Listing
+          {t('dash.marketplace.create')}
         </Link>
       )}
     </div>
   </div>
-);
+  );
+};
 
 export default MarketplaceToolbar;

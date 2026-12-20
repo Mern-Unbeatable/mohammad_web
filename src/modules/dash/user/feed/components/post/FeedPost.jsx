@@ -10,6 +10,7 @@ import { usePostCommentActions } from "../../hooks/usePostCommentActions";
 import { usePostEngagement } from "../../hooks/usePostEngagement";
 import { useRepost } from "../../hooks/useRepost";
 import { visibleReactors } from "../../utils/reactions";
+import { useT } from "@/i18n";
 import FullCommentsModal from "@/components/modals/feed/FullCommentsModal";
 import PostComments from "../comments/PostComments";
 import SharePostModal from "@/components/modals/feed/SharePostModal";
@@ -26,6 +27,7 @@ const FeedPost = ({
   onDelete,
   authorPresence = "unknown",
 }) => {
+  const t = useT();
   const dispatch = useDispatch();
   const { user } = useSelector((state) => state.userProfile);
   const likingCommentId = useSelector((state) => state.userFeed.likingCommentId);
@@ -58,10 +60,10 @@ const FeedPost = ({
       commentsLoadRef.current = false;
       setCommentsLoading(false);
       if (fetchPostDetails.rejected.match(result)) {
-        toast.error(result.payload || "Failed to load comments");
+        toast.error(result.payload || t("dash.feed.commentsError"));
       }
     });
-  }, [dispatch, post.comments, post.id, post.stats?.comments]);
+  }, [dispatch, post.comments, post.id, post.stats?.comments, t]);
 
   const { stats, reactionId, reactionCounts } = engagement;
   const reactors = useMemo(
@@ -102,7 +104,7 @@ const FeedPost = ({
       >
         {highlighted ? (
           <p className="border-b border-primary/15 bg-secondary px-4 py-1.5 text-[12px] font-semibold text-primary">
-            Shared post
+            {t("dash.feed.sharedPost")}
           </p>
         ) : null}
         <FeedPostHeader
@@ -152,13 +154,13 @@ const FeedPost = ({
 
       <FullCommentsModal
         open={fullCommentsOpen}
-        title={`${post.author.name}'s post`}
+        title={t("dash.feed.postBy", { name: post.author.name })}
         onClose={closeFullComments}
       >
         <FeedPostHeader post={post} authorPresence={authorPresence} showActions={false} />
         <FeedPostBody post={post} />
         {statsBar}
-        <PostComments {...commentProps} emptyText="No comments yet. Start the conversation." />
+        <PostComments {...commentProps} emptyText={t("dash.feed.commentsEmpty")} />
       </FullCommentsModal>
 
       {reactionsOpen ? (

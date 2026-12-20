@@ -4,11 +4,14 @@ import Card from "@/components/ui/Card";
 import Badge from "@/components/ui/Badge";
 import { CardSkeleton } from "@/components/loader";
 import { SIDEBAR_LIMIT } from "../../constant/constants";
+import { knownLabel, useT } from "@/i18n";
 import { EmptyRow, SectionTitle } from "./SidebarSection";
 
-const JobsList = ({ items, loading }) => (
+const JobsList = ({ items, loading }) => {
+  const t = useT();
+  return (
   <Card>
-    <SectionTitle icon={Briefcase}>Jobs for you</SectionTitle>
+    <SectionTitle icon={Briefcase}>{t("dash.sidebar.jobs")}</SectionTitle>
     {loading && !items.length ? (
       <CardSkeleton
         variant="sidebarJob"
@@ -40,7 +43,7 @@ const JobsList = ({ items, loading }) => (
 
                   {type ? (
                     <Badge variant="fulltime" className="shrink-0 normal-case">
-                      {type}
+                      {knownLabel(t, "dash.recruitment.employmentTypes", type)}
                     </Badge>
                   ) : null}
                 </div>
@@ -54,9 +57,10 @@ const JobsList = ({ items, loading }) => (
         ))}
       </ul>
     ) : (
-      <EmptyRow message="No jobs yet." />
+      <EmptyRow message={t("dash.sidebar.noJobs")} />
     )}
   </Card>
-);
+  );
+};
 
 export default JobsList;

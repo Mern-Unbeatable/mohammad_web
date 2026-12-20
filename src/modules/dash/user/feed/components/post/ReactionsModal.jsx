@@ -4,6 +4,7 @@ import Avatar from "@/components/ui/Avatar";
 import FullCommentsModal from "@/components/modals/feed/FullCommentsModal";
 import { getReaction, reactions as REACTIONS } from "@/modules/dash/user/data/reactions";
 import { usePostReactions } from "../../hooks/usePostReactions";
+import { useT } from "@/i18n";
 import { authorProfileHref } from "../../utils/authorProfileHref";
 
 const ReactorRowSkeleton = () => (
@@ -17,6 +18,7 @@ const ReactorRowSkeleton = () => (
 );
 
 const ReactorRow = ({ reaction, viewerId, onNavigate }) => {
+  const t = useT();
   const { user } = reaction;
   const emoji = getReaction(reaction.type)?.emoji;
   const href = authorProfileHref(user?.id, viewerId);
@@ -38,8 +40,8 @@ const ReactorRow = ({ reaction, viewerId, onNavigate }) => {
       </span>
       <span className="min-w-0 flex-1">
         <span className="block truncate text-[14px] font-semibold text-deep-blue">
-          {user?.name || "Member"}
-          {isSelf ? <span className="font-normal text-[#667085]"> (You)</span> : null}
+          {user?.name || t("dash.common.member")}
+          {isSelf ? <span className="font-normal text-[#667085]"> {t("dash.feed.youReacted")}</span> : null}
         </span>
         {subtitle ? (
           <span className="block truncate text-[12px] text-[#667085]">{subtitle}</span>
@@ -67,6 +69,7 @@ const ReactorRow = ({ reaction, viewerId, onNavigate }) => {
 
 /** Who reacted to a post, with an "All" tab plus one tab per reaction used. */
 const ReactionsModal = ({ postId, total, reactionCounts, viewerId, onClose }) => {
+  const t = useT();
   const [activeType, setActiveType] = useState("all");
   const { items, loading, error, hasMore, loadingMore, loadMore } = usePostReactions(
     postId,
@@ -74,17 +77,17 @@ const ReactionsModal = ({ postId, total, reactionCounts, viewerId, onClose }) =>
   );
 
   const tabs = [
-    { id: "all", label: "All", count: total },
+    { id: "all", label: t("dash.common.all"), count: total },
     ...REACTIONS.filter((r) => (reactionCounts?.[r.id] ?? 0) > 0)
-      .map((r) => ({ id: r.id, emoji: r.emoji, label: r.label, count: reactionCounts[r.id] }))
+      .map((r) => ({ id: r.id, emoji: r.emoji, label: t(`dash.feed.reactions.${r.id}`), count: reactionCounts[r.id] }))
       .sort((a, b) => b.count - a.count),
   ];
 
   return (
-    <FullCommentsModal open title="Reactions" onClose={onClose} className="max-w-[480px]">
+    <FullCommentsModal open title={t("dash.feed.reactionsTitle")} onClose={onClose} className="max-w-[480px]">
       <div
         role="tablist"
-        aria-label="Filter reactions"
+        aria-label={t("dash.feed.filterReactions")}
         className="sticky top-0 z-10 flex gap-1 overflow-x-auto overflow-y-hidden bg-white px-3 shadow-[inset_0_-1px_0_#E4E7EC] [scrollbar-width:none] sm:px-4 [&::-webkit-scrollbar]:hidden"
       >
         {tabs.map((tab) => {
@@ -125,7 +128,7 @@ const ReactionsModal = ({ postId, total, reactionCounts, viewerId, onClose }) =>
           ))
         ) : error ? (
           <li className="px-5 py-8 text-center text-[13px] text-[#667085]">
-            Couldn&apos;t load reactions. Please try again.
+            {t("dash.feed.reactionsError")}
           </li>
         ) : items.length ? (
           items.map((reaction) => (
@@ -137,7 +140,7 @@ const ReactionsModal = ({ postId, total, reactionCounts, viewerId, onClose }) =>
             />
           ))
         ) : (
-          <li className="px-5 py-8 text-center text-[13px] text-[#667085]">No reactions yet.</li>
+          <li className="px-5 py-8 text-center text-[13px] text-[#667085]">{t("dash.feed.reactionsEmpty")}</li>
         )}
       </ul>
 
@@ -149,7 +152,7 @@ const ReactionsModal = ({ postId, total, reactionCounts, viewerId, onClose }) =>
             disabled={loadingMore}
             className="w-full rounded-lg border border-[#E4E7EC] py-2 text-[13px] font-semibold text-primary hover:bg-secondary disabled:opacity-60"
           >
-            {loadingMore ? "Loading…" : "Show more"}
+            {loadingMore ? t("dash.common.loading") : t("dash.feed.showMoreReactions")}
           </button>
         </div>
       ) : null}

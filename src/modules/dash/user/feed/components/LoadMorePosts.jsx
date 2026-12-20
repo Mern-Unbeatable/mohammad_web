@@ -1,6 +1,9 @@
 import { ChevronDown, Loader2 } from "lucide-react";
+import { useT } from "@/i18n";
 
-const LoadMorePosts = ({ onClick, loading = false, label = "Show more posts" }) => (
+const LoadMorePosts = ({ onClick, loading = false, label }) => {
+  const t = useT();
+  return (
   <div className="flex justify-center pt-1">
     <button
       type="button"
@@ -14,9 +17,10 @@ const LoadMorePosts = ({ onClick, loading = false, label = "Show more posts" }) 
       ) : (
         <ChevronDown aria-hidden className="h-4 w-4" />
       )}
-      {loading ? "Loading..." : label}
+      {loading ? t("dash.common.loading") : label || t("dash.feed.showMore")}
     </button>
   </div>
-);
+  );
+};
 
 export default LoadMorePosts;

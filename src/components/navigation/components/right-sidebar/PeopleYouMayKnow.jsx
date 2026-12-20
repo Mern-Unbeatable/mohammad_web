@@ -4,11 +4,14 @@ import Card from "@/components/ui/Card";
 import Avatar from "@/components/ui/Avatar";
 import { CardSkeleton } from "@/components/loader";
 import { SIDEBAR_LIMIT } from "../../constant/constants";
+import { useT } from "@/i18n";
 import { EmptyRow, SectionTitle } from "./SidebarSection";
 
-const PeopleYouMayKnow = ({ people, connectingId, onConnect, loading }) => (
+const PeopleYouMayKnow = ({ people, connectingId, onConnect, loading }) => {
+  const t = useT();
+  return (
   <Card>
-    <SectionTitle icon={UserPlus}>People you may know</SectionTitle>
+    <SectionTitle icon={UserPlus}>{t("dash.sidebar.people")}</SectionTitle>
     {loading && !people.length ? (
       <CardSkeleton
         variant="sidebarPerson"
@@ -56,17 +59,17 @@ const PeopleYouMayKnow = ({ people, connectingId, onConnect, loading }) => (
                 {isConnected ? (
                   <>
                     <Check className="h-3.5 w-3.5" aria-hidden="true" />
-                    Connected
+                    {t("dash.sidebar.connected")}
                   </>
                 ) : isPending ? (
                   <>
                     <Clock className="h-3.5 w-3.5" aria-hidden="true" />
-                    Pending
+                    {t("dash.sidebar.pending")}
                   </>
                 ) : (
                   <>
                     <UserPlus className="h-3.5 w-3.5" aria-hidden="true" />
-                    Connect
+                    {t("dash.sidebar.connect")}
                   </>
                 )}
               </button>
@@ -75,9 +78,10 @@ const PeopleYouMayKnow = ({ people, connectingId, onConnect, loading }) => (
         })}
       </ul>
     ) : (
-      <EmptyRow message="No suggestions right now." />
+      <EmptyRow message={t("dash.sidebar.noPeople")} />
     )}
   </Card>
-);
+  );
+};
 
 export default PeopleYouMayKnow;

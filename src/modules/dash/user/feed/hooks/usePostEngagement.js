@@ -9,6 +9,7 @@ import {
   reconcileReaction,
   rollbackReaction,
 } from "../utils/reactions";
+import { uiText } from "@/i18n";
 
 const engagementFrom = (post) => ({
   stats: post.stats,
@@ -49,7 +50,7 @@ export function usePostEngagement(post) {
       const result = await dispatch(reactToPost({ postId: post.id, type: apiType }));
       if (reactToPost.rejected.match(result)) {
         setState((prev) => rollbackReaction(prev, previous));
-        toast.error(result.payload || "Failed to update reaction");
+        toast.error(result.payload || uiText("dash.feed.reactionFailed"));
         return;
       }
       setState((prev) => reconcileReaction(prev, result.payload?.data));

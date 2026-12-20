@@ -2,6 +2,7 @@ import { Link } from "react-router";
 import { Briefcase, List } from "lucide-react";
 import { SearchInput } from "@/components/form-controls";
 import CountBadge from "@/components/ui/CountBadge";
+import { knownLabel, useT } from "@/i18n";
 import { levels } from "@/modules/dash/user/data/recruitment";
 import { SEARCH_MAX_LENGTH } from "@/shared/utils/urlFilters";
 import FilterSelect from "./FilterSelect";
@@ -27,18 +28,19 @@ const RecruitmentToolbar = ({
   showTitle = true,
   showActions = true,
   newApplications = 0,
-}) => (
+}) => {
+  const t = useT();
+  return (
   <div className="space-y-4">
     {(showTitle || showActions) && (
       <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
         {showTitle ? (
           <div>
             <h1 className="text-[28px] font-bold text-deep-blue sm:text-[32px]">
-              Recruitment
+              {t("dash.recruitment.title")}
             </h1>
             <p className="mt-1 text-[14px] text-[#64748B] sm:text-[15px]">
-              Find your next laboratory-industry role or discover qualified
-              candidates.
+              {t("dash.recruitment.subtitle")}
             </p>
           </div>
         ) : (
@@ -56,13 +58,13 @@ const RecruitmentToolbar = ({
               }`}
             >
               <Briefcase className="h-3.5 w-3.5" />
-              Public Job Posts
+              {t("dash.recruitment.public")}
             </Link>
             <Link
               to={`${basePath}/my-jobs`}
               aria-label={
                 newApplications
-                  ? `My Job Posts, ${newApplications} new ${newApplications === 1 ? "application" : "applications"}`
+                  ? t(newApplications === 1 ? "dash.recruitment.mineNew_one" : "dash.recruitment.mineNew_other", { count: newApplications })
                   : undefined
               }
               className={`relative ${actionBtn} ${
@@ -72,7 +74,7 @@ const RecruitmentToolbar = ({
               }`}
             >
               <List className="h-3.5 w-3.5" />
-              My Job Posts
+              {t("dash.recruitment.mine")}
               <CountBadge
                 count={newApplications}
                 className="absolute -right-2 -top-2"
@@ -89,7 +91,7 @@ const RecruitmentToolbar = ({
         value={query}
         onChange={(e) => onQueryChange(e.target.value)}
         maxLength={SEARCH_MAX_LENGTH}
-        placeholder="Search by title, company, or location..."
+        placeholder={t("dash.recruitment.search")}
       />
 
       {filters ? (
@@ -97,25 +99,28 @@ const RecruitmentToolbar = ({
       ) : onEmploymentTypeChange && onWorkplaceTypeChange ? (
         <div className="flex flex-wrap gap-2 sm:flex-nowrap">
           <FilterSelect
-            label="Employment type"
-            allLabel="All job types"
+            label={t("dash.recruitment.employment")}
+            allLabel={t("dash.recruitment.allJobs")}
             options={employmentOptions}
             value={employmentType}
             onChange={onEmploymentTypeChange}
+            optionLabel={(option) => knownLabel(t, "dash.recruitment.employmentTypes", option)}
           />
           <FilterSelect
-            label="Workplace type"
-            allLabel="All workplaces"
+            label={t("dash.recruitment.workplace")}
+            allLabel={t("dash.recruitment.allWorkplaces")}
             options={workplaceOptions}
             value={workplaceType}
             onChange={onWorkplaceTypeChange}
+            optionLabel={(option) => knownLabel(t, "dash.recruitment.workplaces", option)}
           />
           <FilterSelect
-            label="Experience level"
-            allLabel="All levels"
+            label={t("dash.recruitment.level")}
+            allLabel={t("dash.recruitment.allLevels")}
             options={levels}
             value={level}
             onChange={onLevelChange}
+            optionLabel={(option) => knownLabel(t, "dash.recruitment.levels", option)}
           />
         </div>
       ) : (
@@ -134,7 +139,7 @@ const RecruitmentToolbar = ({
                     : "border border-[#E4E7EC] bg-white text-[#475467] hover:border-[#D0D5DD] hover:text-deep-blue"
                 }`}
               >
-                {item}
+                {knownLabel(t, "dash.recruitment.levels", item)}
               </button>
             );
           })}
@@ -142,6 +147,7 @@ const RecruitmentToolbar = ({
       )}
     </div>
   </div>
-);
+  );
+};
 
 export default RecruitmentToolbar;

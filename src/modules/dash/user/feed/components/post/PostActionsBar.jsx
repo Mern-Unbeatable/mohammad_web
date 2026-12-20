@@ -2,9 +2,11 @@ import { MessageCircle, Share2, User } from "lucide-react";
 import Avatar from "@/components/ui/Avatar";
 import { getReaction } from "@/modules/dash/user/data/reactions";
 import { ACTION_BUTTON_CLASS } from "./actionButtonClass";
+import { useT } from "@/i18n";
 import ReactionButton from "./ReactionButton";
 
-const countLabel = (count, word) => `${count.toLocaleString()} ${word}${count === 1 ? "" : "s"}`;
+const countLabel = (t, count, one, other) =>
+  t(count === 1 ? one : other, { count: count.toLocaleString() });
 
 /** Reaction emojis and counts. Share count always sits on the right. */
 export const PostStats = ({
@@ -14,13 +16,14 @@ export const PostStats = ({
   onCommentsClick,
   onReactionsClick,
 }) => {
+  const t = useT();
   const reactions = stats?.reactions ?? 0;
   const comments = stats?.comments ?? 0;
   const shares = stats?.shares ?? 0;
   if (!reactions && !comments) {
     return (
       <div className="flex items-center justify-end px-3 pb-2.5 text-[12px] text-[#64748B] sm:px-4">
-        <span>{countLabel(shares, "share")}</span>
+        <span>{countLabel(t, shares, "dash.feed.shares_one", "dash.feed.shares_other")}</span>
       </div>
     );
   }
@@ -66,7 +69,7 @@ export const PostStats = ({
             </span>
           ) : null}
           <span className="truncate leading-none group-hover:underline">
-            {countLabel(reactions, "react")}
+            {countLabel(t, reactions, "dash.feed.reacts_one", "dash.feed.reacts_other")}
           </span>
           <span className="flex h-4 items-center -space-x-1" aria-hidden>
             {reactors?.length
@@ -102,22 +105,24 @@ export const PostStats = ({
               onClick={onCommentsClick}
               className="rounded-sm hover:text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30"
             >
-              {countLabel(comments, "comment")}
+              {countLabel(t, comments, "dash.feed.comments_one", "dash.feed.comments_other")}
             </button>
           ) : (
-            <span>{countLabel(comments, "comment")}</span>
+            <span>{countLabel(t, comments, "dash.feed.comments_one", "dash.feed.comments_other")}</span>
           )
         ) : null}
         {comments > 0 ? (
           <span aria-hidden="true" className="h-1 w-1 shrink-0 rounded-full bg-[#98A2B3]" />
         ) : null}
-        <span>{countLabel(shares, "share")}</span>
+        <span>{countLabel(t, shares, "dash.feed.shares_one", "dash.feed.shares_other")}</span>
       </span>
     </div>
   );
 };
 
-export const PostActions = ({ reactionId, onReact, commentsOpen, onToggleComments, onShare, shared }) => (
+export const PostActions = ({ reactionId, onReact, commentsOpen, onToggleComments, onShare, shared }) => {
+  const t = useT();
+  return (
   <div className="mx-2 grid grid-cols-3 gap-1 border-t border-[#EEF2F6] py-1 sm:mx-3">
     <ReactionButton reactionId={reactionId} onReact={onReact} />
 
@@ -128,7 +133,7 @@ export const PostActions = ({ reactionId, onReact, commentsOpen, onToggleComment
       className={`${ACTION_BUTTON_CLASS} ${commentsOpen ? "bg-secondary text-primary" : "text-[#475467]"}`}
     >
       <MessageCircle className="h-4 w-4 shrink-0" />
-      Comment
+      {t("dash.feed.comment")}
     </button>
 
     <button
@@ -137,7 +142,8 @@ export const PostActions = ({ reactionId, onReact, commentsOpen, onToggleComment
       className={`${ACTION_BUTTON_CLASS} ${shared ? "text-primary" : "text-[#475467]"}`}
     >
       <Share2 className="h-4 w-4 shrink-0" />
-      {shared ? "Shared" : "Share"}
+      {shared ? t("dash.feed.sharedBtn") : t("dash.feed.share")}
     </button>
   </div>
-);
+  );
+};

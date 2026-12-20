@@ -1,3 +1,5 @@
+import { useT } from '@/i18n';
+
 function buildPageList(currentPage, totalPages) {
   if (totalPages <= 5) {
     return Array.from({ length: totalPages }, (_, index) => index + 1);
@@ -32,20 +34,20 @@ function PaginationButton({ children, ariaLabel, disabled = false, active = fals
   );
 }
 
-const DEFAULT_LABELS = {
-  nav: 'Pagination',
-  first: 'First page',
-  previous: 'Previous page',
-  next: 'Next page',
-  last: 'Last page',
-  more: 'More pages',
-  page: (number) => `Page ${number}`,
-};
-
 const Pagination = ({ page = 1, totalPages = 1, onPageChange, className = '', labels }) => {
+  const t = useT();
   if (totalPages <= 1) return null;
 
-  const text = { ...DEFAULT_LABELS, ...labels };
+  const text = {
+    nav: t('dash.pagination.nav'),
+    first: t('dash.pagination.first'),
+    previous: t('dash.pagination.previous'),
+    next: t('dash.pagination.next'),
+    last: t('dash.pagination.last'),
+    more: t('dash.pagination.more'),
+    page: (number) => t('dash.pagination.page', { number }),
+    ...labels,
+  };
 
   const currentPage = Math.min(Math.max(page, 1), totalPages);
   const items = buildPageList(currentPage, totalPages);
