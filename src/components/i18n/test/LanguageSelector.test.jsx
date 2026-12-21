@@ -1,12 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
+import { MemoryRouter } from 'react-router';
 import I18nProvider from '@/i18n/I18nProvider';
 import LanguageSelector from '../LanguageSelector';
 
 const render = (locale) =>
   renderToStaticMarkup(
     <I18nProvider initialLocale={locale}>
-      <LanguageSelector />
+      <MemoryRouter>
+        <LanguageSelector />
+      </MemoryRouter>
     </I18nProvider>,
   );
 

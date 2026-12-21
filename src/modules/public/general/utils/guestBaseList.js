@@ -14,7 +14,7 @@ export const GUEST_BASE_CACHE_KEY = postsListCacheKey({
   isAuthenticated: false,
 });
 
-/** Newest 8 General posts — the only set guests may browse or open. */
+/** Newest 8 General posts — the guest listing preview. */
 export async function loadGuestBaseList({ force = false } = {}) {
   if (!force) {
     const cached = getCachedPostsList(GUEST_BASE_CACHE_KEY);

@@ -1,4 +1,4 @@
-import { Link } from "react-router";
+import PublicLink from "@/seo/PublicLink";
 import { ChevronLeft } from "lucide-react";
 
 const baseClass =
@@ -19,10 +19,10 @@ const BackLink = ({ to, onClick, children = "Back", className = "" }) => {
 
   if (to) {
     return (
-      <Link to={to} className={classes}>
+      <PublicLink to={to} className={classes}>
         <BackIcon />
         {children}
-      </Link>
+      </PublicLink>
     );
   }
 

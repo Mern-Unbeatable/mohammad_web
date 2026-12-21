@@ -1,4 +1,4 @@
-import { Link } from 'react-router';
+import PublicLink from '@/seo/PublicLink';
 import { PRIVACY_PATH } from '../constant/constants';
 import { CONTACT_SUPPORT_PATH } from '@/shared/constants/support';
 import { COMPANY as BASE_COMPANY, COMPANY_ADDRESS_BY_LOCALE } from './company';
@@ -61,18 +61,18 @@ export const TERMS_SECTIONS = [
           supprimé, sous réserve des sauvegardes temporaires et des exigences de conservation
           obligatoires. Les messages sont destinés aux destinataires choisis et leur traitement est
           décrit dans la{' '}
-          <Link to={PRIVACY_PATH}>Politique de confidentialité</Link>.
+          <PublicLink to={PRIVACY_PATH}>Politique de confidentialité</PublicLink>.
         </p>
         <p>
           Signalez tout contenu illicite via notre{' '}
-          <Link to={CONTACT_SUPPORT_PATH}>page de support</Link>, en précisant son emplacement exact
+          <PublicLink to={CONTACT_SUPPORT_PATH}>page de support</PublicLink>, en précisant son emplacement exact
           et les raisons pour lesquelles il est illicite. Point de contact au titre du DSA :{' '}
           {COMPANY.name}, {COMPANY.address} ; langues acceptées : anglais, français et néerlandais.
           Selon la gravité et les circonstances, LabUnity peut supprimer un contenu, en réduire la
           visibilité, restreindre des fonctionnalités ou suspendre un compte. Lorsque la loi
           l’exige, LabUnity expliquera sa décision et la manière de la contester. Les contestations
           peuvent être introduites via notre{' '}
-          <Link to={CONTACT_SUPPORT_PATH}>page de support</Link> ou par e-mail à{' '}
+          <PublicLink to={CONTACT_SUPPORT_PATH}>page de support</PublicLink> ou par e-mail à{' '}
           <a href={`mailto:${COMPANY.email}`}>{COMPANY.email}</a>.
         </p>
       </>
@@ -227,15 +227,15 @@ export const TERMS_SECTIONS = [
         </p>
         <p>
           Les membres peuvent demander la clôture de leur compte via notre{' '}
-          <Link to={CONTACT_SUPPORT_PATH}>page de support</Link> ou par e-mail à{' '}
+          <PublicLink to={CONTACT_SUPPORT_PATH}>page de support</PublicLink> ou par e-mail à{' '}
           <a href={`mailto:${COMPANY.email}`}>{COMPANY.email}</a>. LabUnity explique les
           conséquences de la clôture sur leurs données, leur abonnement et leurs transactions en
           cours. La clôture n’éteint pas les droits relatifs aux commandes, aux garanties ou aux
           remboursements. Le traitement des données à caractère personnel et les droits des
           personnes concernées sont décrits dans la{' '}
-          <Link to={PRIVACY_PATH}>Politique de confidentialité</Link>. Les choix relatifs aux cookies
+          <PublicLink to={PRIVACY_PATH}>Politique de confidentialité</PublicLink>. Les choix relatifs aux cookies
           sont disponibles dans la{' '}
-          <Link to={`${PRIVACY_PATH}#cookies`}>Politique en matière de cookies</Link>.
+          <PublicLink to={`${PRIVACY_PATH}#cookies`}>Politique en matière de cookies</PublicLink>.
         </p>
       </>
     ),

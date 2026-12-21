@@ -12,27 +12,37 @@ import { ABOUT_PATH } from '@/modules/public/about';
 import PublicGeneralView from '@/modules/public/general/pages/PublicGeneralView';
 import PublicGeneralPostDetailView from '@/modules/public/general/pages/PublicGeneralPostDetailView';
 import { PUBLIC_GENERAL_PATH } from '@/modules/public/general';
+import PublicLocaleLayout from '@/seo/PublicLocaleLayout';
+
+const publicPages = [
+  { index: true, element: <HomeView />, handle: { title: 'Home' } },
+  { path: TERMS_PATH.slice(1), element: <TermsOfServiceView />, handle: { title: 'Terms of Use and Sale' } },
+  { path: PRIVACY_PATH.slice(1), element: <PrivacyPolicyView />, handle: { title: 'Privacy Policy' } },
+  { path: PRICING_PATH.slice(1), element: <PricingView />, handle: { title: 'Pricing' } },
+  { path: ABOUT_PATH.slice(1), element: <AboutView />, handle: { title: 'About' } },
+  { path: CONTACT_PATH.slice(1), element: <ContactView />, handle: { title: 'Contact Us' } },
+  {
+    path: PUBLIC_GENERAL_PATH.slice(1),
+    element: <PublicGeneralView />,
+    handle: { title: 'General' },
+  },
+  {
+    path: `${PUBLIC_GENERAL_PATH.slice(1)}/:postId`,
+    element: <PublicGeneralPostDetailView />,
+    handle: { title: 'General Post' },
+  },
+];
 
 export const publicRoutes = {
   path: '/',
   element: <RootLayout />,
   handle: { audience: 'public' },
   children: [
-    { index: true, element: <HomeView />, handle: { title: 'Home' } },
-    { path: TERMS_PATH, element: <TermsOfServiceView />, handle: { title: 'Terms of Use and Sale' } },
-    { path: PRIVACY_PATH, element: <PrivacyPolicyView />, handle: { title: 'Privacy Policy' } },
-    { path: PRICING_PATH, element: <PricingView />, handle: { title: 'Pricing' } },
-    { path: ABOUT_PATH, element: <AboutView />, handle: { title: 'About' } },
-    { path: CONTACT_PATH, element: <ContactView />, handle: { title: 'Contact Us' } },
+    ...publicPages,
     {
-      path: PUBLIC_GENERAL_PATH,
-      element: <PublicGeneralView />,
-      handle: { title: 'General' },
-    },
-    {
-      path: `${PUBLIC_GENERAL_PATH}/:postId`,
-      element: <PublicGeneralPostDetailView />,
-      handle: { title: 'General Post' },
+      path: ':locale',
+      element: <PublicLocaleLayout />,
+      children: publicPages,
     },
   ],
 };

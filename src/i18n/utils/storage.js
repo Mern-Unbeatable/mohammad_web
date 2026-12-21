@@ -41,7 +41,19 @@ export function detectBrowserLocale() {
   return null;
 }
 
-/** A saved preference always wins; browser language is only a first-visit hint. */
+/** Language segment on a public URL, e.g. `/fr/pricing` → `fr`. */
+export function localeFromPathname(pathname = "/") {
+  const first = String(pathname || "/").split("/").filter(Boolean)[0];
+  return isSupportedLocale(first) ? first : null;
+}
+
+/**
+ * A language URL wins so crawlers and shared links keep that language.
+ * Otherwise a saved preference wins; browser language is only a first-visit hint.
+ */
 export function resolveInitialLocale() {
+  const pathLocale =
+    typeof window !== "undefined" ? localeFromPathname(window.location?.pathname) : null;
+  if (pathLocale) return pathLocale;
   return readStoredLocale() ?? detectBrowserLocale() ?? DEFAULT_LOCALE;
 }

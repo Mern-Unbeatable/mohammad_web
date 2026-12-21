@@ -1,4 +1,4 @@
-import { Link } from "react-router";
+import PublicLink from "@/seo/PublicLink";
 import {
   ArrowRight,
   Briefcase,
@@ -62,7 +62,7 @@ const CtaSection = () => {
               </p>
 
               <div className="mt-7 flex flex-col items-center justify-center gap-3 sm:flex-row lg:mt-8 lg:justify-start">
-                <Link
+                <PublicLink
                   to={cta.to}
                   className={`${buttonBase} group w-full bg-primary text-white shadow-lg shadow-primary/20 hover:bg-[#0767AD] sm:w-auto`}
                 >
@@ -71,14 +71,14 @@ const CtaSection = () => {
                     className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5"
                     strokeWidth={2.5}
                   />
-                </Link>
+                </PublicLink>
                 {!cta.isMember && (
-                  <Link
+                  <PublicLink
                     to={PRICING_PATH}
                     className={`${buttonBase} w-full border border-[#E4E7EC] bg-white text-deep-blue hover:bg-[#F8FAFC] sm:w-auto`}
                   >
                     {t("home.cta.pricing")}
-                  </Link>
+                  </PublicLink>
                 )}
               </div>
 

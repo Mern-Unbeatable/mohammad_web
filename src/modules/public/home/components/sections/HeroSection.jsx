@@ -1,4 +1,6 @@
-import { Link } from "react-router";
+import { useLocation } from "react-router";
+import PublicLink from "@/seo/PublicLink";
+import { localizeTo } from "@/seo/paths";
 import { Check } from "lucide-react";
 import heroImage from "@/assets/hero.png";
 import Container from "@/components/ui/Container";
@@ -14,6 +16,7 @@ import {
 const HeroSection = () => {
   const t = useT();
   const cta = useHomeCta();
+  const { pathname } = useLocation();
 
   return (
     <section
@@ -62,19 +65,19 @@ const HeroSection = () => {
 
           <FadeUp inView={false} delay={0.32}>
             <div className="mt-8 flex flex-wrap items-center gap-3 lg:mt-6 lg:gap-2.5 xl:mt-10 xl:gap-4">
-              <Link
+              <PublicLink
                 to={cta.to}
                 className="rounded-full bg-primary px-7 py-3 text-[15px] font-medium leading-none text-white transition-opacity hover:opacity-90 lg:px-6 lg:py-2.5 lg:text-[14px] xl:px-9 xl:py-3.5 xl:text-[16px]"
               >
                 {t(`home.hero.cta.${cta.kind}`)}
-              </Link>
-              <Link
-                to={`/#${EXPLORE_SECTION_ID}`}
+              </PublicLink>
+              <PublicLink
+                to={localizeTo(pathname, `/#${EXPLORE_SECTION_ID}`)}
                 onClick={scrollToSection(EXPLORE_SECTION_ID)}
                 className="rounded-full bg-secondary px-7 py-3 text-[15px] font-medium leading-none text-deep-blue transition-colors hover:bg-[#E3EEF8] lg:px-6 lg:py-2.5 lg:text-[14px] xl:px-9 xl:py-3.5 xl:text-[16px]"
               >
                 {t("home.hero.explore")}
-              </Link>
+              </PublicLink>
             </div>
           </FadeUp>
 

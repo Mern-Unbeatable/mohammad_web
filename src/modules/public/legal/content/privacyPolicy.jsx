@@ -1,4 +1,4 @@
-import { Link } from 'react-router';
+import PublicLink from '@/seo/PublicLink';
 import { TERMS_PATH } from '../constant/constants';
 import { COMPANY } from './company';
 
@@ -24,7 +24,7 @@ export const PRIVACY_SECTIONS = [
         </p>
         <p>
           This policy should be read together with our{' '}
-          <Link to={TERMS_PATH}>Terms of Use and Sale</Link>.
+          <PublicLink to={TERMS_PATH}>Terms of Use and Sale</PublicLink>.
         </p>
       </>
     ),

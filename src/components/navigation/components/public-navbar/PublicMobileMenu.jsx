@@ -1,6 +1,8 @@
-import { Link, useLocation } from 'react-router';
+import { useLocation } from 'react-router';
 import Container from '@/components/ui/Container';
 import { useT } from '@/i18n';
+import PublicLink from '@/seo/PublicLink';
+import { localizeTo } from '@/seo/paths';
 import PublicAuthActions from './PublicAuthActions';
 import { PUBLIC_NAV_LINKS } from '../../constant/constants';
 
@@ -43,7 +45,7 @@ const PublicMobileMenu = ({
                   location.pathname.startsWith(`${link.to}/`);
                 return (
                   <li key={link.labelKey}>
-                    <Link
+                    <PublicLink
                       to={link.to}
                       onClick={onClose}
                       aria-current={active ? 'page' : undefined}
@@ -54,7 +56,7 @@ const PublicMobileMenu = ({
                       }`}
                     >
                       {t(link.labelKey)}
-                    </Link>
+                    </PublicLink>
                   </li>
                 );
               }
@@ -62,7 +64,7 @@ const PublicMobileMenu = ({
               return (
                 <li key={link.labelKey}>
                   <a
-                    href={`/#${link.sectionId}`}
+                    href={localizeTo(location.pathname, `/#${link.sectionId}`)}
                     onClick={onSectionNav(link.sectionId)}
                     aria-current={activeSection === link.sectionId ? 'location' : undefined}
                     className={`block text-[16px] leading-none transition-colors ${

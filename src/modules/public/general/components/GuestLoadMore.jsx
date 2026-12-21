@@ -1,4 +1,4 @@
-import { Link } from "react-router";
+import PublicLink from '@/seo/PublicLink';
 import { ArrowRight, LockKeyhole } from "lucide-react";
 import { useT } from "@/i18n";
 import { JOIN_PATH, LOGIN_PATH } from "../constant/constants";
@@ -39,17 +39,17 @@ const GuestLoadMore = () => {
         </div>
 
         <div className="flex w-full flex-col-reverse gap-2.5 sm:w-auto sm:shrink-0 sm:flex-row sm:items-center sm:gap-3">
-          <Link
+          <PublicLink
             to={LOGIN_PATH}
             className="inline-flex h-11 w-full items-center justify-center rounded-lg border border-white/15 text-[13.5px] font-medium text-slate-300 transition-colors hover:bg-white/5 hover:text-white sm:h-auto sm:w-auto sm:border-0 sm:px-0 sm:py-0"
           >
             {t("general.guest.logIn")}
-          </Link>
+          </PublicLink>
           <span
             aria-hidden="true"
             className="hidden h-4 w-px bg-white/15 sm:block"
           />
-          <Link
+          <PublicLink
             to={JOIN_PATH}
             className="group inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-white px-5 text-[13.5px] font-semibold text-slate-900 transition-colors hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50 sm:h-auto sm:w-auto sm:py-2.5"
           >
@@ -59,7 +59,7 @@ const GuestLoadMore = () => {
               strokeWidth={2.25}
               aria-hidden="true"
             />
-          </Link>
+          </PublicLink>
         </div>
       </div>
     </div>

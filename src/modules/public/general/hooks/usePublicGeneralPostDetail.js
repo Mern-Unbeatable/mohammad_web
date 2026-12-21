@@ -10,10 +10,7 @@ import {
   markGuestViewLimitReached,
   recordGuestPostView,
 } from '../utils/guestViews';
-import {
-  isInGuestBaseList,
-  loadGuestBaseList,
-} from '../utils/guestBaseList';
+import { loadGuestBaseList } from '../utils/guestBaseList';
 import { toPublicPostModel } from '../utils/postDates';
 import { pickRelatedPosts } from '../utils/relatedPosts';
 
@@ -53,17 +50,13 @@ export const usePublicGeneralPostDetail = () => {
           const baseItems = await loadGuestBaseList();
           if (cancelled) return;
 
-          // Guests may only open posts from the locked first-8 list.
-          if (!isInGuestBaseList(postId, baseItems) || !canGuestViewPost(postId)) {
+          // The list preview stays at 8. A public post URL still opens, within the view cap.
+          if (!canGuestViewPost(postId)) {
             setGuestBlocked(true);
             return;
           }
 
           const model = baseItems.find((item) => item.id === postId) || null;
-          if (!model) {
-            setGuestBlocked(true);
-            return;
-          }
 
           // Prefer cached list item; refresh full detail when needed for body/document.
           let detail = model;
@@ -76,6 +69,12 @@ export const usePublicGeneralPostDetail = () => {
               setGuestBlocked(true);
               return;
             }
+            if (!detail) throw error;
+          }
+
+          if (!detail) {
+            setNotFound(true);
+            return;
           }
 
           if (cancelled) return;

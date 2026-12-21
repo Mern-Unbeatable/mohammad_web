@@ -36,6 +36,15 @@ describe("about route", () => {
       expect(route.handle?.requiredRole).toBeFalsy();
     }
   });
+
+  it.each(["/fr/about", "/nl/about", "/en"])("%s keeps the public page ungated", (path) => {
+    const matches = matchRoutes(routes, path) || [];
+    expect(matches.length).toBeGreaterThan(1);
+    for (const { route } of matches) {
+      expect(route.handle?.guestOnly).toBeFalsy();
+      expect(route.handle?.requiredRole).toBeFalsy();
+    }
+  });
 });
 
 describe("public general routes", () => {

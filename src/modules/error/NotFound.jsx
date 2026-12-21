@@ -1,4 +1,4 @@
-import { Link } from 'react-router';
+import PublicLink from '@/seo/PublicLink';
 import { useT } from '@/i18n';
 
 const NotFound = ({ eyebrow, title, message, backLabel }) => {
@@ -22,12 +22,12 @@ const NotFound = ({ eyebrow, title, message, backLabel }) => {
         <p className="mx-auto mt-3 max-w-[420px] text-base leading-[1.65] text-[#64748B]">
           {message}
         </p>
-        <Link
+        <PublicLink
           to="/"
           className="mt-8 inline-flex rounded-md bg-primary px-6 py-3 text-[15px] font-semibold text-white transition-opacity hover:opacity-90"
         >
           {backLabel}
-        </Link>
+        </PublicLink>
       </div>
     </section>
   );

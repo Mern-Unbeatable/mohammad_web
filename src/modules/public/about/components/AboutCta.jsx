@@ -1,4 +1,4 @@
-import { Link } from "react-router";
+import PublicLink from "@/seo/PublicLink";
 import { ArrowRight, Mail, Sparkles, CheckCircle2 } from "lucide-react";
 import Container from "@/components/ui/Container";
 import { useT } from "@/i18n";
@@ -60,7 +60,7 @@ const AboutCta = () => {
               </ul>
 
               <div className="mt-7 flex flex-wrap items-center justify-center gap-3 lg:justify-start">
-                <Link
+                <PublicLink
                   to={JOIN_PATH}
                   className="group inline-flex items-center justify-center gap-2 rounded-lg bg-white px-6 py-3 text-[14px] font-semibold text-slate-900 shadow-sm transition-all hover:bg-slate-100 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-900"
                 >
@@ -70,13 +70,13 @@ const AboutCta = () => {
                     strokeWidth={2.25}
                     aria-hidden="true"
                   />
-                </Link>
-                <Link
+                </PublicLink>
+                <PublicLink
                   to={CONTACT_PATH}
                   className="inline-flex items-center justify-center rounded-lg border border-white/15 bg-white/5 px-6 py-3 text-[14px] font-semibold text-white backdrop-blur transition-colors hover:border-white/25 hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50"
                 >
                   {t("about.cta.contactUs")}
-                </Link>
+                </PublicLink>
               </div>
             </div>
 
@@ -124,7 +124,7 @@ const AboutCta = () => {
                   </li>
                 </ul>
 
-                <Link
+                <PublicLink
                   to={CONTACT_PATH}
                   className="group mt-5 inline-flex w-full items-center justify-center gap-1.5 rounded-lg border border-white/15 bg-white/5 px-4 py-2 text-[12.5px] font-semibold text-white transition-colors hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50"
                 >
@@ -134,7 +134,7 @@ const AboutCta = () => {
                     strokeWidth={2.25}
                     aria-hidden="true"
                   />
-                </Link>
+                </PublicLink>
               </div>
             </div>
           </div>
