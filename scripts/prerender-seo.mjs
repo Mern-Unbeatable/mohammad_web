@@ -31,19 +31,16 @@ const rewriteAssets = (html, map) =>
 /** Motion starts sections at opacity 0. Keep the pre-rendered copy visible without JavaScript. */
 const revealMotion = (html) => html.replace(/opacity:\s*0(?=[;"])/g, "opacity:1");
 
-async function fetchPublicPosts() {
-  const api = env.VITE_API_BASE_URL || env.SEO_API_BASE_URL;
-  if (!api) return [];
+async function fetchPublicPosts(collectPublicPosts) {
+  const api = env.SEO_API_BASE_URL || env.VITE_API_BASE_URL;
+  if (!api) {
+    console.warn("No SEO_API_BASE_URL or VITE_API_BASE_URL; sitemap will omit public posts.");
+    return [];
+  }
   try {
-    const response = await fetch(`${api.replace(/\/$/, "")}/general?page=1&pageSize=8`);
-    if (!response.ok) return [];
-    const payload = await response.json();
-    const rows = payload?.data?.data || payload?.data || payload?.items || [];
-    return (Array.isArray(rows) ? rows : [])
-      .map((post) => post?.id)
-      .filter(Boolean)
-      .map((id) => `/general-posts/${id}`);
-  } catch {
+    return await collectPublicPosts(api);
+  } catch (error) {
+    console.warn(`Public post catalog unavailable: ${error.message}`);
     return [];
   }
 }
@@ -59,12 +56,14 @@ try {
   const rawTemplate = fs.readFileSync(path.join(dist, "index.html"), "utf8");
   const template = rawTemplate.replace(/\s*<meta name="google-site-verification"[^>]*>/g, "");
   const assets = assetMap();
-  const { prerenderTargets, renderPublicHtml } = await server.ssrLoadModule("/src/seo/prerender.jsx");
+  const { prerenderTargets, postPrerenderTargets, renderPublicHtml } = await server.ssrLoadModule("/src/seo/prerender.jsx");
+  const { collectPublicPosts, postPath } = await server.ssrLoadModule("/src/seo/posts.js");
   const { renderRobots } = await server.ssrLoadModule("/src/seo/robots.js");
   const { renderSitemap } = await server.ssrLoadModule("/src/seo/sitemap.js");
+  const posts = await fetchPublicPosts(collectPublicPosts);
 
-  for (const target of prerenderTargets()) {
-    const html = revealMotion(rewriteAssets(renderPublicHtml(template, target, env), assets));
+  for (const target of [...prerenderTargets(), ...postPrerenderTargets(posts)]) {
+    const html = revealMotion(rewriteAssets(renderPublicHtml(template, target, env, posts), assets));
     if (html.includes("/src/assets/")) {
       throw new Error(`Pre-render left a source asset URL on ${target.filePath}`);
     }
@@ -82,10 +81,12 @@ try {
     : template;
   fs.writeFileSync(path.join(dist, "index.html"), shell);
 
-  const extraPaths = await fetchPublicPosts();
+  const extraPaths = posts.map((post) => postPath(post.id));
   fs.writeFileSync(path.join(dist, "robots.txt"), renderRobots(env));
   fs.writeFileSync(path.join(dist, "sitemap.xml"), renderSitemap({ env, extraPaths }));
-  console.log(`Pre-rendered ${prerenderTargets().length} public pages; sitemap posts: ${extraPaths.length}`);
+  console.log(
+    `Pre-rendered ${prerenderTargets().length} public pages and ${extraPaths.length} posts; sitemap posts: ${extraPaths.length}`,
+  );
 } finally {
   await server.close();
 }

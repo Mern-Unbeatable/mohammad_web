@@ -36,6 +36,29 @@ describe("public head", () => {
     expect(heads[1].description).toBe(seoText("fr", SEO_PAGES[1], "description"));
   });
 
+  it("gives a public post a language canonical, article metadata and reciprocal hreflang", () => {
+    const head = publicHead({
+      locale: "fr",
+      path: "/general-posts/post-1",
+      title: "Lab network update",
+      description: "Existing post summary",
+      image: "https://cdn.example/post.jpg",
+      type: "article",
+      env,
+    });
+    expect(head.canonical).toBe("https://labunity.be/fr/general-posts/post-1");
+    expect(head.title).toBe("Lab network update | Lab Unity");
+    expect(head.description).toBe("Existing post summary");
+    expect(head.type).toBe("article");
+    expect(head.image).toBe("https://cdn.example/post.jpg");
+    expect(head.alternates.map((item) => item.href)).toEqual([
+      "https://labunity.be/en/general-posts/post-1",
+      "https://labunity.be/fr/general-posts/post-1",
+      "https://labunity.be/nl/general-posts/post-1",
+    ]);
+    expect(head.xDefault).toBe("https://labunity.be/en/general-posts/post-1");
+  });
+
   it("uses existing home and contact copy", () => {
     expect(seoText("en", SEO_PAGES[0], "title")).toBe("The professional network for laboratories");
     expect(seoText("en", SEO_PAGES.find((page) => page.id === "contact"), "title")).toBe(

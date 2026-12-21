@@ -37,10 +37,11 @@ const existingFile = (candidate) => {
 };
 
 const resolveFile = (urlPath) => {
-  if (urlPath === "/" || urlPath === "") {
+  const pathname = decodeURIComponent(String(urlPath || "/").split("?")[0]) || "/";
+  if (pathname === "/" || pathname === "") {
     return existingFile(path.join(dist, "prerender", "index.html")) || path.join(dist, "index.html");
   }
-  const direct = safeJoin(urlPath);
+  const direct = safeJoin(pathname);
   return existingFile(direct) || existingFile(`${direct}.html`) || path.join(dist, "index.html");
 };
 
