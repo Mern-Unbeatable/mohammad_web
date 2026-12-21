@@ -1,4 +1,4 @@
-import { Link } from 'react-router';
+import PublicLink from '@/seo/PublicLink';
 import { TERMS_PATH } from '../constant/constants';
 import { COMPANY as BASE_COMPANY, COMPANY_ADDRESS_BY_LOCALE } from './company';
 
@@ -18,7 +18,7 @@ export const PRIVACY_SECTIONS = [
         </p>
         <p>
           La présente politique doit être lue conjointement avec nos{' '}
-          <Link to={TERMS_PATH}>Conditions d’utilisation et de vente</Link>.
+          <PublicLink to={TERMS_PATH}>Conditions d’utilisation et de vente</PublicLink>.
         </p>
       </>
     ),

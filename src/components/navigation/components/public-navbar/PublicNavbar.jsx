@@ -1,5 +1,7 @@
 import { useMemo } from 'react';
-import { Link, useLocation } from 'react-router';
+import { useLocation } from 'react-router';
+import PublicLink from '@/seo/PublicLink';
+import { localizeTo } from '@/seo/paths';
 import { Menu, X } from 'lucide-react';
 import logo from '@/assets/logo.png';
 import Container from '@/components/ui/Container';
@@ -28,23 +30,24 @@ const PublicNavbar = () => {
       <nav className="relative z-[70] w-full border-b border-[#F0F0F0] bg-white/95 backdrop-blur-sm">
         <Container className="flex h-[72px] items-center justify-between lg:h-[76px] xl:h-[84px]">
           <div className="flex h-full items-center gap-10 lg:gap-8 xl:gap-14">
-            <Link to="/" className="shrink-0" onClick={handleLogoClick}>
+            <PublicLink to="/" className="shrink-0" onClick={handleLogoClick}>
               <img
                 src={logo}
                 alt="Lab Unity"
                 className="h-[38px] w-auto object-contain lg:h-[42px] xl:h-[48px]"
               />
-            </Link>
+            </PublicLink>
 
             <ul className="hidden h-full items-center gap-8 lg:flex lg:gap-6 xl:gap-10">
               {navLinks.map((link) => {
                 if (link.to) {
                   const active =
                     location.pathname === link.to ||
-                    location.pathname.startsWith(`${link.to}/`);
+                    location.pathname.startsWith(`${link.to}/`) ||
+                    location.pathname.endsWith(link.to);
                   return (
                     <li key={link.labelKey} className="h-full">
-                      <Link
+                      <PublicLink
                         to={link.to}
                         aria-current={active ? 'page' : undefined}
                         className={`relative flex h-full items-center text-[15px] leading-none transition-colors after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:rounded-full after:transition-colors xl:text-[16px] ${
@@ -54,7 +57,7 @@ const PublicNavbar = () => {
                         }`}
                       >
                         {t(link.labelKey)}
-                      </Link>
+                      </PublicLink>
                     </li>
                   );
                 }
@@ -63,7 +66,7 @@ const PublicNavbar = () => {
                 return (
                   <li key={link.labelKey} className="h-full">
                     <a
-                      href={`/#${link.sectionId}`}
+                      href={localizeTo(location.pathname, `/#${link.sectionId}`)}
                       onClick={handleSectionNav(link.sectionId)}
                       aria-current={active ? 'location' : undefined}
                       className={`relative flex h-full items-center text-[15px] leading-none transition-colors after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:rounded-full after:transition-colors xl:text-[16px] ${

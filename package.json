@@ -8,9 +8,9 @@
   },
   "scripts": {
     "dev": "vite dev",
-    "build": "vite build",
+    "build": "vite build && node scripts/prerender-seo.mjs",
     "lint": "eslint .",
-    "preview": "vite preview",
+    "preview": "node scripts/serve-dist.mjs",
     "test": "vitest run"
   },
   "dependencies": {

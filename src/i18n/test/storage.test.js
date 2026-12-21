@@ -50,6 +50,12 @@ describe('locale storage', () => {
     expect(resolveInitialLocale()).toBe('en');
   });
 
+  it('prefers a language URL over a saved choice', () => {
+    const localStorage = setup({ stored: 'en', languages: ['en-US'] });
+    vi.stubGlobal('window', { localStorage, location: { pathname: '/fr/pricing' } });
+    expect(resolveInitialLocale()).toBe('fr');
+  });
+
   it('defaults to English when nothing matches', () => {
     setup({ languages: ['de-DE'] });
     expect(resolveInitialLocale()).toBe('en');

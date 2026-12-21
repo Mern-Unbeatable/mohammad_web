@@ -1,5 +1,5 @@
-import { Link } from 'react-router';
 import { useT } from '@/i18n';
+import PublicLink from '@/seo/PublicLink';
 
 const linkClass =
   'inline-flex min-h-10 items-center text-[14px] text-slate-800 transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:ring-offset-2 rounded-sm sm:min-h-0 sm:text-[15px]';
@@ -15,13 +15,13 @@ const FooterLinkColumn = ({ title, links }) => {
       <ul className="mt-3 space-y-1 sm:mt-5 sm:space-y-3.5">
         {links.map(({ to, labelKey, fullLabelKey, key }) => (
           <li key={key ?? `${to}-${labelKey}`}>
-            <Link
+            <PublicLink
               to={to}
               className={linkClass}
               title={fullLabelKey ? t(fullLabelKey) : undefined}
             >
               {t(labelKey)}
-            </Link>
+            </PublicLink>
           </li>
         ))}
       </ul>

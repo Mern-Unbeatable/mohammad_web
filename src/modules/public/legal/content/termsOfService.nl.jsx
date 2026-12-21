@@ -1,4 +1,4 @@
-import { Link } from 'react-router';
+import PublicLink from '@/seo/PublicLink';
 import { PRIVACY_PATH } from '../constant/constants';
 import { CONTACT_SUPPORT_PATH } from '@/shared/constants/support';
 import { COMPANY as BASE_COMPANY, COMPANY_ADDRESS_BY_LOCALE } from './company';
@@ -59,18 +59,18 @@ export const TERMS_SECTIONS = [
           nodig zijn om de dienst te verlenen. Deze toestemming eindigt wanneer de inhoud wordt
           verwijderd, onder voorbehoud van tijdelijke back-ups en verplichte bewaarvereisten.
           Berichten zijn bestemd voor de gekozen ontvangers en de verwerking ervan wordt beschreven
-          in het <Link to={PRIVACY_PATH}>Privacybeleid</Link>.
+          in het <PublicLink to={PRIVACY_PATH}>Privacybeleid</PublicLink>.
         </p>
         <p>
           Meld onwettige inhoud via onze{' '}
-          <Link to={CONTACT_SUPPORT_PATH}>supportpagina</Link> en vermeld daarbij de precieze
+          <PublicLink to={CONTACT_SUPPORT_PATH}>supportpagina</PublicLink> en vermeld daarbij de precieze
           locatie ervan en waarom de inhoud onwettig is. Contactpunt in het kader van de DSA:{' '}
           {COMPANY.name}, {COMPANY.address}; aanvaarde talen: Engels, Frans en Nederlands.
           Afhankelijk van de ernst en de omstandigheden kan LabUnity inhoud verwijderen, de
           zichtbaarheid ervan verminderen, functies beperken of een account opschorten. Wanneer de
           wet dat vereist, zal LabUnity zijn beslissing toelichten en uitleggen hoe die kan worden
           aangevochten. Bezwaren kunnen worden ingediend via onze{' '}
-          <Link to={CONTACT_SUPPORT_PATH}>supportpagina</Link> of per e-mail aan{' '}
+          <PublicLink to={CONTACT_SUPPORT_PATH}>supportpagina</PublicLink> of per e-mail aan{' '}
           <a href={`mailto:${COMPANY.email}`}>{COMPANY.email}</a>.
         </p>
       </>
@@ -227,13 +227,13 @@ export const TERMS_SECTIONS = [
         </p>
         <p>
           Leden kunnen de sluiting van hun account aanvragen via onze{' '}
-          <Link to={CONTACT_SUPPORT_PATH}>supportpagina</Link> of per e-mail aan{' '}
+          <PublicLink to={CONTACT_SUPPORT_PATH}>supportpagina</PublicLink> of per e-mail aan{' '}
           <a href={`mailto:${COMPANY.email}`}>{COMPANY.email}</a>. LabUnity licht de gevolgen toe
           voor hun gegevens, hun abonnement en hun lopende transacties. Door de sluiting gaan de
           rechten met betrekking tot bestellingen, garanties of terugbetalingen niet teniet. De
           verwerking van persoonsgegevens en de rechten van betrokkenen worden beschreven in het{' '}
-          <Link to={PRIVACY_PATH}>Privacybeleid</Link>. Keuzes inzake cookies zijn beschikbaar in
-          het <Link to={`${PRIVACY_PATH}#cookies`}>Cookiebeleid</Link>.
+          <PublicLink to={PRIVACY_PATH}>Privacybeleid</PublicLink>. Keuzes inzake cookies zijn beschikbaar in
+          het <PublicLink to={`${PRIVACY_PATH}#cookies`}>Cookiebeleid</PublicLink>.
         </p>
       </>
     ),

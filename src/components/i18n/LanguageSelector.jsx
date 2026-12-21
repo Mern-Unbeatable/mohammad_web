@@ -1,6 +1,8 @@
 import { useId } from "react";
+import { useLocation, useNavigate } from "react-router";
 import { ChevronDown, Globe } from "lucide-react";
 import { LOCALE_META, useLocale, useT } from "@/i18n";
+import { isPublicPath, stripLocale, withLocale } from "@/seo/paths";
 
 const VARIANTS = {
   footer:
@@ -17,6 +19,15 @@ const LanguageSelector = ({ variant = "pill", className = "" }) => {
   const id = useId();
   const t = useT();
   const { locale, locales, setLocale } = useLocale();
+  const location = useLocation();
+  const navigate = useNavigate();
+
+  const changeLocale = (next) => {
+    setLocale(next);
+    if (!isPublicPath(location.pathname)) return;
+    const bare = stripLocale(location.pathname);
+    navigate(`${withLocale(next, bare)}${location.search}${location.hash}`);
+  };
 
   return (
     <div className={`relative inline-flex items-center ${className}`}>
@@ -31,7 +42,7 @@ const LanguageSelector = ({ variant = "pill", className = "" }) => {
       <select
         id={id}
         value={locale}
-        onChange={(event) => setLocale(event.target.value)}
+        onChange={(event) => changeLocale(event.target.value)}
         className={`cursor-pointer appearance-none rounded-full border py-1.5 pl-8 pr-7 font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 ${VARIANTS[variant] ?? VARIANTS.pill}`}
       >
         {locales.map((code) => (

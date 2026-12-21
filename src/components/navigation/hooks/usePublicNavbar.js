@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router';
 import { useBodyScrollLock } from '@/shared/hooks/useBodyScrollLock';
 import { PUBLIC_NAV_LINKS, PUBLIC_TOP_SECTION } from '../constant/constants';
+import { localizeTo, stripLocale } from '@/seo/paths';
 
 const HOME_PATH = '/';
 const SECTION_IDS = PUBLIC_NAV_LINKS.map((link) => link.sectionId).filter(Boolean);
@@ -42,7 +43,7 @@ export const usePublicNavbar = () => {
   const lockUntil = useRef(0);
   const location = useLocation();
   const navigate = useNavigate();
-  const onHome = location.pathname === HOME_PATH;
+  const onHome = stripLocale(location.pathname) === HOME_PATH;
 
   const closeMenu = () => setMenuOpen(false);
   const toggleMenu = () => setMenuOpen((prev) => !prev);
@@ -50,7 +51,7 @@ export const usePublicNavbar = () => {
   useBodyScrollLock(menuOpen);
 
   useEffect(() => {
-    if (location.pathname !== HOME_PATH || !location.hash) return;
+    if (stripLocale(location.pathname) !== HOME_PATH || !location.hash) return;
 
     const sectionId = location.hash.replace('#', '');
     const timer = window.setTimeout(() => {
@@ -96,7 +97,7 @@ export const usePublicNavbar = () => {
       return;
     }
 
-    navigate(`/#${sectionId}`);
+    navigate(localizeTo(location.pathname, `/#${sectionId}`));
   };
 
   const handleLogoClick = (event) => {

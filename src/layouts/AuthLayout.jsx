@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { Link, Outlet, useLocation } from 'react-router';
 import logo from '@/assets/logo.png';
 import Container from '@/components/ui/Container';
@@ -7,6 +8,15 @@ import { useDocumentLang, useT } from '@/i18n';
 const AuthLayout = () => {
   const t = useT();
   useDocumentLang();
+  useEffect(() => {
+    let element = document.head.querySelector('meta[name="robots"]');
+    if (!element) {
+      element = document.createElement('meta');
+      element.setAttribute('name', 'robots');
+      document.head.appendChild(element);
+    }
+    element.setAttribute('content', 'noindex, nofollow');
+  }, []);
   const { pathname } = useLocation();
   const isLogin = pathname === '/login';
 

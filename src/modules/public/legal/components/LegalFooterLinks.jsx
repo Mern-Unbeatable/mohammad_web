@@ -1,4 +1,4 @@
-import { Link } from 'react-router';
+import PublicLink from '@/seo/PublicLink';
 import { ArrowRight, Mail } from 'lucide-react';
 import { SUPPORT_CONTACT } from '@/shared/constants/support';
 import { useT } from '@/i18n';
@@ -9,7 +9,7 @@ const LegalFooterLinks = ({ related }) => {
 
   return (
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-      <Link
+      <PublicLink
         to={related.to}
         className="group flex items-center justify-between gap-3 rounded-xl bg-white p-5 transition-colors hover:bg-secondary"
       >
@@ -22,7 +22,7 @@ const LegalFooterLinks = ({ related }) => {
           </p>
         </div>
         <ArrowRight className="h-4 w-4 shrink-0 text-primary transition-transform group-hover:translate-x-0.5" />
-      </Link>
+      </PublicLink>
       <a
         href={`mailto:${SUPPORT_CONTACT.email}`}
         className="flex items-center gap-3 rounded-xl bg-white p-5 transition-colors hover:bg-secondary"

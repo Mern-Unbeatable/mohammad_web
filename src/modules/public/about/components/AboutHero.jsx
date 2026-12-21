@@ -1,4 +1,4 @@
-import { Link } from "react-router";
+import PublicLink from "@/seo/PublicLink";
 import { ArrowRight } from "lucide-react";
 import Container from "@/components/ui/Container";
 import { useT } from "@/i18n";
@@ -26,7 +26,7 @@ const AboutHero = () => {
           {t("about.hero.body")}
         </p>
         <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
-          <Link
+          <PublicLink
             to={JOIN_PATH}
             className="inline-flex items-center justify-center gap-2 rounded-lg bg-primary px-6 py-3 text-[14px] font-semibold text-white shadow-sm transition-all hover:bg-primary/90 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:ring-offset-2"
           >
@@ -36,13 +36,13 @@ const AboutHero = () => {
               strokeWidth={2.25}
               aria-hidden="true"
             />
-          </Link>
-          <Link
+          </PublicLink>
+          <PublicLink
             to={CONTACT_PATH}
             className="inline-flex items-center justify-center rounded-lg border border-slate-200 bg-white px-6 py-3 text-[14px] font-semibold text-deep-blue shadow-sm transition-colors hover:border-slate-300 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30 focus-visible:ring-offset-2"
           >
             {t("about.hero.contactUs")}
-          </Link>
+          </PublicLink>
         </div>
       </Container>
     </section>

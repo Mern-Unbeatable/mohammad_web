@@ -1,4 +1,4 @@
-import { Link } from 'react-router';
+import PublicLink from '@/seo/PublicLink';
 import Container from '@/components/ui/Container';
 import { useT } from '@/i18n';
 import { JOIN_PATH } from '../constant/constants';
@@ -40,12 +40,12 @@ const PublicGeneralHero = ({
             ) : (
               <>
                 {t('general.hero.guestIntro')}{' '}
-                <Link
+                <PublicLink
                   to={JOIN_PATH}
                   className="font-semibold text-primary underline-offset-2 hover:underline"
                 >
                   {t('general.hero.guestSignUp')}
-                </Link>{' '}
+                </PublicLink>{' '}
                 {t('general.hero.guestIntroEnd')}
               </>
             )}

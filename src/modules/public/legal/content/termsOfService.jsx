@@ -1,4 +1,4 @@
-import { Link } from 'react-router';
+import PublicLink from '@/seo/PublicLink';
 import { PRIVACY_PATH } from '../constant/constants';
 import { CONTACT_SUPPORT_PATH } from '@/shared/constants/support';
 import { COMPANY } from './company';
@@ -61,17 +61,17 @@ export const TERMS_SECTIONS = [
           and to make technical adaptations needed to provide the service. This permission ends when
           the content is removed, subject to temporary backups and mandatory retention requirements.
           Messages are intended for the chosen recipients and their processing is described in the{' '}
-          <Link to={PRIVACY_PATH}>Privacy Policy</Link>.
+          <PublicLink to={PRIVACY_PATH}>Privacy Policy</PublicLink>.
         </p>
         <p>
           Report unlawful content via our{' '}
-          <Link to={CONTACT_SUPPORT_PATH}>support page</Link>, specifying its precise location and
+          <PublicLink to={CONTACT_SUPPORT_PATH}>support page</PublicLink>, specifying its precise location and
           why it is unlawful. DSA contact point: {COMPANY.name}, {COMPANY.address}; accepted
           languages: English, French and Dutch. Depending on the seriousness and circumstances,
           LabUnity may remove content, reduce its visibility, restrict features or suspend an
           account. Where required by law, LabUnity will explain its decision and how to challenge
           it. Challenges may be submitted via our{' '}
-          <Link to={CONTACT_SUPPORT_PATH}>support page</Link> or by emailing{' '}
+          <PublicLink to={CONTACT_SUPPORT_PATH}>support page</PublicLink> or by emailing{' '}
           <a href={`mailto:${COMPANY.email}`}>{COMPANY.email}</a>.
         </p>
       </>
@@ -211,12 +211,12 @@ export const TERMS_SECTIONS = [
         </p>
         <p>
           Members may request account closure via our{' '}
-          <Link to={CONTACT_SUPPORT_PATH}>support page</Link> or by emailing{' '}
+          <PublicLink to={CONTACT_SUPPORT_PATH}>support page</PublicLink> or by emailing{' '}
           <a href={`mailto:${COMPANY.email}`}>{COMPANY.email}</a>. LabUnity explains the effects on
           their data, subscription and pending transactions. Closure does not extinguish rights
           relating to orders, guarantees or refunds. Personal data processing and individual rights
-          are described in the <Link to={PRIVACY_PATH}>Privacy Policy</Link>. Cookie choices are
-          available in the <Link to={`${PRIVACY_PATH}#cookies`}>Cookie Policy</Link>.
+          are described in the <PublicLink to={PRIVACY_PATH}>Privacy Policy</PublicLink>. Cookie choices are
+          available in the <PublicLink to={`${PRIVACY_PATH}#cookies`}>Cookie Policy</PublicLink>.
         </p>
       </>
     ),
