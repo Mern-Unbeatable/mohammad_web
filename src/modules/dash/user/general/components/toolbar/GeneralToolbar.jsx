@@ -21,6 +21,8 @@ const GeneralToolbar = ({
   myPostHref = MY_GENERAL_POSTS_PATH,
 }) => {
   const t = useT();
+  const hasActions = showBrowse || showMyPost || showCreatePost;
+
   return (
   <div className="mb-4 space-y-3 md:mb-6 lg:mb-8">
     <PanelPageHeader
@@ -28,44 +30,46 @@ const GeneralToolbar = ({
       title={t("dash.general.title")}
       subtitle={t("dash.general.subtitle")}
       action={
-        <div className="flex w-full flex-wrap gap-2 sm:w-auto">
+        hasActions ? (
+        <div className="grid w-full grid-cols-1 gap-2 sm:flex sm:w-auto sm:flex-wrap">
           {showBrowse ? (
             <Link
               to={browseHref}
-              className={`${actionBtn} w-full sm:w-auto ${
+              className={`${actionBtn} ${
                 activeView === GENERAL_VIEW.BROWSE
                   ? "bg-[#E8F3FB] text-primary"
                   : "border border-primary/30 text-primary hover:bg-[#E8F3FB]"
               }`}
             >
-              <Newspaper className="h-3.5 w-3.5" />
-              {t("dash.general.allPosts")}
+              <Newspaper className="h-3.5 w-3.5 shrink-0" />
+              <span className="truncate">{t("dash.general.allPosts")}</span>
             </Link>
           ) : null}
           {showMyPost ? (
             <Link
               to={myPostHref}
-              className={`${actionBtn} w-full sm:w-auto ${
+              className={`${actionBtn} ${
                 activeView === GENERAL_VIEW.MINE
                   ? "bg-green-secondary text-green-primary"
                   : "border border-green-primary/30 text-green-primary hover:bg-green-secondary"
               }`}
             >
-              <List className="h-3.5 w-3.5" />
-              {t("dash.general.myPost")}
+              <List className="h-3.5 w-3.5 shrink-0" />
+              <span className="truncate">{t("dash.general.myPost")}</span>
             </Link>
           ) : null}
           {showCreatePost ? (
             <button
               type="button"
               onClick={onCreatePost}
-              className={`${panelPrimaryBtn} w-full sm:w-auto`}
+              className={`${panelPrimaryBtn} gap-1.5`}
             >
-              <Plus className="h-3.5 w-3.5" />
-              {t("dash.general.create")}
+              <Plus className="h-3.5 w-3.5 shrink-0" />
+              <span className="truncate">{t("dash.general.create")}</span>
             </button>
           ) : null}
         </div>
+        ) : null
       }
     />
 
