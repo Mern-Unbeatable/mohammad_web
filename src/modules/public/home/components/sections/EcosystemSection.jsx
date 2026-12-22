@@ -179,11 +179,11 @@ const EcosystemSection = () => {
   return (
     <section
       id={HOME_SECTIONS.MARKETPLACE}
-      className="scroll-mt-[72px] bg-gradient-to-b from-[#F7F8FA] via-[#FAFBFC] to-[#F7F8FA] py-14 lg:scroll-mt-[76px] lg:py-16 xl:scroll-mt-[84px] xl:py-24"
+      className="scroll-mt-[72px] bg-gradient-to-b from-[#F7F8FA] via-[#FAFBFC] to-[#F7F8FA] py-10 lg:scroll-mt-[76px] lg:py-16 xl:scroll-mt-[84px] xl:py-24"
     >
       <Container>
         {/* Header */}
-        <FadeUp className="mb-10 lg:mb-12 xl:mb-14">
+        <FadeUp className="mb-6 flex flex-col items-center text-center lg:mb-10 lg:items-start lg:text-left xl:mb-12">
           <p className={`${cardLabel} inline-flex items-center gap-2 text-pink-light`}>
             <span className="h-1.5 w-1.5 rounded-full bg-pink-light" />
             {t('home.ecosystem.eyebrow')}
@@ -194,7 +194,7 @@ const EcosystemSection = () => {
           </h2>
         </FadeUp>
 
-        <div className="grid grid-cols-1 gap-5 lg:grid-cols-2 lg:items-stretch xl:gap-6">
+        <div className="grid grid-cols-1 gap-4 md:gap-5 lg:grid-cols-2 lg:items-stretch xl:gap-6">
           {/* Network Card */}
           <article
             className={`${cardBase} flex h-full flex-col bg-gradient-to-br from-secondary via-white to-secondary/60 p-6 lg:p-7 xl:p-8`}

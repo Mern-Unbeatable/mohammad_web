@@ -62,7 +62,7 @@ const RecruitmentToolbar = ({
                 aria-current={activeView === "browse" ? "page" : undefined}
                 className={`${actionBtn} justify-center text-xs sm:text-sm ${
                   activeView === "browse"
-                    ? "bg-secondary text-primary"
+                    ? "bg-secondary text-primary border border-primary/10 hover:bg-secondary/90"
                     : "border border-primary/30 text-primary hover:bg-secondary"
                 }`}
               >

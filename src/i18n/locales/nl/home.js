@@ -1,7 +1,7 @@
 export default {
   hero: {
     badge: "Het professionele netwerk voor laboratoria",
-    titleLead: "Waar laboratoriumprofessionals",
+    titleLead: "Waar laboratorium\u00ADprofessionals",
     titleConnect: "elkaar vinden,",
     titleMiddle: "samenwerken en",
     titleAccent: "de wetenschap vooruithelpen.",

@@ -16,11 +16,11 @@ const SearchDropdown = ({
   if (!open) return null;
 
   return (
-    <div className="fixed inset-x-2 top-[60px] z-[80] flex flex-col overflow-hidden rounded-xl border border-[#E4E7EC] bg-white shadow-lg sm:absolute sm:left-auto sm:right-0 sm:top-[calc(100%+6px)] sm:w-[max(100%,32rem)] sm:max-w-[calc(100vw-1rem)] xl:left-0 xl:right-auto">
+    <div className="fixed inset-x-0 top-[50px] md:top-[52px] z-[80] flex flex-col overflow-hidden md:rounded-b-xl border border-[#E4E7EC] bg-white shadow-lg sm:absolute sm:left-auto sm:right-0 sm:top-[calc(100%+6px)] sm:w-[max(100%,32rem)] sm:max-w-[calc(100vw-1rem)] xl:left-0 xl:right-auto">
       <SearchTabs
         activeTab={activeTab}
         onChange={onTabChange}
-        className="px-1 sm:px-2"
+        className="px-0.5 sm:px-2"
       />
 
       <div
