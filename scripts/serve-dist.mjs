@@ -22,6 +22,32 @@ const TYPES = {
   ".map": "application/json; charset=utf-8",
 };
 
+const APP_PREFIXES = [
+  "/login",
+  "/join",
+  "/forgot-password",
+  "/reset-password",
+  "/contact-support",
+  "/feed",
+  "/search",
+  "/contacts",
+  "/marketplace",
+  "/surplus",
+  "/recruitment",
+  "/blogs",
+  "/notifications",
+  "/subscription",
+  "/settings",
+  "/profile",
+  "/dashboard",
+  "/messages",
+  "/chat",
+  "/admin",
+  "/supplier",
+];
+
+const POST_DETAIL = /^\/(?:(?:en|fr|nl)\/)?general-posts\/[^/]+$/;
+
 const safeJoin = (urlPath) => {
   const decoded = decodeURIComponent(urlPath.split("?")[0]);
   const resolved = path.normalize(path.join(dist, decoded));
@@ -36,28 +62,58 @@ const existingFile = (candidate) => {
   return fs.existsSync(index) ? index : null;
 };
 
-const resolveFile = (urlPath) => {
-  const pathname = decodeURIComponent(String(urlPath || "/").split("?")[0]) || "/";
-  if (pathname === "/" || pathname === "") {
-    return existingFile(path.join(dist, "prerender", "index.html")) || path.join(dist, "index.html");
-  }
-  const direct = safeJoin(pathname);
-  return existingFile(direct) || existingFile(`${direct}.html`) || path.join(dist, "index.html");
-};
+const spaShell = () =>
+  existingFile(path.join(dist, "shell.html")) || path.join(dist, "index.html");
 
-const server = http.createServer((req, res) => {
-  const file = resolveFile(req.url || "/");
-  fs.readFile(file, (error, data) => {
-    if (error) {
-      res.writeHead(500);
-      res.end("Server error");
+const homepage = () =>
+  existingFile(path.join(dist, "prerender", "index.html")) ||
+  existingFile(path.join(dist, "index.html")) ||
+  spaShell();
+
+/** Known client routes that have no pre-rendered HTML file. */
+export function isSpaPath(pathname = "/") {
+  const pathName = (String(pathname).split("?")[0] || "/").replace(/\/+$/, "") || "/";
+  if (POST_DETAIL.test(pathName)) return true;
+  if (pathName === "/general" || pathName.startsWith("/general/")) return true;
+  return APP_PREFIXES.some((prefix) => pathName === prefix || pathName.startsWith(`${prefix}/`));
+}
+
+export function resolveDistRequest(urlPath) {
+  const pathname = decodeURIComponent(String(urlPath || "/").split("?")[0]) || "/";
+  if (pathname === "/" || pathname === "") return { file: homepage(), status: 200 };
+
+  const direct = safeJoin(pathname);
+  const found = existingFile(direct) || existingFile(`${direct}.html`);
+  if (found) return { file: found, status: 200 };
+
+  if (path.extname(pathname)) return { file: null, status: 404 };
+  if (isSpaPath(pathname)) return { file: spaShell(), status: 200 };
+  return { file: spaShell(), status: 404 };
+}
+
+const isMain =
+  process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+
+if (isMain) {
+  const server = http.createServer((req, res) => {
+    const { file, status } = resolveDistRequest(req.url || "/");
+    if (!file) {
+      res.writeHead(status);
+      res.end("Not found");
       return;
     }
-    res.writeHead(200, { "Content-Type": TYPES[path.extname(file)] || "application/octet-stream" });
-    res.end(data);
+    fs.readFile(file, (error, data) => {
+      if (error) {
+        res.writeHead(500);
+        res.end("Server error");
+        return;
+      }
+      res.writeHead(status, { "Content-Type": TYPES[path.extname(file)] || "application/octet-stream" });
+      res.end(data);
+    });
   });
-});
 
-server.listen(port, () => {
-  console.log(`Serving ${dist} on http://localhost:${port}`);
-});
+  server.listen(port, () => {
+    console.log(`Serving ${dist} on http://localhost:${port}`);
+  });
+}

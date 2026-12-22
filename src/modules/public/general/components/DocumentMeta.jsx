@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
-import { useLocale } from '@/i18n';
+import { pageByPath, seoText } from '@/seo/catalog';
 import { publicHead } from '@/seo/head';
-import { localeFromPath } from '@/seo/paths';
+import { localeFromPath, stripLocale } from '@/seo/paths';
 
 const upsertMeta = (attr, key, content) => {
   if (!content) return;
@@ -47,17 +47,17 @@ const DocumentMeta = ({
   type = 'website',
   noindex = false,
 }) => {
-  const { locale: storedLocale } = useLocale();
-
   useEffect(() => {
     const pathname = window.location.pathname;
-    const locale = localeFromPath(pathname) || storedLocale;
+    // Unprefixed public URLs stay English so post-JS tags match the initial HTML.
+    const locale = localeFromPath(pathname) || 'en';
+    const page = pageByPath(stripLocale(canonicalPath || pathname));
     const previousTitle = document.title;
     const head = publicHead({
       locale,
       path: canonicalPath || pathname,
-      title,
-      description,
+      title: page ? seoText(locale, page, 'title') : title,
+      description: page ? seoText(locale, page, 'description') : description,
       image,
       type,
       noindex,
@@ -85,7 +85,7 @@ const DocumentMeta = ({
     return () => {
       document.title = previousTitle || 'Lab Unity';
     };
-  }, [title, description, canonicalPath, image, type, noindex, storedLocale]);
+  }, [title, description, canonicalPath, image, type, noindex]);
 
   return null;
 };

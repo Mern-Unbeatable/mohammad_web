@@ -34,15 +34,11 @@ const revealMotion = (html) => html.replace(/opacity:\s*0(?=[;"])/g, "opacity:1"
 async function fetchPublicPosts(collectPublicPosts) {
   const api = env.SEO_API_BASE_URL || env.VITE_API_BASE_URL;
   if (!api) {
-    console.warn("No SEO_API_BASE_URL or VITE_API_BASE_URL; sitemap will omit public posts.");
-    return [];
+    throw new Error(
+      "SEO_API_BASE_URL or VITE_API_BASE_URL is required so the sitemap and post pages include every public post.",
+    );
   }
-  try {
-    return await collectPublicPosts(api);
-  } catch (error) {
-    console.warn(`Public post catalog unavailable: ${error.message}`);
-    return [];
-  }
+  return collectPublicPosts(api);
 }
 
 const server = await createServer({
@@ -53,7 +49,8 @@ const server = await createServer({
 });
 
 try {
-  const rawTemplate = fs.readFileSync(path.join(dist, "index.html"), "utf8");
+  const shellPath = path.join(dist, "shell.html");
+  const rawTemplate = fs.readFileSync(fs.existsSync(shellPath) ? shellPath : path.join(dist, "index.html"), "utf8");
   const template = rawTemplate.replace(/\s*<meta name="google-site-verification"[^>]*>/g, "");
   const assets = assetMap();
   const { prerenderTargets, postPrerenderTargets, renderPublicHtml } = await server.ssrLoadModule("/src/seo/prerender.jsx");
@@ -70,8 +67,8 @@ try {
     writeHtml(target.filePath, html);
   }
 
-  // App routes fall back to this shell. Keep it generic so `/login` and `/feed`
-  // do not inherit the homepage title, canonical, or body. `/` is served from prerender/.
+  // Static hosts serve `/` as index.html. Keep the generic SPA shell separate so
+  // `/login` and `/feed` do not inherit homepage title, canonical, or body.
   const verification = String(env.VITE_GOOGLE_SITE_VERIFICATION || "").trim();
   const shell = verification
     ? template.replace(
@@ -79,7 +76,8 @@ try {
         `    <meta name="google-site-verification" content="${verification.replace(/"/g, "&quot;")}" />\n  </head>`,
       )
     : template;
-  fs.writeFileSync(path.join(dist, "index.html"), shell);
+  fs.writeFileSync(path.join(dist, "shell.html"), shell);
+  fs.copyFileSync(path.join(dist, "prerender", "index.html"), path.join(dist, "index.html"));
 
   const extraPaths = posts.map((post) => postPath(post.id));
   fs.writeFileSync(path.join(dist, "robots.txt"), renderRobots(env));
