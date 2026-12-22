@@ -14,6 +14,8 @@ const MarketplaceView = () => {
   const toggleSave = useToggleSaveListing();
 
   return (
+    <div className="bg-gradient-to-tl from-secondary via-white to-pink-secondary/60">
+
     <DashboardPage>
       <MarketplaceToolbar
         query={browse.query}
@@ -21,7 +23,7 @@ const MarketplaceView = () => {
         category={browse.category}
         onCategoryChange={browse.changeCategory}
         activeView={MARKETPLACE_VIEW.BROWSE}
-      />
+        />
 
       <ListingsSection
         title={t('dash.marketplace.featured')}
@@ -45,9 +47,10 @@ const MarketplaceView = () => {
           totalPages={browse.totalPages}
           onPageChange={browse.changePage}
           className="mt-8"
-        />
+          />
       </ListingsSection>
     </DashboardPage>
+          </div>
   );
 };
 

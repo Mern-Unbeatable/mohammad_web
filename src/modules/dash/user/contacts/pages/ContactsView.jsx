@@ -12,6 +12,8 @@ const ContactsView = () => {
   const directory = useContactsDirectory();
 
   return (
+    <div className="bg-gradient-to-tr from-secondary via-white to-pink-secondary/60">
+
     <DashboardPage>
       <DirectoryHeader />
 
@@ -45,15 +47,16 @@ const ContactsView = () => {
         acceptingId={directory.acceptingId}
         onConnect={directory.connect}
         onAccept={directory.accept}
-      />
+        />
 
       <Pagination
         page={directory.page}
         totalPages={directory.totalPages}
         onPageChange={directory.changePage}
         className="mt-8"
-      />
+        />
     </DashboardPage>
+        </div>
   );
 };
 

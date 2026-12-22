@@ -12,6 +12,8 @@ const GeneralView = () => {
   const { isLocked } = useSubscriptionAccess();
 
   return (
+    <div className="bg-gradient-to-br from-secondary via-white to-pink-secondary/60">
+
     <DashboardPage>
       <GeneralToolbar
         category={general.category}
@@ -20,7 +22,7 @@ const GeneralView = () => {
         onCreatePost={general.openModal}
         showMyPost={!isLocked}
         showCreatePost={!isLocked}
-      />
+        />
 
       <PostsGrid
         loading={general.loading}
@@ -31,22 +33,23 @@ const GeneralView = () => {
             post={post}
             variant="browse"
             detailHref={generalPostPath(post.id)}
-          />
-        )}
-        page={general.page}
+            />
+          )}
+          page={general.page}
         totalPages={general.totalPages}
         onPageChange={general.setPage}
-      />
+        />
 
       {!isLocked ? (
         <CreateGeneralPostModal
-          open={general.modalOpen}
-          onClose={general.closeModal}
-          onSubmit={general.createPost}
-          saving={general.saving}
+        open={general.modalOpen}
+        onClose={general.closeModal}
+        onSubmit={general.createPost}
+        saving={general.saving}
         />
       ) : null}
     </DashboardPage>
+      </div>
   );
 };
 

@@ -82,10 +82,10 @@ const FeedViewContent = ({
   const { feedAds, trackImpression, trackClick } = useAdvertisementDistribution();
 
   return (
-    <>
+    <div className="">
       <DashboardPage
         spacing="compact"
-        className="flex gap-4 !px-2 sm:gap-8 sm:!px-6 lg:!px-8"
+        className="flex gap-4 !px-2 sm:gap-8 sm:!px-6 lg:!px-8 "
       >
         <LeftSidebar />
 
@@ -156,7 +156,7 @@ const FeedViewContent = ({
         onClose={deletion.cancelDelete}
         onConfirm={deletion.confirmDelete}
       />
-    </>
+    </div>
   );
 };
 
