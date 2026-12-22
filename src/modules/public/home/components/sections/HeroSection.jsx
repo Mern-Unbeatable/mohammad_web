@@ -32,7 +32,7 @@ const HeroSection = () => {
         className="pointer-events-none absolute -left-24 top-0 h-full w-[55%] bg-[radial-gradient(ellipse_at_left,rgba(8,118,196,0.08)_0%,rgba(240,246,252,0.6)_45%,transparent_75%)] lg:w-[48%] xl:w-[55%]"
       />
 
-      <Container className="relative grid grid-cols-1 items-center gap-10 py-14 sm:gap-12 lg:grid-cols-2 lg:items-start lg:gap-8 lg:py-16 xl:grid-cols-[1fr_1.08fr] xl:items-center xl:gap-12 xl:py-28">
+      <Container className="relative grid grid-cols-1 items-center gap-6 py-10 sm:gap-10 lg:grid-cols-2 lg:items-start lg:gap-8 lg:py-16 xl:grid-cols-[1fr_1.08fr] xl:items-center xl:gap-12 xl:py-28">
         <div className="mx-auto flex w-full min-w-0 max-w-[540px] flex-col items-center text-center lg:mx-0 lg:max-w-[420px] lg:items-start lg:text-left xl:max-w-none">
           <FadeUp
             inView={false}
@@ -58,19 +58,19 @@ const HeroSection = () => {
           </FadeUp>
 
           <FadeUp inView={false} delay={0.2} className="w-full min-w-0">
-            <p className="mx-auto mt-2 max-w-[500px] text-[16px] leading-[1.65] text-[#6B7280] lg:mx-0 lg:mt-4 lg:max-w-none lg:text-[15px] lg:leading-[1.6] xl:mt-6 xl:max-w-[620px] xl:text-[18px] xl:leading-[1.7]">
+            <p className="mx-auto mt-2 max-w-[500px] text-[16px] leading-[1.65] text-[#6B7280] lg:mx-0 lg:mt-4 lg:max-w-none lg:text-[15px] lg:leading-[1.6] xl:mt-6 xl:max-w-[640px] xl:text-[18px] xl:leading-[1.7]">
               {t("home.hero.body")}
             </p>
           </FadeUp>
 
           <FadeUp inView={false} delay={0.44} className="w-full min-w-0">
-            <ul className="mt-6 flex flex-wrap justify-center gap-2 lg:justify-start">
+            <ul className="mt-4 flex flex-wrap justify-center gap-2 lg:justify-start">
               {t("home.hero.features").map((feature) => (
                 <li
                   key={feature}
-                  className="flex bg-amber-50/50 border border-green-primary/50 rounded-full px-3 py-1 items-center gap-2 text-[14px] font-normal text-green-600 lg:text-[13px] xl:text-[13px]"
+                  className="flex bg-amber-50/50 border border-green-primary/50 rounded-full px-3 py-1 items-center gap-1 md:gap-2 text-[12px] font-normal text-green-600 lg:text-[13px] xl:text-[14px]"
                 >
-                  <Check className="h-4 w-4 shrink-0 stroke-[2.5] lg:h-3.5 lg:w-3.5 xl:h-[18px] xl:w-[18px]" />
+                  <Check className="h-3.5 w-3.5 shrink-0 stroke-[2.5] lg:h-3.5 lg:w-3.5 xl:h-[18px] xl:w-[18px]" />
                   {feature}
                 </li>
               ))}
@@ -100,8 +100,6 @@ const HeroSection = () => {
               </PublicLink>
             </div>
           </FadeUp>
-
-       
         </div>
 
         <div className="min-w-0 p-3 rounded-2xl bg-amber-500/5 border-2 border-white">

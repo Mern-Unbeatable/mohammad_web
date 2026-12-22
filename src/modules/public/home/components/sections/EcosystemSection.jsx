@@ -183,7 +183,7 @@ const EcosystemSection = () => {
     >
       <Container>
         {/* Header */}
-        <FadeUp className="mb-10 lg:mb-12 xl:mb-14">
+        <FadeUp className="mb-10 flex flex-col items-center text-center lg:mb-12 lg:items-start lg:text-left xl:mb-14">
           <p className={`${cardLabel} inline-flex items-center gap-2 text-pink-light`}>
             <span className="h-1.5 w-1.5 rounded-full bg-pink-light" />
             {t('home.ecosystem.eyebrow')}

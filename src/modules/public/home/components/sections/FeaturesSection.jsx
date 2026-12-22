@@ -52,8 +52,8 @@ const FeaturesSection = () => {
     >
       <Container>
         {/* Header */}
-        <FadeUp className="mb-10 grid grid-cols-1 items-start gap-6 lg:mb-12 lg:grid-cols-[minmax(0,1.28fr)_minmax(0,0.72fr)] lg:gap-x-10 lg:gap-y-0 xl:mb-14 xl:grid-cols-[minmax(0,1.35fr)_minmax(0,0.65fr)] xl:gap-x-16">
-          <div>
+        <FadeUp className="mb-10 grid grid-cols-1 items-start gap-6 text-center lg:mb-12 lg:grid-cols-[minmax(0,1.28fr)_minmax(0,0.72fr)] lg:gap-x-10 lg:gap-y-0 lg:text-left xl:mb-14 xl:grid-cols-[minmax(0,1.35fr)_minmax(0,0.65fr)] xl:gap-x-16">
+          <div className="flex flex-col items-center lg:items-start">
             <p className="inline-flex items-center gap-2 rounded-full bg-primary/5 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-primary xl:text-[12px]">
               <span className="h-1.5 w-1.5 rounded-full bg-primary" />
               {t("home.features.eyebrow")}
