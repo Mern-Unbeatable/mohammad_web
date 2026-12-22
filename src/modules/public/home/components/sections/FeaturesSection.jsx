@@ -48,7 +48,7 @@ const FeaturesSection = () => {
   return (
     <section
       id={HOME_SECTIONS.COMMUNITY}
-      className="scroll-mt-[72px] bg-gradient-to-b from-white via-slate-50/40 to-white py-14 lg:scroll-mt-[76px] lg:py-16 xl:scroll-mt-[84px] xl:py-24"
+      className="scroll-mt-[72px] bg-gradient-to-b from-white via-slate-50/40 to-white py-10 lg:scroll-mt-[76px] lg:py-16 xl:scroll-mt-[84px] xl:py-24"
     >
       <Container>
         {/* Header */}

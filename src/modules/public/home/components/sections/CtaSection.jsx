@@ -29,7 +29,7 @@ const CtaSection = () => {
   const cta = useHomeCta();
 
   return (
-    <section className="bg-gradient-to-br from-secondary via-white to-pink-secondary/60 py-16 lg:py-20 xl:py-24 ">
+    <section className="bg-gradient-to-br from-secondary via-white to-pink-secondary/60 py-10 lg:py-20 xl:py-24 ">
       <Container>
         <div className="relative overflow-hidden rounded-3xl border border-[#E4ECF5] bg-gradient-to-br from-secondary via-white to-pink-secondary/60 px-6 py-10 shadow-sm sm:px-10 lg:px-12 lg:py-14 xl:px-16 xl:py-16">
           <div

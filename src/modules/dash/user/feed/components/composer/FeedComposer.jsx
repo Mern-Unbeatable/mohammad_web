@@ -33,16 +33,13 @@ const FeedComposer = ({ onCreatePost, user }) => {
       {/* Decorative gradient glow */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -right-16 -top-16 h-40 w-40 rounded-full bg-gradient-to-br from-[#C7D7FE] via-[#D9D6FE] to-transparent opacity-60 blur-2xl"
+        className="pointer-events-none absolute -right-16 -top-16 h-40 w-40 rounded-full blur-2xl"
       />
 
       <div className="relative flex gap-3">
         {/* Avatar with soft gradient halo */}
         <div className="relative shrink-0">
-          <div
-            aria-hidden="true"
-            className="absolute inset-0 rounded-full bg-gradient-to-br from-[#7C5CFF] to-[#38BDF8] opacity-70 blur-[6px]"
-          />
+         
           <div className="relative rounded-full ring-2 ring-white">
             <Avatar
               src={user?.avatar}

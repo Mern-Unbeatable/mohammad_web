@@ -11,6 +11,6 @@ export const dashboardPageWidths = {
 /** Vertical rhythm for `DashboardPage`. */
 export const dashboardPageSpacing = {
   compact: "py-4 sm:py-5",
-  default: "pt-6 pb-8 sm:pt-8",
+  default: "py-2 sm:py-4",
   relaxed: "py-6 sm:py-10",
 };

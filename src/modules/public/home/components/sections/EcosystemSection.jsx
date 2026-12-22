@@ -179,7 +179,7 @@ const EcosystemSection = () => {
   return (
     <section
       id={HOME_SECTIONS.MARKETPLACE}
-      className="scroll-mt-[72px] bg-gradient-to-b from-[#F7F8FA] via-[#FAFBFC] to-[#F7F8FA] py-14 lg:scroll-mt-[76px] lg:py-16 xl:scroll-mt-[84px] xl:py-24"
+      className="scroll-mt-[72px] bg-gradient-to-b from-[#F7F8FA] via-[#FAFBFC] to-[#F7F8FA] py-10 lg:scroll-mt-[76px] lg:py-16 xl:scroll-mt-[84px] xl:py-24"
     >
       <Container>
         {/* Header */}
