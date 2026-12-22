@@ -31,7 +31,7 @@ const CtaSection = () => {
   return (
     <section className="bg-gradient-to-br from-secondary via-white to-pink-secondary/60 py-10 lg:py-20 xl:py-24 ">
       <Container>
-        <div className="relative overflow-hidden rounded-3xl border border-[#E4ECF5] bg-gradient-to-br from-secondary via-white to-pink-secondary/60 px-6 py-10 shadow-sm sm:px-10 lg:px-12 lg:py-14 xl:px-16 xl:py-16">
+        <div className="relative overflow-hidden rounded-3xl border border-[#E4ECF5] bg-gradient-to-br from-secondary via-white to-pink-secondary/60 px-4 py-6 shadow-sm sm:px-10 lg:px-12 lg:py-14 xl:px-16 xl:py-16">
           <div
             aria-hidden="true"
             className="pointer-events-none absolute -right-20 -top-20 h-72 w-72 rounded-full bg-primary/10 blur-[100px]"

@@ -12,7 +12,7 @@ const FooterLinkColumn = ({ title, links }) => {
       <p className="text-[11.5px] font-semibold uppercase tracking-[0.14em] text-slate-400 sm:text-[12px]">
         {title}
       </p>
-      <ul className="mt-3 space-y-1 sm:mt-5 sm:space-y-3.5">
+      <ul className="mt-2 space-y-0.5 md:space-y-1 sm:mt-5 sm:space-y-3.5">
         {links.map(({ to, labelKey, fullLabelKey, key }) => (
           <li key={key ?? `${to}-${labelKey}`}>
             <PublicLink

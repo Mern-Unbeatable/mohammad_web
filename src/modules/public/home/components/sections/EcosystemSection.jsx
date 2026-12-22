@@ -183,7 +183,7 @@ const EcosystemSection = () => {
     >
       <Container>
         {/* Header */}
-        <FadeUp className="mb-10 flex flex-col items-center text-center lg:mb-12 lg:items-start lg:text-left xl:mb-14">
+        <FadeUp className="mb-6 flex flex-col items-center text-center lg:mb-10 lg:items-start lg:text-left xl:mb-12">
           <p className={`${cardLabel} inline-flex items-center gap-2 text-pink-light`}>
             <span className="h-1.5 w-1.5 rounded-full bg-pink-light" />
             {t('home.ecosystem.eyebrow')}
@@ -194,7 +194,7 @@ const EcosystemSection = () => {
           </h2>
         </FadeUp>
 
-        <div className="grid grid-cols-1 gap-5 lg:grid-cols-2 lg:items-stretch xl:gap-6">
+        <div className="grid grid-cols-1 gap-4 md:gap-5 lg:grid-cols-2 lg:items-stretch xl:gap-6">
           {/* Network Card */}
           <article
             className={`${cardBase} flex h-full flex-col bg-gradient-to-br from-secondary via-white to-secondary/60 p-6 lg:p-7 xl:p-8`}

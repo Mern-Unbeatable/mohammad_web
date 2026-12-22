@@ -14,8 +14,8 @@ const PublicFooter = () => {
 
   return (
     <footer className="relative z-10 mt-auto w-full border-t border-slate-200/70 bg-slate-100">
-      <Container className="py-10 sm:py-12 lg:py-14">
-        <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 sm:gap-x-8 sm:gap-y-10 lg:grid-cols-4 lg:gap-10 xl:gap-12">
+      <Container className="py-6 sm:py-12 lg:py-14">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-x-4 sm:gap-y-6 lg:grid-cols-4 lg:gap-6 xl:gap-8">
           <div className="min-w-0 sm:col-span-2 lg:col-span-1">
             <FooterBrand />
           </div>
@@ -26,7 +26,7 @@ const PublicFooter = () => {
           </div>
         </div>
 
-        <div className="mt-8 flex flex-col items-center gap-5 border-t border-slate-200/80 pt-6 sm:mt-10 md:flex-row md:justify-between md:gap-4">
+        <div className="mt-6 flex flex-col items-center gap-5 border-t border-slate-200/80 pt-6 sm:mt-10 md:flex-row md:justify-between md:gap-4">
           <p className="order-2 text-center text-[12.5px] text-slate-500 sm:text-[13px] md:order-1 md:text-left">
             {t("common.footer.copyright", { year: currentYear })}
           </p>
