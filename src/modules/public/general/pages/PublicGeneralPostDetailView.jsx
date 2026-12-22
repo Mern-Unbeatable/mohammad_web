@@ -6,7 +6,10 @@ import GeneralPostBody from "@/modules/dash/user/general/components/detail/Gener
 import PostActions from "@/modules/dash/user/general/components/detail/PostActions";
 import RelatedPosts from "@/modules/dash/user/general/components/detail/RelatedPosts";
 import { JobPosterCard } from "@/modules/dash/user/recruitment";
+import { useLocation } from "react-router";
 import { useLocale, useT } from "@/i18n";
+import { localeFromPath } from "@/seo/paths";
+import { postDescription } from "@/seo/posts";
 import DocumentMeta from "../components/DocumentMeta";
 import GuestAuthPrompt from "../components/GuestAuthPrompt";
 import GuestConversationPrompt from "../components/GuestConversationPrompt";
@@ -22,6 +25,7 @@ import { localizePostDates } from "../utils/postDates";
 const PublicGeneralPostDetailView = () => {
   const t = useT();
   const { dateLocale } = useLocale();
+  const location = useLocation();
   const detail = usePublicGeneralPostDetail();
   const typeLabels = { news: t("general.types.news"), document: t("general.types.document") };
   const notFound = (
@@ -73,10 +77,7 @@ const PublicGeneralPostDetailView = () => {
 
   const post = localizePostDates(detail.post, dateLocale);
   const related = detail.related.map((item) => localizePostDates(item, dateLocale));
-  const description =
-    post.summary ||
-    (Array.isArray(post.body) ? post.body[0] : "") ||
-    t("general.meta.fallbackDescription");
+  const description = postDescription(detail.post, localeFromPath(location.pathname) || "en");
 
   return (
     <section className="flex-1 bg-[#F7F8FA] py-6 lg:py-8">

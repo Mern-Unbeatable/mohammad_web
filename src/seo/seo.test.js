@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { LOCALES } from "../i18n/config";
 import { publicHead } from "./head";
-import { languageAlternates, localizeTo, stripLocale, withLocale } from "./paths";
+import { languageAlternates, localeFromPath, localizeTo, stripLocale, withLocale } from "./paths";
 import { renderRobots } from "./robots";
 import { renderSitemap } from "./sitemap";
 import { SEO_PAGES, seoText } from "./catalog";
@@ -18,6 +18,14 @@ describe("language URLs", () => {
     expect(localizeTo("/fr/pricing", "/about")).toBe("/fr/about");
     expect(localizeTo("/fr", "/#community")).toBe("/fr#community");
     expect(localizeTo("/fr/about", "/join")).toBe("/join");
+  });
+
+  it("keeps unprefixed public URLs on English metadata", () => {
+    expect(localeFromPath("/general-posts")).toBeNull();
+    expect(localeFromPath("/fr/general-posts")).toBe("fr");
+    expect(publicHead({ locale: localeFromPath("/general-posts") || "en", path: "/general-posts", env }).canonical).toBe(
+      "https://labunity.be/en/general-posts",
+    );
   });
 });
 
