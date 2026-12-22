@@ -42,7 +42,7 @@ describe('HomeView i18n', () => {
 
   it('renders Dutch copy and member CTAs', () => {
     const html = render('nl', { isAuthenticated: true, user: { id: 's1', role: 'SUPPLIER' } });
-    expect(html).toContain('Waar laboratoriumprofessionals');
+    expect(html).toContain('Waar laboratorium\u00ADprofessionals');
     expect(html).toContain('Ontdek het netwerk');
     expect(html).toContain('Naar het dashboard');
     expect(html).toContain('Welkom terug');

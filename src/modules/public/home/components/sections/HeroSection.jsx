@@ -1,7 +1,7 @@
 import { useLocation } from "react-router";
 import PublicLink from "@/seo/PublicLink";
 import { localizeTo } from "@/seo/paths";
-import { Check } from "lucide-react";
+import { ArrowRight, Check, Compass } from "lucide-react";
 import heroImage from "@/assets/hero.png";
 import Container from "@/components/ui/Container";
 import { useT } from "@/i18n";
@@ -33,10 +33,10 @@ const HeroSection = () => {
       />
 
       <Container className="relative grid grid-cols-1 items-center gap-10 py-14 sm:gap-12 lg:grid-cols-2 lg:items-start lg:gap-8 lg:py-16 xl:grid-cols-[1fr_1.08fr] xl:items-center xl:gap-12 xl:py-28">
-        <div className="w-full max-w-[540px] lg:max-w-[420px] xl:max-w-none">
+        <div className="mx-auto flex w-full min-w-0 max-w-[540px] flex-col items-center text-center lg:mx-0 lg:max-w-[420px] lg:items-start lg:text-left xl:max-w-none">
           <FadeUp
             inView={false}
-            className="mb-4 inline-flex items-center gap-2 rounded-full border border-white bg-[#fdfdfd] px-3.5 py-1.5 xl:mb-6 xl:gap-2.5 xl:px-4 xl:py-2"
+            className="mb-2 inline-flex items-center gap-2 rounded-full border border-white bg-[#fdfdfd] px-3.5 py-1.5 xl:mb-4 xl:gap-2.5 xl:px-4 xl:py-2"
           >
             <Pulse
               className="h-2 w-2 shrink-0 rounded-full bg-pink-light xl:h-2.5 xl:w-2.5"
@@ -48,8 +48,8 @@ const HeroSection = () => {
             </span>
           </FadeUp>
 
-          <FadeUp inView={false} delay={0.1}>
-            <h1 className="text-[36px] font-bold leading-[1.15] tracking-[-0.02em] text-deep-blue sm:text-[42px] lg:text-[38px] lg:leading-[1.2] xl:text-[60px] xl:leading-[1.15]">
+          <FadeUp inView={false} delay={0.1} className="w-full min-w-0">
+            <h1 className="hyphens-auto break-words text-[36px] font-bold leading-[1.15] tracking-[-0.02em] text-deep-blue sm:text-[42px] lg:text-[38px] lg:leading-[1.2] xl:text-[64px] xl:leading-[1.15]">
               {t("home.hero.titleLead")}{" "}
               <span className="text-pink-light">{t("home.hero.titleConnect")}</span>{" "}
               {t("home.hero.titleMiddle")}{" "}
@@ -57,36 +57,18 @@ const HeroSection = () => {
             </h1>
           </FadeUp>
 
-          <FadeUp inView={false} delay={0.2}>
-            <p className="mt-5 max-w-[500px] text-[16px] leading-[1.65] text-[#6B7280] lg:mt-4 lg:max-w-none lg:text-[15px] lg:leading-[1.6] xl:mt-6 xl:max-w-[620px] xl:text-[18px] xl:leading-[1.7]">
+          <FadeUp inView={false} delay={0.2} className="w-full min-w-0">
+            <p className="mx-auto mt-2 max-w-[500px] text-[16px] leading-[1.65] text-[#6B7280] lg:mx-0 lg:mt-4 lg:max-w-none lg:text-[15px] lg:leading-[1.6] xl:mt-6 xl:max-w-[620px] xl:text-[18px] xl:leading-[1.7]">
               {t("home.hero.body")}
             </p>
           </FadeUp>
 
-          <FadeUp inView={false} delay={0.32}>
-            <div className="mt-8 flex flex-wrap items-center gap-3 lg:mt-6 lg:gap-2.5 xl:mt-10 xl:gap-4">
-              <PublicLink
-                to={cta.to}
-                className="rounded-full bg-primary px-7 py-3 text-[15px] font-medium leading-none text-white transition-opacity hover:opacity-90 lg:px-6 lg:py-2.5 lg:text-[14px] xl:px-9 xl:py-3.5 xl:text-[16px]"
-              >
-                {t(`home.hero.cta.${cta.kind}`)}
-              </PublicLink>
-              <PublicLink
-                to={localizeTo(pathname, `/#${EXPLORE_SECTION_ID}`)}
-                onClick={scrollToSection(EXPLORE_SECTION_ID)}
-                className="rounded-full bg-secondary px-7 py-3 text-[15px] font-medium leading-none text-deep-blue transition-colors hover:bg-[#E3EEF8] lg:px-6 lg:py-2.5 lg:text-[14px] xl:px-9 xl:py-3.5 xl:text-[16px]"
-              >
-                {t("home.hero.explore")}
-              </PublicLink>
-            </div>
-          </FadeUp>
-
-          <FadeUp inView={false} delay={0.44}>
-            <ul className="mt-6 flex flex-col gap-y-2.5 lg:mt-6 xl:mt-8 xl:flex-row xl:flex-wrap xl:gap-x-10 xl:gap-y-4">
+          <FadeUp inView={false} delay={0.44} className="w-full min-w-0">
+            <ul className="mt-6 flex flex-wrap justify-center gap-2 lg:justify-start">
               {t("home.hero.features").map((feature) => (
                 <li
                   key={feature}
-                  className="flex border border-green-primary/10 rounded-full px-3 py-1 items-center gap-2 text-[14px] font-normal text-green-primary lg:text-[13px] xl:text-[13px]"
+                  className="flex bg-amber-50/50 border border-green-primary/50 rounded-full px-3 py-1 items-center gap-2 text-[14px] font-normal text-green-600 lg:text-[13px] xl:text-[13px]"
                 >
                   <Check className="h-4 w-4 shrink-0 stroke-[2.5] lg:h-3.5 lg:w-3.5 xl:h-[18px] xl:w-[18px]" />
                   {feature}
@@ -94,13 +76,39 @@ const HeroSection = () => {
               ))}
             </ul>
           </FadeUp>
+
+          <FadeUp inView={false} delay={0.32} className="w-full min-w-0">
+            <div className="mt-4 flex w-full flex-col items-stretch gap-3 sm:w-auto sm:flex-row sm:flex-wrap sm:items-center sm:justify-center lg:mt-6 lg:justify-start lg:gap-2.5 xl:mt-8 xl:gap-4">
+              <PublicLink
+                to={cta.to}
+                className="group inline-flex w-full items-center justify-center gap-2 rounded-full bg-primary px-7 py-3 text-[15px] font-medium leading-none text-white transition-opacity hover:opacity-90 sm:w-auto lg:px-6 lg:py-2.5 lg:text-[14px] xl:px-9 xl:py-3.5 xl:text-[16px]"
+              >
+                {t(`home.hero.cta.${cta.kind}`)}
+                <ArrowRight
+                  className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5"
+                  strokeWidth={2.5}
+                  aria-hidden="true"
+                />
+              </PublicLink>
+              <PublicLink
+                to={localizeTo(pathname, `/#${EXPLORE_SECTION_ID}`)}
+                onClick={scrollToSection(EXPLORE_SECTION_ID)}
+                className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-secondary px-7 border border-white py-3 text-[15px] font-medium leading-none text-deep-blue transition-colors hover:bg-[#E3EEF8] sm:w-auto lg:px-6 lg:py-2.5 lg:text-[14px] xl:px-9 xl:py-3.5 xl:text-[16px]"
+              >
+                <Compass className="h-4 w-4" strokeWidth={2.25} aria-hidden="true" />
+                {t("home.hero.explore")}
+              </PublicLink>
+            </div>
+          </FadeUp>
+
+       
         </div>
 
-        <div className="p-3 rounded-2xl bg-amber-500/5 border-2 border-white">
+        <div className="min-w-0 p-3 rounded-2xl bg-amber-500/5 border-2 border-white">
           <img
             src={heroImage}
             alt={t("home.hero.imageAlt")}
-            className="w-full rounded-xl object-cover shadow-[0_20px_50px_rgba(10,26,68,0.08)] lg:aspect-[5/4] lg:max-h-[360px] xl:max-h-none xl:min-h-[520px] xl:rounded-xl xl:aspect-[5/4]"
+            className="w-full rounded-xl border border-white/40 object-cover  lg:aspect-[5/4] lg:max-h-[360px] xl:max-h-none xl:min-h-[520px] xl:rounded-xl xl:aspect-[5/4]"
           />
         </div>
       </Container>
