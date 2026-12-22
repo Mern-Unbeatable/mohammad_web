@@ -36,20 +36,20 @@ const HeroSection = () => {
         <div className="w-full max-w-[540px] lg:max-w-[420px] xl:max-w-none">
           <FadeUp
             inView={false}
-            className="mb-6 inline-flex items-center gap-2 rounded-full border border-[#E5E7EB] bg-[#F9FAFB] px-3.5 py-1.5 xl:mb-8 xl:gap-2.5 xl:px-4 xl:py-2"
+            className="mb-4 inline-flex items-center gap-2 rounded-full border border-white bg-[#fdfdfd] px-3.5 py-1.5 xl:mb-6 xl:gap-2.5 xl:px-4 xl:py-2"
           >
             <Pulse
               className="h-2 w-2 shrink-0 rounded-full bg-pink-light xl:h-2.5 xl:w-2.5"
               duration={2.2}
               scale={0.85}
             />
-            <span className="text-[13px] font-normal leading-none text-[#4B5563] xl:text-[14px]">
+            <span className="text-[13px] font-semibold leading-none text-pink-light/80 xl:text-[14px]">
               {t("home.hero.badge")}
             </span>
           </FadeUp>
 
           <FadeUp inView={false} delay={0.1}>
-            <h1 className="text-[36px] font-bold leading-[1.15] tracking-[-0.02em] text-deep-blue sm:text-[42px] lg:text-[38px] lg:leading-[1.2] xl:text-[56px] xl:leading-[1.15]">
+            <h1 className="text-[36px] font-bold leading-[1.15] tracking-[-0.02em] text-deep-blue sm:text-[42px] lg:text-[38px] lg:leading-[1.2] xl:text-[60px] xl:leading-[1.15]">
               {t("home.hero.titleLead")}{" "}
               <span className="text-pink-light">{t("home.hero.titleConnect")}</span>{" "}
               {t("home.hero.titleMiddle")}{" "}
@@ -82,11 +82,11 @@ const HeroSection = () => {
           </FadeUp>
 
           <FadeUp inView={false} delay={0.44}>
-            <ul className="mt-8 flex flex-col gap-y-2.5 lg:mt-6 xl:mt-10 xl:flex-row xl:flex-wrap xl:gap-x-10 xl:gap-y-4">
+            <ul className="mt-6 flex flex-col gap-y-2.5 lg:mt-6 xl:mt-8 xl:flex-row xl:flex-wrap xl:gap-x-10 xl:gap-y-4">
               {t("home.hero.features").map((feature) => (
                 <li
                   key={feature}
-                  className="flex items-center gap-2 text-[14px] font-normal text-green-primary lg:text-[13px] xl:text-[15px]"
+                  className="flex border border-green-primary/10 rounded-full px-3 py-1 items-center gap-2 text-[14px] font-normal text-green-primary lg:text-[13px] xl:text-[13px]"
                 >
                   <Check className="h-4 w-4 shrink-0 stroke-[2.5] lg:h-3.5 lg:w-3.5 xl:h-[18px] xl:w-[18px]" />
                   {feature}
@@ -96,11 +96,11 @@ const HeroSection = () => {
           </FadeUp>
         </div>
 
-        <div className="relative w-full lg:pt-2 xl:pt-0">
+        <div className="p-3 rounded-2xl bg-amber-500/5 border-2 border-white">
           <img
             src={heroImage}
             alt={t("home.hero.imageAlt")}
-            className="w-full rounded-2xl object-cover shadow-[0_20px_50px_rgba(10,26,68,0.08)] lg:aspect-[5/4] lg:max-h-[360px] lg:rounded-2xl xl:max-h-none xl:min-h-[520px] xl:rounded-3xl xl:aspect-[5/4]"
+            className="w-full rounded-xl object-cover shadow-[0_20px_50px_rgba(10,26,68,0.08)] lg:aspect-[5/4] lg:max-h-[360px] xl:max-h-none xl:min-h-[520px] xl:rounded-xl xl:aspect-[5/4]"
           />
         </div>
       </Container>

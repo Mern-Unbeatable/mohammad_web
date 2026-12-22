@@ -52,7 +52,7 @@ const ListingCard = ({
       <div className="flex flex-1 flex-col p-4">
         <Link
           to={href}
-          className="line-clamp-2 text-[14px] font-bold leading-snug text-deep-blue transition-colors hover:text-primary"
+          className="truncate text-[14px] font-bold leading-snug text-deep-blue transition-colors hover:text-primary"
         >
           {listing.title}
         </Link>

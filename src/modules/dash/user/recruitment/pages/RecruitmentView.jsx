@@ -23,6 +23,8 @@ const RecruitmentView = () => {
   const [viewMode, setViewMode] = useViewMode();
 
   return (
+    <div className="bg-gradient-to-b from-secondary via-white to-pink-secondary/60">
+      
     <DashboardPage>
       <RecruitmentToolbar
         newApplications={newApplications}
@@ -38,7 +40,7 @@ const RecruitmentView = () => {
         onWorkplaceTypeChange={jobs.setWorkplaceType}
         activeView="browse"
         basePath={JOB_BASE}
-      />
+        />
 
       <div className="mt-6">
         <JobsSectionHeader
@@ -58,7 +60,7 @@ const RecruitmentView = () => {
           loading={jobs.loading}
           error={jobs.error}
           onRetry={jobs.reload}
-        />
+          />
       </div>
 
       <Pagination
@@ -66,8 +68,9 @@ const RecruitmentView = () => {
         totalPages={jobs.totalPages}
         onPageChange={jobs.changePage}
         className="mt-8"
-      />
+        />
     </DashboardPage>
+        </div>
   );
 };
 

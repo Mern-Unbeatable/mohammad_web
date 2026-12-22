@@ -15,6 +15,7 @@ const SurplusView = () => {
   const toggleSave = useToggleSaveListing();
 
   return (
+    <div className="bg-gradient-to-r from-secondary via-white to-pink-secondary/60">
     <DashboardPage>
       <SurplusToolbar
         query={browse.query}
@@ -26,7 +27,7 @@ const SurplusView = () => {
         expiringSoon={browse.expiringSoon}
         onToggleExpiringSoon={browse.toggleExpiringSoon}
         activeView={SURPLUS_VIEW.BROWSE}
-      />
+        />
 
       <ListingsSection
         title={t('dash.surplus.available')}
@@ -52,15 +53,16 @@ const SurplusView = () => {
         }
         emptyTitle={t('dash.surplus.emptyTitle')}
         emptyText={t('dash.surplus.emptyText')}
-      >
+        >
         <Pagination
           page={browse.page}
           totalPages={browse.totalPages}
           onPageChange={browse.changePage}
           className="mt-8"
-        />
+          />
       </ListingsSection>
     </DashboardPage>
+    </div>
   );
 };
 
