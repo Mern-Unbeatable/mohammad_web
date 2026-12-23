@@ -159,7 +159,7 @@ const TypingComposer = () => {
 const FeatureCard = ({ icon, iconColor, label, heading, text, delay, children }) => {
   const Icon = icon;
   return (
-    <FadeUp as="article" delay={delay} className={`${cardBase} flex flex-col p-6 lg:p-5 xl:p-7`}>
+    <FadeUp as="article" delay={delay} className={`${cardBase} flex flex-col p-3 md:p-4 lg:p-5 xl:p-6`}>
       <div className="flex items-center gap-1.5">
         <Icon className="h-3.5 w-3.5" style={{ color: iconColor }} strokeWidth={2.5} />
         <p className={`${cardLabel}`} style={{ color: iconColor }}>
@@ -183,7 +183,7 @@ const EcosystemSection = () => {
     >
       <Container>
         {/* Header */}
-        <FadeUp className="mb-6 flex flex-col items-center text-center lg:mb-10 lg:items-start lg:text-left xl:mb-12">
+        <FadeUp className="mb-4 md:mb-6 flex flex-col items-center text-center lg:mb-10 lg:items-start lg:text-left xl:mb-12">
           <p className={`${cardLabel} inline-flex items-center gap-2 text-pink-light`}>
             <span className="h-1.5 w-1.5 rounded-full bg-pink-light" />
             {t('home.ecosystem.eyebrow')}

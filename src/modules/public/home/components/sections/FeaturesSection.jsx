@@ -25,7 +25,7 @@ const cardBody =
   "mt-2 text-[14px] leading-[1.65] text-[#64748B] xl:mt-2.5 xl:text-base xl:leading-[1.7]";
 
 const cardBase =
-  "group relative overflow-hidden rounded-2xl p-6 transition-all duration-300 lg:p-7 xl:p-9";
+  "group relative overflow-hidden rounded-2xl p-4 md:p-6 transition-all duration-300 lg:p-7 xl:p-9";
 
 const CardIcon = ({ icon, color, ring }) => {
   const Icon = icon;
@@ -70,7 +70,7 @@ const FeaturesSection = () => {
         </FadeUp>
 
         {/* Cards Grid */}
-        <div className="grid grid-cols-1 gap-5 lg:grid-cols-2 lg:items-stretch xl:gap-10">
+        <div className="grid grid-cols-1 gap-4 md:gap-5 lg:grid-cols-2 lg:items-stretch xl:gap-10">
           {/* Left Column */}
           <div className="flex flex-col gap-5 xl:gap-6">
             {/* Connect Card */}
