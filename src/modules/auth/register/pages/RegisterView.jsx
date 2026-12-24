@@ -33,6 +33,7 @@ import {
   Textarea,
 } from "@/components/form-controls";
 import { useT } from "@/i18n";
+
 const FieldIcon = ({ icon: Icon }) => (
   <Icon
     className="mr-1.5 inline h-3.5 w-3.5 text-[#98A2B3]"
@@ -42,7 +43,7 @@ const FieldIcon = ({ icon: Icon }) => (
 );
 
 const FormSection = ({ title, children }) => (
-  <section className="space-y-5 border-t border-[#EAECF0] pt-6 first:border-t-0 first:pt-0">
+  <section className="space-y-4 border-t border-[#EAECF0] pt-5 first:border-t-0 first:pt-0 sm:space-y-5 sm:pt-6">
     <h2 className="text-[12px] font-semibold uppercase tracking-[0.08em] text-[#98A2B3]">
       {title}
     </h2>
@@ -128,21 +129,21 @@ const RegisterView = () => {
   };
 
   return (
-    <section className="px-4 py-10 sm:px-6 lg:py-14">
+    <section className="px-4 py-6 sm:px-6 sm:py-10 lg:py-14">
       <div className="mx-auto w-full max-w-[680px]">
-        <div className="mb-8 text-center">
-          <h1 className="text-[32px] font-bold tracking-[-0.02em] text-deep-blue sm:text-[36px]">
+        <div className="mb-3 text-center sm:mb-4">
+          <h1 className="text-[26px] font-bold tracking-[-0.02em] text-deep-blue sm:text-[36px]">
             {t("auth.register.title")}
           </h1>
-          <p className="mx-auto mt-2 max-w-[540px] text-[15px] leading-[1.6] text-[#64748B]">
+          <p className="mx-auto mt-2 max-w-[540px] text-[14px] leading-[1.6] text-[#64748B] sm:text-[15px]">
             {t("auth.register.subtitle")}
           </p>
         </div>
 
-        <div className="relative overflow-hidden rounded-2xl border border-[#EAECF0] bg-white p-6 shadow-[0_1px_3px_rgba(16,24,40,0.06)] sm:p-8">
+        <div className="relative overflow-hidden rounded-2xl border border-[#EAECF0] bg-white p-5 shadow-[0_1px_3px_rgba(16,24,40,0.06)] sm:p-8">
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute right-0 top-0 z-10 h-28 w-28 overflow-hidden"
+            className="pointer-events-none absolute right-0 top-0 z-10 hidden h-28 w-28 overflow-hidden sm:block"
           >
             <svg
               className="absolute right-[-36px] top-[30px] origin-center rotate-45 text-primary drop-shadow-sm"
@@ -167,7 +168,7 @@ const RegisterView = () => {
               </text>
             </svg>
           </div>
-          <form className="space-y-6" onSubmit={handleSubmit}>
+          <form className="space-y-5 sm:space-y-6" onSubmit={handleSubmit}>
             <FormSection title={t("auth.register.sections.about")}>
               <SelectField
                 id="profileType"
@@ -192,7 +193,7 @@ const RegisterView = () => {
                 ))}
               </SelectField>
 
-              <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5">
                 <div>
                   <FormLabel variant="auth" htmlFor="firstName">
                     <FieldIcon icon={User} />
@@ -229,7 +230,7 @@ const RegisterView = () => {
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5">
                 <div>
                   <FormLabel variant="auth" htmlFor="jobTitle">
                     <FieldIcon icon={Briefcase} />
@@ -297,7 +298,7 @@ const RegisterView = () => {
             </FormSection>
 
             <FormSection title={t("auth.register.sections.contact")}>
-              <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5">
                 <div>
                   <FormLabel variant="auth" htmlFor="email">
                     <FieldIcon icon={Mail} />
@@ -333,7 +334,7 @@ const RegisterView = () => {
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5">
                 <SelectField
                   id="country"
                   label={
@@ -373,7 +374,7 @@ const RegisterView = () => {
             </FormSection>
 
             <FormSection title={t("auth.register.sections.security")}>
-              <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5">
                 <PasswordField
                   id="password"
                   label={
@@ -407,7 +408,7 @@ const RegisterView = () => {
               <PasswordStrength password={password} />
             </FormSection>
 
-            <div className="space-y-5 border-t border-[#EAECF0] pt-6">
+            <div className="space-y-4 border-t border-[#EAECF0] pt-5 sm:space-y-5 sm:pt-6">
               <label className="flex cursor-pointer items-start gap-2.5">
                 <Checkbox
                   checked={acceptedTerms}
@@ -415,7 +416,7 @@ const RegisterView = () => {
                   disabled={loading}
                   className="mt-0.5"
                 />
-                <span className="text-[14px] leading-[1.6] text-[#475467]">
+                <span className="text-[13px] leading-[1.6] text-[#475467] sm:text-[14px]">
                   {t("auth.register.terms.prefix")}{" "}
                   <Link
                     to={TERMS_PATH}
@@ -462,7 +463,7 @@ const RegisterView = () => {
           </form>
         </div>
 
-        <p className="mt-6 flex items-center justify-center gap-1.5 text-[14px] text-[#64748B]">
+        <p className="mt-5 flex flex-wrap items-center justify-center gap-1.5 text-center text-[13px] text-[#64748B] sm:mt-6 sm:text-[14px]">
           <Mail
             className="h-4 w-4 text-[#98A2B3]"
             strokeWidth={2.2}

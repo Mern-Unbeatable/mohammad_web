@@ -1,5 +1,5 @@
 import { Outlet } from 'react-router';
-import { PublicNavbar } from '@/components/navigation';
+import { PublicNavbar } from '@/Components/navigation';
 import PublicFooter from '@/components/navigation/footer/PublicFooter';
 import { useDocumentLang } from '@/i18n';
 
@@ -9,7 +9,7 @@ const RootLayout = ({ children }) => {
 
   return (
     <div className="flex min-h-screen flex-col">
-      <header className="sticky top-0 z-[70] bg-white">
+      <header className="sticky top-0 z-[70] shrink-0 bg-transparent">
         <PublicNavbar />
       </header>
       <main className="flex flex-1 flex-col">{children ?? <Outlet />}</main>
@@ -17,5 +17,5 @@ const RootLayout = ({ children }) => {
     </div>
   );
 };
-
+  
 export default RootLayout;
