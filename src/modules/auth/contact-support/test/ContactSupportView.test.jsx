@@ -5,7 +5,7 @@ import ContactSupportView from '../pages/ContactSupportView';
 
 const render = (state) =>
   renderToStaticMarkup(
-    <MemoryRouter initialEntries={[{ pathname: '/contact-support', state }]}>
+    <MemoryRouter initialEntries={[{ pathname: '/auth/contact-support', state }]}>
       <ContactSupportView />
     </MemoryRouter>,
   );
@@ -18,7 +18,7 @@ describe('ContactSupportView', () => {
     expect(html).toContain('A short description of what you need help with');
     expect(html).not.toContain('Account suspended');
     expect(html).toContain('subject=Support%20request');
-    expect(html).toContain('href="/login"');
+    expect(html).toContain('href="/auth/login"');
   });
 
   it('renders the suspension appeal with account and reason', () => {

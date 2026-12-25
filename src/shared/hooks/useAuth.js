@@ -18,6 +18,7 @@ import {
   normalizeAppRole,
   roleHomePath,
 } from "@/shared/constants/roles";
+import { LOGIN_PATH } from "@/shared/constants/authPaths";
 import {
   clearExpiredSubscriptionModalSession,
   markExpiredSubscriptionModalPending,
@@ -34,12 +35,12 @@ export const useAuth = () => {
     useSelector((state) => state.auth);
 
   const role = normalizeAppRole(user);
-  const homePath = role ? roleHomePath(role) : "/login";
+  const homePath = role ? roleHomePath(role) : LOGIN_PATH;
 
   /** USER: await membership, then feed vs /subscription. Other roles: role home. */
   const resolveRedirect = async (userPayload) => {
     const userRole = normalizeAppRole(userPayload);
-    if (!userRole) return "/login";
+    if (!userRole) return LOGIN_PATH;
     if (userRole !== "USER") return roleHomePath(userRole);
 
     const subResult = await dispatch(fetchMySubscription());

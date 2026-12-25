@@ -1,5 +1,6 @@
 import { Navigate, Outlet, useLocation, useMatches } from 'react-router';
 import { roleHomePath } from '@/shared/constants/roles';
+import { LOGIN_PATH } from '@/shared/constants/authPaths';
 import { useAuth } from '@/modules/auth';
 import SessionCheckingFallback from '@/components/loader/fallbacks/SessionCheckingFallback';
 
@@ -21,7 +22,7 @@ const RequireRole = ({ allowedRoles = [] }) => {
   if (!isAuthenticated || !user || !role) {
     return (
       <Navigate
-        to="/login"
+        to={LOGIN_PATH}
         replace
         state={{ from: `${location.pathname}${location.search}` }}
       />

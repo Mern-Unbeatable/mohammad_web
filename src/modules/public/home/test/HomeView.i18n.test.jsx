@@ -49,6 +49,6 @@ describe('HomeView i18n', () => {
     expect(html).toContain('Geverifieerd professioneel netwerk');
     expect(html).not.toContain('Go to Dashboard');
     expect(html).not.toContain('Welcome back');
-    expect(html).not.toContain('href="/join"');
+    expect(html).not.toContain('href="/auth/register"');
   });
 });

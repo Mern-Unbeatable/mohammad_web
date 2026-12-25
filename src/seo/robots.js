@@ -1,6 +1,7 @@
 import { absoluteUrl } from "./site.js";
 
 const PRIVATE_PREFIXES = [
+  "/auth",
   "/login",
   "/join",
   "/forgot-password",

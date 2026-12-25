@@ -14,6 +14,7 @@ import {
   LOGIN_PATH,
   PUBLIC_PRIMARY_LINK_CLASS,
 } from "../../constant/constants";
+import { REGISTER_PATH } from "@/shared/constants/authPaths";
 
 const MOBILE_PRIMARY_CLASS =
   "inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-primary text-[15px] font-semibold text-white transition-opacity hover:opacity-90";
@@ -64,7 +65,7 @@ const MobileAuthActions = ({
 
   return (
     <div className={className}>
-      <Link to="/join" onClick={onNavigate} className={MOBILE_PRIMARY_CLASS}>
+      <Link to={REGISTER_PATH} onClick={onNavigate} className={MOBILE_PRIMARY_CLASS}>
         <UserPlus className="h-5 w-5" />
         {t("common.nav.join")}
       </Link>
@@ -149,7 +150,7 @@ const PublicAuthActions = ({
         {t("common.nav.logIn")}
       </Link>
       <Link
-        to="/join"
+        to={REGISTER_PATH}
         onClick={onNavigate}
         className={PUBLIC_PRIMARY_LINK_CLASS}
       >

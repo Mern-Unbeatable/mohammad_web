@@ -1,4 +1,4 @@
-export const LOGIN_PATH = '/login';
+export { LOGIN_PATH } from '@/shared/constants/authPaths';
 
 /** Matches the server's per-account cooldown between reset emails. */
 export const RESEND_COOLDOWN_SECONDS = 60;

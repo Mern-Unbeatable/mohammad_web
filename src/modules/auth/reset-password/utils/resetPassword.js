@@ -39,7 +39,7 @@ const readPersistedResetToken = () => {
 };
 
 /**
- * Token from the path (`/reset-password/:token`), query (`?token=`), history
+ * Token from the path (`/auth/reset-password/:token`), query (`?token=`), history
  * state, or sessionStorage (survives auth bootstrap remounts).
  */
 export const readToken = (searchParams, locationState, pathToken = '') => {

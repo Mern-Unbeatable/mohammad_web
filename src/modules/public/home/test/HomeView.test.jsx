@@ -34,7 +34,7 @@ describe('HomeView', () => {
   it('invites guests to join', () => {
     const html = render();
     expect(html).toContain('Join Lab Unity');
-    expect(html.match(/href="\/join"/g)).toHaveLength(2);
+    expect(html.match(/href="\/auth\/register"/g)).toHaveLength(2);
     expect(html).toMatch(/href="\/pricing"[^>]*>Pricing</);
     expect(html).not.toContain('Go to Dashboard');
   });
@@ -43,14 +43,14 @@ describe('HomeView', () => {
     const html = render({ isAuthenticated: true, user: { id: 'u1', role: 'USER' } });
     expect(html).toContain('Go to feed');
     expect(html).not.toContain('Dashboard');
-    expect(html).not.toContain('href="/join"');
+    expect(html).not.toContain('href="/auth/register"');
   });
 
   it('sends suppliers and admins to their dashboard', () => {
     const html = render({ isAuthenticated: true, user: { id: 's1', role: 'SUPPLIER' } });
     expect(html).toContain('>Dashboard<');
     expect(html).toContain('Go to Dashboard');
-    expect(html).not.toContain('href="/join"');
+    expect(html).not.toContain('href="/auth/register"');
   });
 });
 

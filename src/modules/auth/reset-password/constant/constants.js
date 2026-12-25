@@ -1,6 +1,8 @@
-export const RESET_PASSWORD_PATH = '/reset-password';
-export const LOGIN_PATH = '/login';
-export const FORGOT_PASSWORD_PATH = '/forgot-password';
+export {
+  RESET_PASSWORD_PATH,
+  LOGIN_PATH,
+  FORGOT_PASSWORD_PATH,
+} from '@/shared/constants/authPaths';
 
 /** Reset tokens are 32 random bytes, hex-encoded. */
 export const TOKEN_PATTERN = /^[a-f0-9]{64}$/i;

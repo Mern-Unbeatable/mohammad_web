@@ -4,7 +4,7 @@ import { useT } from '@/i18n';
 import PublicLink from '@/seo/PublicLink';
 import { localizeTo } from '@/seo/paths';
 import PublicAuthActions from './PublicAuthActions';
-import { PUBLIC_NAV_LINKS } from '../../constant/constants';
+import { PUBLIC_NAV_LINKS } from '@/components/navigation/constant/constants';
 
 /** Backdrop + slide-down drawer below the navbar (hidden from `lg`). */
 const PublicMobileMenu = ({
@@ -22,7 +22,7 @@ const PublicMobileMenu = ({
       <div
         aria-hidden="true"
         onClick={onClose}
-        className={`fixed inset-0 z-[60] bg-[#0A1A44]/45 transition-opacity duration-300 ease-out lg:hidden ${
+        className={`fixed inset-0 z-[60] bg-[#0A1A44]/40 backdrop-blur-sm transition-opacity duration-300 ease-out lg:hidden ${
           open
             ? 'pointer-events-auto opacity-100'
             : 'pointer-events-none opacity-0'
@@ -30,7 +30,7 @@ const PublicMobileMenu = ({
       />
 
       <div
-        className={`fixed left-0 right-0 top-[72px] z-[65] w-full border-b border-[#F0F0F0] bg-white shadow-[0_12px_32px_rgba(10,26,68,0.1)] transition-all duration-300 ease-out lg:hidden ${
+        className={`fixed left-0 right-0 top-[56px] z-[65] w-full border-b border-white/40 bg-white/85 shadow-[0_12px_32px_rgba(10,26,68,0.1)] backdrop-blur-md transition-all duration-300 ease-out lg:hidden ${
           open
             ? 'pointer-events-auto translate-y-0 opacity-100'
             : 'pointer-events-none -translate-y-full opacity-0'

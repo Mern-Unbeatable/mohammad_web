@@ -3,14 +3,14 @@ import { useLocation } from 'react-router';
 import PublicLink from '@/seo/PublicLink';
 import { localizeTo } from '@/seo/paths';
 import { Menu, X } from 'lucide-react';
-import logo from '@/assets/logo.png';
+import logo from '@/assets/logo-02.png';
 import Container from '@/components/ui/Container';
 import { useT } from '@/i18n';
 import { useAuth } from '@/modules/auth';
 import PublicAuthActions from './PublicAuthActions';
 import PublicMobileMenu from './PublicMobileMenu';
 import { usePublicNavbar } from '../../hooks/usePublicNavbar';
-import { PUBLIC_NAV_LINKS } from '../../constant/constants';
+import { PUBLIC_NAV_LINKS } from '@/components/navigation/constant/constants';
 
 /** Marketing-site navbar (home, legal pages): logo, section links, auth actions, mobile menu. */
 const PublicNavbar = () => {
@@ -27,8 +27,8 @@ const PublicNavbar = () => {
 
   return (
     <>
-      <nav className="relative z-[70] w-full border-b border-[#F0F0F0] bg-white/95 backdrop-blur-sm">
-        <Container className="flex h-[72px] items-center justify-between lg:h-[76px] xl:h-[84px]">
+      <nav className="relative z-[70] w-full border-b border-white/40 bg-white/70 backdrop-blur-md">
+        <Container className="flex h-[56px] items-center justify-between lg:h-[76px] xl:h-[84px]">
           <div className="flex h-full items-center gap-10 lg:gap-8 xl:gap-14">
             <PublicLink to="/" className="shrink-0" onClick={handleLogoClick}>
               <img

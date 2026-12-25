@@ -23,6 +23,7 @@ const TYPES = {
 };
 
 const APP_PREFIXES = [
+  "/auth",
   "/login",
   "/join",
   "/forgot-password",

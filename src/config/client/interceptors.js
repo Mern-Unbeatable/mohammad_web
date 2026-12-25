@@ -3,6 +3,7 @@ import { tokenService } from "../session/tokenStorage";
 import { notifyUnauthorized } from "../session/sessionBridge";
 import { normalizeAxiosError } from "../utils/errors";
 import { refreshAccessToken } from "./tokenRefresh";
+import { LOGIN_PATH } from "@/shared/constants/authPaths";
 
 const isAuthCredentialRequest = (url = "") =>
   url.includes(API_ENDPOINTS.AUTH.LOGIN) ||
@@ -20,8 +21,8 @@ const clearSessionAndRedirect = () => {
     tokenService.clearAuth();
     notifyUnauthorized();
 
-    if (!window.location.pathname.startsWith("/login")) {
-      window.location.assign("/login");
+    if (!window.location.pathname.startsWith(LOGIN_PATH)) {
+      window.location.assign(LOGIN_PATH);
     }
   } finally {
     handlingUnauthorized = false;

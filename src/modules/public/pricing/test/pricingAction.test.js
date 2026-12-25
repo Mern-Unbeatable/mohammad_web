@@ -3,7 +3,7 @@ import { pricingAction } from '../utils/pricingAction';
 
 describe('pricingAction', () => {
   it('sends guests to sign up', () => {
-    expect(pricingAction({ isAuthenticated: false })).toEqual({ label: 'Get started', to: '/join' });
+    expect(pricingAction({ isAuthenticated: false })).toEqual({ label: 'Get started', to: '/auth/register' });
   });
 
   it('sends members to their subscription page for checkout', () => {
