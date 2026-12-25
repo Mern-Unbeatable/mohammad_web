@@ -1,5 +1,5 @@
 import { Outlet } from 'react-router';
-import { PublicNavbar } from '@/Components/navigation';
+import { PublicNavbar } from '@/components/navigation';
 import PublicFooter from '@/components/navigation/footer/PublicFooter';
 import { useDocumentLang } from '@/i18n';
 
