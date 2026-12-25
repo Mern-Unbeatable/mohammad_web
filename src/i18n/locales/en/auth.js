@@ -87,6 +87,8 @@ export default {
       privacyLink: "Privacy Policy",
       suffix: ", and agree to be listed in the professional contacts directory.",
     },
+    next: "Continue",
+    back: "Back",
     submit: "Start 1 Year Free Trial",
     submitting: "Creating account...",
     noPayment: "No payment details required during the free year",

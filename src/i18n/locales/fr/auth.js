@@ -91,6 +91,8 @@ export default {
       suffix:
         " de Lab Unity, et j'accepte de figurer dans l'annuaire des contacts professionnels.",
     },
+    next: "Continuer",
+    back: "Retour",
     submit: "Commencer mon année d'essai gratuite",
     submitting: "Création du compte…",
     noPayment: "Aucune information de paiement requise pendant l'année gratuite",

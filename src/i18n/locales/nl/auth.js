@@ -89,6 +89,8 @@ export default {
       suffix:
         " van Lab Unity en ga ermee akkoord dat ik word opgenomen in de gids met professionele contacten.",
     },
+    next: "Doorgaan",
+    back: "Terug",
     submit: "Start uw gratis proefjaar",
     submitting: "Account wordt aangemaakt…",
     noPayment: "Geen betaalgegevens nodig tijdens het gratis jaar",

@@ -67,28 +67,42 @@ describe('register (fr / nl)', () => {
   it('renders French labels, options and terms while keeping option values', () => {
     const html = decode(render('fr', <RegisterView />, '/auth/register'));
     expect(html).toContain('Rejoindre Lab Unity');
-    expect(html).toContain('Prénom');
-    expect(html).toContain('Quel profil vous correspond le mieux ?');
-    expect(html).toContain('<option value="laboratory" selected="">Laboratoire — ');
-    expect(html).toContain('<option value="Germany" selected="">Allemagne</option>');
-    expect(html).toContain('<option value="Belgium">Belgique</option>');
-    expect(html).toContain('Conditions générales d\'utilisation et de vente');
-    expect(html).toContain('Politique de confidentialité');
-    expect(html).toContain('href="/terms"');
-    expect(html).toContain('Commencer mon année d\'essai gratuite');
+    expect(html).toContain('Sécurisez votre compte');
+    expect(html).toContain('Adresse e-mail');
+    expect(html).toContain('Mot de passe');
     expect(html).toContain('Utilisez au moins 8 caractères');
+    expect(html).not.toContain('Coordonnées');
+    expect(html).not.toContain('Prénom');
+    expect(html).toContain('Continuer');
+    expect(html).toContain('disabled');
     expect(html).not.toContain('First Name');
     expect(html).not.toContain('Terms of Use and Sale');
+    expect(translate('fr', 'auth.register.fields.firstName')).toBe('Prénom');
+    expect(translate('fr', 'auth.register.terms.termsLink')).toBe(
+      "Conditions générales d'utilisation et de vente",
+    );
+    expect(translate('fr', 'auth.register.submit')).toBe(
+      "Commencer mon année d'essai gratuite",
+    );
+    expect(translate('fr', 'auth.shared.passwordRules')).toContain(
+      'Utilisez au moins 8 caractères',
+    );
   });
 
   it('renders Dutch labels and country names', () => {
     const html = render('nl', <RegisterView />, '/auth/register');
     expect(html).toContain('Word lid van Lab Unity');
-    expect(html).toContain('Voornaam');
-    expect(html).toContain('<option value="Netherlands">Nederland</option>');
-    expect(html).toContain('Privacybeleid');
+    expect(html).toContain('Beveilig uw account');
+    expect(html).toContain('E-mailadres');
     expect(html).toContain('1 JAAR GRATIS');
+    expect(html).not.toContain('Contactgegevens');
+    expect(html).not.toContain('Voornaam');
+    expect(html).toContain('Doorgaan');
+    expect(html).toContain('disabled');
     expect(html).not.toContain('Start 1 Year Free Trial');
+    expect(translate('nl', 'auth.register.fields.firstName')).toBe('Voornaam');
+    expect(translate('nl', 'auth.register.countries.netherlands')).toBe('Nederland');
+    expect(translate('nl', 'auth.register.terms.privacyLink')).toBe('Privacybeleid');
   });
 });
 
