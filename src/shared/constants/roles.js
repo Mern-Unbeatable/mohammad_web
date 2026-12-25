@@ -1,3 +1,5 @@
+import { LOGIN_PATH } from './authPaths';
+
 export const USER_ROLES = {
   USER: 'USER',
   ADMIN: 'ADMIN',
@@ -49,8 +51,8 @@ export function normalizeAppRole(user) {
 }
 
 export function roleHomePath(role) {
-  if (!role) return '/login';
-  return ROLE_HOME_PATH[role] || ROLE_HOME_PATH[String(role).toUpperCase()] || '/login';
+  if (!role) return LOGIN_PATH;
+  return ROLE_HOME_PATH[role] || ROLE_HOME_PATH[String(role).toUpperCase()] || LOGIN_PATH;
 }
 
 /** True when the member still has trial or paid access. */

@@ -7,6 +7,7 @@ import NotFoundLayout from "@/layouts/NotFoundLayout";
 import PanelNotFound from "@/modules/error/PanelNotFound";
 import ContactSupportView from "@/modules/auth/contact-support/pages/ContactSupportView";
 import { CONTACT_SUPPORT_PATH } from "@/shared/constants/support";
+import LegacyAuthRedirect from "../utils/LegacyAuthRedirect";
 import { appRoutes } from "../routes/app.routes";
 
 const resolve = (pathname) => matchRoutes(appRoutes, pathname) || [];
@@ -27,9 +28,9 @@ describe("app route tree", () => {
   it("shares one AuthLayout route across the guest pages", () => {
     const authLayoutRoute = (path) =>
       resolve(path).find((m) => m.route.element?.type === AuthLayout)?.route;
-    const layout = authLayoutRoute("/login");
+    const layout = authLayoutRoute("/auth/login");
     expect(layout).toBeDefined();
-    for (const path of ["/join", "/forgot-password", "/reset-password"]) {
+    for (const path of ["/auth/register", "/auth/forgot-password", "/auth/reset-password"]) {
       expect(authLayoutRoute(path)).toBe(layout);
     }
   });
@@ -41,10 +42,17 @@ describe("app route tree", () => {
     expect(matches.some((m) => m.route.handle?.guestOnly)).toBe(false);
   });
 
-  it.each(["/login", "/join", "/forgot-password", "/reset-password"])(
+  it.each(["/auth/login", "/auth/register", "/auth/forgot-password", "/auth/reset-password"])(
     "keeps %s behind GuestOnly",
     (path) => {
       expect(resolve(path).some((m) => m.route.handle?.guestOnly)).toBe(true);
+    },
+  );
+
+  it.each(["/login", "/join", "/forgot-password", "/reset-password", "/reset-password/abc", "/contact-support"])(
+    "redirects legacy auth URL %s",
+    (path) => {
+      expect(leafType(path)).toBe(LegacyAuthRedirect);
     },
   );
 
@@ -72,7 +80,7 @@ describe("app route tree", () => {
   });
 
   it("wraps every route in the app root and its error boundary", () => {
-    for (const path of ["/", "/login", "/feed", "/supplier", "/admin", "/does-not-exist"]) {
+    for (const path of ["/", "/auth/login", "/feed", "/supplier", "/admin", "/does-not-exist"]) {
       const [root] = resolve(path);
       expect(root.route.element.type).toBe(AppRootLayout);
       expect(root.route.errorElement.type).toBe(RouterErrorPage);

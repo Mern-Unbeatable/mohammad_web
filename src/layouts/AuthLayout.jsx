@@ -4,6 +4,7 @@ import logo from '@/assets/logo.png';
 import Container from '@/components/ui/Container';
 import LanguageSelector from '@/components/i18n/LanguageSelector';
 import { useDocumentLang, useT } from '@/i18n';
+import { LOGIN_PATH, REGISTER_PATH } from '@/shared/constants/authPaths';
 
 const AuthLayout = () => {
   const t = useT();
@@ -18,7 +19,7 @@ const AuthLayout = () => {
     element.setAttribute('content', 'noindex, nofollow');
   }, []);
   const { pathname } = useLocation();
-  const isLogin = pathname === '/login';
+  const isLogin = pathname === LOGIN_PATH;
 
   return (
     <div className="flex min-h-dvh flex-col bg-[#F7F8FA]">
@@ -37,14 +38,14 @@ const AuthLayout = () => {
             {isLogin ? (
               <>
                 {t('auth.layout.newHere')}{' '}
-                <Link to="/join" className="font-medium text-primary hover:underline">
+                <Link to={REGISTER_PATH} className="font-medium text-primary hover:underline">
                   {t('auth.layout.join')}
                 </Link>
               </>
             ) : (
               <>
                 {t('auth.layout.haveAccount')}{' '}
-                <Link to="/login" className="font-medium text-primary hover:underline">
+                <Link to={LOGIN_PATH} className="font-medium text-primary hover:underline">
                   {t('auth.layout.signIn')}
                 </Link>
               </>

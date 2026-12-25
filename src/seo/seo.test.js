@@ -17,7 +17,7 @@ describe("language URLs", () => {
     expect(localizeTo("/pricing", "/about")).toBe("/about");
     expect(localizeTo("/fr/pricing", "/about")).toBe("/fr/about");
     expect(localizeTo("/fr", "/#community")).toBe("/fr#community");
-    expect(localizeTo("/fr/about", "/join")).toBe("/join");
+    expect(localizeTo("/fr/about", "/auth/register")).toBe("/auth/register");
   });
 
   it("keeps unprefixed public URLs on English metadata", () => {
@@ -79,7 +79,7 @@ describe("robots and sitemap", () => {
   it("allows public pages and points at the sitemap", () => {
     const robots = renderRobots(env);
     expect(robots).toContain("Allow: /");
-    expect(robots).toContain("Disallow: /login");
+    expect(robots).toContain("Disallow: /auth");
     expect(robots).toContain("Disallow: /admin");
     expect(robots).toContain("Disallow: /general$");
     expect(robots).toContain("Sitemap: https://labunity.be/sitemap.xml");

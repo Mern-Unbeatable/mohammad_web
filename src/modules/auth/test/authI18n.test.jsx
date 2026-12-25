@@ -34,7 +34,7 @@ const decode = (html) => html.replace(/&#x27;/g, "'").replace(/&quot;/g, '"').re
 
 describe('login (fr / nl)', () => {
   it('renders French copy', () => {
-    const html = decode(render('fr', <LoginView />, '/login'));
+    const html = decode(render('fr', <LoginView />, '/auth/login'));
     expect(html).toContain('Ravi de vous revoir');
     expect(html).toContain('Adresse e-mail');
     expect(html).toContain('Mot de passe oublié ?');
@@ -46,7 +46,7 @@ describe('login (fr / nl)', () => {
   });
 
   it('renders Dutch copy', () => {
-    const html = render('nl', <LoginView />, '/login');
+    const html = render('nl', <LoginView />, '/auth/login');
     expect(html).toContain('Welkom terug');
     expect(html).toContain('E-mailadres');
     expect(html).toContain('Wachtwoord vergeten?');
@@ -65,7 +65,7 @@ describe('login (fr / nl)', () => {
 
 describe('register (fr / nl)', () => {
   it('renders French labels, options and terms while keeping option values', () => {
-    const html = decode(render('fr', <RegisterView />, '/join'));
+    const html = decode(render('fr', <RegisterView />, '/auth/register'));
     expect(html).toContain('Rejoindre Lab Unity');
     expect(html).toContain('Prénom');
     expect(html).toContain('Quel profil vous correspond le mieux ?');
@@ -82,7 +82,7 @@ describe('register (fr / nl)', () => {
   });
 
   it('renders Dutch labels and country names', () => {
-    const html = render('nl', <RegisterView />, '/join');
+    const html = render('nl', <RegisterView />, '/auth/register');
     expect(html).toContain('Word lid van Lab Unity');
     expect(html).toContain('Voornaam');
     expect(html).toContain('<option value="Netherlands">Nederland</option>');
@@ -94,7 +94,7 @@ describe('register (fr / nl)', () => {
 
 describe('forgot password (fr / nl)', () => {
   it('renders the French form', () => {
-    const html = decode(render('fr', <ForgotPasswordView />, '/forgot-password'));
+    const html = decode(render('fr', <ForgotPasswordView />, '/auth/forgot-password'));
     expect(html).toContain('Mot de passe oublié ?');
     expect(html).toContain('Envoyer le lien de réinitialisation');
     expect(html).toContain('Retour à la connexion');
@@ -121,7 +121,7 @@ describe('forgot password (fr / nl)', () => {
 
 describe('reset password (fr / nl)', () => {
   it('renders the French missing-link state', () => {
-    const html = decode(render('fr', <ResetPasswordView />, '/reset-password'));
+    const html = decode(render('fr', <ResetPasswordView />, '/auth/reset-password'));
     expect(html).toContain('Lien invalide ou expiré');
     expect(html).toContain('invalide ou incomplet');
     expect(html).toContain('Demander un nouveau lien');
@@ -129,7 +129,7 @@ describe('reset password (fr / nl)', () => {
   });
 
   it('renders the Dutch checking state, form and done state', () => {
-    const checking = render('nl', <ResetPasswordView />, `/reset-password?token=${'a'.repeat(64)}`);
+    const checking = render('nl', <ResetPasswordView />, `/auth/reset-password?token=${'a'.repeat(64)}`);
     expect(checking).toContain('Uw resetlink wordt gecontroleerd…');
     expect(checking).toContain('Link wordt gecontroleerd…');
 
@@ -152,7 +152,7 @@ describe('reset password (fr / nl)', () => {
 
 describe('contact support (fr / nl)', () => {
   it('renders the French general page', () => {
-    const html = decode(render('fr', <ContactSupportView />, '/contact-support'));
+    const html = decode(render('fr', <ContactSupportView />, '/auth/contact-support'));
     expect(html).toContain('Contacter le support');
     expect(html).toContain('Nous sommes là pour vous aider avec votre compte Lab Unity.');
     expect(html).toContain('Une brève description de votre demande');
@@ -163,7 +163,7 @@ describe('contact support (fr / nl)', () => {
 
   it('renders the Dutch suspension appeal', () => {
     const html = render('nl', <ContactSupportView />, {
-      pathname: '/contact-support',
+      pathname: '/auth/contact-support',
       state: { suspended: true, email: 'ana@lab.eu', reason: 'Spam' },
     });
     expect(html).toContain('Account opgeschort');

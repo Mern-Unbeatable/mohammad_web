@@ -3,6 +3,7 @@ import { isSpaPath } from "../../scripts/serve-dist.mjs";
 
 describe("production SPA routes", () => {
   it("keeps auth and app routes on the shell and leaves unknown public paths unmatched", () => {
+    expect(isSpaPath("/auth/login")).toBe(true);
     expect(isSpaPath("/login")).toBe(true);
     expect(isSpaPath("/feed")).toBe(true);
     expect(isSpaPath("/general")).toBe(true);

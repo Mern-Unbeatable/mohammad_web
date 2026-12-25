@@ -7,7 +7,7 @@ import { authReducer } from '@/features/auth';
 import ForgotPasswordView from '../pages/ForgotPasswordView';
 import LinkSentState from '../components/LinkSentState';
 
-const renderView = (entry = '/forgot-password') => {
+const renderView = (entry = '/auth/forgot-password') => {
   const store = configureStore({ reducer: { auth: authReducer } });
   return renderToStaticMarkup(
     <Provider store={store}>
@@ -30,11 +30,11 @@ describe('ForgotPasswordView', () => {
     const html = renderView();
     expect(html).toContain('Forgot password?');
     expect(html).toContain('Send reset link');
-    expect(html).toContain('href="/login"');
+    expect(html).toContain('href="/auth/login"');
   });
 
   it('prefills the email passed in history state', () => {
-    const html = renderView({ pathname: '/forgot-password', state: { email: 'ana@lab.eu' } });
+    const html = renderView({ pathname: '/auth/forgot-password', state: { email: 'ana@lab.eu' } });
     expect(html).toContain('value="ana@lab.eu"');
   });
 });

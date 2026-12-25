@@ -28,7 +28,7 @@ describe("PublicNavbar", () => {
     expect(html.match(/href="\/#community"/g)).toHaveLength(2);
     expect(html.match(/href="\/general-posts"/g)).toHaveLength(2);
     expect(html.match(/>Log in</g)).toHaveLength(2);
-    expect(html).toContain('href="/join"');
+    expect(html).toContain('href="/auth/register"');
     expect(html).toContain('aria-label="Open menu"');
   });
 

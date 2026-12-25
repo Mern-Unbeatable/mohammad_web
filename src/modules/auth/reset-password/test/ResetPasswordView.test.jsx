@@ -24,20 +24,20 @@ const inRouter = (element) => renderToStaticMarkup(<MemoryRouter>{element}</Memo
 
 describe('ResetPasswordView', () => {
   it('treats a missing token as an incomplete link', () => {
-    const html = renderView('/reset-password');
+    const html = renderView('/auth/reset-password');
     expect(html).toContain('Link invalid or expired');
     expect(html).toContain('invalid or incomplete');
-    expect(html).toContain('href="/forgot-password"');
+    expect(html).toContain('href="/auth/forgot-password"');
   });
 
   it('shows the checking state for a well-formed token', () => {
-    const html = renderView(`/reset-password?token=${'a'.repeat(64)}`);
+    const html = renderView(`/auth/reset-password?token=${'a'.repeat(64)}`);
     expect(html).toContain('Checking your reset link...');
     expect(html).toContain('Verifying link...');
   });
 
   it('rejects a malformed token without checking it', () => {
-    const html = renderView('/reset-password?token=abc');
+    const html = renderView('/auth/reset-password?token=abc');
     expect(html).toContain('This password reset link is invalid or has expired.');
   });
 });

@@ -1,5 +1,7 @@
+import { CONTACT_SUPPORT_PATH } from './authPaths';
+
 export const SUPPORT_CONTACT = {
   email: 'support@labunity.com',
 };
 
-export const CONTACT_SUPPORT_PATH = '/contact-support';
+export { CONTACT_SUPPORT_PATH };

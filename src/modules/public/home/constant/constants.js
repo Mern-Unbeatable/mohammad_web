@@ -7,8 +7,7 @@ import {
 } from 'lucide-react';
 
 export const HOME_PATH = '/';
-export const JOIN_PATH = '/join';
-export const LOGIN_PATH = '/login';
+export { REGISTER_PATH as JOIN_PATH, LOGIN_PATH } from '@/shared/constants/authPaths';
 
 /** Free period for new accounts; keep in sync with the server's DEFAULT_TRIAL_DAYS. */
 export const TRIAL_DAYS = 365;

@@ -13,6 +13,7 @@ import {
 import { toast } from 'react-hot-toast';
 import { useAuth } from '@/shared/hooks/useAuth';
 import { MEMBER_SUBSCRIPTION_PATH } from '@/shared/constants/roles';
+import { FORGOT_PASSWORD_PATH } from '@/shared/constants/authPaths';
 import { getSafeRedirectPath } from '@/shared/router/utils/safeRedirect';
 import { CONTACT_PATH } from '@/modules/public/contact';
 import SuspensionNotice from '../components/SuspensionNotice';
@@ -239,7 +240,7 @@ const LoginView = () => {
                   </span>
                 </label>
                 <Link
-                  to="/forgot-password"
+                  to={FORGOT_PASSWORD_PATH}
                   state={email ? { email } : undefined}
                   className="self-end text-[14px] font-medium text-primary hover:underline sm:self-auto"
                 >

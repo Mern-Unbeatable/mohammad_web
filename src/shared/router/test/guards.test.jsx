@@ -60,7 +60,7 @@ describe("RequireRole", () => {
   const render = (roles) => renderToStaticMarkup(<RequireRole allowedRoles={roles} />);
 
   it("sends visitors to login", () => {
-    expect(render(["USER"])).toContain('data-redirect="/login"');
+    expect(render(["USER"])).toContain('data-redirect="/auth/login"');
   });
 
   it("renders the outlet for the allowed role", () => {

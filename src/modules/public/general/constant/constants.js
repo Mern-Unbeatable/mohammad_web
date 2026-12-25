@@ -1,8 +1,7 @@
 export const PUBLIC_GENERAL_PATH = '/general-posts';
 export const publicGeneralPostPath = (id) => `${PUBLIC_GENERAL_PATH}/${id}`;
 
-export const LOGIN_PATH = '/login';
-export const JOIN_PATH = '/join';
+export { LOGIN_PATH, REGISTER_PATH as JOIN_PATH } from '@/shared/constants/authPaths';
 
 /** Soft guest detail-view cap (aligned with server `GUEST_GENERAL_VIEW_LIMIT`). */
 export const GUEST_VIEW_LIMIT = 12;

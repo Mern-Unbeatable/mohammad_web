@@ -17,25 +17,25 @@ const render = (path, locale) => {
 
 describe('AuthLayout', () => {
   it('defaults to English', () => {
-    expect(render('/login')).toContain('New here?');
-    expect(render('/join')).toContain('Already have an account?');
+    expect(render('/auth/login')).toContain('New here?');
+    expect(render('/auth/register')).toContain('Already have an account?');
   });
 
   it('renders the French header', () => {
-    const login = render('/login', 'fr');
+    const login = render('/auth/login', 'fr');
     expect(login).toContain('Pas encore membre ?');
     expect(login).toContain('Rejoindre Lab Unity');
     expect(login).not.toContain('New here?');
-    const join = render('/join', 'fr');
+    const join = render('/auth/register', 'fr');
     expect(join).toContain('Vous avez déjà un compte ?');
     expect(join).toContain('>Se connecter<');
   });
 
   it('renders the Dutch header and keeps the language selector', () => {
-    const login = render('/login', 'nl');
+    const login = render('/auth/login', 'nl');
     expect(login).toContain('Nieuw hier?');
     expect(login).toContain('Word lid van Lab Unity');
     expect(login).toContain('<select');
-    expect(render('/join', 'nl')).toContain('Hebt u al een account?');
+    expect(render('/auth/register', 'nl')).toContain('Hebt u al een account?');
   });
 });

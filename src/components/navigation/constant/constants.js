@@ -19,7 +19,7 @@ export const PROFILE_PATH = '/profile';
 export const SETTINGS_PATH = '/settings';
 export const SUBSCRIPTION_PATH = '/subscription';
 export const NOTIFICATIONS_PATH = '/notifications';
-export const LOGIN_PATH = '/login';
+export { LOGIN_PATH } from '@/shared/constants/authPaths';
 
 /** Desktop navbar and mobile drawer links, in display order. */
 export const NAV_ITEMS = [

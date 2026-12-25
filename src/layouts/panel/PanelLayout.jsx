@@ -8,6 +8,7 @@ import { useUnreadMessages } from "@/features/messages";
 import { CallProvider } from "@/features/calls";
 import { useAuth, toAccountIdentity } from "@/modules/auth";
 import { roleLabel as formatRoleLabel } from "@/shared/constants/roles";
+import { LOGIN_PATH } from "@/shared/constants/authPaths";
 import { useBodyScrollLock } from "@/shared/hooks/useBodyScrollLock";
 import { useT } from "@/i18n";
 import LanguageSelector from "@/components/i18n/LanguageSelector";
@@ -51,7 +52,7 @@ const PanelLayout = ({
   useBodyScrollLock(sidebarOpen);
 
   const handleLogout = async () => {
-    if (await logout()) navigate("/login", { replace: true });
+    if (await logout()) navigate(LOGIN_PATH, { replace: true });
   };
 
   const openSidebar = () => setSidebarOpen(true);
