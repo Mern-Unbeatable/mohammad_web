@@ -4,6 +4,7 @@ export default {
     join: "Rejoindre Lab Unity",
     haveAccount: "Vous avez déjà un compte ?",
     signIn: "Se connecter",
+    home: "Accueil",
   },
   shared: {
     backToSignIn: "Retour à la connexion",

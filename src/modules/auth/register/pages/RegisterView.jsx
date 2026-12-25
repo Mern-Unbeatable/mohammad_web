@@ -3,7 +3,9 @@ import { Mail } from "lucide-react";
 import { useT } from "@/i18n";
 import { CONTACT_PATH } from "@/modules/public/contact";
 import AuthBrandPanel from "../../components/AuthBrandPanel";
+import AuthBottomLinks from "../../components/AuthBottomLinks";
 import logo from "@/assets/logo-01.png";
+import registerLeftImage from "@/assets/left-02.png";
 import RegisterCredentialsStep from "../components/RegisterCredentialsStep";
 import RegisterDetailsStep from "../components/RegisterDetailsStep";
 import { useRegisterForm } from "../hooks/useRegisterForm";
@@ -14,7 +16,7 @@ const RegisterView = () => {
 
   return (
     <section className="flex min-h-screen w-full lg:h-screen lg:overflow-hidden">
-      <AuthBrandPanel />
+      <AuthBrandPanel image={registerLeftImage} />
 
       <div className="relative flex flex-1 flex-col overflow-hidden bg-secondary">
         <div
@@ -44,6 +46,7 @@ const RegisterView = () => {
                 {t("auth.register.subtitle")}
               </p>
             </div>
+            
             <div className="border border-pink-100 rounded-2xl bg-white/40">
             <div className="relative overflow-hidden rounded-xl bg-white p-5 m-2 md:m-3 lg:m-4 sm:p-8">
               <div
@@ -83,6 +86,7 @@ const RegisterView = () => {
               </form>
             </div>
             </div>
+
             <p className="mt-4 flex flex-wrap items-center justify-center gap-1.5 text-center text-[13px] text-[#64748B] sm:mt-6 sm:text-[14px]">
               <Mail
                 className="h-4 w-4 text-[#98A2B3]"
@@ -97,6 +101,7 @@ const RegisterView = () => {
                 {t("auth.shared.contactUs")}
               </Link>
             </p>
+            <AuthBottomLinks mode="register" />
           </div>
         </div>
       </div>

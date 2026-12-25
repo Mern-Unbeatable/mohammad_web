@@ -10,6 +10,7 @@ import { getSafeRedirectPath } from '@/shared/router/utils/safeRedirect';
 import { CONTACT_PATH } from '@/modules/public/contact';
 import SuspensionNotice from '../components/SuspensionNotice';
 import AuthBrandPanel from '../../components/AuthBrandPanel';
+import AuthBottomLinks from '../../components/AuthBottomLinks';
 import logo from '@/assets/logo-02.png';
 import { Checkbox, FormLabel, Input, PasswordInput } from '@/components/form-controls';
 
@@ -66,7 +67,7 @@ const LoginView = () => {
           aria-hidden="true"
         />
 
-        <div className="relative z-10 w-full max-w-[420px]">
+        <div className="relative z-10 w-full max-w-xl">
           <div className="mb-5 flex justify-center">
             <img
               src={logo}
@@ -88,7 +89,9 @@ const LoginView = () => {
             </p>
           </div>
 
-          <div className="rounded-2xl border border-white bg-white p-5 shadow-[0_18px_50px_rgba(10,26,68,0.08)] sm:p-7">
+          <div className="border border-pink-100 rounded-2xl bg-white/40">
+          
+          <div className="relative overflow-hidden rounded-xl bg-white p-5 m-2 md:m-3 lg:m-4 sm:p-8">
             <form className="space-y-4 sm:space-y-5" onSubmit={handleSubmit}>
               <div>
                 <FormLabel variant="auth" htmlFor="email">
@@ -183,14 +186,15 @@ const LoginView = () => {
               </button>
             </form>
           </div>
-
-          <p className="mt-5 flex flex-wrap items-center justify-center gap-x-1.5 gap-y-1 text-center text-[13px] text-[#64748B] sm:mt-6 sm:text-[14px]">
+          </div>
+          <p className="mt-4 flex flex-wrap items-center justify-center gap-x-1.5 gap-y-1 text-center text-[13px] text-[#64748B] sm:mt-5 sm:text-[14px]">
             <Mail className="h-4 w-4 text-[#98A2B3]" strokeWidth={2.2} aria-hidden="true" />
             {t('auth.login.questions')}
             <Link to={CONTACT_PATH} className="font-medium text-primary hover:underline">
               {t('auth.shared.contactUs')}
             </Link>
           </p>
+          <AuthBottomLinks mode="login" />
         </div>
       </div>
     </section>

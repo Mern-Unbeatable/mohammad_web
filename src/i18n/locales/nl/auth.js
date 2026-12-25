@@ -4,6 +4,7 @@ export default {
     join: "Word lid van Lab Unity",
     haveAccount: "Hebt u al een account?",
     signIn: "Aanmelden",
+    home: "Home",
   },
   shared: {
     backToSignIn: "Terug naar aanmelden",

@@ -1,6 +1,6 @@
 import { BarChart3, FlaskConical, Users } from 'lucide-react';
 import logoMark from '@/assets/logo-01.png';
-import heroImage from '@/assets/auth-left-01.jpeg';
+import defaultHeroImage from '@/assets/auth-left-01.jpeg';
 
 const FEATURES = [
   { icon: FlaskConical, label: 'Explore Labs' },
@@ -9,10 +9,10 @@ const FEATURES = [
 ];
 
 /** Desktop brand column shared by the login and register screens. */
-const AuthBrandPanel = () => (
+const AuthBrandPanel = ({ image = defaultHeroImage }) => (
   <aside className="relative hidden w-[54%] overflow-hidden bg-deep-blue lg:sticky lg:top-0 lg:block lg:h-screen">
     <img
-      src={heroImage}
+      src={image}
       alt=""
       aria-hidden="true"
       className="absolute inset-y-0 right-[-22%] h-full w-[68%] object-cover object-[92%_22%]"

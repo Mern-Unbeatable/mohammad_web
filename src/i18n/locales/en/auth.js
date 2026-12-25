@@ -3,7 +3,8 @@ export default {
     newHere: "New here?",
     join: "Join Lab Unity",
     haveAccount: "Already have an account?",
-    signIn: "Sign In",
+    signIn: "Login",
+    home: "Home",
   },
   shared: {
     backToSignIn: "Back to Sign In",

@@ -15,6 +15,7 @@ modules/auth/
 ├── contact-support/              # full feature layout; see contact-support/doc/STRUCTURE.md
 ├── components/
 │   ├── AuthFormFields.jsx        # PasswordField, PasswordStrength (built on @/components/form-controls, variant "auth")
+│   ├── AuthBottomLinks.jsx       # Sign in / register switch and Home button under login and register
 │   ├── BackToSignIn.jsx          # "← Back to Sign In" link (forgot-password, reset-password, contact-support)
 │   └── AuthSessionBridge.jsx     # boot: revalidates the token via /auth/me, shows boot screen
 ├── test/

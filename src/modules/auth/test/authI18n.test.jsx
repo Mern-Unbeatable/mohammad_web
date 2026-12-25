@@ -40,6 +40,9 @@ describe('login (fr / nl)', () => {
     expect(html).toContain('Mot de passe oublié ?');
     expect(html).toContain('Rester connecté');
     expect(html).toContain('>Se connecter<');
+    expect(html).toContain('Pas encore membre ?');
+    expect(html).toContain('Rejoindre Lab Unity');
+    expect(html).toContain('Accueil');
     expect(html).toContain('aria-label="Afficher le mot de passe"');
     expect(html).not.toContain('Welcome back');
     expect(html).not.toContain('Keep me signed in');
@@ -51,6 +54,9 @@ describe('login (fr / nl)', () => {
     expect(html).toContain('E-mailadres');
     expect(html).toContain('Wachtwoord vergeten?');
     expect(html).toContain('>Aanmelden<');
+    expect(html).toContain('Nieuw hier?');
+    expect(html).toContain('Word lid van Lab Unity');
+    expect(html).toContain('Home');
     expect(html).not.toContain('Sign In');
   });
 
@@ -74,6 +80,12 @@ describe('register (fr / nl)', () => {
     expect(html).not.toContain('Coordonnées');
     expect(html).not.toContain('Prénom');
     expect(html).toContain('Continuer');
+    expect(html).toContain('Vous avez déjà un compte ?');
+    expect(html).toContain('>Se connecter<');
+    expect(html).toContain('Accueil');
+    expect(translate('en', 'auth.layout.signIn')).toBe('Login');
+    expect(decode(render('en', <RegisterView />, '/auth/register'))).toContain('>Login<');
+    expect(decode(render('en', <RegisterView />, '/auth/register'))).not.toContain('Sign In');
     expect(html).toContain('disabled');
     expect(html).not.toContain('First Name');
     expect(html).not.toContain('Terms of Use and Sale');
@@ -98,6 +110,9 @@ describe('register (fr / nl)', () => {
     expect(html).not.toContain('Contactgegevens');
     expect(html).not.toContain('Voornaam');
     expect(html).toContain('Doorgaan');
+    expect(html).toContain('Hebt u al een account?');
+    expect(html).toContain('Aanmelden');
+    expect(html).toContain('Home');
     expect(html).toContain('disabled');
     expect(html).not.toContain('Start 1 Year Free Trial');
     expect(translate('nl', 'auth.register.fields.firstName')).toBe('Voornaam');
