@@ -51,7 +51,7 @@ export default {
       lastNamePlaceholder: "Doe",
       jobTitle: "Job Title / Position",
       jobTitlePlaceholder: "Lab Manager",
-      company: "Company or Laboratory Name",
+      company: "Company/Laboratory Name",
       professionalInfo: "Professional Information",
       professionalInfoPlaceholder: "Write professional information about yourself...",
       email: "Email Address",

@@ -9,7 +9,7 @@ State and HTTP live in the Redux layer at `@/features/auth`; route guards
 modules/auth/
 ├── index.js                      # public API (see below); pages are not exported
 ├── login/                        # pages/LoginView, components/SuspensionNotice
-├── register/                     # pages/RegisterView, components/SelectField, constant/
+├── register/                     # pages/RegisterView, hooks/useRegisterForm, step components, SelectField, constant/
 ├── forgot-password/              # full feature layout; see forgot-password/doc/STRUCTURE.md
 ├── reset-password/               # full feature layout; see reset-password/doc/STRUCTURE.md
 ├── contact-support/              # full feature layout; see contact-support/doc/STRUCTURE.md

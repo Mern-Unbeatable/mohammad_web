@@ -21,10 +21,13 @@ const AuthBrandPanel = () => (
     <div className="absolute inset-0 bg-gradient-to-t from-deep-blue/70 via-transparent to-deep-blue/30" />
 
     <div className="relative z-10 flex h-full flex-col justify-between px-10 py-10 xl:px-14 xl:py-12">
-      <div className="flex items-center gap-3">
-        <img src={logoMark} alt="" className="h-11 w-11 object-contain" />
-        <span className="text-[22px] font-semibold tracking-[-0.02em] text-white">
-          Lab Unity
+      <div className="flex items-center gap-2">
+        <img src={logoMark} alt="" className="h-14 w-14 object-contain" />
+        <span className="text-[22px] tracking-[-0.02em] text-white">
+        <strong>
+           Lab {' '}
+          </strong> 
+             Unity
         </span>
       </div>
 
@@ -34,7 +37,7 @@ const AuthBrandPanel = () => (
           <br />
           labs that move
           <br />
-          <span className="bg-gradient-to-r from-[#8fd0f5] to-primary bg-clip-text text-transparent">
+          <span className="bg-gradient-to-r from-pink-500 to-green-400 bg-clip-text text-transparent">
             science forward.
           </span>
         </h2>
