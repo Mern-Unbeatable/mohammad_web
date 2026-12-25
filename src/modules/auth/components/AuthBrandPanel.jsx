@@ -1,7 +1,7 @@
 import { Link } from 'react-router';
 import { BarChart3, FlaskConical, Mail, Users } from 'lucide-react';
 import logoMark from '@/assets/logo-01.png';
-import defaultHeroImage from '@/assets/auth-left-01.jpeg';
+import defaultHeroImage from '@/assets/left-03.png';
 import { useT } from '@/i18n';
 import { CONTACT_PATH } from '@/modules/public/contact';
 
@@ -22,12 +22,12 @@ const AuthBrandPanel = ({ image = defaultHeroImage }) => {
       src={image}
       alt=""
       aria-hidden="true"
-      className="absolute inset-0 h-full w-full object-cover object-right opacity-45"
+      className="absolute inset-0 h-full w-full object-cover object-right"
     />
 
     {/* Smooth Dark Overlays for Readability */}
-    <div className="absolute inset-0 bg-gradient-to-r from-deep-blue via-deep-blue/85 to-deep-blue/40" />
-    <div className="absolute inset-0 bg-gradient-to-b from-deep-blue/90 via-transparent to-deep-blue/40" />
+    <div className="absolute inset-0 bg-gradient-to-r from-deep-blue via-deep-blue/70 to-transparent" />
+    {/* <div className="absolute inset-0 bg-gradient-to-b from-deep-blue/90 via-transparent to-deep-blue/40" /> */}
 
     <div className="relative z-10 flex h-full flex-col justify-between px-10 py-10 xl:px-14 xl:py-12">
       {/* Brand Logo */}

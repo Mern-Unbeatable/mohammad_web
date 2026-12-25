@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router';
-import { useT } from '@/i18n';
-import { ArrowRight, Loader2, Lock, Mail } from 'lucide-react';
+import { useT } from '@/i18n';import { ArrowRight, Loader2, Lock, Mail } from 'lucide-react';
 import { toast } from 'react-hot-toast';
 import { useAuth } from '@/shared/hooks/useAuth';
 import { MEMBER_SUBSCRIPTION_PATH } from '@/shared/constants/roles';
@@ -56,7 +55,7 @@ const LoginView = () => {
       <AuthBrandPanel />
 
       {/* RIGHT — form */}
-      <div className="relative flex flex-1 flex-col items-center justify-start overflow-hidden bg-secondary px-4 py-8 sm:px-6 sm:py-12 lg:justify-center lg:px-10">
+      <div className="relative flex flex-1 flex-col items-center justify-center overflow-hidden bg-secondary px-4 py-8 sm:px-6 sm:py-12 lg:justify-center lg:px-10">
         <div
           className="pointer-events-none absolute -right-16 -top-20 h-64 w-64 rounded-full bg-primary/10"
           aria-hidden="true"
