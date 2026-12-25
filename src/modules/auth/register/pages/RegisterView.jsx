@@ -1,7 +1,4 @@
-import { Link } from "react-router";
-import { Mail } from "lucide-react";
 import { useT } from "@/i18n";
-import { CONTACT_PATH } from "@/modules/public/contact";
 import AuthBrandPanel from "../../components/AuthBrandPanel";
 import AuthBottomLinks from "../../components/AuthBottomLinks";
 import logo from "@/assets/logo-01.png";
@@ -87,20 +84,7 @@ const RegisterView = () => {
             </div>
             </div>
 
-            <p className="mt-4 flex flex-wrap items-center justify-center gap-1.5 text-center text-[13px] text-[#64748B] sm:mt-6 sm:text-[14px]">
-              <Mail
-                className="h-4 w-4 text-[#98A2B3]"
-                strokeWidth={2.2}
-                aria-hidden="true"
-              />
-              {t("auth.register.questions")}
-              <Link
-                to={CONTACT_PATH}
-                className="font-medium text-primary hover:underline"
-              >
-                {t("auth.shared.contactUs")}
-              </Link>
-            </p>
+         
             <AuthBottomLinks mode="register" />
           </div>
         </div>

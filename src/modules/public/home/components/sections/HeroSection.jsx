@@ -47,7 +47,6 @@ const HeroSection = () => {
               {t("home.hero.badge")}
             </span>
           </FadeUp>
-
           <FadeUp inView={false} delay={0.1} className="w-full min-w-0">
             <h1 className="hyphens-auto break-words text-[36px] font-bold leading-[1.15] tracking-[-0.02em] text-deep-blue sm:text-[42px] lg:text-[38px] lg:leading-[1.2] xl:text-[64px] xl:leading-[1.15]">
               {t("home.hero.titleLead")}{" "}
@@ -64,17 +63,21 @@ const HeroSection = () => {
           </FadeUp>
 
           <FadeUp inView={false} delay={0.44} className="w-full min-w-0">
-            <ul className="mt-4 flex flex-wrap justify-center gap-2 lg:justify-start">
-              {t("home.hero.features").map((feature) => (
-                <li
-                  key={feature}
-                  className="flex bg-amber-50/50 border border-green-primary/50 rounded-full px-3 py-1 items-center gap-1 md:gap-2 text-[12px] font-normal text-green-600 lg:text-[13px] xl:text-[14px]"
-                >
-                  <Check className="h-3.5 w-3.5 shrink-0 stroke-[2.5] lg:h-3.5 lg:w-3.5 xl:h-[18px] xl:w-[18px]" />
-                  {feature}
-                </li>
-              ))}
-            </ul>
+            <div className="mt-4 flex w-full justify-center lg:justify-start">
+              <ul className="flex w-full max-w-full shrink-0 flex-col overflow-hidden rounded-2xl border border-green-100 bg-white/70 backdrop-blur-sm xl:w-max xl:max-w-none xl:flex-row xl:rounded-full">
+                {t("home.hero.features").map((feature, index) => (
+                  <li
+                    key={feature}
+                    className={`flex items-center justify-center gap-1.5 px-3 py-2.5 text-[13px] font-medium tracking-tight text-black xl:justify-start xl:whitespace-nowrap xl:px-2 ${
+                      index > 0 ? "border-t border-green-100 xl:border-l xl:border-t-0" : ""
+                    }`}
+                  >
+                    <Check className="h-4 w-4 text-[#7ec4f0]" strokeWidth={2.1} aria-hidden="true" />
+                    {feature}
+                  </li>
+                ))}
+              </ul>
+            </div>
           </FadeUp>
 
           <FadeUp inView={false} delay={0.32} className="w-full min-w-0">

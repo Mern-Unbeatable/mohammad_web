@@ -7,7 +7,6 @@ import { useAuth } from '@/shared/hooks/useAuth';
 import { MEMBER_SUBSCRIPTION_PATH } from '@/shared/constants/roles';
 import { FORGOT_PASSWORD_PATH } from '@/shared/constants/authPaths';
 import { getSafeRedirectPath } from '@/shared/router/utils/safeRedirect';
-import { CONTACT_PATH } from '@/modules/public/contact';
 import SuspensionNotice from '../components/SuspensionNotice';
 import AuthBrandPanel from '../../components/AuthBrandPanel';
 import AuthBottomLinks from '../../components/AuthBottomLinks';
@@ -187,14 +186,8 @@ const LoginView = () => {
             </form>
           </div>
           </div>
-          <p className="mt-4 flex flex-wrap items-center justify-center gap-x-1.5 gap-y-1 text-center text-[13px] text-[#64748B] sm:mt-5 sm:text-[14px]">
-            <Mail className="h-4 w-4 text-[#98A2B3]" strokeWidth={2.2} aria-hidden="true" />
-            {t('auth.login.questions')}
-            <Link to={CONTACT_PATH} className="font-medium text-primary hover:underline">
-              {t('auth.shared.contactUs')}
-            </Link>
-          </p>
           <AuthBottomLinks mode="login" />
+         
         </div>
       </div>
     </section>

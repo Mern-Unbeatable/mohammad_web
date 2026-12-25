@@ -10,7 +10,7 @@ const AuthBottomLinks = ({ mode }) => {
   const isLogin = mode === 'login';
 
   return (
-    <div className="mt-2 flex flex-col items-center gap-3">
+    <div className="mt-2 md:mt-4 flex flex-col items-center gap-3">
       <p className="text-center text-[13px] text-[#64748B] sm:text-[14px]">
         {isLogin ? t('auth.layout.newHere') : t('auth.layout.haveAccount')}{' '}
         <Link
