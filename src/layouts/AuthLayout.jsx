@@ -22,7 +22,7 @@ const AuthLayout = () => {
 
   return (
     <div className="flex min-h-dvh flex-col bg-[#F7F8FA]">
-      <header className="sticky top-0 z-[70] shrink-0 border-b border-[#ECEEF2] bg-white">
+      {/* <header className="sticky top-0 z-[70] shrink-0 border-b border-[#ECEEF2] bg-white">
         <Container className="flex h-[56px] sm:h-[72px] md:h-[80px] items-center justify-between">
           <Link to="/" className="shrink-0">
             <img
@@ -33,7 +33,6 @@ const AuthLayout = () => {
           </Link>
 
           <div className="flex items-center gap-3 sm:gap-4">
-          {/* <LanguageSelector variant="pill" /> */}
           <p className="text-[13px] text-[#64748B] sm:text-[14px]">
             {isLogin ? (
               <>
@@ -53,7 +52,7 @@ const AuthLayout = () => {
           </p>
           </div>
         </Container>
-      </header>
+      </header> */}
 
       <main className="flex flex-1 flex-col">
         <Outlet />
