@@ -2,7 +2,7 @@ import { useT } from "@/i18n";
 import AuthBrandPanel from "../../components/AuthBrandPanel";
 import AuthBottomLinks from "../../components/AuthBottomLinks";
 import logo from "@/assets/logo-01.png";
-import registerLeftImage from "@/assets/left-02.png";
+import registerLeftImage from "@/assets/left-032.png";
 import RegisterCredentialsStep from "../components/RegisterCredentialsStep";
 import RegisterDetailsStep from "../components/RegisterDetailsStep";
 import { useRegisterForm } from "../hooks/useRegisterForm";
@@ -24,7 +24,6 @@ const RegisterView = () => {
           className="pointer-events-none absolute -bottom-24 -left-10 h-72 w-72 rounded-full bg-primary/8"
           aria-hidden="true"
         />
-
         <div className="relative z-10 flex flex-1 flex-col items-center overflow-x-hidden overflow-y-auto px-4 py-8 sm:px-6 sm:py-10 lg:px-8 lg:py-12">
           <div className="relative z-10 mx-auto my-auto w-full max-w-2xl">
             <div className="mb-2 flex justify-center">
