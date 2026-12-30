@@ -21,10 +21,10 @@ export default {
   },
   footer: {
     homeLabel: "Lab Unity home",
-    tagline:
-      "Lab Unity connects laboratory professionals, organisations, and suppliers so the industry can collaborate with clarity and confidence.",
+    tagline: "LabUnity is a service of {{company}}",
     platformTitle: "Platform",
     helpTitle: "Help",
+    companyTitle: "Company",
     about: "About",
     generalPosts: "General posts",
     joinFree: "Join free",
@@ -36,6 +36,7 @@ export default {
     popularPosts: "Popular posts",
     noPosts: "No posts yet.",
     copyright: "© {{year}} Lab Unity. All rights reserved.",
+    vatLine: "Company / VAT number: {{vat}}",
   },
   notFound: {
     eyebrow: "404 error",

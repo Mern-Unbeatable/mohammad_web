@@ -17,7 +17,7 @@ export default {
     intro:
       "{{brand}} is een professioneel platform voor het laboratorium- en zorgecosysteem. We brengen mensen, organisaties en leveranciers samen, zodat de sector helder en met vertrouwen kan samenwerken.",
     operator:
-      "De dienst wordt uitgebaat door {{company}}, gevestigd in Jumet, België. Bezoekers en zoekmachines kunnen nagaan wie de site beheert via onze gepubliceerde bedrijfsgegevens, voorwaarden en ons privacybeleid.",
+      "De dienst wordt uitgebaat door {{company}}, gevestigd in Charleroi, België. Bezoekers en zoekmachines kunnen nagaan wie de site beheert via onze gepubliceerde bedrijfsgegevens, voorwaarden en ons privacybeleid.",
     trustPoints: [
       "Geverifieerde bedrijfsidentiteit en gepubliceerde juridische gegevens",
       "Gemaakt voor professionals uit laboratoria, de zorg en bij leveranciers",
