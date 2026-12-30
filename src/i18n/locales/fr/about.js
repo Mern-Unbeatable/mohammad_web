@@ -17,7 +17,7 @@ export default {
     intro:
       "{{brand}} est une plateforme professionnelle dédiée à l'écosystème des laboratoires et des soins de santé. Nous réunissons les personnes, les organisations et les fournisseurs pour que le secteur puisse collaborer en toute clarté et en toute confiance.",
     operator:
-      "Le service est exploité par {{company}}, établie à Jumet, en Belgique. Les visiteurs comme les moteurs de recherche peuvent vérifier qui gère le site grâce à nos informations d'entreprise, nos conditions et notre politique de confidentialité, publiées en toute transparence.",
+      "Le service est exploité par {{company}}, établie à Charleroi, en Belgique. Les visiteurs comme les moteurs de recherche peuvent vérifier qui gère le site grâce à nos informations d'entreprise, nos conditions et notre politique de confidentialité, publiées en toute transparence.",
     trustPoints: [
       "Identité d'entreprise vérifiée et mentions légales publiées",
       "Conçu pour les professionnels des laboratoires, des soins de santé et les fournisseurs",

@@ -21,10 +21,10 @@ export default {
   },
   footer: {
     homeLabel: "Lab Unity startpagina",
-    tagline:
-      "Lab Unity brengt laboratoriumprofessionals, organisaties en leveranciers samen, zodat de sector helder en met vertrouwen kan samenwerken.",
+    tagline: "LabUnity is een dienst van {{company}}",
     platformTitle: "Platform",
     helpTitle: "Hulp",
+    companyTitle: "Bedrijf",
     about: "Over ons",
     generalPosts: "Algemene berichten",
     joinFree: "Gratis lid worden",
@@ -36,6 +36,7 @@ export default {
     popularPosts: "Populaire berichten",
     noPosts: "Nog geen berichten.",
     copyright: "© {{year}} Lab Unity. Alle rechten voorbehouden.",
+    vatLine: "Ondernemingsnummer / btw: {{vat}}",
   },
   notFound: {
     eyebrow: "Fout 404",

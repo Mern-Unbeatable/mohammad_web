@@ -21,10 +21,10 @@ export default {
   },
   footer: {
     homeLabel: "Accueil Lab Unity",
-    tagline:
-      "Lab Unity met en relation les professionnels de laboratoire, les organisations et les fournisseurs pour que le secteur puisse collaborer en toute clarté et en toute confiance.",
+    tagline: "LabUnity est un service de {{company}}",
     platformTitle: "Plateforme",
     helpTitle: "Aide",
+    companyTitle: "Entreprise",
     about: "À propos",
     generalPosts: "Publications générales",
     joinFree: "Inscription gratuite",
@@ -36,6 +36,7 @@ export default {
     popularPosts: "Publications populaires",
     noPosts: "Aucune publication pour le moment.",
     copyright: "© {{year}} Lab Unity. Tous droits réservés.",
+    vatLine: "Numéro d'entreprise / TVA : {{vat}}",
   },
   notFound: {
     eyebrow: "Erreur 404",

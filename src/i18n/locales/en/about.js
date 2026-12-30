@@ -17,7 +17,7 @@ export default {
     intro:
       "{{brand}} is a professional platform for the laboratory and healthcare ecosystem. We bring people, organisations, and suppliers together so the industry can collaborate with clarity and confidence.",
     operator:
-      "The service is operated by {{company}}, based in Jumet, Belgium. Visitors and search engines can verify who runs the site through our published company details, terms, and privacy policy.",
+      "The service is operated by {{company}}, based in Charleroi, Belgium. Visitors and search engines can verify who runs the site through our published company details, terms, and privacy policy.",
     trustPoints: [
       "Verified company identity and published legal details",
       "Built for laboratory, healthcare, and supplier professionals",
