@@ -59,6 +59,7 @@ export default {
       email: "E-mailadres",
       emailPlaceholder: "u@laboratorium.com",
       phone: "Telefoonnummer",
+      optional: "optioneel",
       country: "Land",
       city: "Stad",
       cityPlaceholder: "bv. Brussel",

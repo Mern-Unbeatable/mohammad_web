@@ -1,8 +1,6 @@
 import PublicLink from '@/seo/PublicLink';
 import { TERMS_PATH } from '../constant/constants';
-import { COMPANY as BASE_COMPANY, COMPANY_ADDRESS_BY_LOCALE } from './company';
-
-const COMPANY = { ...BASE_COMPANY, address: COMPANY_ADDRESS_BY_LOCALE.fr };
+import { COMPANY } from './company';
 
 export const PRIVACY_SECTIONS = [
   {

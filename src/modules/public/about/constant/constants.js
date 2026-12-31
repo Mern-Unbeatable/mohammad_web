@@ -3,7 +3,7 @@ export const ABOUT_PATH = '/about';
 export const COMPANY = {
   name: 'Global Medical Transport SRL',
   brand: 'Lab Unity',
-  address: 'Chaussée de Bruxelles 176, 6040 Charleroi, Belgium',
+  address: '6040 Charleroi',
   enterpriseNumber: '1021.030.215',
   vat: 'BE 1021.030.215',
 };

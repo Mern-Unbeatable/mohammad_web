@@ -58,6 +58,7 @@ export default {
       email: "Email Address",
       emailPlaceholder: "you@laboratory.com",
       phone: "Phone Number",
+      optional: "optional",
       country: "Country",
       city: "City",
       cityPlaceholder: "e.g. Brussels",
