@@ -4,6 +4,7 @@ import { localizeTo } from "@/seo/paths";
 import { ArrowRight, Check, Compass } from "lucide-react";
 import heroImage from "@/assets/hero.png";
 import Container from "@/components/ui/Container";
+import OptimizedImage from "@/components/ui/OptimizedImage";
 import { useT } from "@/i18n";
 import { FadeUp, Pulse } from "@/shared/motion/LandingMotion.jsx";
 import { useHomeCta } from "../../hooks/useHomeCta";
@@ -106,9 +107,12 @@ const HeroSection = () => {
         </div>
 
         <div className="min-w-0 p-3 rounded-2xl bg-amber-500/5 border-2 border-white">
-          <img
+          <OptimizedImage
             src={heroImage}
             alt={t("home.hero.imageAlt")}
+            width={539}
+            height={468}
+            priority
             className="w-full rounded-xl border border-white/40 object-cover  lg:aspect-[5/4] lg:max-h-[360px] xl:max-h-none xl:min-h-[520px] xl:rounded-xl xl:aspect-[5/4]"
           />
         </div>

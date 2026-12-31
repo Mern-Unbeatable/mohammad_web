@@ -8,6 +8,7 @@ import {
   Users,
 } from "lucide-react";
 import Container from "@/components/ui/Container";
+import OptimizedImage from "@/components/ui/OptimizedImage";
 import { useT } from "@/i18n";
 import { FadeUp } from "@/shared/motion/LandingMotion.jsx";
 import { useHomeCta } from "../../hooks/useHomeCta";
@@ -107,11 +108,13 @@ const CtaSection = () => {
               <div className="rounded-2xl bg-gradient-to-br from-deep-blue to-[#13265C] p-6 shadow-xl shadow-deep-blue/20 ring-1 ring-white/5 xl:p-7">
                 <div className="flex items-center gap-3">
                   <div className="flex -space-x-2">
-                    {CONNECT_AVATARS.map((src) => (
-                      <img
+                    {CONNECT_AVATARS.map(({ src, width, height }) => (
+                      <OptimizedImage
                         key={src}
                         src={src}
                         alt=""
+                        width={width}
+                        height={height}
                         className="h-8 w-8 rounded-full object-cover ring-2 ring-deep-blue xl:h-9 xl:w-9"
                       />
                     ))}

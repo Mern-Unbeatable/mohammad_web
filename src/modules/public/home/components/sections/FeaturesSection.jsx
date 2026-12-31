@@ -43,7 +43,11 @@ const CardIcon = ({ icon, color, ring }) => {
 
 const FeaturesSection = () => {
   const t = useT();
-  const connectAvatars = [avatars[0], connectPortrait, avatars[2]];
+  const connectAvatars = [
+    avatars[0],
+    { src: connectPortrait, width: 400, height: 400 },
+    avatars[2],
+  ];
 
   return (
     <section

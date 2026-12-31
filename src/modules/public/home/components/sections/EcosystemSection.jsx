@@ -11,6 +11,7 @@ import {
 import { animate, motion, useInView, useReducedMotion } from 'framer-motion';
 import supplierPortrait from '@/assets/kamrul-portrait.png';
 import Container from '@/components/ui/Container';
+import OptimizedImage from '@/components/ui/OptimizedImage';
 import { useLocale, useT } from '@/i18n';
 import { FadeUp } from "@/shared/motion/LandingMotion.jsx";
 import {
@@ -242,12 +243,14 @@ const EcosystemSection = () => {
                 </span>
               </div>
 
-              {networkNodes.map(({ id, roleKey, labelKey, avatar, className }) => (
+              {networkNodes.map(({ id, roleKey, labelKey, avatar, width, height, className }) => (
                 <div key={id} className={`absolute z-10 ${className}`}>
                   <div className="flex items-center gap-2 rounded-full border border-[#ECEEF2] bg-white py-1.5 pl-1.5 pr-3 shadow-md shadow-black/5 transition-shadow hover:shadow-lg sm:gap-2.5 sm:py-2 sm:pl-2 sm:pr-4 xl:gap-3 xl:pr-5">
-                    <img
+                    <OptimizedImage
                       src={id === 'supplier' ? supplierPortrait : avatar}
                       alt=""
+                      width={id === 'supplier' ? 775 : width}
+                      height={id === 'supplier' ? 800 : height}
                       className="h-9 w-9 rounded-full object-cover ring-2 ring-white sm:h-11 sm:w-11 xl:h-12 xl:w-12"
                     />
                     <div className="leading-tight">
@@ -376,9 +379,11 @@ const EcosystemSection = () => {
             >
               <div className="space-y-3">
                 <div className="flex items-end gap-2">
-                  <img
-                    src={chatAvatars[0]}
+                  <OptimizedImage
+                    src={chatAvatars[0].src}
                     alt=""
+                    width={chatAvatars[0].width}
+                    height={chatAvatars[0].height}
                     className="h-8 w-8 shrink-0 rounded-full object-cover ring-2 ring-white shadow-sm"
                   />
                   <p className="max-w-[80%] rounded-2xl rounded-bl-md bg-[#F3F0F8] px-3.5 py-2.5 text-[12px] text-[#64748B] shadow-sm xl:px-4 xl:py-3 xl:text-[13px]">
@@ -389,9 +394,11 @@ const EcosystemSection = () => {
                   <p className="max-w-[80%] rounded-2xl rounded-br-md bg-[#16A34A] px-3.5 py-2.5 text-[12px] font-semibold text-white shadow-sm shadow-[#16A34A]/25 xl:px-4 xl:py-3 xl:text-[13px]">
                     {t('home.ecosystem.messaging.outgoing')}
                   </p>
-                  <img
-                    src={chatAvatars[1]}
+                  <OptimizedImage
+                    src={chatAvatars[1].src}
                     alt=""
+                    width={chatAvatars[1].width}
+                    height={chatAvatars[1].height}
                     className="h-8 w-8 shrink-0 rounded-full object-cover ring-2 ring-white shadow-sm"
                   />
                 </div>
