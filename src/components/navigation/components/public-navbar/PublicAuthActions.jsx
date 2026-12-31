@@ -17,7 +17,7 @@ import {
 import { REGISTER_PATH } from "@/shared/constants/authPaths";
 
 const MOBILE_PRIMARY_CLASS =
-  "inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-primary text-[15px] font-semibold text-white transition-opacity hover:opacity-90";
+  "inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-primary text-[15px] font-semibold text-white transition-colors hover:bg-[#0767AD]";
 const MOBILE_SECONDARY_CLASS =
   "inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg border border-[#E4E7EC] text-[15px] font-semibold transition-colors disabled:cursor-wait disabled:opacity-70";
 

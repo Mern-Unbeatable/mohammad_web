@@ -18,7 +18,7 @@ const FooterBrand = () => {
           className="mx-auto h-14 w-auto object-contain mix-blend-multiply sm:mx-0 sm:h-16 lg:h-[4.5rem]"
         />
       </PublicLink>
-      <p className="mt-2 text-[13.5px] leading-relaxed text-slate-500 sm:mt-3 sm:text-[14px]">
+      <p className="mt-2 text-[13.5px] leading-relaxed text-slate-600 sm:mt-3 sm:text-[14px]">
         {t('common.footer.tagline', { company: COMPANY.name })}
       </p>
     </div>

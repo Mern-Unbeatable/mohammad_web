@@ -27,7 +27,7 @@ const PublicFooter = () => {
         </div>
 
         <div className="mt-6 flex flex-col items-center gap-5 border-t border-slate-200/80 pt-6 sm:mt-10 md:flex-row md:justify-between md:gap-4">
-          <p className="order-2 text-center text-[12.5px] text-slate-500 sm:text-[13px] md:order-1 md:text-left">
+          <p className="order-2 text-center text-[12.5px] text-slate-600 sm:text-[13px] md:order-1 md:text-left">
             {t("common.footer.copyright", { year: currentYear })}
           </p>
           <div className="order-1 md:order-2">

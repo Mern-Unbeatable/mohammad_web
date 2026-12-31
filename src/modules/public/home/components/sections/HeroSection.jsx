@@ -44,7 +44,7 @@ const HeroSection = () => {
               duration={2.2}
               scale={0.85}
             />
-            <span className="text-[13px] font-semibold leading-none text-pink-light/80 xl:text-[14px]">
+            <span className="text-[13px] font-semibold leading-none text-pink-light xl:text-[14px]">
               {t("home.hero.badge")}
             </span>
           </FadeUp>
@@ -58,7 +58,7 @@ const HeroSection = () => {
           </FadeUp>
 
           <FadeUp inView={false} delay={0.2} className="w-full min-w-0">
-            <p className="mx-auto mt-2 max-w-[500px] text-[16px] leading-[1.65] text-[#6B7280] lg:mx-0 lg:mt-4 lg:max-w-none lg:text-[15px] lg:leading-[1.6] xl:mt-6 xl:max-w-[640px] xl:text-[18px] xl:leading-[1.7]">
+            <p className="mx-auto mt-2 max-w-[500px] text-[16px] leading-[1.65] text-slate-600 lg:mx-0 lg:mt-4 lg:max-w-none lg:text-[15px] lg:leading-[1.6] xl:mt-6 xl:max-w-[640px] xl:text-[18px] xl:leading-[1.7]">
               {t("home.hero.body")}
             </p>
           </FadeUp>
@@ -73,7 +73,7 @@ const HeroSection = () => {
                       index > 0 ? "border-t border-green-100 xl:border-l xl:border-t-0" : ""
                     }`}
                   >
-                    <Check className="h-4 w-4 text-[#7ec4f0]" strokeWidth={2.1} aria-hidden="true" />
+                    <Check className="h-4 w-4 text-primary" strokeWidth={2.1} aria-hidden="true" />
                     {feature}
                   </li>
                 ))}
@@ -85,7 +85,7 @@ const HeroSection = () => {
             <div className="mt-4 flex w-full flex-col items-stretch gap-3 sm:w-auto sm:flex-row sm:flex-wrap sm:items-center sm:justify-center lg:mt-6 lg:justify-start lg:gap-2.5 xl:mt-8 xl:gap-4">
               <PublicLink
                 to={cta.to}
-                className="group inline-flex w-full items-center justify-center gap-2 rounded-full bg-primary px-7 py-3 text-[15px] font-medium leading-none text-white transition-opacity hover:opacity-90 sm:w-auto lg:px-6 lg:py-2.5 lg:text-[14px] xl:px-9 xl:py-3.5 xl:text-[16px]"
+                className="group inline-flex w-full items-center justify-center gap-2 rounded-full bg-primary px-7 py-3 text-[15px] font-medium leading-none text-white transition-colors hover:bg-[#0767AD] sm:w-auto lg:px-6 lg:py-2.5 lg:text-[14px] xl:px-9 xl:py-3.5 xl:text-[16px]"
               >
                 {t(`home.hero.cta.${cta.kind}`)}
                 <ArrowRight

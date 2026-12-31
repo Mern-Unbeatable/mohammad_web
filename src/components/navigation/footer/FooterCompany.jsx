@@ -10,7 +10,7 @@ const FooterCompany = () => {
 
   return (
     <address className="min-w-0 not-italic">
-      <p className="text-[11.5px] font-semibold uppercase tracking-[0.14em] text-slate-400 sm:text-[12px]">
+      <p className="text-[11.5px] font-semibold uppercase tracking-[0.14em] text-slate-700 sm:text-[12px]">
         {t("common.footer.companyTitle")}
       </p>
       <ul className="mt-2 space-y-3 sm:mt-5 sm:space-y-3.5">
@@ -26,7 +26,7 @@ const FooterCompany = () => {
           <Mail className={iconClass} strokeWidth={2.25} aria-hidden="true" />
           <a
             href={`mailto:${COMPANY.email}`}
-            className="font-medium text-slate-700 underline-offset-4 hover:text-primary hover:underline"
+            className="font-medium text-slate-700 underline-offset-4 hover:text-[#0767AD] hover:underline"
           >
             {COMPANY.email}
           </a>

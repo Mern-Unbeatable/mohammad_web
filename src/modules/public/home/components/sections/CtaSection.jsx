@@ -46,7 +46,7 @@ const CtaSection = () => {
 
           <div className="relative grid grid-cols-1 items-center gap-10 lg:grid-cols-[1.2fr_0.8fr] lg:gap-12 xl:gap-16">
             <FadeUp className="text-center lg:text-left">
-              <p className="inline-flex items-center gap-2 rounded-full bg-primary/5 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-primary xl:text-[12px]">
+              <p className="inline-flex items-center gap-2 rounded-full bg-white px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-primary xl:text-[12px]">
                 <span className="h-1.5 w-1.5 rounded-full bg-primary" />
                 {cta.isMember ? t("home.cta.eyebrowMember") : t("home.cta.eyebrowGuest")}
               </p>
@@ -58,7 +58,7 @@ const CtaSection = () => {
                 </span>
               </h2>
 
-              <p className="mx-auto mt-4 max-w-[520px] text-[15px] leading-[1.7] text-[#64748B] lg:mx-0 lg:mt-5 xl:text-[16px]">
+              <p className="mx-auto mt-4 max-w-[520px] text-[15px] leading-[1.7] text-slate-600 lg:mx-0 lg:mt-5 xl:text-[16px]">
                 {cta.isMember ? t("home.cta.bodyMember") : t("home.cta.bodyGuest")}
               </p>
 
@@ -91,7 +91,7 @@ const CtaSection = () => {
                       className="flex items-center gap-2 text-[13px] text-[#475467] xl:text-[14px]"
                     >
                       <Check
-                        className="h-4 w-4 shrink-0 text-green-primary"
+                        className="h-4 w-4 shrink-0 text-green-800"
                         strokeWidth={2.5}
                       />
                       {point}
