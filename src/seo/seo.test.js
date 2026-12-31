@@ -102,6 +102,21 @@ describe("robots and sitemap", () => {
   });
 });
 
+describe("favicon", () => {
+  it("serves logo-01 from stable public paths and the HTML head", () => {
+    const logo = fs.readFileSync(path.resolve("src/assets/logo-01.png"));
+    const png = fs.readFileSync(path.resolve("public/favicon.png"));
+    const ico = fs.readFileSync(path.resolve("public/favicon.ico"));
+    const html = fs.readFileSync(path.resolve("index.html"), "utf8");
+
+    expect(png.equals(logo)).toBe(true);
+    expect(ico.subarray(0, 4)).toEqual(Buffer.from([0, 0, 1, 0]));
+    expect(ico.subarray(22).equals(logo)).toBe(true);
+    expect(html).toContain('<link rel="icon" type="image/png" href="/favicon.png" />');
+    expect(html).not.toMatch(/rel=["']icon["'][^>]*logo-01/);
+  });
+});
+
 describe("agent discovery files", () => {
   it("publishes a Markdown llms.txt with an H1 and public links", () => {
     const text = fs.readFileSync(path.resolve("public/llms.txt"), "utf8");
