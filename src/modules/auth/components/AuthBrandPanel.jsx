@@ -2,6 +2,7 @@ import { Link } from 'react-router';
 import { BarChart3, FlaskConical, Mail, Users } from 'lucide-react';
 import logoMark from '@/assets/logo-01.png';
 import defaultHeroImage from '@/assets/left-031.png';
+import OptimizedImage from '@/components/ui/OptimizedImage';
 import { useT } from '@/i18n';
 import { CONTACT_PATH } from '@/modules/public/contact';
 
@@ -12,16 +13,23 @@ const FEATURES = [
 ];
 
 /** Desktop brand column shared by the login and register screens. */
-const AuthBrandPanel = ({ image = defaultHeroImage }) => {
+const AuthBrandPanel = ({
+  image = defaultHeroImage,
+  imageWidth = 1710,
+  imageHeight = 855,
+}) => {
   const t = useT();
 
   return (
   <aside className="relative hidden w-[50%] overflow-hidden bg-deep-blue lg:sticky lg:top-0 lg:block lg:h-screen">
     {/* Background Image */}
-    <img
+    <OptimizedImage
       src={image}
       alt=""
       aria-hidden="true"
+      width={imageWidth}
+      height={imageHeight}
+      priority
       className="absolute inset-0 h-full w-full object-cover object-right"
     />
 
@@ -32,7 +40,14 @@ const AuthBrandPanel = ({ image = defaultHeroImage }) => {
     <div className="relative z-10 flex h-full flex-col justify-between px-10 py-10 xl:px-14 xl:py-12">
       {/* Brand Logo */}
       <div className="flex items-center gap-2.5">
-        <img src={logoMark} alt="Lab Unity" className="h-11 w-11 object-contain" />
+        <OptimizedImage
+          src={logoMark}
+          alt="Lab Unity"
+          width={1024}
+          height={1024}
+          priority
+          className="h-11 w-11 object-contain"
+        />
         <span className="text-[22px] tracking-[-0.02em] text-white">
           <strong className="font-bold">Lab</strong>{' '}
           <span className="font-normal text-white/90">Unity</span>
