@@ -113,7 +113,7 @@ const ConnectNetwork = ({ avatars }) => {
           >
             <OptimizedImage
               src={avatars[node.avatar].src}
-              alt=""
+              alt="Nayem-Islam-portrait"
               width={avatars[node.avatar].width}
               height={avatars[node.avatar].height}
               className="h-14 w-14 rounded-full object-cover shadow-md ring-[3px] ring-white transition-transform duration-300 hover:scale-105 sm:h-16 sm:w-16 xl:h-[72px] xl:w-[72px]"

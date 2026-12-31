@@ -248,7 +248,7 @@ const EcosystemSection = () => {
                   <div className="flex items-center gap-2 rounded-full border border-[#ECEEF2] bg-white py-1.5 pl-1.5 pr-3 shadow-md shadow-black/5 transition-shadow hover:shadow-lg sm:gap-2.5 sm:py-2 sm:pl-2 sm:pr-4 xl:gap-3 xl:pr-5">
                     <OptimizedImage
                       src={id === 'supplier' ? supplierPortrait : avatar}
-                      alt=""
+                      alt="Kamrul-Islam-portrait"
                       width={id === 'supplier' ? 775 : width}
                       height={id === 'supplier' ? 800 : height}
                       className="h-9 w-9 rounded-full object-cover ring-2 ring-white sm:h-11 sm:w-11 xl:h-12 xl:w-12"
