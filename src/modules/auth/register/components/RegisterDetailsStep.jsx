@@ -214,6 +214,9 @@ const RegisterDetailsStep = ({
           >
             <FieldIcon icon={Phone} />
             {t("auth.register.fields.phone")}
+            <span className="font-normal text-[#98A2B3]">
+              ({t("auth.register.fields.optional")})
+            </span>
           </FormLabel>
           <Input
             variant="auth"
@@ -225,7 +228,6 @@ const RegisterDetailsStep = ({
             placeholder="+49123456789"
             autoComplete="tel"
             disabled={loading}
-            required
           />
         </div>
 

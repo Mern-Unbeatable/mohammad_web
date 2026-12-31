@@ -81,7 +81,7 @@ export const useRegisterForm = () => {
       company,
       country,
       city,
-      phone,
+      phone: phone.trim() || undefined,
       professionalInfo,
       acceptedTerms,
     });

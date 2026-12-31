@@ -59,6 +59,7 @@ export default {
       email: "Adresse e-mail",
       emailPlaceholder: "vous@laboratoire.com",
       phone: "Numéro de téléphone",
+      optional: "facultatif",
       country: "Pays",
       city: "Ville",
       cityPlaceholder: "ex. Bruxelles",

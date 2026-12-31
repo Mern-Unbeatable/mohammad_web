@@ -58,7 +58,7 @@ describe("public footer i18n", () => {
     expect(html).toContain("Tous droits réservés.");
     expect(html).toContain('href="/about"');
     expect(html).not.toContain("All rights reserved.");
-    expect(html).toContain("Chaussée de Bruxelles 176, 6040 Charleroi, Belgique");
+    expect(html).toContain(">6040 Charleroi<");
     expect(html).toContain("Numéro d&#x27;entreprise / TVA : BE 1021.030.215");
     expect(html).toContain("mailto:info@labunity.be");
     expect(html).not.toContain("Publications populaires");

@@ -9,6 +9,7 @@ import { translate } from '@/i18n';
 import LoginView from '../login/pages/LoginView';
 import SuspensionNotice from '../login/components/SuspensionNotice';
 import RegisterView from '../register/pages/RegisterView';
+import RegisterDetailsStep from '../register/components/RegisterDetailsStep';
 import ForgotPasswordView from '../forgot-password/pages/ForgotPasswordView';
 import LinkSentState from '../forgot-password/components/LinkSentState';
 import ResetPasswordView from '../reset-password/pages/ResetPasswordView';
@@ -118,6 +119,18 @@ describe('register (fr / nl)', () => {
     expect(translate('nl', 'auth.register.fields.firstName')).toBe('Voornaam');
     expect(translate('nl', 'auth.register.countries.netherlands')).toBe('Nederland');
     expect(translate('nl', 'auth.register.terms.privacyLink')).toBe('Privacybeleid');
+  });
+
+  it.each([
+    ['en', '(optional)'],
+    ['fr', '(facultatif)'],
+    ['nl', '(optioneel)'],
+  ])('marks the phone number as optional (%s)', (locale, label) => {
+    const html = render(locale, <RegisterDetailsStep phone="" professionalInfo="" />);
+    const input = (id) => html.match(new RegExp(`<input[^>]*id="${id}"[^>]*>`))[0];
+    expect(html).toContain(label);
+    expect(input('phone')).not.toContain('required');
+    expect(input('firstName')).toContain('required');
   });
 });
 
