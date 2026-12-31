@@ -1,3 +1,5 @@
+import fs from "node:fs";
+import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { LOCALES } from "../i18n/config";
 import { publicHead } from "./head";
@@ -5,6 +7,7 @@ import { languageAlternates, localeFromPath, localizeTo, stripLocale, withLocale
 import { renderRobots } from "./robots";
 import { renderSitemap } from "./sitemap";
 import { SEO_PAGES, seoText } from "./catalog";
+import { resolveDistRequest } from "../../scripts/serve-dist.mjs";
 
 const env = { VITE_SITE_URL: "https://labunity.be" };
 
@@ -96,5 +99,20 @@ describe("robots and sitemap", () => {
     expect(xml).toContain("https://labunity.be/fr/general-posts/post-1");
     expect(xml).toContain('hreflang="x-default"');
     expect(languageAlternates("/about")).toHaveLength(3);
+  });
+});
+
+describe("agent discovery files", () => {
+  it("publishes a Markdown llms.txt with an H1 and public links", () => {
+    const text = fs.readFileSync(path.resolve("public/llms.txt"), "utf8");
+    expect(text).toMatch(/^# .+/m);
+    expect(text).toMatch(/\[[^\]]+\]\(https:\/\/labunity\.be\/[^)]+\)/);
+    expect(text.length).toBeGreaterThanOrEqual(50);
+    expect(text).not.toMatch(/\/auth\/|\/feed|\/dashboard|\/admin|\/supplier/);
+  });
+
+  it("returns 404 for a missing ARD manifest instead of the SPA shell", () => {
+    expect(resolveDistRequest("/.well-known/ard.json")).toEqual({ file: null, status: 404 });
+    expect(resolveDistRequest("/.well-known/ai-catalog.json")).toEqual({ file: null, status: 404 });
   });
 });
