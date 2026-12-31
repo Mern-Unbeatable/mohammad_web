@@ -7,7 +7,7 @@ import {
   User,
   Users,
 } from "lucide-react";
-import connectPortrait from "@/assets/connect-portrait.jpg";
+import connectPortrait from "@/assets/Nayem-Islam-portrait.png";
 import Container from "@/components/ui/Container";
 import { useT } from "@/i18n";
 import { FadeUp } from "@/shared/motion/LandingMotion.jsx";
