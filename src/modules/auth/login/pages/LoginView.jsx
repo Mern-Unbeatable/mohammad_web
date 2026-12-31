@@ -10,6 +10,7 @@ import SuspensionNotice from '../components/SuspensionNotice';
 import AuthBrandPanel from '../../components/AuthBrandPanel';
 import AuthBottomLinks from '../../components/AuthBottomLinks';
 import logo from '@/assets/logo-02.png';
+import OptimizedImage from '@/components/ui/OptimizedImage';
 import { Checkbox, FormLabel, Input, PasswordInput } from '@/components/form-controls';
 
 const LoginView = () => {
@@ -67,9 +68,12 @@ const LoginView = () => {
 
         <div className="relative z-10 w-full max-w-xl">
           <div className="mb-5 flex justify-center">
-            <img
+            <OptimizedImage
               src={logo}
               alt="Lab Unity"
+              width={1024}
+              height={979}
+              priority
               className="h-[72px] w-auto object-contain sm:h-[84px]"
             />
           </div>

@@ -116,4 +116,4 @@ export const PUBLIC_NAV_LINKS = [
 export const PUBLIC_TOP_SECTION = 'platform';
 
 export const PUBLIC_PRIMARY_LINK_CLASS =
-  'rounded-full bg-primary px-6 py-2.5 text-[14px] font-medium leading-none text-white transition-opacity hover:opacity-90 xl:px-8 xl:py-3 xl:text-[15px]';
+  'rounded-full bg-primary px-6 py-2.5 text-[14px] font-medium leading-none text-white transition-colors hover:bg-[#0767AD] xl:px-8 xl:py-3 xl:text-[15px]';

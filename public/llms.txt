@@ -1,0 +1,30 @@
+# Lab Unity
+
+> Lab Unity is the professional network for laboratories. It connects laboratories, researchers, suppliers, and industry professionals so they can exchange knowledge, discover opportunities, and grow a trusted network.
+
+Lab Unity is operated by Global Medical Transport SRL in Charleroi, Belgium. Public pages are available in English, French, and Dutch. Canonical English URLs are listed below; the same pages are also published under `/fr` and `/nl`.
+
+Member tools such as the feed, marketplace listings, recruitment, and messaging require an account and are not public.
+
+## Public pages
+
+- [Home](https://labunity.be/en): Overview of the laboratory professional network.
+- [About](https://labunity.be/en/about): Company identity, operator details, and platform purpose.
+- [Pricing](https://labunity.be/en/pricing): Membership plans and included features.
+- [Contact](https://labunity.be/en/contact): Public contact channels for visitors and members.
+- [Community posts](https://labunity.be/en/general-posts): Public laboratory community posts.
+
+## Community and marketplace
+
+- [Community](https://labunity.be/en#community): Homepage overview of the professional community.
+- [Marketplace](https://labunity.be/en#marketplace): Homepage overview of laboratory marketplace listings.
+
+## Legal
+
+- [Terms](https://labunity.be/en/terms): Terms of use and sale.
+- [Privacy](https://labunity.be/en/privacy): Privacy policy.
+
+## Site indexes
+
+- [Sitemap](https://labunity.be/sitemap.xml): Public page and post URLs.
+- [Robots](https://labunity.be/robots.txt): Crawler directives for public and private routes.

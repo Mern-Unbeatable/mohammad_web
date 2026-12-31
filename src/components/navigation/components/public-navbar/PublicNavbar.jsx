@@ -5,6 +5,7 @@ import { localizeTo } from '@/seo/paths';
 import { Menu, X } from 'lucide-react';
 import logo from '@/assets/logo-02.png';
 import Container from '@/components/ui/Container';
+import OptimizedImage from '@/components/ui/OptimizedImage';
 import { useT } from '@/i18n';
 import { useAuth } from '@/modules/auth';
 import PublicAuthActions from './PublicAuthActions';
@@ -31,9 +32,12 @@ const PublicNavbar = () => {
         <Container className="flex h-[56px] items-center justify-between lg:h-[76px] xl:h-[84px]">
           <div className="flex h-full items-center gap-10 lg:gap-8 xl:gap-14">
             <PublicLink to="/" className="shrink-0" onClick={handleLogoClick}>
-              <img
+              <OptimizedImage
                 src={logo}
                 alt="Lab Unity"
+                width={1024}
+                height={979}
+                priority
                 className="h-[38px] w-auto object-contain lg:h-[42px] xl:h-[48px]"
               />
             </PublicLink>

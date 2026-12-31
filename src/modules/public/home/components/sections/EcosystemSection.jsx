@@ -11,6 +11,7 @@ import {
 import { animate, motion, useInView, useReducedMotion } from 'framer-motion';
 import supplierPortrait from '@/assets/kamrul-portrait.png';
 import Container from '@/components/ui/Container';
+import OptimizedImage from '@/components/ui/OptimizedImage';
 import { useLocale, useT } from '@/i18n';
 import { FadeUp } from "@/shared/motion/LandingMotion.jsx";
 import {
@@ -199,9 +200,9 @@ const EcosystemSection = () => {
           <article
             className={`${cardBase} flex h-full flex-col bg-gradient-to-br from-secondary via-white to-secondary/60 p-6 lg:p-7 xl:p-8`}
           >
-            <p className={`${cardLabel} text-primary`}>{t('home.ecosystem.network.label')}</p>
+            <p className={`${cardLabel} text-[#075f9e]`}>{t('home.ecosystem.network.label')}</p>
             <h3 className={cardHeading}>{t('home.ecosystem.network.title')}</h3>
-            <p className={cardText}>
+            <p className="mt-1.5 text-[13px] leading-[1.6] text-slate-600 xl:text-[14px] xl:leading-[1.65]">
               {t('home.ecosystem.network.body')}
             </p>
 
@@ -242,12 +243,14 @@ const EcosystemSection = () => {
                 </span>
               </div>
 
-              {networkNodes.map(({ id, roleKey, labelKey, avatar, className }) => (
+              {networkNodes.map(({ id, roleKey, labelKey, avatar, width, height, className }) => (
                 <div key={id} className={`absolute z-10 ${className}`}>
                   <div className="flex items-center gap-2 rounded-full border border-[#ECEEF2] bg-white py-1.5 pl-1.5 pr-3 shadow-md shadow-black/5 transition-shadow hover:shadow-lg sm:gap-2.5 sm:py-2 sm:pl-2 sm:pr-4 xl:gap-3 xl:pr-5">
-                    <img
+                    <OptimizedImage
                       src={id === 'supplier' ? supplierPortrait : avatar}
                       alt=""
+                      width={id === 'supplier' ? 775 : width}
+                      height={id === 'supplier' ? 800 : height}
                       className="h-9 w-9 rounded-full object-cover ring-2 ring-white sm:h-11 sm:w-11 xl:h-12 xl:w-12"
                     />
                     <div className="leading-tight">
@@ -269,7 +272,7 @@ const EcosystemSection = () => {
                   <p className="text-[18px] font-bold tabular-nums text-deep-blue xl:text-[20px]">
                     <CountUp value={value} />
                   </p>
-                  <p className="mt-1 text-[10px] font-medium tracking-[0.08em] text-[#64748B] xl:text-[11px]">
+                  <p className="mt-1 text-[10px] font-medium tracking-[0.08em] text-slate-600 xl:text-[11px]">
                     {t(labelKey)}
                   </p>
                 </div>
@@ -282,7 +285,7 @@ const EcosystemSection = () => {
             {/* Marketplace */}
             <FeatureCard
               icon={Box}
-              iconColor="#E67E22"
+              iconColor="#c2410c"
               label={t('home.ecosystem.marketplace.label')}
               heading={t('home.ecosystem.marketplace.heading')}
               text={t('home.ecosystem.marketplace.text')}
@@ -295,14 +298,14 @@ const EcosystemSection = () => {
                     className="flex items-start gap-3 rounded-xl bg-[#FEF7F0] p-3 transition-colors hover:bg-[#FDF0E4] xl:p-3.5"
                   >
                     <ShoppingBag
-                      className="mt-0.5 h-4 w-4 shrink-0 text-[#E67E22]"
+                      className="mt-0.5 h-4 w-4 shrink-0 text-[#c2410c]"
                       strokeWidth={2.25}
                     />
                     <div className="min-w-0">
                       <p className="truncate text-[14px] font-semibold text-deep-blue xl:text-[15px]">
                         {t(titleKey)}
                       </p>
-                      <p className="mt-0.5 text-[12px] text-[#64748B] xl:text-[13px]">{t(priceKey)}</p>
+                      <p className="mt-0.5 text-[12px] text-slate-600 xl:text-[13px]">{t(priceKey)}</p>
                     </div>
                   </div>
                 ))}
@@ -312,7 +315,7 @@ const EcosystemSection = () => {
             {/* Recruitment */}
             <FeatureCard
               icon={Briefcase}
-              iconColor="#3B82F6"
+              iconColor="#1d4ed8"
               label={t('home.ecosystem.recruitment.label')}
               heading={t('home.ecosystem.recruitment.heading')}
               text={t('home.ecosystem.recruitment.text')}
@@ -322,7 +325,7 @@ const EcosystemSection = () => {
                 <p className="text-[13px] font-semibold text-deep-blue xl:text-[15px]">
                   {t('home.ecosystem.recruitment.jobTitle')}
                 </p>
-                <p className="mt-0.5 text-[12px] text-[#64748B] xl:text-[13px]">
+                <p className="mt-0.5 text-[12px] text-slate-600 xl:text-[13px]">
                   {t('home.ecosystem.recruitment.jobMeta')}
                 </p>
                 <div className="my-3 border-t border-[#DDE8F2]" />
@@ -337,7 +340,7 @@ const EcosystemSection = () => {
                       </div>
                     ))}
                   </div>
-                  <span className="text-[11px] font-medium text-[#64748B] xl:text-[12px]">
+                  <span className="text-[11px] font-medium text-slate-600 xl:text-[12px]">
                     {t('home.ecosystem.recruitment.matched')}
                   </span>
                 </div>
@@ -347,7 +350,7 @@ const EcosystemSection = () => {
             {/* Knowledge */}
             <FeatureCard
               icon={CalendarDays}
-              iconColor="#22C55E"
+              iconColor="#15803d"
               label={t('home.ecosystem.knowledge.label')}
               heading={t('home.ecosystem.knowledge.heading')}
               text={t('home.ecosystem.knowledge.text')}
@@ -357,7 +360,7 @@ const EcosystemSection = () => {
                 {t('home.ecosystem.knowledge.tags').map((tag) => (
                   <span
                     key={tag}
-                    className="rounded-full bg-green-secondary px-3 py-1.5 text-[11px] font-medium text-green-primary transition-colors hover:bg-green-secondary/80 xl:px-3.5 xl:py-2 xl:text-[12px]"
+                    className="rounded-full bg-green-secondary px-3 py-1.5 text-[11px] font-medium text-green-800 transition-colors hover:bg-green-secondary/80 xl:px-3.5 xl:py-2 xl:text-[12px]"
                   >
                     {tag}
                   </span>
@@ -368,7 +371,7 @@ const EcosystemSection = () => {
             {/* Messaging */}
             <FeatureCard
               icon={MessageSquare}
-              iconColor="#EC4899"
+              iconColor="#d81b70"
               label={t('home.ecosystem.messaging.label')}
               heading={t('home.ecosystem.messaging.heading')}
               text={t('home.ecosystem.messaging.text')}
@@ -376,22 +379,26 @@ const EcosystemSection = () => {
             >
               <div className="space-y-3">
                 <div className="flex items-end gap-2">
-                  <img
-                    src={chatAvatars[0]}
+                  <OptimizedImage
+                    src={chatAvatars[0].src}
                     alt=""
+                    width={chatAvatars[0].width}
+                    height={chatAvatars[0].height}
                     className="h-8 w-8 shrink-0 rounded-full object-cover ring-2 ring-white shadow-sm"
                   />
-                  <p className="max-w-[80%] rounded-2xl rounded-bl-md bg-[#F3F0F8] px-3.5 py-2.5 text-[12px] text-[#64748B] shadow-sm xl:px-4 xl:py-3 xl:text-[13px]">
+                  <p className="max-w-[80%] rounded-2xl rounded-bl-md bg-[#F3F0F8] px-3.5 py-2.5 text-[12px] text-slate-600 shadow-sm xl:px-4 xl:py-3 xl:text-[13px]">
                     {t('home.ecosystem.messaging.incoming')}
                   </p>
                 </div>
                 <div className="flex items-end justify-end gap-2">
-                  <p className="max-w-[80%] rounded-2xl rounded-br-md bg-[#16A34A] px-3.5 py-2.5 text-[12px] font-semibold text-white shadow-sm shadow-[#16A34A]/25 xl:px-4 xl:py-3 xl:text-[13px]">
+                  <p className="max-w-[80%] rounded-2xl rounded-br-md bg-green-700 px-3.5 py-2.5 text-[12px] font-semibold text-white shadow-sm shadow-green-700/25 xl:px-4 xl:py-3 xl:text-[13px]">
                     {t('home.ecosystem.messaging.outgoing')}
                   </p>
-                  <img
-                    src={chatAvatars[1]}
+                  <OptimizedImage
+                    src={chatAvatars[1].src}
                     alt=""
+                    width={chatAvatars[1].width}
+                    height={chatAvatars[1].height}
                     className="h-8 w-8 shrink-0 rounded-full object-cover ring-2 ring-white shadow-sm"
                   />
                 </div>

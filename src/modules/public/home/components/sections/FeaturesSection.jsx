@@ -22,7 +22,7 @@ import {
 const cardTitle =
   "text-[18px] font-bold leading-[1.3] text-deep-blue lg:text-[17px] xl:text-[20px]";
 const cardBody =
-  "mt-2 text-[14px] leading-[1.65] text-[#64748B] xl:mt-2.5 xl:text-base xl:leading-[1.7]";
+  "mt-2 text-[14px] leading-[1.65] text-slate-600 xl:mt-2.5 xl:text-base xl:leading-[1.7]";
 
 const cardBase =
   "group relative overflow-hidden rounded-2xl p-4 md:p-6 transition-all duration-300 lg:p-7 xl:p-9";
@@ -43,7 +43,11 @@ const CardIcon = ({ icon, color, ring }) => {
 
 const FeaturesSection = () => {
   const t = useT();
-  const connectAvatars = [avatars[0], connectPortrait, avatars[2]];
+  const connectAvatars = [
+    avatars[0],
+    { src: connectPortrait, width: 400, height: 400 },
+    avatars[2],
+  ];
 
   return (
     <section
@@ -54,7 +58,7 @@ const FeaturesSection = () => {
         {/* Header */}
         <FadeUp className="mb-10 grid grid-cols-1 items-start gap-6 text-center lg:mb-12 lg:grid-cols-[minmax(0,1.28fr)_minmax(0,0.72fr)] lg:gap-x-10 lg:gap-y-0 lg:text-left xl:mb-14 xl:grid-cols-[minmax(0,1.35fr)_minmax(0,0.65fr)] xl:gap-x-16">
           <div className="flex flex-col items-center lg:items-start">
-            <p className="inline-flex items-center gap-2 rounded-full bg-primary/5 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-primary xl:text-[12px]">
+            <p className="inline-flex items-center gap-2 rounded-full bg-white px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-primary xl:text-[12px]">
               <span className="h-1.5 w-1.5 rounded-full bg-primary" />
               {t("home.features.eyebrow")}
             </p>
@@ -98,7 +102,7 @@ const FeaturesSection = () => {
                 <div className="flex flex-1 items-center justify-center">
                   <ConnectNetwork avatars={connectAvatars} />
                 </div>
-                <p className="mx-auto mt-8 inline-flex items-center gap-1.5 rounded-full bg-[#ECEEF2] px-4 py-1.5 text-[12px] font-medium text-[#64748B] xl:mt-8 xl:px-5 xl:py-2 xl:text-[13px]">
+                <p className="mx-auto mt-8 inline-flex items-center gap-1.5 rounded-full bg-[#ECEEF2] px-4 py-1.5 text-[12px] font-medium text-slate-600 xl:mt-8 xl:px-5 xl:py-2 xl:text-[13px]">
                   <span className="h-1.5 w-1.5 rounded-full bg-pink-light" />
                   {t("home.features.connect.sharedFields")}
                 </p>
@@ -171,7 +175,7 @@ const FeaturesSection = () => {
               <div className="flex items-start gap-3.5 xl:gap-4">
                 <CardIcon
                   icon={Users}
-                  color="text-green-primary"
+                  color="text-green-800"
                   ring="ring-green-primary/10"
                 />
                 <div className="min-w-0">
@@ -184,7 +188,7 @@ const FeaturesSection = () => {
 
               <div className="mt-5 rounded-xl bg-white/90 px-4 py-4 shadow-sm ring-1 ring-black/[0.03] xl:mt-6 xl:px-5 xl:py-5">
                 <div className="flex items-start gap-2.5">
-                  <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-green-primary/10 text-[10px] font-bold text-green-primary">
+                  <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-green-primary/10 text-[10px] font-bold text-green-800">
                     {t("home.features.collaborate.questionMark")}
                   </span>
                   <p className="text-[14px] font-medium leading-snug text-deep-blue xl:text-[15px]">
@@ -192,7 +196,7 @@ const FeaturesSection = () => {
                   </p>
                 </div>
               </div>
-              <div className="mt-3 flex w-full items-center justify-center gap-2 rounded-full bg-green-primary px-4 py-2.5 shadow-sm shadow-green-primary/20 xl:mt-4 xl:py-3">
+              <div className="mt-3 flex w-full items-center justify-center gap-2 rounded-full bg-green-700 px-4 py-2.5 shadow-sm shadow-green-primary/20 xl:mt-4 xl:py-3">
                 <MessageCircle
                   className="h-4 w-4 text-white"
                   strokeWidth={2.25}

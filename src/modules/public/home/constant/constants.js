@@ -29,10 +29,23 @@ export const DISCOVER_TAGS = [
   { labelKey: 'home.features.discover.tags.industryNews', icon: Newspaper },
 ];
 
+/** Intrinsic sizes measured from the downloaded files. */
 export const CONNECT_AVATARS = [
-  'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=160&h=160&fit=crop&crop=face',
-  'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=160&h=160&fit=crop&crop=face',
-  'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSqy5ShEFSxwHTFMoD48GNhTteRdlLb51azWU0ibObL5g&s=10',
+  {
+    src: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=160&h=160&fit=crop&crop=face',
+    width: 160,
+    height: 160,
+  },
+  {
+    src: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=160&h=160&fit=crop&crop=face',
+    width: 160,
+    height: 160,
+  },
+  {
+    src: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSqy5ShEFSxwHTFMoD48GNhTteRdlLb51azWU0ibObL5g&s=10',
+    width: 554,
+    height: 554,
+  },
 ];
 
 export const NETWORK_NODES = [
@@ -42,6 +55,8 @@ export const NETWORK_NODES = [
     labelKey: 'home.ecosystem.network.nodes.researcher.label',
     avatar:
       'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=80&h=80&fit=crop&crop=face',
+    width: 80,
+    height: 80,
     className: 'left-0 top-[6%] sm:left-[4%]',
   },
   {
@@ -50,6 +65,8 @@ export const NETWORK_NODES = [
     labelKey: 'home.ecosystem.network.nodes.laboratory.label',
     avatar:
       'https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?w=80&h=80&fit=crop&crop=face',
+    width: 80,
+    height: 80,
     className: 'right-0 top-[6%] sm:right-[4%]',
   },
   {
@@ -58,6 +75,8 @@ export const NETWORK_NODES = [
     labelKey: 'home.ecosystem.network.nodes.supplier.label',
     avatar:
       'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSqy5ShEFSxwHTFMoD48GNhTteRdlLb51azWU0ibObL5g&s=10',
+    width: 554,
+    height: 554,
     className: 'bottom-[4%] left-1/2 -translate-x-1/2',
   },
 ];
