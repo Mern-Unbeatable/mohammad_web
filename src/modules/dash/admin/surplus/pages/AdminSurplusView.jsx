@@ -107,7 +107,10 @@ const AdminSurplusView = () => {
       {market.loading ? (
         <SurplusTableSkeleton />
       ) : market.items.length === 0 ? (
-        <EmptyState message="No surplus listings found." />
+        <EmptyState
+          message="No surplus listings found."
+          className="rounded-xl border border-dashed border-[#D0D5DD] bg-white py-16"
+        />
       ) : (
         <div className="overflow-x-auto overflow-hidden rounded-xl border border-[#E4E7EC] bg-white">
           <table className="min-w-full text-left text-[13px]">

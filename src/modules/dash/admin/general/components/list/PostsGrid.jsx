@@ -11,7 +11,10 @@ const PostsGrid = ({ items, loading, deleting, onDelete }) => {
 
   if (!items.length) {
     return (
-      <EmptyState message="No general posts found for this filter." />
+      <EmptyState
+        message="No general posts found for this filter."
+        className="rounded-xl border border-dashed border-[#D0D5DD] bg-white py-16"
+      />
     );
   }
 

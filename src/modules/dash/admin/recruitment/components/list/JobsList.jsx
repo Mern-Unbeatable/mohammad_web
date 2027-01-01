@@ -11,7 +11,10 @@ const JobsList = ({ items, loading, deleting, onDelete }) => {
 
   if (!items.length) {
     return (
-      <EmptyState message="No job listings found for these filters." />
+      <EmptyState
+        message="No job listings found for these filters."
+        className="rounded-xl border border-dashed border-[#D0D5DD] bg-white py-16"
+      />
     );
   }
 

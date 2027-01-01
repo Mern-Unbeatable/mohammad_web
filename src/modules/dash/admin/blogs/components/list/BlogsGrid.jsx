@@ -11,7 +11,10 @@ const BlogsGrid = ({ items, loading, deleting, onEdit, onDelete }) => {
 
   if (!items.length) {
     return (
-      <EmptyState message="No blog posts yet. Create your first article." />
+      <EmptyState
+        message="No blog posts yet. Create your first article."
+        className="rounded-xl border border-dashed border-[#D0D5DD] bg-white py-16"
+      />
     );
   }
 

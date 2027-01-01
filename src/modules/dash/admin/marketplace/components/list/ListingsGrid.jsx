@@ -15,7 +15,10 @@ const ListingsGrid = ({ items, loading, deleting, onDelete }) => {
 
   if (!items.length) {
     return (
-      <EmptyState message="No listings found for this category." />
+      <EmptyState
+        message="No listings found for this category."
+        className="rounded-xl border border-dashed border-[#D0D5DD] bg-white py-16"
+      />
     );
   }
 
