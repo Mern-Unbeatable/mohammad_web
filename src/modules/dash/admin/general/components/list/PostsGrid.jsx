@@ -1,4 +1,5 @@
 import { CardSkeleton } from "@/components/loader";
+import EmptyState from "@/components/ui/EmptyState";
 import GeneralPostCard from "@/components/data-display/GeneralPostCard/GeneralPostCard";
 import { GENERAL_PAGE_SIZE, POST_GRID_CLASS, postDetailPath } from "../../constant/constants";
 
@@ -10,9 +11,7 @@ const PostsGrid = ({ items, loading, deleting, onDelete }) => {
 
   if (!items.length) {
     return (
-      <p className="py-16 text-center text-sm text-[#64748B]">
-        No general posts found for this filter.
-      </p>
+      <EmptyState message="No general posts found for this filter." />
     );
   }
 

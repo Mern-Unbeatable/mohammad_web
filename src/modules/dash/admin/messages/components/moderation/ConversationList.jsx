@@ -1,4 +1,5 @@
 import { Loader2 } from "lucide-react";
+import EmptyState from "@/components/ui/EmptyState";
 import Spinner from "../common/Spinner";
 import ConversationFilters from "./ConversationFilters";
 import ConversationItem from "./ConversationItem";
@@ -35,7 +36,7 @@ const ConversationList = ({ list }) => (
           ) : null}
         </div>
       ) : list.conversations.length === 0 ? (
-        <p className="px-4 py-10 text-center text-[13px] text-[#64748B]">No conversations found.</p>
+        <EmptyState className="py-10" message="No conversations found." />
       ) : (
         <>
           {list.conversations.map((conversation) => (

@@ -43,6 +43,21 @@ describe("AdminDashboardView", () => {
     expect(html).toContain("Quick links");
   });
 
+  it("shows a stacked empty state when the reports queue is clear", () => {
+    const html = render({
+      dashboard: {
+        loading: false,
+        stats: [{ id: "active-users", label: "Active Users", value: 2 }],
+        attention: { reports: [], ads: [] },
+      },
+      statistics: { statistics: null, statisticsLoading: false },
+    });
+    expect(html).toContain("Reports queue");
+    expect(html).toContain("You&#x27;re all caught up");
+    expect(html).toContain("No reports are waiting for moderation.");
+    expect(html).not.toContain("No pending reports right now.");
+  });
+
   it("renders attention items and snapshot when provided", () => {
     const html = render({
       dashboard: {

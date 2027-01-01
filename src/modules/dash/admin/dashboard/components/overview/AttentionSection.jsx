@@ -4,10 +4,10 @@ import {
   Megaphone,
   ShieldAlert,
   ChevronRight,
-  Inbox,
 } from "lucide-react";
 import Avatar from "@/components/ui/Avatar";
 import Card from "@/components/ui/Card";
+import EmptyState from "@/components/ui/EmptyState";
 import { formatDate } from "@/shared/utils/dates/date";
 import { AdCell, SupplierCell } from "@/modules/dash/admin/ads";
 
@@ -26,10 +26,6 @@ const reasonLabel = (reason = "") =>
     .join(" ");
 
 const adCategoryLabel = (category = "") => CATEGORY_LABEL[category] || category;
-
-const EmptyQueue = ({ label }) => (
-  <p className="px-1 py-6 text-center text-[13px] text-[#98A2B3]">{label}</p>
-);
 
 const QueueSkeleton = () => (
   <Card className="min-h-[220px] animate-pulse p-5">
@@ -85,7 +81,7 @@ const AttentionSection = ({ attention, loading, ready = true }) => {
         </div>
 
         {reports.length === 0 ? (
-          <EmptyQueue label="No pending reports right now." />
+          <EmptyState className="py-10" message="No reports are waiting for moderation." />
         ) : (
           <ul className="divide-y divide-[#F4F5F7]">
             {reports.map((report) => (
@@ -163,17 +159,7 @@ const AttentionSection = ({ attention, loading, ready = true }) => {
 
         {/* Body */}
         {ads.length === 0 ? (
-          <div className="flex flex-col items-center justify-center gap-2 px-5 py-10 text-center">
-            <span className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-[#F4F5F7] text-[#98A2B3]">
-              <Inbox className="h-5 w-5" aria-hidden="true" />
-            </span>
-            <p className="text-[13px] font-medium text-deep-blue">
-              You're all caught up
-            </p>
-            <p className="text-[12px] text-[#64748B]">
-              No advertisements are waiting for review.
-            </p>
-          </div>
+          <EmptyState className="py-10" message="No advertisements are waiting for review." />
         ) : (
           <ul role="list" className="divide-y divide-[#F4F5F7]">
             {ads.map((ad) => {

@@ -43,6 +43,7 @@ describe("AdminGeneralView", () => {
     const html = render(<AdminGeneralView />, {
       state: { posts: [], postsLoading: false, error: "Server down" },
     });
+    expect(html).toContain("You&#x27;re all caught up");
     expect(html).toContain("No general posts found for this filter.");
     expect(html).toContain("Server down");
   });

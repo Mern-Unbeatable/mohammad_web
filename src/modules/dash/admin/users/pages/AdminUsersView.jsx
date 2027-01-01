@@ -126,6 +126,7 @@ const AdminUsersView = () => {
         columns={columns}
         data={rows}
         loading={loading}
+        emptyTitle="You're all caught up"
         emptyMessage="No users found for the current filters."
         showActions
         getActions={rowActions}

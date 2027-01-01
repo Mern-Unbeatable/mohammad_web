@@ -1,4 +1,5 @@
 import { CardSkeleton } from "@/components/loader";
+import EmptyState from "@/components/ui/EmptyState";
 import ListingCard from "@/components/data-display/ListingCard/ListingCard";
 import {
   LISTING_GRID_CLASS,
@@ -14,9 +15,7 @@ const ListingsGrid = ({ items, loading, deleting, onDelete }) => {
 
   if (!items.length) {
     return (
-      <p className="py-16 text-center text-sm text-[#64748B]">
-        No listings found for this category.
-      </p>
+      <EmptyState message="No listings found for this category." />
     );
   }
 

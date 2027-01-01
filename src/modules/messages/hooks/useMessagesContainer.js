@@ -312,6 +312,7 @@ export function useMessagesContainer({ variant, basePath, section, targetId }) {
   return {
     pageProps: {
       variant,
+      emptyTitle: currentRole === "ADMIN" ? "You're all caught up" : undefined,
       tab,
       onTabChange: handleTabChange,
       chats,

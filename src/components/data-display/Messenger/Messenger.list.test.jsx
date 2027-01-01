@@ -41,6 +41,12 @@ describe('Messenger conversation list states', () => {
     expect(list).toContain('Chat g1');
   });
 
+  it('shows the stacked empty state when a title is passed', () => {
+    const list = listOf(render({ tab: 'messages', chats: [], emptyTitle: "You're all caught up" }));
+    expect(list).toContain('You&#x27;re all caught up');
+    expect(list).toContain('No conversations yet. Start a new message.');
+  });
+
   it('shows the right empty state for each tab', () => {
     expect(listOf(render({ tab: 'messages', chats: [] }))).toContain(
       'No conversations yet. Start a new message.',

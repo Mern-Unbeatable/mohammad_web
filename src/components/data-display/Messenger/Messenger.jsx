@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link } from "react-router";
+import EmptyState from "@/components/ui/EmptyState";
 import { toast } from "react-hot-toast";
 import {
   ArrowDown,
@@ -618,9 +619,15 @@ const Messenger = ({
   onMobileBack,
   className = "",
   heightClass = "h-[620px]",
+  emptyTitle,
 }) => {
   const t = useT();
   const displayChat = activeChat || null;
+  const emptyListMessage = query
+    ? t("dash.messages.noConversationsFound")
+    : tab === "groups"
+      ? t("dash.messages.noGroups")
+      : t("dash.messages.noConversations");
   const isMobileChat = mobilePanel === "chat";
   const messages = displayChat?.messages || [];
   const {
@@ -816,14 +823,10 @@ const Messenger = ({
                 </div>
               ) : null}
             </>
+          ) : emptyTitle ? (
+            <EmptyState title={emptyTitle} message={emptyListMessage} className="py-10" />
           ) : (
-            <p className="px-4 py-10 text-center text-[13px] text-[#64748B]">
-              {query
-                ? t("dash.messages.noConversationsFound")
-                : tab === "groups"
-                  ? t("dash.messages.noGroups")
-                  : t("dash.messages.noConversations")}
-            </p>
+            <p className="px-4 py-10 text-center text-[13px] text-[#64748B]">{emptyListMessage}</p>
           )}
         </div>
       </aside>
