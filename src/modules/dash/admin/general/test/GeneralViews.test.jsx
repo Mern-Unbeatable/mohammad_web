@@ -4,14 +4,20 @@ import { Provider } from "react-redux";
 import { MemoryRouter, Route, Routes } from "react-router";
 import { configureStore } from "@reduxjs/toolkit";
 import { adminGeneralReducer } from "@/features/dash/admin/general";
+import { adminSettingsReducer, SETTINGS_KEYS } from "@/features/dash/admin/settings";
 import AdminGeneralView from "../pages/AdminGeneralView";
 import AdminGeneralPostDetailView from "../pages/AdminGeneralPostDetailView";
 
 const render = (element, { path = "/admin/general", route = path, state = {} } = {}) => {
   const store = configureStore({
-    reducer: { adminGeneral: adminGeneralReducer },
+    reducer: { adminGeneral: adminGeneralReducer, adminSettings: adminSettingsReducer },
     preloadedState: {
       adminGeneral: { ...adminGeneralReducer(undefined, { type: "@@init" }), ...state },
+      adminSettings: {
+        ...adminSettingsReducer(undefined, { type: "@@init" }),
+        settings: { [SETTINGS_KEYS.generalCategories]: ["News", "Document", "Events"] },
+        loadedRequestId: "req1",
+      },
     },
   });
   return renderToStaticMarkup(
@@ -37,6 +43,8 @@ describe("AdminGeneralView", () => {
   it("renders post cards", () => {
     const html = render(<AdminGeneralView />, { state: { posts: [apiPost], postsLoading: false } });
     expect(html).toContain("New lab rules");
+    expect(html).toContain("Events");
+    expect(html).toContain('aria-label="Manage categories"');
   });
 
   it("shows the empty state and the store error", () => {

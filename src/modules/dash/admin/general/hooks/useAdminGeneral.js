@@ -31,6 +31,11 @@ export const useAdminGeneral = () => {
     setPage(1);
   };
 
+  const replaceCategory = (from, to) => {
+    setCategory((current) => (current === from ? to : current));
+    setPage(1);
+  };
+
   const requestDelete = (postId) => {
     if (deleting) return;
     const post = items.find((item) => item.id === postId);
@@ -58,6 +63,7 @@ export const useAdminGeneral = () => {
     error,
     category,
     changeCategory,
+    replaceCategory,
     page: postsMeta?.page || page,
     totalPages: postsMeta?.totalPages || 1,
     changePage: setPage,
