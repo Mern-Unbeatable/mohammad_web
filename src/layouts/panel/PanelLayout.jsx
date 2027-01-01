@@ -109,16 +109,13 @@ const PanelLayout = ({
 
   const sidebarContent = (
     <>
-      <div className="flex h-16 shrink-0 items-center justify-between border-b border-[#E4E7EC] px-5">
+      <div className="flex h-12 sm:h-16 shrink-0 items-center justify-between border-b border-[#E4E7EC] px-4 sm:px-5">
         <Link
           to="/"
           onClick={closeSidebar}
-          className="flex items-center gap-2.5"
+          className="flex items-center justify-center"
         >
-          <img src={logo} alt="Lab Unity" className="h-8 w-auto" />
-          <span className="text-[17px] font-bold text-deep-blue">
-            Lab Unity
-          </span>
+          <img src={logo} alt="Lab Unity" className="h-8 sm:h-10 md:h-12 w-auto" />
         </Link>
         <button
           type="button"
