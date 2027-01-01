@@ -43,6 +43,7 @@ describe("SupplierGeneralView", () => {
     const html = render(<SupplierGeneralView />, { state: { posts: [post("p1")] } });
     expect(html).toContain('href="/supplier/general/my-posts"');
     expect(html).toContain('href="/supplier/general/p1"');
+    expect(html).not.toContain('aria-label="Manage categories"');
   });
 
   it("shows the empty state without posts", () => {
@@ -58,6 +59,7 @@ describe("SupplierMyGeneralPostsView", () => {
       state: { posts: [post("p2")] },
     });
     expect(html).toContain("Post p2");
+    expect(html).not.toContain('aria-label="Manage categories"');
   });
 });
 

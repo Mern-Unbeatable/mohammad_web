@@ -1,11 +1,11 @@
 import { categoryToApi } from "@/features/dash/admin/marketplace";
 import { MARKETPLACE_PAGE_SIZE } from "../constant/constants";
 
-/** List query; "All" sends no category filter. */
+/** List query. All sends no filter; known labels keep the API enum; other names use the label. */
 export const buildListingsQuery = ({ page, category }) => {
   const params = { page, pageSize: MARKETPLACE_PAGE_SIZE };
-  const apiCategory = categoryToApi(category);
-  if (apiCategory) params.category = apiCategory;
+  if (!category || category === "All") return params;
+  params.category = categoryToApi(category) || category;
   return params;
 };
 

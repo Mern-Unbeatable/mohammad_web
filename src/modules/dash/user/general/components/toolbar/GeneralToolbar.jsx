@@ -3,6 +3,7 @@ import { LayoutGrid, List, Newspaper, Plus } from "lucide-react";
 import PanelPageHeader from "@/components/layout/PanelPageHeader";
 import { panelPrimaryBtn } from "@/components/layout/panelPageTheme";
 import { knownLabel, useT } from "@/i18n";
+import { useAuth } from "@/modules/auth";
 import { generalCategories } from "@/modules/dash/user/data/general";
 import { GENERAL_PATH, GENERAL_VIEW, MY_GENERAL_POSTS_PATH } from "../../constant/constants";
 
@@ -23,6 +24,8 @@ const GeneralToolbar = ({
   onManageCategories,
 }) => {
   const t = useT();
+  const { isAdmin } = useAuth();
+  const canManageCategories = Boolean(isAdmin && onManageCategories);
   const hasActions = showBrowse || showMyPost || showCreatePost;
 
   return (
@@ -77,7 +80,7 @@ const GeneralToolbar = ({
 
     <div
       className={
-        onManageCategories
+        canManageCategories
           ? "flex flex-nowrap items-center gap-2 overflow-x-auto pb-1"
           : "flex flex-wrap gap-2"
       }
@@ -99,7 +102,7 @@ const GeneralToolbar = ({
           </button>
         );
       })}
-      {onManageCategories ? (
+      {canManageCategories ? (
         <button
           type="button"
           onClick={onManageCategories}

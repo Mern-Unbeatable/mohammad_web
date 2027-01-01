@@ -3,7 +3,9 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { Provider } from "react-redux";
 import { MemoryRouter, Route, Routes } from "react-router";
 import { configureStore } from "@reduxjs/toolkit";
+import { authReducer } from "@/features/auth";
 import { adminMarketplaceReducer } from "@/features/dash/admin/marketplace";
+import { adminSettingsReducer, SETTINGS_KEYS } from "@/features/dash/admin/settings";
 import AdminMarketplaceView from "../pages/AdminMarketplaceView";
 import AdminListingDetailView from "../pages/AdminListingDetailView";
 
@@ -11,10 +13,22 @@ const render = (element, { path = "/admin/marketplace", route = path, state = {}
   const store = configureStore({
     reducer: {
       adminMarketplace: adminMarketplaceReducer,
-      auth: (s = { user: { id: "admin1" } }) => s,
+      adminSettings: adminSettingsReducer,
+      auth: authReducer,
     },
     preloadedState: {
+      auth: {
+        ...authReducer(undefined, { type: "@@init" }),
+        user: { id: "admin1", role: "ADMIN" },
+        isAuthenticated: true,
+        sessionReady: true,
+      },
       adminMarketplace: { ...adminMarketplaceReducer(undefined, { type: "@@init" }), ...state },
+      adminSettings: {
+        ...adminSettingsReducer(undefined, { type: "@@init" }),
+        settings: { [SETTINGS_KEYS.marketplaceCategories]: ["Chromatography", "Lab Gear"] },
+        loadedRequestId: "req1",
+      },
     },
   });
   return renderToStaticMarkup(
@@ -46,6 +60,8 @@ describe("AdminMarketplaceView", () => {
     });
     expect(html).toContain("Manage listings, sellers, transactions and commissions.");
     expect(html).toContain("Chromatography");
+    expect(html).toContain("Lab Gear");
+    expect(html).toContain('aria-label="Manage categories"');
     expect(html).toContain("Used centrifuge");
   });
 

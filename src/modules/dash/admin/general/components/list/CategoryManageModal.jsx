@@ -5,8 +5,18 @@ import { panelPrimaryBtn } from "@/components/layout/panelPageTheme";
 import ConfirmModal from "@/components/modals/common/ConfirmModal";
 import { useBodyScrollLock } from "@/shared/hooks/useBodyScrollLock";
 
-/** Add, rename, and delete the general categories used by the admin filter row. */
-const CategoryManageModal = ({ open, list, onClose, onRenamed, onDeleted }) => {
+/** Add, rename, and delete the categories used by an admin filter row. */
+const CategoryManageModal = ({
+  open,
+  list,
+  onClose,
+  onRenamed,
+  onDeleted,
+  title = "General categories",
+  placeholder = "e.g. Events",
+  deleteDescription = (name) =>
+    `Remove ${name} from the general filters. Existing posts keep their current category.`,
+}) => {
   useBodyScrollLock(open);
   if (!open) return null;
 
@@ -23,12 +33,12 @@ const CategoryManageModal = ({ open, list, onClose, onRenamed, onDeleted }) => {
           className="flex max-h-[90vh] w-full max-w-[480px] flex-col overflow-hidden rounded-xl bg-white shadow-xl"
           role="dialog"
           aria-modal="true"
-          aria-labelledby="general-categories-title"
+          aria-labelledby="manage-categories-title"
           onClick={(event) => event.stopPropagation()}
         >
           <div className="flex items-center justify-between border-b border-[#E4E7EC] px-4 py-3.5 sm:px-5">
-            <h2 id="general-categories-title" className="text-[17px] font-bold text-deep-blue">
-              General categories
+            <h2 id="manage-categories-title" className="text-[17px] font-bold text-deep-blue">
+              {title}
             </h2>
             <button
               type="button"
@@ -59,7 +69,7 @@ const CategoryManageModal = ({ open, list, onClose, onRenamed, onDeleted }) => {
                   value={list.draft}
                   invalid={list.duplicate}
                   onChange={(event) => list.setDraft(event.target.value)}
-                  placeholder="e.g. Events"
+                  placeholder={placeholder}
                   autoComplete="off"
                   maxLength={120}
                 />
@@ -161,11 +171,7 @@ const CategoryManageModal = ({ open, list, onClose, onRenamed, onDeleted }) => {
       <ConfirmModal
         open={Boolean(list.pendingDelete)}
         title="Delete category?"
-        description={
-          list.pendingDelete
-            ? `Remove ${list.pendingDelete} from the general filters. Existing posts keep their current category.`
-            : ""
-        }
+        description={list.pendingDelete ? deleteDescription(list.pendingDelete) : ""}
         confirming={list.saving}
         onClose={list.cancelDelete}
         onConfirm={async () => {
