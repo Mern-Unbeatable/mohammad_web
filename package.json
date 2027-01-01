@@ -7,8 +7,8 @@
     "node": "^20.19.0 || >=22.12.0"
   },
   "scripts": {
-    "dev": "vite dev",
-    "build": "vite build && node scripts/prerender-seo.mjs",
+    "dev": "node init && vite dev",
+    "build": "node init && vite build && node scripts/prerender-seo.mjs",
     "lint": "eslint .",
     "preview": "node scripts/serve-dist.mjs",
     "test": "vitest run"

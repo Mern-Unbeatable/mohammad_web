@@ -5,6 +5,7 @@ import { toast } from "react-hot-toast";
 import {
   fetchBlogsList,
   removeBlogPost,
+  setListPage,
   toBlogCardModel,
 } from "@/features/dash/admin/blogs";
 import { BLOGS_PAGE_SIZE, NEW_BLOG_PATH } from "../constant/constants";
@@ -13,12 +14,12 @@ import { BLOGS_PAGE_SIZE, NEW_BLOG_PATH } from "../constant/constants";
 export const useAdminBlogs = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
-  const { blogs, blogsMeta, blogsLoading, deleting, error } = useSelector(
+  const { blogs, blogsMeta, blogsQuery, blogsLoading, deleting, error, page } = useSelector(
     (state) => state.adminBlogs,
   );
 
-  const [page, setPage] = useState(1);
   const [pendingDelete, setPendingDelete] = useState(null);
+  const queryKey = JSON.stringify({ page, pageSize: BLOGS_PAGE_SIZE });
 
   useEffect(() => {
     dispatch(fetchBlogsList({ page, pageSize: BLOGS_PAGE_SIZE }));
@@ -54,11 +55,11 @@ export const useAdminBlogs = () => {
 
   return {
     items,
-    loading: blogsLoading && !items.length,
+    loading: blogsLoading && blogsQuery !== queryKey,
     error,
-    page: blogsMeta?.page || page,
+    page: page || blogsMeta?.page || 1,
     totalPages: blogsMeta?.totalPages || 1,
-    changePage: setPage,
+    changePage: (next) => dispatch(setListPage(next)),
     deleting,
     editBlog,
     pendingDelete,

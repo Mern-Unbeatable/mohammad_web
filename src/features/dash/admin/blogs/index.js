@@ -7,7 +7,7 @@
  */
 
 export { default as adminBlogsReducer } from "./blogsSlice";
-export { clearBlogsError } from "./blogsSlice";
+export { clearBlogsError, setListPage } from "./blogsSlice";
 export {
   fetchBlogsList,
   createBlogPost,

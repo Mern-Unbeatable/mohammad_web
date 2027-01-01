@@ -9,6 +9,8 @@ import {
 const initialState = {
   blogs: [],
   blogsMeta: { page: 1, pageSize: 8, total: 0, totalPages: 1 },
+  blogsQuery: null,
+  page: 1,
   blogsLoading: false,
   saving: false,
   deleting: false,
@@ -22,6 +24,9 @@ const blogsSlice = createSlice({
     clearBlogsError: (state) => {
       state.error = null;
     },
+    setListPage: (state, action) => {
+      state.page = action.payload;
+    },
   },
   extraReducers: (builder) => {
     builder
@@ -33,6 +38,7 @@ const blogsSlice = createSlice({
         state.blogsLoading = false;
         state.blogs = action.payload.data;
         state.blogsMeta = action.payload.meta;
+        state.blogsQuery = JSON.stringify(action.meta.arg || {});
       })
       .addCase(fetchBlogsList.rejected, (state, action) => {
         state.blogsLoading = false;
@@ -84,5 +90,5 @@ const blogsSlice = createSlice({
   },
 });
 
-export const { clearBlogsError } = blogsSlice.actions;
+export const { clearBlogsError, setListPage } = blogsSlice.actions;
 export default blogsSlice.reducer;
