@@ -1,4 +1,5 @@
 import { CardSkeleton } from "@/components/loader";
+import EmptyState from "@/components/ui/EmptyState";
 import JobCard from "@/components/data-display/JobCard/JobCard";
 import { JOB_SKELETON_COUNT, jobDetailPath } from "../../constant/constants";
 
@@ -10,9 +11,10 @@ const JobsList = ({ items, loading, deleting, onDelete }) => {
 
   if (!items.length) {
     return (
-      <p className="py-16 text-center text-sm text-[#64748B]">
-        No job listings found for these filters.
-      </p>
+      <EmptyState
+        message="No job listings found for these filters."
+        className="rounded-xl border border-dashed border-[#D0D5DD] bg-white py-16"
+      />
     );
   }
 

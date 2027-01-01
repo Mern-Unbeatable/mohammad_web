@@ -66,6 +66,8 @@ const ReportsTable = ({
     columns={COLUMNS}
     data={rows}
     loading={loading}
+    emptyTitle="You're all caught up"
+    emptyMessage="No reports found for the current filters."
     showActions
     getActions={rowActions}
     showPagination

@@ -34,6 +34,11 @@ export const useAdminListings = () => {
     setPage(1);
   };
 
+  const replaceCategory = (from, to) => {
+    setCategory((current) => (current === from ? to : current));
+    setPage(1);
+  };
+
   const requestDelete = (listingId) => {
     if (deleting) return;
     const listing = items.find((item) => item.id === listingId);
@@ -61,6 +66,7 @@ export const useAdminListings = () => {
     error,
     category,
     changeCategory,
+    replaceCategory,
     page: listingsMeta?.page || page,
     totalPages: listingsMeta?.totalPages || 1,
     changePage: setPage,

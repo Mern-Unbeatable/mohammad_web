@@ -36,6 +36,7 @@ describe('General list views', () => {
     });
     expect(html).toContain('Post p1');
     expect(html).toContain('href="/general/p1"');
+    expect(html).not.toContain('aria-label="Manage categories"');
   });
 
   it('shows the empty state on My posts', () => {
@@ -45,6 +46,7 @@ describe('General list views', () => {
       userGeneral: { postsLoading: false },
     });
     expect(html).toContain('No posts yet');
+    expect(html).not.toContain('aria-label="Manage categories"');
   });
 });
 

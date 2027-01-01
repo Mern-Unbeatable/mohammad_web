@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { ChevronDown, MoreVertical } from 'lucide-react';
 import SegmentedTabs from '@/components/common/SegmentedTabs/SegmentedTabs';
 import Skeleton from '@/components/loader/common/Skeleton';
+import EmptyState from '@/components/ui/EmptyState';
 import StatusBadge from './StatusBadge';
 
 /**
@@ -28,6 +29,7 @@ const DataTable = ({
   columns = [],
   data = [],
   emptyMessage = 'No data found',
+  emptyTitle,
   getRowKey = (row, index) => row?.id ?? index,
   loading = false,
   skeletonRows = 7,
@@ -51,6 +53,7 @@ const DataTable = ({
 }) => {
   const showActionColumn =
     showActions && (typeof getActions === 'function' || actions.length > 0);
+  const showStackedEmpty = Boolean(emptyTitle) && !loading && data.length === 0;
   const showToolbar = showTabs || showSearch || showFilters;
   const colSpan = columns.length + (showActionColumn ? 1 : 0);
   const headPad = compact ? 'px-3 py-2 sm:px-4' : 'px-3 py-3 sm:px-4';
@@ -142,9 +145,9 @@ const DataTable = ({
                   ))
                 : null}
 
-              {!loading && data.length === 0 ? (
+              {!loading && data.length === 0 && !emptyTitle ? (
                 <tr>
-                  <td colSpan={colSpan} className="px-4 py-10 text-center text-[#64748B]">
+                  <td colSpan={colSpan} className="px-4 py-4 text-center text-[#64748B]">
                     {emptyMessage}
                   </td>
                 </tr>
@@ -188,6 +191,10 @@ const DataTable = ({
             </tbody>
           </table>
         </div>
+      ) : null}
+
+      {showTable && showStackedEmpty ? (
+        <EmptyState title={emptyTitle} message={emptyMessage} className="py-10" />
       ) : null}
 
       {showPagination && pagination && !loading ? <PaginationBar pagination={pagination} /> : null}

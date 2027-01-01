@@ -3,6 +3,7 @@ import { LayoutGrid, List, Newspaper, Plus } from "lucide-react";
 import PanelPageHeader from "@/components/layout/PanelPageHeader";
 import { panelPrimaryBtn } from "@/components/layout/panelPageTheme";
 import { knownLabel, useT } from "@/i18n";
+import { useAuth } from "@/modules/auth";
 import { generalCategories } from "@/modules/dash/user/data/general";
 import { GENERAL_PATH, GENERAL_VIEW, MY_GENERAL_POSTS_PATH } from "../../constant/constants";
 
@@ -19,8 +20,12 @@ const GeneralToolbar = ({
   showCreatePost = true,
   browseHref = GENERAL_PATH,
   myPostHref = MY_GENERAL_POSTS_PATH,
+  categories = generalCategories,
+  onManageCategories,
 }) => {
   const t = useT();
+  const { isAdmin } = useAuth();
+  const canManageCategories = Boolean(isAdmin && onManageCategories);
   const hasActions = showBrowse || showMyPost || showCreatePost;
 
   return (
@@ -73,15 +78,21 @@ const GeneralToolbar = ({
       }
     />
 
-    <div className="flex flex-wrap gap-2">
-      {generalCategories.map((item) => {
+    <div
+      className={
+        canManageCategories
+          ? "flex flex-nowrap items-center gap-2 overflow-x-auto pb-1"
+          : "flex flex-wrap gap-2"
+      }
+    >
+      {categories.map((item) => {
         const isActive = category === item;
         return (
           <button
             key={item}
             type="button"
             onClick={() => onCategoryChange(item)}
-            className={`rounded-full px-3.5 py-1.5 text-[12px] font-semibold transition-colors ${
+            className={`shrink-0 rounded-full px-3.5 py-1.5 text-[12px] font-semibold transition-colors ${
               isActive
                 ? "bg-[#E67E22] text-white"
                 : "border border-[#E4E7EC] bg-white text-[#475467] hover:border-[#D0D5DD] hover:text-deep-blue"
@@ -91,6 +102,16 @@ const GeneralToolbar = ({
           </button>
         );
       })}
+      {canManageCategories ? (
+        <button
+          type="button"
+          onClick={onManageCategories}
+          aria-label="Manage categories"
+          className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-green-primary text-white transition-opacity hover:opacity-90"
+        >
+          <Plus className="h-4 w-4" aria-hidden />
+        </button>
+      ) : null}
     </div>
   </div>
   );

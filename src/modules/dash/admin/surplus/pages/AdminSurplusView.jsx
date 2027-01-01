@@ -5,6 +5,7 @@ import PanelPage from "@/components/layout/PanelPage";
 import PanelPageHeader from "@/components/layout/PanelPageHeader";
 import { SearchInput, Select } from "@/components/form-controls";
 import Skeleton from "@/components/loader/common/Skeleton";
+import EmptyState from "@/components/ui/EmptyState";
 import { useAdminSurplus } from "../hooks/useAdminSurplus";
 
 const STATUS_OPTIONS = [
@@ -106,7 +107,10 @@ const AdminSurplusView = () => {
       {market.loading ? (
         <SurplusTableSkeleton />
       ) : market.items.length === 0 ? (
-        <p className="text-[14px] text-[#64748B]">No surplus listings found.</p>
+        <EmptyState
+          message="No surplus listings found."
+          className="rounded-xl border border-dashed border-[#D0D5DD] bg-white py-16"
+        />
       ) : (
         <div className="overflow-x-auto overflow-hidden rounded-xl border border-[#E4E7EC] bg-white">
           <table className="min-w-full text-left text-[13px]">

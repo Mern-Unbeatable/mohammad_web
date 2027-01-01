@@ -13,6 +13,14 @@ describe("buildListingsQuery", () => {
       category: "MICROSCOPY",
     });
   });
+
+  it("filters any other category by name", () => {
+    expect(buildListingsQuery({ page: 1, category: "Lab Gear" })).toEqual({
+      page: 1,
+      pageSize: 8,
+      category: "Lab Gear",
+    });
+  });
 });
 
 describe("listingImages", () => {

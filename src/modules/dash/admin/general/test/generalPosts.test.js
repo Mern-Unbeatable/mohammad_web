@@ -18,6 +18,19 @@ describe("buildPostsQuery", () => {
       pageSize: 8,
       type: "document",
     });
+    expect(buildPostsQuery({ page: 1, category: "News" })).toEqual({
+      page: 1,
+      pageSize: 8,
+      type: "news",
+    });
+  });
+
+  it("filters any other category by name", () => {
+    expect(buildPostsQuery({ page: 1, category: "Events" })).toEqual({
+      page: 1,
+      pageSize: 8,
+      category: "Events",
+    });
   });
 });
 

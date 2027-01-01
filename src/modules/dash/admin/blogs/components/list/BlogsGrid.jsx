@@ -1,4 +1,5 @@
 import { CardSkeleton } from "@/components/loader";
+import EmptyState from "@/components/ui/EmptyState";
 import BlogAdminCard from "@/components/data-display/BlogAdminCard/BlogAdminCard";
 import { BLOGS_PAGE_SIZE, BLOG_GRID_CLASS } from "../../constant/constants";
 
@@ -10,9 +11,10 @@ const BlogsGrid = ({ items, loading, deleting, onEdit, onDelete }) => {
 
   if (!items.length) {
     return (
-      <p className="py-16 text-center text-sm text-[#64748B]">
-        No blog posts yet. Create your first article.
-      </p>
+      <EmptyState
+        message="No blog posts yet. Create your first article."
+        className="rounded-xl border border-dashed border-[#D0D5DD] bg-white py-16"
+      />
     );
   }
 

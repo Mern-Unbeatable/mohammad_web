@@ -4,21 +4,21 @@ import { toast } from "react-hot-toast";
 import {
   fetchGeneralPosts,
   removeGeneralPost,
+  replaceListCategory,
+  setListCategory,
+  setListPage,
   toGeneralPostModel,
 } from "@/features/dash/admin/general";
 import { buildPostsQuery } from "../utils/generalPosts";
-import { DEFAULT_CATEGORY } from "../constant/constants";
 
 /** General post list: category filter, paging and the delete flow. */
 export const useAdminGeneral = () => {
   const dispatch = useDispatch();
-  const { posts, postsMeta, postsLoading, deleting, error } = useSelector(
-    (state) => state.adminGeneral,
-  );
+  const { posts, postsMeta, postsQuery, postsLoading, deleting, error, category, page } =
+    useSelector((state) => state.adminGeneral);
 
-  const [category, setCategory] = useState(DEFAULT_CATEGORY);
-  const [page, setPage] = useState(1);
   const [pendingDelete, setPendingDelete] = useState(null);
+  const queryKey = JSON.stringify(buildPostsQuery({ page, category }));
 
   useEffect(() => {
     dispatch(fetchGeneralPosts(buildPostsQuery({ page, category })));
@@ -27,8 +27,11 @@ export const useAdminGeneral = () => {
   const items = useMemo(() => (posts || []).map(toGeneralPostModel).filter(Boolean), [posts]);
 
   const changeCategory = (next) => {
-    setCategory(next);
-    setPage(1);
+    dispatch(setListCategory(next));
+  };
+
+  const replaceCategory = (from, to) => {
+    dispatch(replaceListCategory({ from, to }));
   };
 
   const requestDelete = (postId) => {
@@ -54,13 +57,14 @@ export const useAdminGeneral = () => {
 
   return {
     items,
-    loading: postsLoading && !items.length,
+    loading: postsLoading && postsQuery !== queryKey,
     error,
     category,
     changeCategory,
-    page: postsMeta?.page || page,
+    replaceCategory,
+    page: page || postsMeta?.page || 1,
     totalPages: postsMeta?.totalPages || 1,
-    changePage: setPage,
+    changePage: (next) => dispatch(setListPage(next)),
     deleting,
     pendingDelete,
     requestDelete,

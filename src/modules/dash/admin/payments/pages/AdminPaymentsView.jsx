@@ -111,6 +111,7 @@ const AdminPaymentsView = () => {
         columns={columns}
         data={payments.rows}
         loading={payments.loading}
+        emptyTitle="You're all caught up"
         emptyMessage="No payments found for the current filters."
         showPagination
         pagination={payments.pagination}
