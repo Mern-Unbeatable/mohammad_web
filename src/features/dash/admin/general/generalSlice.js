@@ -8,6 +8,9 @@ import {
 const initialState = {
   posts: [],
   postsMeta: { page: 1, pageSize: 8, total: 0, totalPages: 1 },
+  postsQuery: null,
+  category: "All",
+  page: 1,
   selectedPost: null,
   postsLoading: false,
   selectedPostLoading: false,
@@ -25,6 +28,18 @@ const generalSlice = createSlice({
     clearSelectedPost: (state) => {
       state.selectedPost = null;
     },
+    setListCategory: (state, action) => {
+      state.category = action.payload;
+      state.page = 1;
+    },
+    setListPage: (state, action) => {
+      state.page = action.payload;
+    },
+    replaceListCategory: (state, action) => {
+      const { from, to } = action.payload || {};
+      if (state.category === from) state.category = to;
+      state.page = 1;
+    },
   },
   extraReducers: (builder) => {
     builder
@@ -36,6 +51,7 @@ const generalSlice = createSlice({
         state.postsLoading = false;
         state.posts = action.payload.data;
         state.postsMeta = action.payload.meta;
+        state.postsQuery = JSON.stringify(action.meta.arg || {});
       })
       .addCase(fetchGeneralPosts.rejected, (state, action) => {
         state.postsLoading = false;
@@ -72,5 +88,11 @@ const generalSlice = createSlice({
   },
 });
 
-export const { clearGeneralError, clearSelectedPost } = generalSlice.actions;
+export const {
+  clearGeneralError,
+  clearSelectedPost,
+  setListCategory,
+  setListPage,
+  replaceListCategory,
+} = generalSlice.actions;
 export default generalSlice.reducer;

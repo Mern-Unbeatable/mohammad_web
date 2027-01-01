@@ -18,8 +18,8 @@ export const useAdminCategoryList = (key, defaults) => {
   const [pendingDelete, setPendingDelete] = useState(null);
 
   useEffect(() => {
-    dispatch(fetchAdminSettings());
-  }, [dispatch]);
+    if (!loaded) dispatch(fetchAdminSettings());
+  }, [dispatch, loaded]);
 
   const items = useMemo(() => listOr(settings?.[key], defaults), [settings, key, defaults]);
 

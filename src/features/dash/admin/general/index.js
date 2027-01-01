@@ -7,7 +7,13 @@
  */
 
 export { default as adminGeneralReducer } from "./generalSlice";
-export { clearGeneralError, clearSelectedPost } from "./generalSlice";
+export {
+  clearGeneralError,
+  clearSelectedPost,
+  setListCategory,
+  setListPage,
+  replaceListCategory,
+} from "./generalSlice";
 export {
   fetchGeneralPosts,
   fetchGeneralPostDetails,
